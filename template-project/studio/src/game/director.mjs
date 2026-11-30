@@ -41,6 +41,7 @@ export function createDirector(doc = {}) {
       const n = (st.counts[e.type] = (st.counts[e.type] || 0) + 1);
       fx.rules.forEach((r, i) => {
         if (r.on !== e.type) return;
+        if (r.match && Object.entries(r.match).some(([k, v]) => e[k] !== v)) return;   // e.g. { weak: true } on 'hit' = a weak-point hit
         if (r.once && st.fired.has(i)) return;
         if (r.every && n % r.every) return;
         st.fired.add(i);

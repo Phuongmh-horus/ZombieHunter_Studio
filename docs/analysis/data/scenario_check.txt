@@ -1,0 +1,20 @@
+== 2 S0 · Ga ngầm — Vũ khí quà
+  bot 1.0  w 30.9s minHP 100% | w 26.0s minHP 100% | w 26.8s minHP 100%
+  bot 0.6  w 32.7s minHP 100% | w 28.2s minHP 100% | w 28.9s minHP 100%
+  bot 0.3  w 38.5s minHP 97% | w 35.0s minHP 100% | w 35.6s minHP 100%
+  idle     l 92.5s minHP 0% | l 92.7s minHP 0% | l 92.6s minHP 0%
+== 3 S1 · Giữ vững — Suýt thua
+  bot 1.0  w 24.6s minHP 35% | w 18.3s minHP 35% | w 17.9s minHP 35%
+  bot 0.6  w 25.0s minHP 35% | w 19.2s minHP 35% | w 21.4s minHP 35%
+  bot 0.3  w 28.4s minHP 22% | w 22.2s minHP 35% | w 27.5s minHP 32%
+  idle     l 16.7s minHP 0% | l 16.3s minHP 0% | l 16.5s minHP 0%
+== 4 S2 · Phục kích — Bất ngờ
+  bot 1.0  w 21.7s minHP 100% | w 17.0s minHP 100% | w 17.3s minHP 100%
+  bot 0.6  w 23.6s minHP 99% | w 34.7s minHP 100% | w 18.0s minHP 100%
+  bot 0.3  w 30.6s minHP 95% | w 27.2s minHP 100% | w 25.5s minHP 100%
+  idle     t 120.0s minHP 0% | t 120.0s minHP 0% | t 120.0s minHP 0%
+== 5 S3 · Mưa đạn — Sảng khoái
+  bot 1.0  w 10.2s minHP 100% | w 10.2s minHP 100% | w 10.2s minHP 100%
+  bot 0.6  w 11.4s minHP 100% | w 10.9s minHP 100% | w 10.4s minHP 100%
+  bot 0.3  w 13.4s minHP 100% | w 15.1s minHP 100% | w 10.5s minHP 100%
+  idle     l 23.4s minHP 0% | l 23.7s minHP 0% | l 23.4s minHP 0%

@@ -1,15 +1,15 @@
 {
  "StageId": 3,
- "DraftName": "PLA wwz02 (bản sao C)",
+ "DraftName": "S1 · Giữ vững — Suýt thua",
  "Grid": {
-  "Columns": 13,
-  "Rows": 29,
-  "CellSize": 1.0
+  "Columns": 1,
+  "Rows": 1,
+  "CellSize": 1
  },
  "format": "zh-scenario",
  "version": 1,
- "id": "pla-wwz02-c",
- "name": "PLA wwz02 (bản sao C)",
+ "id": "s1-hold-the-line",
+ "name": "S1 · Giữ vững — Suýt thua",
  "map": "wwz02",
  "player": {
   "hp": 1000,
@@ -31,17 +31,38 @@
     0,
     0
    ]
-  }
+  },
+  "startHpPct": 35
  },
  "rounds": [
   {
    "bots": [
     {
+     "zombie": "bot_zombie_nor_nurse",
+     "botType": "zombieNornurse",
+     "quantity": 10,
+     "wait": 0.2,
+     "interval": 0.25,
+     "onKill": null,
+     "notCount": false,
+     "off": false
+    },
+    {
+     "zombie": "bot_zombie_nor_nurse",
+     "botType": "zombieNorsuit",
+     "quantity": 10,
+     "wait": 0.4,
+     "interval": 0.25,
+     "onKill": null,
+     "notCount": false,
+     "off": false
+    },
+    {
      "zombie": "bot_zom_dog_suicide",
      "botType": "ZombieSuicide",
-     "quantity": 5,
-     "interval": 6,
-     "wait": 0,
+     "quantity": 6,
+     "wait": 1,
+     "interval": 1.1,
      "onKill": null,
      "notCount": false,
      "off": false
@@ -50,28 +71,8 @@
      "zombie": "bot_zom_bomber",
      "botType": "ZombieSuicide",
      "quantity": 3,
-     "interval": 4,
      "wait": 2,
-     "onKill": null,
-     "notCount": false,
-     "off": false
-    },
-    {
-     "zombie": "bot_zombie_nor_nurse",
-     "botType": "zombieNornurse",
-     "quantity": 5,
-     "interval": 0.3,
-     "wait": 0,
-     "onKill": null,
-     "notCount": false,
-     "off": false
-    },
-    {
-     "zombie": "bot_zombie_nor_nurse",
-     "botType": "zombieNornurse",
-     "quantity": 5,
-     "interval": 0.3,
-     "wait": 5,
+     "interval": 1.6,
      "onKill": null,
      "notCount": false,
      "off": false
@@ -82,15 +83,7 @@
      "reward": "powerup_reward_hitable",
      "quantity": 1,
      "interval": 0,
-     "wait": 6,
-     "onKill": null,
-     "off": false
-    },
-    {
-     "reward": "Powerup_Lazer",
-     "quantity": 1,
-     "interval": 0,
-     "wait": 10,
+     "wait": 7,
      "onKill": null,
      "off": false
     }
@@ -105,12 +98,12 @@
    "origin": "sample ad (Zombie Fire 3D): HP 0 -> weapon gift, zombies idle, CTA"
   },
   "lowHp": {
-   "enabled": false,
+   "enabled": true,
    "pct": 30,
    "origin": "WWZ lowHpWarningThreshold 0.3"
   },
   "undying": {
-   "enabled": false,
+   "enabled": true,
    "atPct": 20,
    "healPct": 30,
    "origin": "WWZ UndyingRound (0 in every campaign level, -1 in the tutorial)"
@@ -136,13 +129,13 @@
    "origin": "WWZ fewEnemiesWarning threshold 6"
   },
   "slowMoKill": {
-   "enabled": false,
+   "enabled": true,
    "timeScale": 0.3,
    "seconds": 5,
    "origin": "WWZ slowmotion timeScale 0.3, 5 s"
   },
   "healSupport": {
-   "enabled": false,
+   "enabled": true,
    "healPct": 50,
    "cooldown": 5,
    "origin": "WWZ support ticket 1 Healing"
@@ -161,5 +154,123 @@
    "radius": 1,
    "origin": "PLA GamePlayManager.CanPlayEffectGiatDien (0 in wwz02)"
   }
+ },
+ "objective": "SURVIVE!",
+ "fx": {
+  "rules": [
+   {
+    "on": "booster",
+    "do": [
+     {
+      "kind": "banner",
+      "text": "{kind}",
+      "dur": 1.8
+     },
+     {
+      "kind": "flash",
+      "color": "#fff2a8",
+      "dur": 0.25
+     }
+    ]
+   },
+   {
+    "on": "playerHit",
+    "do": [
+     {
+      "kind": "flash",
+      "color": "#b00000",
+      "dur": 0.35,
+      "alpha": 0.35
+     },
+     {
+      "kind": "shake",
+      "amp": 0.06,
+      "dur": 0.25
+     }
+    ]
+   },
+   {
+    "on": "explode",
+    "do": [
+     {
+      "kind": "shake",
+      "amp": 0.18,
+      "dur": 0.5
+     }
+    ]
+   },
+   {
+    "on": "multiKill",
+    "do": [
+     {
+      "kind": "banner",
+      "text": "MULTI KILL x{n}!",
+      "dur": 1.2
+     },
+     {
+      "kind": "flash",
+      "color": "#fff2a8",
+      "dur": 0.15,
+      "alpha": 0.25
+     }
+    ]
+   },
+   {
+    "on": "hpLow",
+    "do": [
+     {
+      "kind": "banner",
+      "text": "LOW HP — TAP + TO HEAL!",
+      "dur": 2
+     }
+    ]
+   },
+   {
+    "on": "undying",
+    "do": [
+     {
+      "kind": "banner",
+      "text": "SECOND WIND!",
+      "dur": 1.6
+     },
+     {
+      "kind": "flash",
+      "color": "#3fd17a",
+      "dur": 0.5,
+      "alpha": 0.35
+     }
+    ]
+   },
+   {
+    "on": "support",
+    "do": [
+     {
+      "kind": "flash",
+      "color": "#3fd17a",
+      "dur": 0.4,
+      "alpha": 0.3
+     }
+    ]
+   },
+   {
+    "on": "lastZombie",
+    "do": [
+     {
+      "kind": "zoom",
+      "fov": -10,
+      "dur": 1.5
+     },
+     {
+      "kind": "banner",
+      "text": "YOU SURVIVED!",
+      "dur": 2
+     }
+    ]
+   }
+  ]
+ },
+ "endcard": {
+  "afterSeconds": 0,
+  "note": "CTA right after surviving"
  }
 }

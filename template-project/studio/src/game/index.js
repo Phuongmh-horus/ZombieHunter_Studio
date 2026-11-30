@@ -15,7 +15,7 @@ export function compileLevel(json) {
   C.cols = g.Columns || 1; C.rows = g.Rows || 1; C.cell = g.CellSize || 1;
   C.bounds = { minX: -C.cols * C.cell / 2, maxX: C.cols * C.cell / 2, minY: -C.rows * C.cell, maxY: 0 };
   if (json && json.StageId != null) C.id = json.StageId;
-  C.presentation = { tutorial: json && json.tutorial, fx: json && json.fx, objective: json && json.objective };
+  C.presentation = { tutorial: json && json.tutorial, fx: json && json.fx, objective: json && json.objective, camera: { fov: 37, ...((json && json.camera) || {}) } };
   return C;
 }
 

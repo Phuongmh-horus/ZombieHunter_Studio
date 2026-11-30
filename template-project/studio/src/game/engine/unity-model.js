@@ -248,7 +248,9 @@ export class UnityAnimator {
   async playLegacy(nameOrId, opts = {}) {
     const ids = [this.desc.legacy?.defaultClip, ...(this.desc.legacy?.clips || [])].filter(Boolean);
     const json = this.model.json;
-    const id = ids.find((x) => x === nameOrId || json.clips[x]?.name === nameOrId || json.clips[x]?.name.endsWith(`_${nameOrId}`));
+    const named = this.desc.legacy?.named || {};
+    const id = named[nameOrId] || ids.find((x) => x === nameOrId || json.clips[x]?.name === nameOrId || json.clips[x]?.name.endsWith(`_${nameOrId}`));
+    if (opts.speed === undefined && this.desc.legacy?.speeds?.[nameOrId]) opts = { ...opts, speed: this.desc.legacy.speeds[nameOrId] };
     if (!id) throw new Error(`legacy clip ${nameOrId} not found`);
     // Legacy wrapMode: 0 Default(clip), 1 Once, 2 Loop, 4 PingPong, 8 ClampForever.
     const wm = json.clips[id].wrapMode || this.desc.legacy.wrapMode;

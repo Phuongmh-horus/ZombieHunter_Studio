@@ -24,7 +24,7 @@ export function createZhSim(C, { seed = 1 } = {}) {
 
   // ---------------- player (PlayerHP.cs, PlayerView.cs)
   const P = {
-    hp: C.player.hp, hpMax: C.player.hp, queue: [], qT: 0, immortalT: 0,
+    hp: C.player.hp * (C.player.startHpPct ?? 100) / 100, hpMax: C.player.hp, queue: [], qT: 0, immortalT: 0,
     total: [V.init[0], V.init[1]], cur: [V.init[0], V.init[1]], held: false, fireHeld: false, lastX: 0, lastY: 0,
     respawns: 0, undyingRound: -1, down: false, lowHp: false,
     healCd: 0, missileCd: 0, rapid: null, electric: false, swapT: -1, swapTo: null,
@@ -44,6 +44,7 @@ export function createZhSim(C, { seed = 1 } = {}) {
   let nextId = 1;
   const sim = { time: 0, done: false, result: null, bot: null, kills: 0, totalKills: 0, round: -1, phase: 'play', timeScale: 1, slowT: 0, missiles: [], events };
   equip(C.player.weapon);
+  const recentKills = [];
   let roundTotal = 0, roundT = 0, pending = [], betweenT = -1, fewLeftShown = false, giftT = -1, reviveT = -1;
 
   // Camera rig (scene wwz02): MainRoot yaws, Head pitches, MainCamera sits at camOffset from the head and is tilted pitch0 more; the ray starts at the camera.
@@ -107,6 +108,8 @@ export function createZhSim(C, { seed = 1 } = {}) {
     if (!z.counted) return;
     z.counted = false; sim.kills++; sim.totalKills++;
     emit('kill', { id: z.id, zombie: z.key, kills: sim.kills, total: roundTotal });
+    recentKills.push(sim.time); while (recentKills.length && sim.time - recentKills[0] > 1) recentKills.shift();   // presentation only: no state reads it
+    if (recentKills.length >= 3) emit('multiKill', { n: recentKills.length });
     onKillCount(sim.kills);
     const left = roundTotal - sim.kills;
     if (M.fewLeft.enabled && !fewLeftShown && left > 0 && left <= M.fewLeft.threshold) { fewLeftShown = true; emit('fewLeft', { left }); }
@@ -353,10 +356,19 @@ export function createZhSim(C, { seed = 1 } = {}) {
     }
     if (b.rewards !== false) for (const r of R) if (!r.collected && len(sub(r.pos, eye)) < best + 8) { target = r.pos; break; }
     if (!target) { P.fireHeld = false; P.held = false; return; }
-    const d = sub(target, camPos()), err = (1 - (b.skill ?? 1)) * 4;
-    P.total[0] = clamp(Math.atan2(d[0], d[2]) * R2D - G.forwardYaw + rand(-err, err), V.yaw[0], V.yaw[1]);
-    P.total[1] = clamp(Math.atan2(d[1], Math.hypot(d[0], d[2])) * R2D - G.pitch0 + rand(-err, err), V.pitch[0], V.pitch[1]);
-    P.held = true; P.fireHeld = true;
+    // human-like aim: turn speed and reaction time from skill (bot only; the rules are untouched)
+    const skill = b.skill ?? 1, turn = (90 + 270 * skill) * dt, d = sub(target, camPos());
+    const wantYaw = clamp(Math.atan2(d[0], d[2]) * R2D - G.forwardYaw, V.yaw[0], V.yaw[1]);
+    const wantPitch = clamp(Math.atan2(d[1], Math.hypot(d[0], d[2])) * R2D - G.pitch0, V.pitch[0], V.pitch[1]);
+    const key = target.join(',');
+    if (b._key !== key) { b._key = key; b._react = 0.12 + 0.5 * (1 - skill); b._jx = rand(-1, 1) * (1 - skill) * 3; b._jy = rand(-1, 1) * (1 - skill) * 2; }
+    if (b._react > 0) b._react -= dt;
+    const ty = wantYaw + b._jx, tp = wantPitch + b._jy;
+    P.total[0] += clamp(ty - P.total[0], -turn, turn);
+    P.total[1] += clamp(tp - P.total[1], -turn, turn);
+    P.held = true;
+    if (b._react <= 0 && Math.abs(ty - P.cur[0]) < 2.5 && Math.abs(tp - P.cur[1]) < 2.5) b._engaged = true;   // a player keeps the trigger held while sweeping
+    P.fireHeld = !!b._engaged;
     if (b.heal && M.healSupport.enabled && P.hp / P.hpMax < 0.4) useSupport('heal');
   }
 

@@ -120,7 +120,7 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
     const sx = shake ? Math.sin(seed * 91.7) * shake : 0, sy = shake ? Math.cos(seed * 77.3) * shake : 0;
     camera.position.set(eye[0] + sx * 0.3, eye[1] + sy * 0.3, -eye[2]);
     camera.rotation.set((pitchDeg + sy * 8) * D2R, -(yawDeg + sx * 8) * D2R, 0);
-    const fov = CAMERA_DEFAULT.fov + zoom;
+    const fov = ((C && C.presentation && C.presentation.camera.fov) || CAMERA_DEFAULT.fov) + zoom;
     if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
   }
 
