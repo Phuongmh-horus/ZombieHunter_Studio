@@ -3,6 +3,7 @@
 // Visual sources: data/unity (pipeline/unity) through ./assets.js; until a model is converted a labelled placeholder is drawn (never shipped silently:
 // assets.js reports what is placeholder and the studio shows it).
 import { loadGameAssets } from './assets.js';
+import { createGameAudio } from '../engine/audio.js';
 
 const D2R = Math.PI / 180;
 export const CAMERA_DEFAULT = { fov: 37, near: 0.28, far: 2000 };   // scene_wwz02_section1 MainCamera / WeaponCamera
@@ -13,7 +14,7 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
   const disposables = [];
   const own = (x) => { disposables.push(x); return x; };
   const play = mode === 'playtest' || mode === 'playable';
-  let C = null, assets = null, lastSeq = 0;
+  let C = null, assets = null, lastSeq = 0, audio = null;
 
   // every mode but 'scene' (the Scene view brings its own camera) looks through the game camera; in 'edit' the Core viewport then shows the player's view of the map
   const camera = mode !== 'scene' ? new THREE.PerspectiveCamera(CAMERA_DEFAULT.fov, 9 / 16, CAMERA_DEFAULT.near, CAMERA_DEFAULT.far) : null;
@@ -49,6 +50,7 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
     async setLevel(compiled, ctx) {
       C = compiled;
       assets = assets || await loadGameAssets({ THREE, bank, map: C.map, mode, settings });
+      if (play && !audio) audio = createGameAudio({ bank, settings, tier: (settings && settings.assetTier) || 'ad' });
       if (assets.world && !assets.world.parent) root.add(assets.world);
       if (assets.fog) scene.fog = assets.fog;
       if (assets.lights) for (const l of assets.lights) if (!l.parent) root.add(l);
@@ -84,6 +86,7 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
         rs.add(s.id);
       }
       for (const [id, r] of rewards) if (!rs.has(id)) { root.remove(r.object); rewards.delete(id); }
+      if (audio) audio.update(snap);
       if (!camera) return;
       // weapon swap and per-weapon view
       if (api._weapon && api._weapon.id !== snap.weapon) { weaponRoot.remove(api._weapon.object); api._weapon = assets.weaponView(snap.weapon); weaponRoot.add(api._weapon.object); }
@@ -112,6 +115,7 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
       scene.remove(root); if (camera) scene.remove(camera);
       for (const d of disposables) d.dispose && d.dispose();
       if (assets && assets.dispose) assets.dispose();
+      if (audio) audio.dispose();
     },
   };
   if (camera) api.camera = camera;

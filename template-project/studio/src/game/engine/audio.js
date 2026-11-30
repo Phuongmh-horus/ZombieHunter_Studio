@@ -1,0 +1,88 @@
+// Game audio: sim events -> the Unity clips the same component plays in PLA (data/unity/audio.json `usedBy`), WebAudio, unlocked on the first gesture.
+// Volumes: settings.audio { bgm, masterVolume, bgmVolume, sfxVolume, sfx: { <id>: 0..1 } } (Properties > Audio); WeaponController.volume 0.4 for W50 shots.
+const C = (id) => id;   // clip ids of data/unity/audio.json
+export const SOUNDS = {
+  bgm: { clips: [C('Background_BH1-064124')], loop: true, vol: 0.5, music: true, src: 'AudioEndGame.gameThemeClip' },
+  shot: { clips: [C('Firing_loop_w50_Userper-669afa')], vol: 0.4, src: 'WeaponInfo.audioClip (Weapon50/87), WeaponController.volume 0.4' },
+  spinOn: { clips: [C('MiniGunStart-06e4ee')], vol: 0.4, src: 'WeaponInfo.AudioStartBarrel' },
+  spinOff: { clips: [C('MinigunEnd-140e68')], vol: 0.4, src: 'WeaponInfo.AudioEndBarrel' },
+  reloadIn: { clips: [C('Clip_in_reload_w_50_user-93c690')], vol: 0.8, src: 'WeaponInfo.AudioReloadIn' },
+  reloadOut: { clips: [C('Close_reload_w_50_user-c6d6b9')], vol: 0.8, src: 'WeaponInfo.AudioReloadOut' },
+  rewardHit: { clips: [C('Vehicle-Hit-1-6ee388'), C('Vehicle-Hit-2-3a87f2'), C('Vehicle-Hit-3-7a2610'), C('Vehicle-Hit-4-7e2172')], vol: 0.5, src: 'AudioManager.AttackSounds' },
+  rewardSpawn: { clips: [C('AirDrop_1-f41055')], vol: 0.7, src: 'PowerUpDisplay.audioClips[0]' },
+  rewardCollect: { clips: [C('KilledOccultBoss-5e4b2f')], vol: 0.8, src: 'PowerUpDisplay.audioClips[1]' },
+  zombieAttack: { clips: [C('zom_attack-d003c0'), C('zom_dead_woman2-24212d')], vol: 0.7, src: 'botZomNorsuitAttackState.listSoundAttack' },
+  zombieDeath: { clips: [C('zom_dead_woman1-ffe4cc'), C('zom_dead_woman2-24212d')], vol: 0.3, src: 'botZomNorsuitDeadState.listSounDead (volume 0.2-0.3)' },
+  explode: { clips: [C('Tanker_WeaknessExplode-79077c')], vol: 0.9, src: 'BomberExplotion AudioSource' },
+  missile: { clips: [C('At4_Explosion-4a4be0')], vol: 0.9, src: 'BigExplosion_Rocket AudioSource' },
+  multiKill: { clips: [C('multikill-3d0dfc'), C('megakill-73e851'), C('unstoppable-bdf965'), C('Godlike_1-c3ec84')], vol: 0.9, src: 'MedalsUI._medalAudioClips' },
+  win: { clips: [C('Victory-c60c91'), C('1_2.End_Win-c84e2a')], vol: 0.8, music: true, src: 'ScreenImpactEffect + AudioEndGame.endGameClip' },
+  lose: { clips: [C('Game_Over_s-9a6838'), C('1_3.End_Loss-2fa016')], vol: 0.8, music: true, src: 'ScreenImpactEffect + AudioEndGame.gameOverClip' },
+};
+export const AUDIO_EVENTS = Object.keys(SOUNDS).map((id) => ({ id, label: id }));
+const TIER = { ad: 'production', production: 'production', lite: 'lite' };
+
+export async function audioFilesFor(bank, tierName = 'ad') {
+  if (!bank.has('unity/audio.json')) return [];
+  const meta = await bank.json('unity/audio.json'), tier = TIER[tierName] || 'production', want = new Set(Object.values(SOUNDS).flatMap((s) => s.clips));
+  return ['unity/audio.json', ...meta.clips.filter((c) => want.has(c.id)).map((c) => `unity/${c.tiers[tier].file}`)].filter((p) => bank.has(p)).sort();
+}
+
+export function createGameAudio({ bank, settings = {}, tier = 'ad' }) {
+  const S = settings.audio || {}, master = S.masterVolume ?? 1, musicOn = S.bgm !== false;
+  let ctx = null, ready = false, bgmNode = null, lastSeq = 0, n = 0;
+  const buffers = new Map();
+  const Ctx = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
+  if (!Ctx || !bank || !bank.has('unity/audio.json')) return { update() {}, dispose() {} };
+  ctx = new Ctx();
+  const unlock = () => { if (ctx.state !== 'running') ctx.resume(); };
+  window.addEventListener('pointerdown', unlock, true); window.addEventListener('touchend', unlock, true); window.addEventListener('keydown', unlock, true);
+  (async () => {
+    const meta = await bank.json('unity/audio.json'), t = TIER[tier] || 'production';
+    await Promise.all(Object.values(SOUNDS).flatMap((s) => s.clips).map(async (id) => {
+      const c = meta.clips.find((x) => x.id === id), p = c && `unity/${c.tiers[t].file}`;
+      if (!p || !bank.has(p) || buffers.has(id)) return;
+      try { const u = await bank.bytes(p); buffers.set(id, await ctx.decodeAudioData(u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength))); } catch { /* undecodable clip: silent */ }
+    }));
+    ready = true;
+  })();
+  const vol = (key) => { const s = SOUNDS[key]; return master * s.vol * (s.music ? (S.bgmVolume ?? 1) : (S.sfxVolume ?? 1)) * ((S.sfx && S.sfx[key]) ?? 1); };
+  function play(key, pick = 0, loop = false) {
+    const s = SOUNDS[key]; if (!ready || !s || (s.music && !musicOn)) return null;
+    const b = buffers.get(s.clips[pick % s.clips.length]); if (!b) return null;
+    const src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = b; src.loop = loop; g.gain.value = vol(key); src.connect(g).connect(ctx.destination); src.start();
+    return src;
+  }
+  return {
+    /** snap.events = recent sim events (with seq); phase = host phase */
+    update(snap) {
+      if (!ready || !snap) return;
+      if (!bgmNode && musicOn && snap.phase === 'play') bgmNode = play('bgm', 0, true);
+      for (const e of snap.events || []) {
+        if (e.seq <= lastSeq) continue;
+        n++;
+        switch (e.type) {
+          case 'shot': play('shot'); if (e.hit === 'reward') play('rewardHit', n); break;
+          case 'spin': play(e.on ? 'spinOn' : 'spinOff'); break;
+          case 'reload': if (e.phase === 'in') play('reloadIn'); else if (e.phase === 'out') play('reloadOut'); break;
+          case 'rewardSpawn': play('rewardSpawn'); break;
+          case 'rewardCollect': play('rewardCollect'); break;
+          case 'zombieAttack': if (n % 2 === 0) play('zombieAttack', n >> 1); break;   // AttackState: 50 % chance of a voice
+          case 'death': if (/nurse/.test(e.zombie)) play('zombieDeath', n); break;   // BotBomberDeadState plays no voice
+          case 'explode': play('explode'); break;
+          case 'missileBlast': play('missile'); break;
+          case 'multiKill': play('multiKill', Math.min(3, e.n - 3)); break;
+          case 'win': if (bgmNode) { bgmNode.stop(); bgmNode = null; } play('win', 0); play('win', 1); break;
+          case 'lose': case 'softLose': if (bgmNode) { bgmNode.stop(); bgmNode = null; } play('lose', 0); break;
+          default:
+        }
+      }
+      const evs = snap.events || []; if (evs.length) lastSeq = Math.max(lastSeq, evs[evs.length - 1].seq);
+    },
+    dispose() {
+      window.removeEventListener('pointerdown', unlock, true); window.removeEventListener('touchend', unlock, true); window.removeEventListener('keydown', unlock, true);
+      try { if (bgmNode) bgmNode.stop(); ctx.close(); } catch { /* closed */ }
+    },
+  };
+}

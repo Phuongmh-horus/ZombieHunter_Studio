@@ -8,6 +8,7 @@ import { createZhRenderer, CAMERA_DEFAULT } from './render/view.js';
 import { zhUiDoc, hudScope } from './hud.mjs';
 import { registerUnityAssets } from './render/assets.js';
 import { createUnityAssets, unityFilesFor } from './engine/provider.js';
+import { audioFilesFor, AUDIO_EVENTS } from './engine/audio.js';
 
 registerUnityAssets(({ bank, map, mode, settings }) => createUnityAssets({ bank, map, mode, tier: (settings && settings.assetTier) || undefined }));
 
@@ -45,7 +46,8 @@ export function createRenderer(ctx) {
 export async function assetManifest(C, settings = {}, { bank } = {}) {
   if (!bank) return { files: [], reasons: {} };
   const tier = settings.assetTier || 'ad';
-  const files = await unityFilesFor(bank, C.map, tier);
+  const music = !(settings.audio && settings.audio.bgm === false);
+  const files = [...await unityFilesFor(bank, C.map, tier), ...(await audioFilesFor(bank, tier)).filter((p) => music || !/Background_BH1/.test(p))].sort();
   return { files, reasons: Object.fromEntries(files.map((p) => [p, `Unity ${tier}: map ${C.map} + playable prefabs`])) };
 }
 
@@ -98,6 +100,7 @@ export const zhAdapter = {
   ],
   mechanics: MECHANICS,
   scene: sceneSeam,
+  audioEvents: AUDIO_EVENTS,
   hasItem: (level, kind, id) => kind !== 'reward' || +id >= 1 && +id <= Object.keys(compileScenario(level).geo.rewardPoints).length,
   newLevel: () => plaBaseScenario(),
 };

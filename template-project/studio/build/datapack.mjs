@@ -33,7 +33,12 @@ export const categoryOf = (p) => (CATEGORIES.find((c) => c.match.test(p)) || { i
 
 export function collectDataFiles(dir) {
   const all = walk(dir);
-  return { files: all.filter((p) => !EXCLUDE.some((r) => r.test(p))), excluded: all.filter((p) => EXCLUDE.some((r) => r.test(p))) };
+  // optional data/studio-pack.json { includeOnly: { '<prefix>': [paths] } }: under a listed prefix only the listed files ship (a game's generated allow-list)
+  let only = {};
+  try { only = JSON.parse(fs.readFileSync(path.join(dir, 'studio-pack.json'), 'utf8')).includeOnly || {}; } catch { /* no allow-list */ }
+  const sets = Object.entries(only).map(([pre, list]) => [pre, new Set(list)]);
+  const out = (p) => EXCLUDE.some((r) => r.test(p)) || p === 'studio-pack.json' || sets.some(([pre, set]) => p.startsWith(pre) && !set.has(p));
+  return { files: all.filter((p) => !out(p)), excluded: all.filter(out) };
 }
 
 export async function buildDataPack(dir) {
