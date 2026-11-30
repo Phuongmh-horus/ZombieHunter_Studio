@@ -47,7 +47,7 @@ async function check(label, A) {
     c(m && Array.isArray(m.files) && m.files.every((p) => typeof p === 'string' && !p.startsWith('/') && !p.includes('\\')), 'assetManifest -> { files: [relative posix paths] }');
     c(new Set(m.files).size === m.files.length, 'assetManifest: no duplicate paths');
     if (label === 'real' && m.files.length === 0) pending.push('assetManifest (returns no files)');
-    for (const p of m.files) if (!/^(levels|ui|audio|fonts|vfx|models|sprites|oracle\/walltiles)\//.test(p) && !/\.json$/.test(p)) c(false, `assetManifest path outside the data folders: ${p}`);
+    for (const p of m.files) if (!/^(levels|ui|audio|fonts|vfx|models|sprites|unity|oracle\/walltiles)\//.test(p) && !/\.json$/.test(p)) c(false, `assetManifest path outside the data folders: ${p}`);
   } catch (e) { c(false, `assetManifest threw ${e.message}`); }
   // createSim
   let sim = null, simErr = null;

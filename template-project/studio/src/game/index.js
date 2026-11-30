@@ -6,6 +6,10 @@ import { createZhSim } from './sim/sim.mjs';
 import { createDirector } from './director.mjs';
 import { createZhRenderer, CAMERA_DEFAULT } from './render/view.js';
 import { zhUiDoc, hudScope } from './hud.mjs';
+import { registerUnityAssets } from './render/assets.js';
+import { createUnityAssets, unityFilesFor } from './engine/provider.js';
+
+registerUnityAssets(({ bank, map, mode, settings }) => createUnityAssets({ bank, map, mode, tier: (settings && settings.assetTier) || undefined }));
 
 let viewport = { w: 412, h: 915 };   // last playable/playtest size: the fire-button zone needs the aspect (shortcut: one shared value; fine while one game view runs at a time)
 
@@ -39,9 +43,10 @@ export function createRenderer(ctx) {
 
 /** exactly the bank files a scenario needs (the exporter packs these): converted map + models once pipeline/unity has produced them */
 export async function assetManifest(C, settings = {}, { bank } = {}) {
-  const want = [`unity/scenes/${C.map}.json`];
-  const files = want.filter((p) => (bank ? bank.has(p) : false));
-  return { files, reasons: Object.fromEntries(files.map((p) => [p, `scene data of map ${C.map}`])) };
+  if (!bank) return { files: [], reasons: {} };
+  const tier = settings.assetTier || 'ad';
+  const files = await unityFilesFor(bank, C.map, tier);
+  return { files, reasons: Object.fromEntries(files.map((p) => [p, `Unity ${tier}: map ${C.map} + playable prefabs`])) };
 }
 
 export function validateLevel(json) {

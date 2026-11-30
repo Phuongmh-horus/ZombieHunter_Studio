@@ -1,0 +1,149 @@
+// Bridge from the game renderer (src/game/render/assets.js) to the Unity conversions of pipeline/unity, read through the studio / ad AssetBank
+// (paths under unity/), so the editor, the playtest and every export draw exactly the same bytes. Tier: settings.assetTier ('production' default | 'lite').
+import * as THREE from 'three';
+import { UnityAssets, createUnityModel, createUnityScene, createUnityRoot, createUnitySkybox, applyCullingMask } from './unity-model.js';
+
+const ZOMBIE_STATES = {   // sim state -> Animator state of the prefab's controller (data/unity/models/<id>.json animators[0])
+  bot_zombie_nor_nurse: { move: 'Move', attack: 'Shoot', reload: 'Reload', dead: 'Dead', start: 'idle', frozen: 'idle' },
+  bot_zom_dog_suicide: { move: 'Run', attack: 'ExplosionDie', dead: 'GunDie', start: 'bot_zom_dog_idle', frozen: 'bot_zom_dog_idle' },
+  bot_zom_bomber: { move: 'walk', attack: 'deadExplose', dead: 'dead', start: 'walk', frozen: 'walk' },
+};
+const WEAPON_MODEL = { w50: 'Weapon50', w87: 'Weapon87', w114: 'Weapon114' };
+export const UNITY_PREFABS = ['bot_zombie_nor_nurse', 'bot_zom_dog_suicide', 'bot_zom_bomber', 'powerup_reward_hitable', 'Powerup_Lazer', 'Weapon50', 'Weapon87'];
+const SCENE_OF_MAP = { wwz02: 'wwz02_section1' };
+
+// asset tiers of an export / preview: geometry + clips tier and texture tier
+export const TIERS = { production: ['production', 'production'], ad: ['production', 'lite'], lite: ['lite', 'lite'] };
+export const DEFAULT_TIER = 'ad';   // production geometry and clips, textures/lightmaps at the 512 px cap Luna used for the shipped PLA ad (luna.json)
+
+export async function createUnityAssets({ bank, map, mode, tier = DEFAULT_TIER }) {
+  const [geoTier, texTier] = TIERS[tier] || TIERS[DEFAULT_TIER];
+  if (!bank || !bank.has(`unity/scenes/${SCENE_OF_MAP[map] || map}.json`)) return null;
+  const A = new UnityAssets({
+    baseUrl: 'unity/', tier: geoTier, texTier,
+    fetchBuffer: async (p) => { const u = await bank.bytes(`unity/${p}`); return u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength); },
+    fetchJson: (p) => bank.json(`unity/${p}`),
+    loadTexture: async (p) => new THREE.TextureLoader().loadAsync(await bank.url(`unity/${p}`)),
+  });
+  const sceneJson = await A.scene(SCENE_OF_MAP[map] || map);
+  const sc = await createUnityScene(A, SCENE_OF_MAP[map] || map);
+  const world = sc.root; world.name = `unity:${map}`;   // already a Unity-space root (scale.z = -1)
+  const mainCam = sceneJson.render.cameras.find((c) => /MainCamera/.test(c.node)) || sceneJson.render.cameras[0];
+  applyCullingMask(sc.objects, mainCam.cullingMask);   // MainCamera 4087 skips layer 3 (weapon layer objects of the scene)
+  let sky = null; try { sky = await createUnitySkybox(A, sceneJson); } catch { sky = null; }
+  // PLA renders in Gamma: no sRGB encode on output (docs/ASSETS_UNITY.md). The host owns the WebGLRenderer, so set it on the first draw of the world.
+  const gammaHook = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial());
+  gammaHook.frustumCulled = false;
+  gammaHook.onBeforeRender = (r) => { if (r.outputColorSpace !== THREE.LinearSRGBColorSpace) r.outputColorSpace = THREE.LinearSRGBColorSpace; THREE.ColorManagement.enabled = false; };
+  world.add(gammaHook);
+  const f = sceneJson.render.fog;
+  const fog = f && f.enabled ? new THREE.Fog(new THREE.Color(f.color[0], f.color[1], f.color[2]), f.start, f.end) : null;
+  const camPose = mainCam, weapons = sceneJson.gameplay.weapons;
+  await Promise.all(UNITY_PREFABS.map((id) => A.model(id).catch(() => null)));   // warm the json cache (geometry and textures load on first instance)
+
+  /** an object that fills itself when the model is ready (instantiation is async; the sim never waits for visuals) */
+  function holder(id, init) {
+    const outer = new THREE.Group(), inner = createUnityRoot(); outer.add(inner);
+    const h = { object: outer, model: null, ready: createUnityModel(A, id).then((m) => { m.root.position.set(0, 0, 0); m.root.quaternion.identity(); inner.add(m.root); h.model = m; init && init(m); return m; }) };
+    return h;
+  }
+
+  function zombie(key) {
+    const S = ZOMBIE_STATES[key];
+    if (!S) return null;
+    const h = holder(key);
+    let cur = null, hitT = 0;
+    const play = (name, opts) => { if (h.model && h.model.animator && cur !== name) { cur = name; try { h.model.animator.playState(name, opts); } catch { /* missing state */ } } };
+    return {
+      object: h.object,
+      update(dt, s) {
+        if (!h.model) return;
+        let want = s.frozen ? S.frozen : s.state === 'start' ? S.start : s.state === 'move' ? S.move : s.state === 'dead' ? S.dead : S.move;
+        if (s.state === 'attack') {
+          if (key === 'bot_zombie_nor_nurse') { const T = 2 + 3, ph = s.t % T; want = ph < 2 ? S.attack : S.reload; }   // AttackRoutine: 1 s + damage + 1 s, then isReload for timeReload (3 s)
+          else want = S.attack;
+        }
+        play(want);
+        h.model.animator && h.model.animator.update(dt);
+        // BotNetwork health bar is world-space UI; the hit tint stands in for the material flash of the hit effect
+        hitT = s.hitAge < 0.06 ? 0.06 : Math.max(0, hitT - dt);
+      },
+      dispose() {},
+    };
+  }
+
+  function reward(key) {
+    if (!UNITY_PREFABS.includes(key)) return null;
+    return { object: holder(key).object };
+  }
+
+  function weaponView(id) {
+    const mid = WEAPON_MODEL[id];
+    const W = weapons.find((w) => (w.weaponInfo || '').endsWith(`Weapon${id.slice(1)}.asset`));
+    if (!mid || !W) return null;
+    // weapon pose relative to the Unity MainCamera (both children of Head/WeaponRoot/gunSpring): constant while the head turns
+    const cam = new THREE.Matrix4().compose(new THREE.Vector3(...camPose.pos), new THREE.Quaternion(...camPose.rot), new THREE.Vector3(1, 1, 1));
+    const wpn = new THREE.Matrix4().compose(new THREE.Vector3(...W.pos), new THREE.Quaternion(...W.rot), new THREE.Vector3(...W.scl));
+    const rel = cam.clone().invert().multiply(wpn);
+    const outer = new THREE.Group(), mirror = createUnityRoot(), mount = new THREE.Group();
+    rel.decompose(mount.position, mount.quaternion, mount.scale);
+    outer.add(mirror); mirror.add(mount);
+    let model = null, legacy = null, cur = null, barrels = [];
+    const muzzle = new THREE.Object3D();
+    createUnityModel(A, mid, { shadows: false }).then((m) => {
+      m.root.position.set(0, 0, 0); m.root.quaternion.identity();
+      mount.add(m.root); model = m; legacy = m.legacy;
+      m.root.traverse((o) => { if (o.isMesh) { o.renderOrder = 1000; o.frustumCulled = false; } });
+      const names = (W.gunBarrels || []).map((b) => String(b.node || '').split('/').pop());
+      barrels = m.nodes.filter((n) => names.includes(n.userData.unityName));
+      if (W.muzzle && W.muzzle.pos) { const inv = wpn.clone().invert(), p = new THREE.Vector3(...W.muzzle.pos).applyMatrix4(inv); muzzle.position.copy(p); m.root.add(muzzle); }
+    });
+    let spinA = 0;
+    const play = (name) => { if (legacy && cur !== name) { cur = name; try { legacy.playLegacy(name); } catch { /* clip absent */ } } };
+    return {
+      id, object: outer,
+      update(dt, s) {
+        if (!model) return;
+        play(s.reloading ? (s.reloadPhase === 0 ? 'ReloadIn' : s.reloadPhase === 1 ? 'ReloadOn' : 'ReloadOut') : s.firing ? 'Fire' : 'Idle');
+        legacy && legacy.update(dt * (cur === 'Fire' ? 2 : 1));   // WeaponController.Shoot: _animation["Fire"].speed = 2
+        spinA += (s.spin || 0) * dt; for (const b of barrels) b.rotation.z = spinA * Math.PI / 180;   // RotateGunbarrels: local Z, deg/s
+        mount.position.y = rel.elements[13] + (s.swapping ? -0.6 : 0);
+      },
+      muzzleWorld(camera) { const v = new THREE.Vector3(); (model ? muzzle : outer).getWorldPosition(v); return v; },
+    };
+  }
+
+  return { world, fog, lights: sky ? [sky] : [], zombie, reward, weaponView, dispose() {} };
+}
+
+/** Every bank file a map + the playable prefabs need at one tier (scene / model JSON + the tier files they reference). */
+export async function unityFilesFor(bank, map, tierName = DEFAULT_TIER) {
+  const [tier, texTier] = TIERS[tierName] || TIERS[DEFAULT_TIER];
+  const out = new Set(), sceneId = SCENE_OF_MAP[map] || map;
+  const add = (p) => { if (bank.has(p)) out.add(p); };
+  const kindTier = (v) => (/^[a-z]+\/(textures|lightmaps)\//.test(v) ? texTier : tier);
+  const walk = (v) => { if (typeof v === 'string') { if (/^(original|production|lite)\//.test(v) && v.startsWith(`${kindTier(v)}/`)) add(`unity/${v}`); } else if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') Object.values(v).forEach(walk); };
+  const docs = [`unity/scenes/${sceneId}.json`, ...UNITY_PREFABS.map((id) => `unity/models/${id}.json`)];
+  for (const d of docs) {
+    if (!bank.has(d)) continue;
+    out.add(d);
+    const j = await bank.json(d);
+    const { clips, ...rest } = j;
+    walk(rest);
+    for (const id of Object.keys(j.meshes || {})) add(`unity/${tier}/meshes/${id}.zmesh`);
+    const used = clipsUsed(d, j);
+    for (const [id, c] of Object.entries(clips || {})) if (!used || used.has(id)) { walk(c); add(`unity/${tier}/clips/${id}.json`); }
+  }
+  return [...out].sort();
+}
+
+/** clip ids of the Animator states the game plays (ZOMBIE_STATES); null = keep every clip (weapons: the five legacy clips are all used) */
+function clipsUsed(docPath, j) {
+  const id = docPath.replace(/^unity\/models\/|\.json$/g, ''), S = ZOMBIE_STATES[id];
+  const states = S && j.animators && j.animators[0] && j.animators[0].controller && j.animators[0].controller.layers[0].states;
+  if (!states) return null;
+  const want = new Set(Object.values(S)), used = new Set();
+  const walk = (v) => { if (typeof v === 'string') { if (j.clips[v]) used.add(v); } else if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') Object.entries(v).forEach(([k, x]) => { if (k !== 'transitions') walk(x); }); };
+  for (const st of states) if (want.has(st.name)) walk(st);
+  return used;
+}

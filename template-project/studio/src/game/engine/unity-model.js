@@ -44,9 +44,10 @@ const WRAP = { 0: THREE.RepeatWrapping, 1: THREE.ClampToEdgeWrapping, 2: THREE.M
 
 /** Fetches and caches tier files. tier: 'original' | 'production' | 'lite'. */
 export class UnityAssets {
-  constructor({ baseUrl = 'data/unity/', tier = 'production', fetchBuffer, fetchJson, loadTexture } = {}) {
+  constructor({ baseUrl = 'data/unity/', tier = 'production', texTier = null, fetchBuffer, fetchJson, loadTexture } = {}) {
     this.baseUrl = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
     this.tier = tier;
+    this.texTier = texTier || tier;   // textures + lightmaps may use another tier (the 'ad' mix: production geometry, Luna 512 px textures)
     this.fetchBuffer = fetchBuffer || ((p) => fetch(this.baseUrl + p).then((r) => { if (!r.ok) throw new Error(`${p}: ${r.status}`); return r.arrayBuffer(); }));
     this.fetchJson = fetchJson || ((p) => fetch(this.baseUrl + p).then((r) => { if (!r.ok) throw new Error(`${p}: ${r.status}`); return r.json(); }));
     this.loadTextureUrl = loadTexture || ((p) => new THREE.TextureLoader().loadAsync(this.baseUrl + p));
@@ -65,8 +66,8 @@ export class UnityAssets {
   }
   /** Texture by id with its importer settings (wrap, mipmaps). */
   texture(id, info) {
-    return this.once(`tex:${this.tier}:${id}`, async () => {
-      const t = await this.loadTextureUrl(info.tiers[this.tier].file);
+    return this.once(`tex:${this.texTier}:${id}`, async () => {
+      const t = await this.loadTextureUrl(info.tiers[this.texTier].file);
       t.wrapS = t.wrapT = WRAP[info.wrap] ?? THREE.RepeatWrapping;
       t.generateMipmaps = info.mipmaps !== false;
       t.minFilter = info.mipmaps === false ? THREE.LinearFilter : THREE.LinearMipmapLinearFilter;
@@ -273,7 +274,7 @@ export async function createUnityScene(assets, id, { lightmaps = true, exrLoader
   const lm = [];
   if (lightmaps) {
     for (const l of r.lightmaps || []) {
-      const t = l.tiers?.[assets.tier];
+      const t = l.tiers?.[assets.texTier || assets.tier];
       if (!t) { lm.push(null); continue; }
       if (assets.tier === 'original') {
         if (!exrLoader) { lm.push(null); continue; }

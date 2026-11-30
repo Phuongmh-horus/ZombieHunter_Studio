@@ -1,0 +1,272 @@
+{
+ "tier": "production",
+ "pages": [
+  {
+   "query": "fps=Weapon50&clip=legacy:Fire&f=0&scene=1",
+   "errors": [],
+   "info": {
+    "clip": {
+     "name": "FPS_anim_W50_Fire",
+     "duration": 0.166667,
+     "time": 0,
+     "missingPaths": []
+    },
+    "drawCalls": 2
+   }
+  },
+  {
+   "query": "fps=Weapon50&clip=legacy:Fire&f=0.5&scene=1",
+   "errors": [],
+   "info": {
+    "clip": {
+     "name": "FPS_anim_W50_Fire",
+     "duration": 0.166667,
+     "time": 0.0833335,
+     "missingPaths": []
+    },
+    "drawCalls": 2
+   }
+  },
+  {
+   "query": "fps=Weapon50&clip=legacy:Idle&f=0&scene=1",
+   "errors": [],
+   "info": {
+    "clip": {
+     "name": "FPS_anim_W50_Idle",
+     "duration": 0.041667,
+     "time": 0,
+     "missingPaths": []
+    },
+    "drawCalls": 2
+   }
+  },
+  {
+   "query": "fps=Weapon50&clip=legacy:Idle&f=0.5&scene=1",
+   "errors": [],
+   "info": {
+    "clip": {
+     "name": "FPS_anim_W50_Idle",
+     "duration": 0.041667,
+     "time": 0.0208335,
+     "missingPaths": []
+    },
+    "drawCalls": 2
+   }
+  },
+  {
+   "query": "fps=Weapon50&clip=legacy:ReloadIn&f=0&scene=1",
+   "errors": [],
+   "info": {
+    "clip": {
+     "name": "FPS_anim_W50_Reload_In",
+     "duration": 0.5,
+     "time": 0,
+     "missingPaths": []
+    },
+    "drawCalls": 2
+   }
+  },
+  {
+   "query": "fps=Weapon50&clip=legacy:ReloadIn&f=0.5&scene=1",
+   "errors": [],
+   "info": {
+    "clip": {
+     "name": "FPS_anim_W50_Reload_In",
+     "duration": 0.5,
+     "time": 0.25,
+     "missingPaths": []
+    },
+    "drawCalls": 2
+   }
+  },
+  {
+   "query": "fps=Weapon50&clip=legacy:ReloadOn&f=0&scene=1",
+   "errors": [],
+   "info": {
+    "clip": {
+     "name": "FPS_anim_W50_Reload_On",
+     "duration": 1,
+     "time": 0,
+     "missingPaths": []
+    },
+    "drawCalls": 2
+   }
+  },
+  {
+   "query": "fps=Weapon50&clip=legacy:ReloadOn&f=0.5&scene=1",
+   "errors": [],
+   "info": {
+    "clip": {
+     "name": "FPS_anim_W50_Reload_On",
+     "duration": 1,
+     "time": 0.5,
+     "missingPaths": []
+    },
+    "drawCalls": 2
+   }
+  },
+  {
+   "query": "fps=Weapon50&clip=legacy:ReloadOut&f=0&scene=1",
+   "errors": [],
+   "info": {
+    "clip": {
+     "name": "FPS_anim_W50_Reload_Out",
+     "duration": 0.958333,
+     "time": 0,
+     "missingPaths": []
+    },
+    "drawCalls": 2
+   }
+  },
+  {
+   "query": "fps=Weapon50&clip=legacy:ReloadOut&f=0.5&scene=1",
+   "errors": [],
+   "info": {
+    "clip": {
+     "name": "FPS_anim_W50_Reload_Out",
+     "duration": 0.958333,
+     "time": 0.4791665,
+     "missingPaths": []
+    },
+    "drawCalls": 2
+   }
+  },
+  {
+   "query": "fps=Weapon87&clip=legacy:Fire&f=0&scene=1",
+   "errors": [],
+   "info": {
+    "clip": {
+     "name": "FPS_anim_W87_Fire",
+     "duration": 0.166667,
+     "time": 0,
+     "missingPaths": []
+    },
+    "drawCalls": 1
+   }
+  },
+  {
+   "query": "fps=Weapon87&clip=legacy:Fire&f=0.5&scene=1",
+   "errors": [],
+   "info": {
+    "clip": {
+     "name": "FPS_anim_W87_Fire",
+     "duration": 0.166667,
+     "time": 0.0833335,
+     "missingPaths": []
+    },
+    "drawCalls": 1
+   }
+  },
+  {
+   "query": "fps=Weapon87&clip=legacy:Idle&f=0&scene=1",
+   "errors": [],
+   "info": {
+    "clip": {
+     "name": "FPS_anim_W87_Idle",
+     "duration": 0,
+     "time": 0,
+     "missingPaths": []
+    },
+    "drawCalls": 1
+   }
+  },
+  {
+   "query": "fps=Weapon87&clip=legacy:Idle&f=0.5&scene=1",
+   "errors": [],
+   "info": {
+    "clip": {
+     "name": "FPS_anim_W87_Idle",
+     "duration": 0,
+     "time": 0,
+     "missingPaths": []
+    },
+    "drawCalls": 1
+   }
+  },
+  {
+   "query": "fps=Weapon87&clip=legacy:ReloadIn&f=0&scene=1",
+   "errors": [],
+   "info": {
+    "clip": {
+     "name": "FPS_anim_W87_Reload_In",
+     "duration": 0.4,
+     "time": 0,
+     "missingPaths": []
+    },
+    "drawCalls": 1
+   }
+  },
+  {
+   "query": "fps=Weapon87&clip=legacy:ReloadIn&f=0.5&scene=1",
+   "errors": [],
+   "info": {
+    "clip": {
+     "name": "FPS_anim_W87_Reload_In",
+     "duration": 0.4,
+     "time": 0.2,
+     "missingPaths": []
+    },
+    "drawCalls": 1
+   }
+  },
+  {
+   "query": "fps=Weapon87&clip=legacy:ReloadOn&f=0&scene=1",
+   "errors": [],
+   "info": {
+    "clip": {
+     "name": "FPS_anim_W87_Reload_On",
+     "duration": 1,
+     "time": 0,
+     "missingPaths": []
+    },
+    "drawCalls": 1
+   }
+  },
+  {
+   "query": "fps=Weapon87&clip=legacy:ReloadOn&f=0.5&scene=1",
+   "errors": [],
+   "info": {
+    "clip": {
+     "name": "FPS_anim_W87_Reload_On",
+     "duration": 1,
+     "time": 0.5,
+     "missingPaths": []
+    },
+    "drawCalls": 1
+   }
+  },
+  {
+   "query": "fps=Weapon87&clip=legacy:ReloadOut&f=0&scene=1",
+   "errors": [],
+   "info": {
+    "clip": {
+     "name": "FPS_anim_W87_Reload_Out",
+     "duration": 0.766667,
+     "time": 0,
+     "missingPaths": []
+    },
+    "drawCalls": 1
+   }
+  },
+  {
+   "query": "fps=Weapon87&clip=legacy:ReloadOut&f=0.5&scene=1",
+   "errors": [],
+   "info": {
+    "clip": {
+     "name": "FPS_anim_W87_Reload_Out",
+     "duration": 0.766667,
+     "time": 0.3833335,
+     "missingPaths": []
+    },
+    "drawCalls": 1
+   }
+  },
+  {
+   "query": "fps=Weapon114&scene=1",
+   "errors": [],
+   "info": {
+    "drawCalls": 4
+   }
+  }
+ ]
+}

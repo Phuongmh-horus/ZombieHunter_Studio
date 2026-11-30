@@ -1,0 +1,197 @@
+{
+ "tier": "production",
+ "pages": [
+  {
+   "query": "scene=wwz02_section1&cam=main",
+   "errors": [],
+   "info": {
+    "scene": {
+     "objects": 41,
+     "camera": {
+      "node": "scene_wwz02_section1/GamePlay104_Portrait/Shooting Underground Map/TurretBunker/PlayerPosition/MainRoot/gunSpring/LocalPlayer/MainRoot/Head/WeaponRoot/gunSpring/MainCamera",
+      "active": true,
+      "enabled": 1,
+      "pos": [
+       0,
+       2.05,
+       -1.96
+      ],
+      "rot": [
+       0.030538,
+       0,
+       0,
+       0.999534
+      ],
+      "scl": [
+       1,
+       1,
+       1
+      ],
+      "euler": [
+       3.499997,
+       0.000003,
+       360
+      ],
+      "fov": 37,
+      "near": 0.28,
+      "far": 2000,
+      "depth": 0,
+      "clearFlags": 2,
+      "background": [
+       0.384314,
+       0.388235,
+       0.396078,
+       0
+      ],
+      "cullingMask": 4087,
+      "orthographic": 0
+     }
+    }
+   }
+  },
+  {
+   "query": "scene=wwz02_section1&cam=main&lm=0",
+   "errors": [],
+   "info": {
+    "scene": {
+     "objects": 41,
+     "camera": {
+      "node": "scene_wwz02_section1/GamePlay104_Portrait/Shooting Underground Map/TurretBunker/PlayerPosition/MainRoot/gunSpring/LocalPlayer/MainRoot/Head/WeaponRoot/gunSpring/MainCamera",
+      "active": true,
+      "enabled": 1,
+      "pos": [
+       0,
+       2.05,
+       -1.96
+      ],
+      "rot": [
+       0.030538,
+       0,
+       0,
+       0.999534
+      ],
+      "scl": [
+       1,
+       1,
+       1
+      ],
+      "euler": [
+       3.499997,
+       0.000003,
+       360
+      ],
+      "fov": 37,
+      "near": 0.28,
+      "far": 2000,
+      "depth": 0,
+      "clearFlags": 2,
+      "background": [
+       0.384314,
+       0.388235,
+       0.396078,
+       0
+      ],
+      "cullingMask": 4087,
+      "orthographic": 0
+     }
+    }
+   }
+  },
+  {
+   "query": "scene=wwz02_section1&cam=main&paths=1",
+   "errors": [],
+   "info": {
+    "scene": {
+     "objects": 41,
+     "camera": {
+      "node": "scene_wwz02_section1/GamePlay104_Portrait/Shooting Underground Map/TurretBunker/PlayerPosition/MainRoot/gunSpring/LocalPlayer/MainRoot/Head/WeaponRoot/gunSpring/MainCamera",
+      "active": true,
+      "enabled": 1,
+      "pos": [
+       0,
+       2.05,
+       -1.96
+      ],
+      "rot": [
+       0.030538,
+       0,
+       0,
+       0.999534
+      ],
+      "scl": [
+       1,
+       1,
+       1
+      ],
+      "euler": [
+       3.499997,
+       0.000003,
+       360
+      ],
+      "fov": 37,
+      "near": 0.28,
+      "far": 2000,
+      "depth": 0,
+      "clearFlags": 2,
+      "background": [
+       0.384314,
+       0.388235,
+       0.396078,
+       0
+      ],
+      "cullingMask": 4087,
+      "orthographic": 0
+     }
+    }
+   }
+  },
+  {
+   "query": "scene=wwz02_section1&cam=main",
+   "errors": [],
+   "info": {
+    "scene": {
+     "objects": 41,
+     "camera": {
+      "node": "scene_wwz02_section1/GamePlay104_Portrait/Shooting Underground Map/TurretBunker/PlayerPosition/MainRoot/gunSpring/LocalPlayer/MainRoot/Head/WeaponRoot/gunSpring/MainCamera",
+      "active": true,
+      "enabled": 1,
+      "pos": [
+       0,
+       2.05,
+       -1.96
+      ],
+      "rot": [
+       0.030538,
+       0,
+       0,
+       0.999534
+      ],
+      "scl": [
+       1,
+       1,
+       1
+      ],
+      "euler": [
+       3.499997,
+       0.000003,
+       360
+      ],
+      "fov": 37,
+      "near": 0.28,
+      "far": 2000,
+      "depth": 0,
+      "clearFlags": 2,
+      "background": [
+       0.384314,
+       0.388235,
+       0.396078,
+       0
+      ],
+      "cullingMask": 4087,
+      "orthographic": 0
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,1528 @@
+{
+ "format": "zh-unity-audio",
+ "version": 1,
+ "closureFrom": "Assets/GameplayScenes/scene_wwz02_section1.unity",
+ "filesWalked": 243,
+ "clips": [
+  {
+   "id": "Tanker_rock_light-05da8a",
+   "source": "Assets/_Game/ManhKD/Zom_Crasher/CrasherSoundFinal/Tanker_rock_light.mp3",
+   "guid": "05da8af6adfcee047badf5213bf3da5d",
+   "channels": 2,
+   "sampleRate": 44100,
+   "duration": 1.724,
+   "importer": {
+    "forceToMono": 1,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 0
+   },
+   "usedBy": [
+    {
+     "from": "Assets/_Game/Resources/Bot/bot_zom_bighand.prefab",
+     "script": "AnimEvent",
+     "field": "MonoBehaviour.audioClip"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/Tanker_rock_light-05da8a.mp3",
+     "bytes": 28140
+    },
+    "production": {
+     "file": "production/audio/Tanker_rock_light-05da8a.mp3",
+     "bytes": 21047
+    },
+    "lite": {
+     "file": "lite/audio/Tanker_rock_light-05da8a.mp3",
+     "bytes": 10728
+    }
+   }
+  },
+  {
+   "id": "Tanker_WeaknessExplode-79077c",
+   "source": "Assets/_Game/ManhKD/Zom_Crasher/CrasherSoundFinal/Tanker_WeaknessExplode.mp3",
+   "guid": "79077cf625e14ef4caab6964e53ccd38",
+   "channels": 2,
+   "sampleRate": 24000,
+   "duration": 1.752,
+   "importer": {
+    "forceToMono": 1,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 0
+   },
+   "usedBy": [
+    {
+     "from": "Assets/_Game/Resources/Bot/bot_zom_bighand.prefab",
+     "script": "AudioSource",
+     "field": "AudioSource.m_audioClip"
+    },
+    {
+     "from": "Assets/_Game/ManhKD/Zom_Bomber/BomberExplotion 1.prefab",
+     "script": "AudioSource",
+     "field": "AudioSource.m_audioClip"
+    },
+    {
+     "from": "Assets/_Game/ManhKD/Zom_Bomber/BomberExplotion 2.prefab",
+     "script": "AudioSource",
+     "field": "AudioSource.m_audioClip"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/Tanker_WeaknessExplode-79077c.mp3",
+     "bytes": 14048
+    },
+    "production": {
+     "file": "production/audio/Tanker_WeaknessExplode-79077c.mp3",
+     "bytes": 21933
+    },
+    "lite": {
+     "file": "lite/audio/Tanker_WeaknessExplode-79077c.mp3",
+     "bytes": 11198
+    }
+   }
+  },
+  {
+   "id": "Laser_charge-616fe0",
+   "source": "Assets/_Game/Sound/Battle/PowerUp/Laser_charge.mp3",
+   "guid": "616fe0dc4e05e704e8e8cb501c3b6b44",
+   "channels": 2,
+   "sampleRate": 24000,
+   "duration": 0.744,
+   "importer": {
+    "forceToMono": 0,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 1
+   },
+   "usedBy": [
+    {
+     "from": "Assets/GameplayScenes/scene_wwz02_section1.unity",
+     "script": "AudioSource",
+     "field": "AudioSource.m_audioClip"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/Laser_charge-616fe0.mp3",
+     "bytes": 5984
+    },
+    "production": {
+     "file": "production/audio/Laser_charge-616fe0.mp3",
+     "bytes": 9837
+    },
+    "lite": {
+     "file": "lite/audio/Laser_charge-616fe0.mp3",
+     "bytes": 5086
+    }
+   }
+  },
+  {
+   "id": "Laser_fire_new-02ba32",
+   "source": "Assets/_Game/Sound/Battle/PowerUp/Laser_fire_new.mp3",
+   "guid": "02ba32c4d9c8f224eb201c4b3033366a",
+   "channels": 1,
+   "sampleRate": 32000,
+   "duration": 1.476,
+   "importer": {
+    "forceToMono": 0,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 1
+   },
+   "usedBy": [
+    {
+     "from": "Assets/GameplayScenes/scene_wwz02_section1.unity",
+     "script": "AudioSource",
+     "field": "AudioSource.m_audioClip"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/Laser_fire_new-02ba32.mp3",
+     "bytes": 11840
+    },
+    "production": {
+     "file": "production/audio/Laser_fire_new-02ba32.mp3",
+     "bytes": 18621
+    },
+    "lite": {
+     "file": "lite/audio/Laser_fire_new-02ba32.mp3",
+     "bytes": 9474
+    }
+   }
+  },
+  {
+   "id": "Laser_loop_new-6c13c2",
+   "source": "Assets/_Game/Sound/Battle/PowerUp/Laser_loop_new.ogg",
+   "guid": "6c13c2406fada2e46a95fabe52622fbc",
+   "channels": 2,
+   "sampleRate": 16000,
+   "duration": 2,
+   "importer": {
+    "forceToMono": 0,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 1
+   },
+   "usedBy": [
+    {
+     "from": "Assets/GameplayScenes/scene_wwz02_section1.unity",
+     "script": "AudioSource",
+     "field": "AudioSource.m_audioClip"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/Laser_loop_new-6c13c2.ogg",
+     "bytes": 36609
+    },
+    "production": {
+     "file": "production/audio/Laser_loop_new-6c13c2.mp3",
+     "bytes": 25533
+    },
+    "lite": {
+     "file": "lite/audio/Laser_loop_new-6c13c2.mp3",
+     "bytes": 12609
+    }
+   }
+  },
+  {
+   "id": "Sewerblast_sfx-214be8",
+   "source": "Assets/_Game/Sound/Environment/Sewerblast_sfx.mp3",
+   "guid": "214be8da56dc9cb43984525198a3dce7",
+   "channels": 1,
+   "sampleRate": 44100,
+   "duration": 2.22,
+   "importer": {
+    "forceToMono": 1,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 0
+   },
+   "usedBy": [
+    {
+     "from": "Assets/_Game/Models/Props/Sewer/SewerWithEffect.prefab",
+     "script": "AudioSource",
+     "field": "AudioSource.m_audioClip"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/Sewerblast_sfx-214be8.mp3",
+     "bytes": 32171
+    },
+    "production": {
+     "file": "production/audio/Sewerblast_sfx-214be8.mp3",
+     "bytes": 27003
+    },
+    "lite": {
+     "file": "lite/audio/Sewerblast_sfx-214be8.mp3",
+     "bytes": 13706
+    }
+   }
+  },
+  {
+   "id": "1_2.End_Win-c84e2a",
+   "source": "Assets/AudioClip/1_2.End_Win.ogg",
+   "guid": "c84e2a108dba64b45b8620aa79f87b8b",
+   "channels": 2,
+   "sampleRate": 12000,
+   "duration": 12.008,
+   "importer": {
+    "forceToMono": 1,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 0
+   },
+   "usedBy": [
+    {
+     "from": "Assets/GameplayScenes/scene_wwz02_section1.unity",
+     "script": "AudioSource",
+     "field": "AudioSource.m_audioClip"
+    },
+    {
+     "from": "Assets/GameplayScenes/scene_wwz02_section1.unity",
+     "script": "AudioEndGame",
+     "field": "MonoBehaviour.endGameClip"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/1_2.End_Win-c84e2a.ogg",
+     "bytes": 98178
+    },
+    "production": {
+     "file": "production/audio/1_2.End_Win-c84e2a.mp3",
+     "bytes": 97773
+    },
+    "lite": {
+     "file": "lite/audio/1_2.End_Win-c84e2a.mp3",
+     "bytes": 72638
+    }
+   }
+  },
+  {
+   "id": "1_3.End_Loss-2fa016",
+   "source": "Assets/AudioClip/1_3.End_Loss.ogg",
+   "guid": "2fa01678ab3d3fa45acb770ed72238f2",
+   "channels": 2,
+   "sampleRate": 24000,
+   "duration": 7.983,
+   "importer": {
+    "forceToMono": 1,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 0
+   },
+   "usedBy": [
+    {
+     "from": "Assets/GameplayScenes/scene_wwz02_section1.unity",
+     "script": "AudioSource",
+     "field": "AudioSource.m_audioClip"
+    },
+    {
+     "from": "Assets/GameplayScenes/scene_wwz02_section1.unity",
+     "script": "AudioEndGame",
+     "field": "MonoBehaviour.gameOverClip"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/1_3.End_Loss-2fa016.ogg",
+     "bytes": 93382
+    },
+    "production": {
+     "file": "production/audio/1_3.End_Loss-2fa016.mp3",
+     "bytes": 96813
+    },
+    "lite": {
+     "file": "lite/audio/1_3.End_Loss-2fa016.mp3",
+     "bytes": 48501
+    }
+   }
+  },
+  {
+   "id": "AirDrop_1-f41055",
+   "source": "Assets/AudioClip/AirDrop 1.ogg",
+   "guid": "f410550480207f1459b8e0f112c5a7f0",
+   "channels": 2,
+   "sampleRate": 44100,
+   "duration": 1.243,
+   "importer": {
+    "forceToMono": 1,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 0
+   },
+   "usedBy": [
+    {
+     "from": "Assets/Resources/RewardPrefab/powerup_reward_hitable.prefab",
+     "script": "PowerUpDisplay",
+     "field": "MonoBehaviour.audioClips"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/AirDrop_1-f41055.ogg",
+     "bytes": 19329
+    },
+    "production": {
+     "file": "production/audio/AirDrop_1-f41055.mp3",
+     "bytes": 15718
+    },
+    "lite": {
+     "file": "lite/audio/AirDrop_1-f41055.mp3",
+     "bytes": 8063
+    }
+   }
+  },
+  {
+   "id": "At4_Explosion-4a4be0",
+   "source": "Assets/AudioClip/At4 Explosion.mp3",
+   "guid": "4a4be0d16f5519c40987f76f2bafb8e3",
+   "channels": 1,
+   "sampleRate": 11025,
+   "duration": 1.619,
+   "importer": {
+    "forceToMono": 1,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 0
+   },
+   "usedBy": [
+    {
+     "from": "Assets/SONTH/Prefabs/BigExplosion_Rocket.prefab",
+     "script": "AudioSource",
+     "field": "AudioSource.m_audioClip"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/At4_Explosion-4a4be0.mp3",
+     "bytes": 8055
+    },
+    "production": {
+     "file": "production/audio/At4_Explosion-4a4be0.mp3",
+     "bytes": 14463
+    },
+    "lite": {
+     "file": "lite/audio/At4_Explosion-4a4be0.mp3",
+     "bytes": 10258
+    }
+   }
+  },
+  {
+   "id": "Background_BH1-064124",
+   "source": "Assets/AudioClip/Background_BH1.ogg",
+   "guid": "0641242813b361b4ea3df12a33bb84c8",
+   "channels": 1,
+   "sampleRate": 8000,
+   "duration": 22.055,
+   "importer": {
+    "forceToMono": 1,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 0
+   },
+   "usedBy": [
+    {
+     "from": "Assets/GameplayScenes/scene_wwz02_section1.unity",
+     "script": "AudioSource",
+     "field": "AudioSource.m_audioClip"
+    },
+    {
+     "from": "Assets/GameplayScenes/scene_wwz02_section1.unity",
+     "script": "AudioEndGame",
+     "field": "MonoBehaviour.gameThemeClip"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/Background_BH1-064124.ogg",
+     "bytes": 69135
+    },
+    "production": {
+     "file": "production/audio/Background_BH1-064124.mp3",
+     "bytes": 178893
+    },
+    "lite": {
+     "file": "lite/audio/Background_BH1-064124.mp3",
+     "bytes": 132981
+    }
+   }
+  },
+  {
+   "id": "Bullet_Impact_Road_Concrete-dbeb17",
+   "source": "Assets/AudioClip/BulletImpact/Bullet_Impact_Road_Concrete.mp3",
+   "guid": "dbeb17e310f97d64f9c0d54b6f29a21c",
+   "channels": 2,
+   "sampleRate": 44100,
+   "duration": 0.84,
+   "importer": {
+    "forceToMono": 1,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 0
+   },
+   "usedBy": [
+    {
+     "from": "Assets/GameplayScenes/scene_wwz02_section1.unity",
+     "script": "AudioManager",
+     "field": "MonoBehaviour.concreteSound"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/Bullet_Impact_Road_Concrete-dbeb17.mp3",
+     "bytes": 26478
+    },
+    "production": {
+     "file": "production/audio/Bullet_Impact_Road_Concrete-dbeb17.mp3",
+     "bytes": 10703
+    },
+    "lite": {
+     "file": "lite/audio/Bullet_Impact_Road_Concrete-dbeb17.mp3",
+     "bytes": 5556
+    }
+   }
+  },
+  {
+   "id": "Clip_in_reload_w_50_user-93c690",
+   "source": "Assets/AudioClip/Clip in reload w 50  user.mp3",
+   "guid": "93c690f4aa7dab94c8cd9d33ed11534f",
+   "channels": 1,
+   "sampleRate": 44100,
+   "duration": 0.605,
+   "importer": {
+    "forceToMono": 1,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 0
+   },
+   "usedBy": [
+    {
+     "from": "Assets/MINHDEV/ScriptableObject/Weapon/Weapon50.asset",
+     "script": "WeaponInfo",
+     "field": "MonoBehaviour.AudioReloadIn"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/Clip_in_reload_w_50_user-93c690.mp3",
+     "bytes": 22226
+    },
+    "production": {
+     "file": "production/audio/Clip_in_reload_w_50_user-93c690.mp3",
+     "bytes": 7881
+    },
+    "lite": {
+     "file": "lite/audio/Clip_in_reload_w_50_user-93c690.mp3",
+     "bytes": 4145
+    }
+   }
+  },
+  {
+   "id": "Close_reload_w_50_user-c6d6b9",
+   "source": "Assets/AudioClip/Close reload w 50  user.mp3",
+   "guid": "c6d6b9fb4ec883f4d9bfaa939030c573",
+   "channels": 1,
+   "sampleRate": 44100,
+   "duration": 0.37,
+   "importer": {
+    "forceToMono": 1,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 0
+   },
+   "usedBy": [
+    {
+     "from": "Assets/MINHDEV/ScriptableObject/Weapon/Weapon50.asset",
+     "script": "WeaponInfo",
+     "field": "MonoBehaviour.AudioReloadOut"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/Close_reload_w_50_user-c6d6b9.mp3",
+     "bytes": 16592
+    },
+    "production": {
+     "file": "production/audio/Close_reload_w_50_user-c6d6b9.mp3",
+     "bytes": 5060
+    },
+    "lite": {
+     "file": "lite/audio/Close_reload_w_50_user-c6d6b9.mp3",
+     "bytes": 2735
+    }
+   }
+  },
+  {
+   "id": "Firing_loop_w50_Userper-669afa",
+   "source": "Assets/AudioClip/Firing loop w50 Userper.ogg",
+   "guid": "669afacf3194dcf428f278ceab30c874",
+   "channels": 2,
+   "sampleRate": 48000,
+   "duration": 0.921,
+   "importer": {
+    "forceToMono": 1,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 0
+   },
+   "usedBy": [
+    {
+     "from": "Assets/MINHDEV/ScriptableObject/Weapon/Weapon50.asset",
+     "script": "WeaponInfo",
+     "field": "MonoBehaviour.audioClip"
+    },
+    {
+     "from": "Assets/MINHDEV/ScriptableObject/Weapon/Weapon87.asset",
+     "script": "WeaponInfo",
+     "field": "MonoBehaviour.audioClip"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/Firing_loop_w50_Userper-669afa.ogg",
+     "bytes": 63552
+    },
+    "production": {
+     "file": "production/audio/Firing_loop_w50_Userper-669afa.mp3",
+     "bytes": 11853
+    },
+    "lite": {
+     "file": "lite/audio/Firing_loop_w50_Userper-669afa.mp3",
+     "bytes": 6183
+    }
+   }
+  },
+  {
+   "id": "Game_Over_s-9a6838",
+   "source": "Assets/AudioClip/Game Over's.mp3",
+   "guid": "9a6838bb2ef693d43a6a7c1b7a4c3e90",
+   "channels": 2,
+   "sampleRate": 44100,
+   "duration": 1.646,
+   "importer": {
+    "forceToMono": 1,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 0
+   },
+   "usedBy": [
+    {
+     "from": "Assets/GameplayScenes/scene_wwz02_section1.unity",
+     "script": "ScreenImpactEffect",
+     "field": "MonoBehaviour.audioClips"
+    },
+    {
+     "from": "Assets/GameplayScenes/scene_wwz02_section1.unity",
+     "script": "AudioSource",
+     "field": "AudioSource.m_audioClip"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/Game_Over_s-9a6838.mp3",
+     "bytes": 26438
+    },
+    "production": {
+     "file": "production/audio/Game_Over_s-9a6838.mp3",
+     "bytes": 20107
+    },
+    "lite": {
+     "file": "lite/audio/Game_Over_s-9a6838.mp3",
+     "bytes": 10258
+    }
+   }
+  },
+  {
+   "id": "Glass_break-c61cba",
+   "source": "Assets/AudioClip/Glass break.mp3",
+   "guid": "c61cba90a7303764db1fec2e84c8bb1c",
+   "channels": 2,
+   "sampleRate": 44100,
+   "duration": 0.888,
+   "importer": {
+    "forceToMono": 1,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 0
+   },
+   "usedBy": [
+    {
+     "from": "Assets/GameplayScenes/scene_wwz02_section1.unity",
+     "script": "ScreenImpactEffect",
+     "field": "MonoBehaviour.audioClips"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/Glass_break-c61cba.mp3",
+     "bytes": 24109
+    },
+    "production": {
+     "file": "production/audio/Glass_break-c61cba.mp3",
+     "bytes": 11016
+    },
+    "lite": {
+     "file": "lite/audio/Glass_break-c61cba.mp3",
+     "bytes": 5712
+    }
+   }
+  },
+  {
+   "id": "KilledOccultBoss-5e4b2f",
+   "source": "Assets/AudioClip/KilledOccultBoss.ogg",
+   "guid": "5e4b2f7361b7813429d02d8f6f6a71b7",
+   "channels": 2,
+   "sampleRate": 44100,
+   "duration": 2.319,
+   "importer": {
+    "forceToMono": 1,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 0
+   },
+   "usedBy": [
+    {
+     "from": "Assets/GameplayScenes/scene_wwz02_section1.unity",
+     "script": "AudioSource",
+     "field": "AudioSource.m_audioClip"
+    },
+    {
+     "from": "Assets/Resources/RewardPrefab/Powerup_Lazer.prefab",
+     "script": "PowerUpDisplay",
+     "field": "MonoBehaviour.audioClips"
+    },
+    {
+     "from": "Assets/Resources/RewardPrefab/powerup_reward_hitable.prefab",
+     "script": "PowerUpDisplay",
+     "field": "MonoBehaviour.audioClips"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/KilledOccultBoss-5e4b2f.ogg",
+     "bytes": 47698
+    },
+    "production": {
+     "file": "production/audio/KilledOccultBoss-5e4b2f.mp3",
+     "bytes": 28570
+    },
+    "lite": {
+     "file": "lite/audio/KilledOccultBoss-5e4b2f.mp3",
+     "bytes": 14490
+    }
+   }
+  },
+  {
+   "id": "MinigunEnd-140e68",
+   "source": "Assets/AudioClip/MinigunEnd.ogg",
+   "guid": "140e686bf7edcd54a81f40b874aa7734",
+   "channels": 2,
+   "sampleRate": 44100,
+   "duration": 1.058,
+   "importer": {
+    "forceToMono": 1,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 0
+   },
+   "usedBy": [
+    {
+     "from": "Assets/MINHDEV/ScriptableObject/Weapon/Weapon50.asset",
+     "script": "WeaponInfo",
+     "field": "MonoBehaviour.AudioEndBarrel"
+    },
+    {
+     "from": "Assets/MINHDEV/ScriptableObject/Weapon/Weapon87.asset",
+     "script": "WeaponInfo",
+     "field": "MonoBehaviour.AudioEndBarrel"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/MinigunEnd-140e68.ogg",
+     "bytes": 18489
+    },
+    "production": {
+     "file": "production/audio/MinigunEnd-140e68.mp3",
+     "bytes": 13524
+    },
+    "lite": {
+     "file": "lite/audio/MinigunEnd-140e68.mp3",
+     "bytes": 6966
+    }
+   }
+  },
+  {
+   "id": "MiniGunStart-06e4ee",
+   "source": "Assets/AudioClip/MiniGunStart.ogg",
+   "guid": "06e4ee0bf6c5209438079f6ba4846d4c",
+   "channels": 2,
+   "sampleRate": 44100,
+   "duration": 1.058,
+   "importer": {
+    "forceToMono": 1,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 0
+   },
+   "usedBy": [
+    {
+     "from": "Assets/MINHDEV/ScriptableObject/Weapon/Weapon50.asset",
+     "script": "WeaponInfo",
+     "field": "MonoBehaviour.AudioStartBarrel"
+    },
+    {
+     "from": "Assets/MINHDEV/ScriptableObject/Weapon/Weapon87.asset",
+     "script": "WeaponInfo",
+     "field": "MonoBehaviour.AudioStartBarrel"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/MiniGunStart-06e4ee.ogg",
+     "bytes": 19650
+    },
+    "production": {
+     "file": "production/audio/MiniGunStart-06e4ee.mp3",
+     "bytes": 13524
+    },
+    "lite": {
+     "file": "lite/audio/MiniGunStart-06e4ee.mp3",
+     "bytes": 6966
+    }
+   }
+  },
+  {
+   "id": "SFX_PopupPowerUP-89be2c",
+   "source": "Assets/AudioClip/SFX_PopupPowerUP.mp3",
+   "guid": "89be2c209e8dc6248806eb9bce724886",
+   "channels": 1,
+   "sampleRate": 44100,
+   "duration": 1.567,
+   "importer": {
+    "forceToMono": 1,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 1
+   },
+   "usedBy": [
+    {
+     "from": "Assets/Resources/RewardPrefab/Powerup_Lazer.prefab",
+     "script": "PowerUpDisplay",
+     "field": "MonoBehaviour.audioClips"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/SFX_PopupPowerUP-89be2c.mp3",
+     "bytes": 28429
+    },
+    "production": {
+     "file": "production/audio/SFX_PopupPowerUP-89be2c.mp3",
+     "bytes": 19166
+    },
+    "lite": {
+     "file": "lite/audio/SFX_PopupPowerUP-89be2c.mp3",
+     "bytes": 9788
+    }
+   }
+  },
+  {
+   "id": "Vehicle-Hit-1-6ee388",
+   "source": "Assets/AudioClip/Vehicle-Hit-1.ogg",
+   "guid": "6ee388033b5fd184790411d5e6297ee5",
+   "channels": 2,
+   "sampleRate": 48000,
+   "duration": 0.648,
+   "importer": {
+    "forceToMono": 1,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 0
+   },
+   "usedBy": [
+    {
+     "from": "Assets/GameplayScenes/scene_wwz02_section1.unity",
+     "script": "AudioManager",
+     "field": "MonoBehaviour.AttackSounds"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/Vehicle-Hit-1-6ee388.ogg",
+     "bytes": 16699
+    },
+    "production": {
+     "file": "production/audio/Vehicle-Hit-1-6ee388.mp3",
+     "bytes": 8397
+    },
+    "lite": {
+     "file": "lite/audio/Vehicle-Hit-1-6ee388.mp3",
+     "bytes": 4459
+    }
+   }
+  },
+  {
+   "id": "Vehicle-Hit-2-3a87f2",
+   "source": "Assets/AudioClip/Vehicle-Hit-2.ogg",
+   "guid": "3a87f2f475530814d8e079da01e7a9ef",
+   "channels": 2,
+   "sampleRate": 48000,
+   "duration": 0.72,
+   "importer": {
+    "forceToMono": 1,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 0
+   },
+   "usedBy": [
+    {
+     "from": "Assets/GameplayScenes/scene_wwz02_section1.unity",
+     "script": "AudioManager",
+     "field": "MonoBehaviour.AttackSounds"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/Vehicle-Hit-2-3a87f2.ogg",
+     "bytes": 20386
+    },
+    "production": {
+     "file": "production/audio/Vehicle-Hit-2-3a87f2.mp3",
+     "bytes": 9261
+    },
+    "lite": {
+     "file": "lite/audio/Vehicle-Hit-2-3a87f2.mp3",
+     "bytes": 4929
+    }
+   }
+  },
+  {
+   "id": "Vehicle-Hit-3-7a2610",
+   "source": "Assets/AudioClip/Vehicle-Hit-3.ogg",
+   "guid": "7a261042e3e61ab468594aa23ad9a355",
+   "channels": 2,
+   "sampleRate": 48000,
+   "duration": 0.672,
+   "importer": {
+    "forceToMono": 1,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 0
+   },
+   "usedBy": [
+    {
+     "from": "Assets/GameplayScenes/scene_wwz02_section1.unity",
+     "script": "AudioManager",
+     "field": "MonoBehaviour.AttackSounds"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/Vehicle-Hit-3-7a2610.ogg",
+     "bytes": 16887
+    },
+    "production": {
+     "file": "production/audio/Vehicle-Hit-3-7a2610.mp3",
+     "bytes": 8685
+    },
+    "lite": {
+     "file": "lite/audio/Vehicle-Hit-3-7a2610.mp3",
+     "bytes": 4615
+    }
+   }
+  },
+  {
+   "id": "Vehicle-Hit-4-7e2172",
+   "source": "Assets/AudioClip/Vehicle-Hit-4.ogg",
+   "guid": "7e2172f2cc993b84f92b50310afe4f69",
+   "channels": 2,
+   "sampleRate": 48000,
+   "duration": 0.648,
+   "importer": {
+    "forceToMono": 1,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 0
+   },
+   "usedBy": [
+    {
+     "from": "Assets/GameplayScenes/scene_wwz02_section1.unity",
+     "script": "AudioManager",
+     "field": "MonoBehaviour.AttackSounds"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/Vehicle-Hit-4-7e2172.ogg",
+     "bytes": 16134
+    },
+    "production": {
+     "file": "production/audio/Vehicle-Hit-4-7e2172.mp3",
+     "bytes": 8397
+    },
+    "lite": {
+     "file": "lite/audio/Vehicle-Hit-4-7e2172.mp3",
+     "bytes": 4459
+    }
+   }
+  },
+  {
+   "id": "Victory-c60c91",
+   "source": "Assets/AudioClip/Victory.mp3",
+   "guid": "c60c912d8f10faa4aba10df8b15f50e0",
+   "channels": 2,
+   "sampleRate": 44100,
+   "duration": 1.228,
+   "importer": {
+    "forceToMono": 1,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 0
+   },
+   "usedBy": [
+    {
+     "from": "Assets/GameplayScenes/scene_wwz02_section1.unity",
+     "script": "ScreenImpactEffect",
+     "field": "MonoBehaviour.audioClips"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/Victory-c60c91.mp3",
+     "bytes": 27762
+    },
+    "production": {
+     "file": "production/audio/Victory-c60c91.mp3",
+     "bytes": 15091
+    },
+    "lite": {
+     "file": "lite/audio/Victory-c60c91.mp3",
+     "bytes": 7750
+    }
+   }
+  },
+  {
+   "id": "Top2Killed-ce86fa",
+   "source": "Assets/ManhGV/EffectCanvas/Audio/AudioClips/UI/Killmark/Top2Killed.mp3",
+   "guid": "ce86facd38966864a90e043d749e911f",
+   "channels": 2,
+   "sampleRate": 44100,
+   "duration": 2.351,
+   "importer": {
+    "forceToMono": 1,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 0
+   },
+   "usedBy": [
+    {
+     "from": "Assets/GameplayScenes/scene_wwz02_section1.unity",
+     "script": "AudioSource",
+     "field": "AudioSource.m_audioClip"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/Top2Killed-ce86fa.mp3",
+     "bytes": 54576
+    },
+    "production": {
+     "file": "production/audio/Top2Killed-ce86fa.mp3",
+     "bytes": 28570
+    },
+    "lite": {
+     "file": "lite/audio/Top2Killed-ce86fa.mp3",
+     "bytes": 14490
+    }
+   }
+  },
+  {
+   "id": "CollectAllItems-b765e5",
+   "source": "Assets/ManhGV/Import/MuktikillZombie/_Game/Audio/AudioClips/UI/KillBoss/CollectAllItems.mp3",
+   "guid": "b765e50b2783a40438c02fcdfef2f2e7",
+   "channels": 2,
+   "sampleRate": 44100,
+   "duration": 0.601,
+   "importer": {
+    "forceToMono": 1,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 0
+   },
+   "usedBy": [
+    {
+     "from": "Assets/GameplayScenes/scene_wwz02_section1.unity",
+     "script": "AudioSource",
+     "field": "AudioSource.m_audioClip"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/CollectAllItems-b765e5.mp3",
+     "bytes": 15472
+    },
+    "production": {
+     "file": "production/audio/CollectAllItems-b765e5.mp3",
+     "bytes": 7568
+    },
+    "lite": {
+     "file": "lite/audio/CollectAllItems-b765e5.mp3",
+     "bytes": 3988
+    }
+   }
+  },
+  {
+   "id": "KilledSpecialBoss-74c435",
+   "source": "Assets/ManhGV/Import/MuktikillZombie/_Game/Audio/AudioClips/UI/KillBoss/KilledSpecialBoss.mp3",
+   "guid": "74c435c925df0214eb08eca6385b750f",
+   "channels": 2,
+   "sampleRate": 44100,
+   "duration": 3.135,
+   "importer": {
+    "forceToMono": 1,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 0
+   },
+   "usedBy": [
+    {
+     "from": "Assets/GameplayScenes/scene_wwz02_section1.unity",
+     "script": "AudioSource",
+     "field": "AudioSource.m_audioClip"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/KilledSpecialBoss-74c435.mp3",
+     "bytes": 64971
+    },
+    "production": {
+     "file": "production/audio/KilledSpecialBoss-74c435.mp3",
+     "bytes": 37974
+    },
+    "lite": {
+     "file": "lite/audio/KilledSpecialBoss-74c435.mp3",
+     "bytes": 19192
+    }
+   }
+  },
+  {
+   "id": "Godlike_1-c3ec84",
+   "source": "Assets/ManhGV/Import/MuktikillZombie/_Game/Audio/AudioClips/UI/Killmark/Godlike 1.mp3",
+   "guid": "c3ec848a5a16d014ba78a41935b7cbc8",
+   "channels": 2,
+   "sampleRate": 48000,
+   "duration": 1.968,
+   "importer": {
+    "forceToMono": 1,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 0
+   },
+   "usedBy": [
+    {
+     "from": "Assets/GameplayScenes/scene_wwz02_section1.unity",
+     "script": "MedalsUI",
+     "field": "MonoBehaviour._medalAudioClips"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/Godlike_1-c3ec84.mp3",
+     "bytes": 35985
+    },
+    "production": {
+     "file": "production/audio/Godlike_1-c3ec84.mp3",
+     "bytes": 23949
+    },
+    "lite": {
+     "file": "lite/audio/Godlike_1-c3ec84.mp3",
+     "bytes": 12295
+    }
+   }
+  },
+  {
+   "id": "megakill-73e851",
+   "source": "Assets/ManhGV/Import/MuktikillZombie/_Game/Audio/AudioClips/UI/Killmark/megakill.mp3",
+   "guid": "73e8518e402fcd0438a39c7a0baa7d07",
+   "channels": 2,
+   "sampleRate": 48000,
+   "duration": 2.789,
+   "importer": {
+    "forceToMono": 1,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 0
+   },
+   "usedBy": [
+    {
+     "from": "Assets/GameplayScenes/scene_wwz02_section1.unity",
+     "script": "MedalsUI",
+     "field": "MonoBehaviour._medalAudioClips"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/megakill-73e851.mp3",
+     "bytes": 73287
+    },
+    "production": {
+     "file": "production/audio/megakill-73e851.mp3",
+     "bytes": 34029
+    },
+    "lite": {
+     "file": "lite/audio/megakill-73e851.mp3",
+     "bytes": 17311
+    }
+   }
+  },
+  {
+   "id": "Monsters_kill-974dcf",
+   "source": "Assets/ManhGV/Import/MuktikillZombie/_Game/Audio/AudioClips/UI/Killmark/Monsters kill.mp3",
+   "guid": "974dcf4b15814624b805e8d3c060459f",
+   "channels": 2,
+   "sampleRate": 48000,
+   "duration": 3.317,
+   "importer": {
+    "forceToMono": 1,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 0
+   },
+   "usedBy": [
+    {
+     "from": "Assets/GameplayScenes/scene_wwz02_section1.unity",
+     "script": "MedalsUI",
+     "field": "MonoBehaviour._medalAudioClips"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/Monsters_kill-974dcf.mp3",
+     "bytes": 85959
+    },
+    "production": {
+     "file": "production/audio/Monsters_kill-974dcf.mp3",
+     "bytes": 40365
+    },
+    "lite": {
+     "file": "lite/audio/Monsters_kill-974dcf.mp3",
+     "bytes": 20446
+    }
+   }
+  },
+  {
+   "id": "multikill-3d0dfc",
+   "source": "Assets/ManhGV/Import/MuktikillZombie/_Game/Audio/AudioClips/UI/Killmark/multikill.mp3",
+   "guid": "3d0dfc62500884d4cb02cf44191c1238",
+   "channels": 1,
+   "sampleRate": 22050,
+   "duration": 2.179,
+   "importer": {
+    "forceToMono": 1,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 0
+   },
+   "usedBy": [
+    {
+     "from": "Assets/GameplayScenes/scene_wwz02_section1.unity",
+     "script": "MedalsUI",
+     "field": "MonoBehaviour._medalAudioClips"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/multikill-3d0dfc.mp3",
+     "bytes": 19563
+    },
+    "production": {
+     "file": "production/audio/multikill-3d0dfc.mp3",
+     "bytes": 27003
+    },
+    "lite": {
+     "file": "lite/audio/multikill-3d0dfc.mp3",
+     "bytes": 13549
+    }
+   }
+  },
+  {
+   "id": "unstoppable-bdf965",
+   "source": "Assets/ManhGV/Import/MuktikillZombie/_Game/Audio/AudioClips/UI/Killmark/unstoppable.mp3",
+   "guid": "bdf965d2094e3204da5eb9f683255898",
+   "channels": 2,
+   "sampleRate": 48000,
+   "duration": 2.045,
+   "importer": {
+    "forceToMono": 1,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 0
+   },
+   "usedBy": [
+    {
+     "from": "Assets/GameplayScenes/scene_wwz02_section1.unity",
+     "script": "MedalsUI",
+     "field": "MonoBehaviour._medalAudioClips"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/unstoppable-bdf965.mp3",
+     "bytes": 55431
+    },
+    "production": {
+     "file": "production/audio/unstoppable-bdf965.mp3",
+     "bytes": 25101
+    },
+    "lite": {
+     "file": "lite/audio/unstoppable-bdf965.mp3",
+     "bytes": 12922
+    }
+   }
+  },
+  {
+   "id": "zom_attack-d003c0",
+   "source": "Assets/ManhGV/Map/bot_nor/BotZom_2_3/Sound/Zombie/zom_attack.mp3",
+   "guid": "d003c050a95f6de459e8bbd0d9db3646",
+   "channels": 2,
+   "sampleRate": 44100,
+   "duration": 0.417,
+   "importer": {
+    "forceToMono": 1,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 0
+   },
+   "usedBy": [
+    {
+     "from": "Assets/ManhGV/Bot/bot_zombie_nor_nurse.prefab",
+     "script": "botZomNorsuitAttackState",
+     "field": "MonoBehaviour.listSoundAttack"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/zom_attack-d003c0.mp3",
+     "bytes": 5040
+    },
+    "production": {
+     "file": "production/audio/zom_attack-d003c0.mp3",
+     "bytes": 5687
+    },
+    "lite": {
+     "file": "lite/audio/zom_attack-d003c0.mp3",
+     "bytes": 3048
+    }
+   }
+  },
+  {
+   "id": "zom_dead_man1-5414d0",
+   "source": "Assets/ManhGV/Map/bot_nor/BotZom_2_3/Sound/Zombie/zom_dead_man1.mp3",
+   "guid": "5414d0ca1ac1ef743a30b72261907914",
+   "channels": 1,
+   "sampleRate": 44100,
+   "duration": 0.94,
+   "importer": {
+    "forceToMono": 1,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 0
+   },
+   "usedBy": [
+    {
+     "from": "Assets/_Game/Resources/Bot/bot_zom_bighand.prefab",
+     "script": "AudioSource",
+     "field": "AudioSource.m_audioClip"
+    },
+    {
+     "from": "Assets/_Game/Resources/Bot/bot_zom_bighand.prefab",
+     "script": "BotBigHandDeadExplosion",
+     "field": "MonoBehaviour.listSounDead"
+    },
+    {
+     "from": "Assets/_Game/Resources/Bot/bot_zom_bighand.prefab",
+     "script": "BotBigHandDeadState",
+     "field": "MonoBehaviour.listSounDead"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/zom_dead_man1-5414d0.mp3",
+     "bytes": 16251
+    },
+    "production": {
+     "file": "production/audio/zom_dead_man1-5414d0.mp3",
+     "bytes": 11643
+    },
+    "lite": {
+     "file": "lite/audio/zom_dead_man1-5414d0.mp3",
+     "bytes": 6026
+    }
+   }
+  },
+  {
+   "id": "zom_dead_man2-07fa8e",
+   "source": "Assets/ManhGV/Map/bot_nor/BotZom_2_3/Sound/Zombie/zom_dead_man2.mp3",
+   "guid": "07fa8e4e4f6be0a46a623de46a83bc8c",
+   "channels": 2,
+   "sampleRate": 24000,
+   "duration": 1.08,
+   "importer": {
+    "forceToMono": 1,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 0
+   },
+   "usedBy": [
+    {
+     "from": "Assets/_Game/Resources/Bot/bot_zom_bighand.prefab",
+     "script": "BotBigHandDeadExplosion",
+     "field": "MonoBehaviour.listSounDead"
+    },
+    {
+     "from": "Assets/_Game/Resources/Bot/bot_zom_bighand.prefab",
+     "script": "BotBigHandDeadState",
+     "field": "MonoBehaviour.listSounDead"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/zom_dead_man2-07fa8e.mp3",
+     "bytes": 8672
+    },
+    "production": {
+     "file": "production/audio/zom_dead_man2-07fa8e.mp3",
+     "bytes": 13869
+    },
+    "lite": {
+     "file": "lite/audio/zom_dead_man2-07fa8e.mp3",
+     "bytes": 7123
+    }
+   }
+  },
+  {
+   "id": "zom_dead_woman1-ffe4cc",
+   "source": "Assets/ManhGV/Map/bot_nor/BotZom_2_3/Sound/Zombie/zom_dead_woman1.mp3",
+   "guid": "ffe4cc86ff834d84fb1e34f62021b83b",
+   "channels": 2,
+   "sampleRate": 24000,
+   "duration": 1.512,
+   "importer": {
+    "forceToMono": 1,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 0
+   },
+   "usedBy": [
+    {
+     "from": "Assets/ManhGV/Bot/bot_zombie_nor_nurse.prefab",
+     "script": "botZomNorsuitDeadState",
+     "field": "MonoBehaviour.listSounDead"
+    },
+    {
+     "from": "Assets/ManhGV/Bot/bot_zombie_nor_nurse.prefab",
+     "script": "botZomNorsuitDeadExplosion",
+     "field": "MonoBehaviour.listSounDead"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/zom_dead_woman1-ffe4cc.mp3",
+     "bytes": 14088
+    },
+    "production": {
+     "file": "production/audio/zom_dead_woman1-ffe4cc.mp3",
+     "bytes": 18477
+    },
+    "lite": {
+     "file": "lite/audio/zom_dead_woman1-ffe4cc.mp3",
+     "bytes": 9474
+    }
+   }
+  },
+  {
+   "id": "zom_dead_woman2-24212d",
+   "source": "Assets/ManhGV/Map/bot_nor/BotZom_2_3/Sound/Zombie/zom_dead_woman2.mp3",
+   "guid": "24212d5877799cd41809f3d631350774",
+   "channels": 2,
+   "sampleRate": 44100,
+   "duration": 0.626,
+   "importer": {
+    "forceToMono": 1,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 0
+   },
+   "usedBy": [
+    {
+     "from": "Assets/ManhGV/Bot/bot_zombie_nor_nurse.prefab",
+     "script": "botZomNorsuitAttackState",
+     "field": "MonoBehaviour.listSoundAttack"
+    },
+    {
+     "from": "Assets/ManhGV/Bot/bot_zombie_nor_nurse.prefab",
+     "script": "botZomNorsuitDeadState",
+     "field": "MonoBehaviour.listSounDead"
+    },
+    {
+     "from": "Assets/ManhGV/Bot/bot_zombie_nor_nurse.prefab",
+     "script": "botZomNorsuitDeadExplosion",
+     "field": "MonoBehaviour.listSounDead"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/zom_dead_woman2-24212d.mp3",
+     "bytes": 7544
+    },
+    "production": {
+     "file": "production/audio/zom_dead_woman2-24212d.mp3",
+     "bytes": 8195
+    },
+    "lite": {
+     "file": "lite/audio/zom_dead_woman2-24212d.mp3",
+     "bytes": 4302
+    }
+   }
+  },
+  {
+   "id": "M320_Explosion_1-a7d626",
+   "source": "Assets/ManhGV/Weapon38/_Game/Audio/AudioClips/Weapon/FP/Explosion/M320 Explosion 1.mp3",
+   "guid": "a7d626fef83f8234b95f19a65cb8747d",
+   "channels": 1,
+   "sampleRate": 11025,
+   "duration": 1.619,
+   "importer": {
+    "forceToMono": 1,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 0
+   },
+   "usedBy": [
+    {
+     "from": "Assets/GameplayScenes/scene_wwz02_section1.unity",
+     "script": "RocketController",
+     "field": "MonoBehaviour.explosionAudio"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/M320_Explosion_1-a7d626.mp3",
+     "bytes": 8055
+    },
+    "production": {
+     "file": "production/audio/M320_Explosion_1-a7d626.mp3",
+     "bytes": 14463
+    },
+    "lite": {
+     "file": "lite/audio/M320_Explosion_1-a7d626.mp3",
+     "bytes": 10258
+    }
+   }
+  },
+  {
+   "id": "S_SW_Rocket__fly-c34267",
+   "source": "Assets/Rocket_Offline for Bot/AudioClips/S_SW_Rocket _fly.ogg",
+   "guid": "c3426759ba51ac742a48a03a24e5bc89",
+   "channels": 2,
+   "sampleRate": 44100,
+   "duration": 1.613,
+   "importer": {
+    "forceToMono": 1,
+    "loadType": 0,
+    "quality": 1,
+    "preloadAudioData": 0
+   },
+   "usedBy": [
+    {
+     "from": "Assets/SONTH/Prefabs/GravityRocketTungRare.prefab",
+     "script": "AudioSource",
+     "field": "AudioSource.m_audioClip"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/S_SW_Rocket__fly-c34267.ogg",
+     "bytes": 78375
+    },
+    "production": {
+     "file": "production/audio/S_SW_Rocket__fly-c34267.mp3",
+     "bytes": 20107
+    },
+    "lite": {
+     "file": "lite/audio/S_SW_Rocket__fly-c34267.mp3",
+     "bytes": 10258
+    }
+   }
+  }
+ ]
+}

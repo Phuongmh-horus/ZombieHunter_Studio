@@ -48,7 +48,7 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
   const api = {
     async setLevel(compiled, ctx) {
       C = compiled;
-      assets = assets || await loadGameAssets({ THREE, bank, map: C.map, mode });
+      assets = assets || await loadGameAssets({ THREE, bank, map: C.map, mode, settings });
       if (assets.world && !assets.world.parent) root.add(assets.world);
       if (assets.fog) scene.fog = assets.fog;
       if (assets.lights) for (const l of assets.lights) if (!l.parent) root.add(l);
@@ -69,7 +69,7 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
       for (const s of snap.zombies) {
         let z = zombies.get(s.id);
         if (!z) { z = assets.zombie(s.key); root.add(z.object); zombies.set(s.id, z); }
-        z.object.position.copy(toThree(s.pos)); z.object.rotation.set(0, Math.PI - s.yaw * D2R, 0);   // Unity forward +z -> three -z
+        z.object.position.copy(toThree(s.pos)); z.object.rotation.set(0, -s.yaw * D2R, 0);   // Unity yaw a -> three -a (the model sits in a z-mirrored Unity root)
         z.object.visible = !s.hidden;
         z.update(dt, s);
         seen.add(s.id);
@@ -80,7 +80,7 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
       for (const s of snap.rewards) {
         let r = rewards.get(s.id);
         if (!r) { r = assets.reward(s.key); root.add(r.object); rewards.set(s.id, r); }
-        r.object.position.copy(toThree(s.pos)); r.object.rotation.y = -s.spin * D2R; r.object.visible = !s.collected;
+        r.object.position.copy(toThree(s.pos)); r.object.rotation.y = -s.spin * D2R;   // PowerUpDisplay rotates about Unity Y r.object.visible = !s.collected;
         rs.add(s.id);
       }
       for (const [id, r] of rewards) if (!rs.has(id)) { root.remove(r.object); rewards.delete(id); }
