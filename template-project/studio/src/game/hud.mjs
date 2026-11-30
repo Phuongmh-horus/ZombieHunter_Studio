@@ -32,14 +32,16 @@ export function zhUiDoc() {
     el('fireIcon', 'text', { name: 'Biểu tượng bắn', anchor: 'br', pivot: [0.5, 0.5], x: -px(78), y: -px(71), w: px(110), h: px(110), text: '✸', font: 'main', size: px(40), color: '#ffffff', when: 'buttonMode' }),
     el('reloadBtn', 'button', { name: 'Nạp đạn', anchor: 'bc', pivot: [0.5, 0.5], x: px(22), y: -px(65), w: px(40), h: px(40), fill: 'rgba(120,120,120,0.55)', radius: px(20), text: 'R', font: 'main', size: px(18), color: '#ffffff', action: 'reload', when: 'canReload' }),
     // supports (WWZ switches): shown only when enabled
-    el('healBtn', 'button', { name: 'Hồi máu', anchor: 'bl', pivot: [0.5, 0.5], x: px(40), y: -px(130), w: px(52), h: px(52), fill: 'rgba(40,160,80,0.75)', radius: px(26), text: '{healLabel}', font: 'main', size: px(14), color: '#ffffff', action: 'heal', when: 'healOn' }),
-    el('missileBtn', 'button', { name: 'Tên lửa', anchor: 'bl', pivot: [0.5, 0.5], x: px(40), y: -px(70), w: px(52), h: px(52), fill: 'rgba(200,90,30,0.8)', radius: px(26), text: '{missileLabel}', font: 'main', size: px(14), color: '#ffffff', action: 'missile', when: 'missileOn' }),
+    el('healBtn', 'button', { name: 'Hồi máu', anchor: 'bl', pivot: [0.5, 0.5], x: px(40), y: -px(190), w: px(52), h: px(52), fill: 'rgba(40,160,80,0.75)', radius: px(26), text: '{healLabel}', font: 'main', size: px(14), color: '#ffffff', action: 'heal', when: 'healOn' }),
+    el('missileBtn', 'button', { name: 'Tên lửa', anchor: 'bl', pivot: [0.5, 0.5], x: px(40), y: -px(130), w: px(52), h: px(52), fill: 'rgba(200,90,30,0.8)', radius: px(26), text: '{missileLabel}', font: 'main', size: px(14), color: '#ffffff', action: 'missile', when: 'missileOn' }),
     // tutorial (sample): step 1 swipe, step 2 tap to shoot
     el('tutBand', 'image', { name: 'Nền hướng dẫn', anchor: 'mc', x: 0, y: -px(90), w: 1080, h: px(65), fill: 'rgba(0,0,0,0.45)', when: 'tutSwipe' }),
     el('tutSwipe', 'text', { name: 'Hướng dẫn vuốt', anchor: 'mc', x: 0, y: -px(90), w: 1000, h: px(50), text: '{tutSwipeText}', font: 'main', size: px(24), color: '#ffffff', when: 'tutSwipe', anim: { idle: 'pulse' } }),
     el('tutArrows', 'text', { name: 'Mũi tên', anchor: 'mc', x: 0, y: px(20), w: 900, h: px(60), text: '‹‹          ››', font: 'main', size: px(40), color: '#c8f0ff', when: 'tutSwipe', anim: { idle: 'float' } }),
     el('tutTap', 'text', { name: 'Hướng dẫn bắn', anchor: 'br', pivot: [0.5, 0.5], x: -px(122), y: -px(219), w: 760, h: px(44), text: '{tutTapText}', font: 'main', size: px(28), color: '#ffffff', stroke: 3, strokeColor: '#000000', when: 'tutTap', anim: { idle: 'pulse' } }),
     el('tutTapArrow', 'text', { name: 'Mũi tên bắn', anchor: 'br', pivot: [0.5, 0.5], x: -px(100), y: -px(160), w: px(60), h: px(50), text: '▼', font: 'main', size: px(30), color: '#72B2CD', when: 'tutTap', anim: { idle: 'float' } }),
+    // persistent CTA (Publish > Ad > persistent CTA, on by default): compact, out of the fire / aim areas
+    el('cta', 'button', { name: 'CTA', anchor: 'bl', pivot: [0, 1], x: px(10), y: -px(14), w: px(120), h: px(38), fill: '#ffb200', radius: px(19), text: '{texts.cta}', font: 'main', size: px(17), color: '#1a1a1a', action: 'cta', when: 'showCta', anim: { idle: 'pulse' } }),
     // banners (events -> director): booster, few left, round, low HP
     el('banner', 'text', { name: 'Thông báo', anchor: 'mc', x: 0, y: -px(170), w: 1000, h: px(46), text: '{banner}', font: 'main', size: px(26), color: '#ffe066', stroke: 4, strokeColor: '#000000', when: 'banner', anim: { in: 'pop' } }),
     el('roundText', 'text', { name: 'Đợt', anchor: 'tc', pivot: [0.5, 0], x: 0, y: px(86), w: 700, h: px(26), text: '{roundText}', font: 'main', size: px(16), color: '#ffffff', when: 'showRound' }),
@@ -52,8 +54,8 @@ export function zhUiDoc() {
 export const WEAPON_NAMES = { w50: 'MINIGUN', w87: 'TWIN GUN', w114: 'PLASMA', w26: 'RIFLE' };
 
 /** HUD scope: what the document's templates and `when` read (snapshot + director state). */
-export function hudScope(snap, dir, C) {
-  if (!snap) return { hpPct: 0.8, ammoText: '28/480', objective: 'KILL THEM ALL', weaponName: 'MINIGUN', buttonMode: true, canReload: true, tutSwipe: false, tutTap: false };
+export function hudScope(snap, dir, C, settings) {
+  if (!snap) return { showCta: true, hpPct: 0.8, ammoText: '28/480', objective: 'KILL THEM ALL', weaponName: 'MINIGUN', buttonMode: true, canReload: true, tutSwipe: false, tutTap: false };
   const ammoText = snap.infinite ? '∞' : snap.reserve == null ? `${snap.ammo}/${snap.mag}` : `${snap.ammo}/${snap.reserve}`;
   const M = C ? C.mech : {};
   return {
@@ -66,5 +68,6 @@ export function hudScope(snap, dir, C) {
     tutSwipeText: (dir && dir.texts.swipe) || 'SWIPE TO KILL ZOMBIES', tutTapText: (dir && dir.texts.tap) || 'TAP TO SHOOT',
     banner: (dir && dir.banner) || '', showRound: snap.rounds > 1, roundText: `ROUND ${snap.round + 1}/${snap.rounds}  ·  ${snap.kills}/${snap.total}`,
     lowHp: snap.lowHp, kills: snap.kills, total: snap.total,
+    showCta: !(settings && settings.ui && settings.ui.cta && settings.ui.cta.persistent === false),
   };
 }

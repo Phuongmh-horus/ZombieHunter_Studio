@@ -93,7 +93,7 @@ export const zhAdapter = {
   docPaths: [],
   defaultSettings: () => ({}),
   camera: { defaults: { projection: 'perspective', position: [0, 1.6, 0], rotation: [0, 0, 0], fov: CAMERA_DEFAULT.fov, orthSize: 4, near: CAMERA_DEFAULT.near, far: CAMERA_DEFAULT.far } },
-  ui: { defaultDoc: zhUiDoc, hud: (snap, game) => hudScope(snap, snap && snap.dir, game && game.compiled), sample: hudScope(null) },
+  ui: { defaultDoc: zhUiDoc, hud: (snap, game) => hudScope(snap, snap && snap.dir, game && game.compiled, game && game.settings), sample: hudScope(null) },
   playtestStats: (snap) => [
     { icon: 'target', label: 'Kills', value: `${snap.kills}/${snap.total}` },
     { icon: 'heart', label: 'HP', value: `${Math.round(snap.hp)}/${snap.hpMax}` },

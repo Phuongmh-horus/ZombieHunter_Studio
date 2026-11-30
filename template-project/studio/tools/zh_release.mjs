@@ -2,8 +2,9 @@
 //   node tools/zh_release.mjs            (about a minute)
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { listNetworks } from '../src/export/networks.js';
 
 const STUDIO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.resolve(STUDIO, '../../release');
@@ -14,14 +15,28 @@ fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT, { recursive: true });
 run(['pipeline/pack/studio-pack.mjs']);
 run(['build/build.mjs', '--quiet', '--out', path.join(OUT, 'ZombieHunter.html')]);
-const table = run(['build/export-cli.mjs', '--all', '--out', path.join(OUT, 'exports'), '--store', STORE, '--android', STORE, '--ios', STORE, '--quiet', '--table', path.join(OUT, 'exports', 'SIZES.md')]);
-fs.writeFileSync(path.join(OUT, 'exports', 'export-log.txt'), table);
-
+// one folder per network and scenario: several profiles use a fixed file name (index.html), so --all would overwrite scenarios
+const nets = listNetworks().map((n) => n.id);
+const levelFiles = fs.readdirSync(path.join(STUDIO, 'data/levels')).filter((f) => /^\d+\.json$/.test(f)).sort((a, b) => parseInt(a) - parseInt(b));
+const size = {}, logs = [];
+for (const net of nets) for (const f of levelFiles) {
+  const n = parseInt(f), dir = path.join(OUT, 'exports', net, `stage_${n}`);
+  const ex = spawnSync(process.execPath, ['build/export-cli.mjs', '--level', `data/levels/${f}`, '--network', net, '--out', dir + '/', '--name', `zombie_hunter_s${n}`, '--store', STORE, '--android', STORE, '--ios', STORE, '--quiet'], { cwd: STUDIO, encoding: 'utf8' });
+  const files = fs.existsSync(dir) ? fs.readdirSync(dir) : [];
+  const main = files.find((x) => /\.(html|zip)$/.test(x));
+  size[`${net}|${n}`] = main ? { bytes: fs.statSync(path.join(dir, main)).size, ok: ex.status === 0, file: path.relative(OUT, path.join(dir, main)) } : { bytes: 0, ok: false };
+  logs.push(`== ${net} stage ${n} (exit ${ex.status})\n${ex.stdout}${ex.stderr}`);
+}
+fs.writeFileSync(path.join(OUT, 'exports', 'export-log.txt'), logs.join('\n'));
+const limits = Object.fromEntries(listNetworks().map((x) => [x.id, x.maxBytes]));
+const head = `| network | limit | ${levelFiles.map((f) => `S${parseInt(f)}`).join(' | ')} |\n|---|---:|${levelFiles.map(() => '---:').join('|')}|`;
+const body = nets.map((net) => `| ${net} | ${(limits[net] / 1e6).toFixed(2)} MB | ${levelFiles.map((f) => { const x = size[`${net}|${parseInt(f)}`]; return x.bytes ? `${(x.bytes / 1e6).toFixed(2)}${x.ok ? '' : ' !'}` : '—'; }).join(' | ')} |`).join('\n');
+fs.writeFileSync(path.join(OUT, 'exports', 'SIZES.md'), `# Dung lượng bản xuất (MB = 10^6 byte)\n\nS1 = bản gốc PLA, S2..S5 = kịch bản S0..S3. "!" = bản xuất có lỗi (vượt giới hạn). Mỗi thư mục exports/<mạng>/stage_<n>/ là file để tải lên mạng đó.\n\n${head}\n${body}\n`);
 const levels = fs.readdirSync(path.join(STUDIO, 'data/levels')).filter((f) => /^\d+\.json$/.test(f)).sort((a, b) => parseInt(a) - parseInt(b))
   .map((f) => { const j = JSON.parse(fs.readFileSync(path.join(STUDIO, 'data/levels', f), 'utf8')); return { n: parseInt(f), name: j.DraftName || j.name }; });
 const kb = (p) => (fs.existsSync(p) ? `${(fs.statSync(p).size / 1e6).toFixed(2)} MB` : 'không có');
 const cards = levels.map((l) => {
-  const rel = `exports/generic/stage_${l.n}.generic.html`;
+  const rel = `exports/generic/stage_${l.n}/zombie_hunter_s${l.n}.html`;
   return `<figure><iframe src="${rel}" title="${l.name}" loading="lazy"></iframe><figcaption><b>${l.name}</b><br><a href="${rel}">Mở toàn màn hình</a> · ${kb(path.join(OUT, rel))}</figcaption></figure>`;
 }).join('\n');
 const sizes = fs.existsSync(path.join(OUT, 'exports', 'SIZES.md')) ? fs.readFileSync(path.join(OUT, 'exports', 'SIZES.md'), 'utf8') : '';
