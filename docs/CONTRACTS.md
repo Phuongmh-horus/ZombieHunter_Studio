@@ -41,7 +41,7 @@ Mọi thứ người dùng chỉnh nằm trong một tài liệu JSON; playtest,
                  "hp": null, "speed": null, "action": "walk|run|crawl|idle" } ], "afterClear": { "playerMoveTo": "<point>|null" } } ],
   "npc":     { "enabled": false, "hp": 100, "deathLoses": true },
   "mechanics": {                                      // mọi cơ chế: enabled=false là trơ [chờ T5]
-    "boosters": { "rapidFire": {"enabled":false,"seconds":6}, "laserGun": {"enabled":false,"seconds":10} },
+    "boosters": { "rapidFire": {"enabled":false,"fireRate":0.05}, "changeGun": {"enabled":false,"weapon":"w87"} },  // PLA: vĩnh viễn sau khi nhặt (WeaponEvent.cs); 6 s/10 s cũ là thời điểm XUẤT HIỆN, không phải thời lượng
     "pickups":  { "hp": {"enabled":false}, "rocket": {"enabled":false}, "cash": {"enabled":false} },
     "supports": { "heal": {"enabled":false,"healPct":50,"cooldown":5}, "missile": {...}, "laserTrap": {...}, "autoTurret": {...} },
     "preLose":  { "lowHp": {"enabled":false,"thresholdPct":30}, "slowMoKill": {"enabled":false}, "fewLeftWarning": {"enabled":false},
@@ -99,3 +99,14 @@ Cần sửa tệp ngoài sở hữu của mình: ghi một dòng đánh số `R<
 ## 9. Bằng chứng nghiệm thu
 
 Mỗi task nêu: lệnh đã chạy, số đếm, ảnh/video đã **mở xem**, điều chưa kiểm. Mock SDK ≠ mạng duyệt; báo cáo tối đa `mock-pass` cho tới khi người dùng hoặc mạng xác nhận.
+
+## 9. Đính chính sau khi đọc lại mã C# của PLA (2026-11-30)
+
+| Báo cáo cũ | Mã thật | Nguồn |
+|---|---|---|
+| RapidFire 6 s, ChangeMachineGun/laser 10 s | 6 s và 10 s là `WaitToSpawn` của reward. Nhặt RapidFire đặt `FireRate = rewardValue` (0,05 s) cho mọi súng + đổi đạn điện, **vĩnh viễn**; Powerup_Lazer (`rewardType 2`) chỉ đổi sang Weapon87; `OnLazerGun` không có ai nghe | `WeaponEvent.cs`, `PowerUpDisplay.cs`, prefab `powerup_reward_hitable` (`_maxHealth 150`, `rewardValue 0.05`), `Powerup_Lazer` (`_maxHealth 200`) |
+| Zombie bị bắn thì khựng 1,5 s | Khựng chỉ khi nhận `OnTakeDamageBot`, sự kiện này chỉ do `Rocket.cs` phát; đạn súng KHÔNG làm khựng | `HumanMoveBase.cs`, grep toàn bộ C# |
+| Giật điện lan khi có booster | `GamePlayManager.CanPlayEffectGiatDien` là cờ của scene, wwz02 = 0 (tắt) | `scene_wwz02_section1.unity` |
+| Vuốt xoay theo độ nhạy 15 | scene đặt `_sensitivity 1`, trục `Mouse X/Y` có `sensitivity 0.1` → 0,1°/px; giữ chuột vừa xoay vừa BẮN (một ngón) | `PlayerView.cs`, `WeaponController.OnShooting`, `InputManager.asset` |
+| Nurse đi từ waypoint 0 | `moveIndexList = [2,1]` → bắt đầu từ waypoint 1; `Move.Init` trễ 0,1 s | prefab `bot_zombie_nor_nurse` |
+| Bomber/chó tấn công lặp | Tới cuối đường: quay về người chơi, phát anim `isAttack`, sự kiện anim `TakeDamageToPlayer` trừ máu MỘT lần, ẩn thân, tính là 1 kill (`BotDeath`) | `AnimEventBomber.cs`, `BotBomberAttackState.cs` |
