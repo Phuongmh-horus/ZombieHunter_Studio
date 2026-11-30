@@ -81,6 +81,7 @@ export function compileScenario(doc) {
   const mech = { ...clone(MECHANICS) };
   for (const [k, v] of Object.entries(d.mechanics || {})) if (mech[k]) mech[k] = { ...mech[k], ...v };
   const geo = mapGeometry(d.map || 'wwz02');
+  for (const [type, pt] of Object.entries((d.layout && d.layout.rewardPoints) || {})) if (Array.isArray(pt) && pt.length === 3) geo.rewardPoints = { ...geo.rewardPoints, [type]: [[pt.slice()]] };   // scenario layout: a moved pickup point
   const zombies = {}, rewards = {};
   const rounds = (d.rounds || []).map((r) => ({
     bots: (r.bots || []).filter((b) => !b.off).map((b) => { zombies[b.zombie] ||= zombieType(b.zombie); return { zombie: b.zombie, botType: b.botType || PLA.enums.botType[PLA.zombies[b.zombie].botType], quantity: b.quantity | 0, interval: +b.interval || 0, wait: +b.wait || 0, onKill: b.onKill ?? null, notCount: !!b.notCount }; }),

@@ -14,6 +14,8 @@ import { Safe } from './Safe.jsx';
 import { WindowButton } from './layout/menus.jsx';
 import { shownInMode } from '../core/uimode.js';
 import { RoleSwitch } from './RoleSwitch.jsx';
+import studioConfig from '../../../studio.config.json';
+const BRAND = (() => { const w = String(studioConfig.name || '').toUpperCase().split(/\s+/); return [w[0] || '', w.slice(1).join(' ')]; })();   // display name of the product (studio.config.json)
 
 function Logo() {
   return (
@@ -21,7 +23,7 @@ function Logo() {
       <svg width="26" height="26" viewBox="0 0 32 32"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#46e6ff" /><stop offset="1" stop-color="#9a6bff" /></linearGradient></defs>
         <path d="M16 2.5l11.3 6.5v14L16 29.5 4.7 23V9z" fill="none" stroke="url(#lg)" stroke-width="2.2" stroke-linejoin="round" />
         <path d="M11 11.5h6.2a4.5 4.5 0 010 9H11z" fill="url(#lg)" opacity=".9" /><circle cx="22.5" cy="16" r="1.6" fill="#fff" /></svg>
-      <div class="lt"><b class="display">TEMPLATE</b><i>PROJECT</i></div>
+      <div class="lt"><b class="display">{BRAND[0]}</b><i>{BRAND[1]}</i></div>
     </div>
   );
 }

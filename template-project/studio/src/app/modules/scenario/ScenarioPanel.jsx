@@ -1,0 +1,353 @@
+// Scenario editor (dock Right, tab "Kịch bản"): edits the open zh-scenario document with undoable editor.patch calls.
+// Tabs: Library (built-in scenarios + own presets), Pacing (rounds timeline + bot check), Player (controls, camera), Mechanics (switches),
+// Events (tutorial + event -> effect rules), Ending (end card timing, soft lose, store link). Only existing mechanics; presentation never changes the sim.
+import { useState, useEffect } from 'preact/hooks';
+import { t } from '../../core/i18n.js';
+import { editor } from '../../core/editor.js';
+import { useTopic } from '../../core/hooks.js';
+import { Section, Field, Slider, NumberField, TextField, Select, Toggle, Check, Segmented, Tabs, Button, IconButton, Chip, Badge, Empty } from '../../ui/kit.jsx';
+import { MECHANICS, compileScenario, plaBaseScenario, STEP } from '../../../game/sim/scenario.mjs';
+import { createZhSim } from '../../../game/sim/sim.mjs';
+import { WEAPON_NAMES } from '../../../game/hud.mjs';
+import PLA from '../../../../data/gameplay/pla.json' with { type: 'json' };
+import MAP from '../../../../data/gameplay/maps/wwz02.json' with { type: 'json' };
+import { loadPresets, savePreset, deletePreset, downloadJson, readJsonFile } from './presets.js';
+
+// zombies and pickups with a converted Unity model (data/unity/models); the others exist in PLA data but would render as placeholders
+export const ZOMBIES = [
+  { value: 'bot_zombie_nor_nurse', label: 'Nurse (đi bộ, 100 HP)' },
+  { value: 'bot_zom_dog_suicide', label: 'Chó tự sát (800 HP, nhanh)' },
+  { value: 'bot_zom_bomber', label: 'Bomber (3000 HP, nổ)' },
+];
+export const REWARDS = [{ value: 'powerup_reward_hitable', label: 'Bắn nhanh (RapidFire)' }, { value: 'Powerup_Lazer', label: 'Đổi súng Twin Gun' }];
+const PATHS = Object.entries(MAP.paths).map(([k, v]) => ({ value: k, label: `${k} · ${v.length}` }));
+const WEAPONS = ['w50', 'w87', 'w114', 'w26'].map((w) => ({ value: w, label: `${WEAPON_NAMES[w]} · ${PLA.weapons[w].damage} dmg · ${PLA.weapons[w].bulletCount} viên` }));
+export const EVENTS = ['roundStart', 'roundClear', 'spawn', 'kill', 'multiKill', 'lastZombie', 'hit', 'booster', 'rewardSpawn', 'playerHit', 'hpLow', 'undying', 'playerDown', 'respawn', 'softLose', 'explode', 'fewLeft', 'slowMo', 'support', 'missileBlast', 'reload', 'aimMove', 'shot', 'win', 'lose'];
+const EV = EVENTS.map((e) => ({ value: e, label: e }));
+const FX_KINDS = ['banner', 'shake', 'flash', 'zoom'];
+const FX_PARAMS = { banner: { text: 'NICE!', dur: 1.5 }, shake: { amp: 0.1, dur: 0.4 }, flash: { color: '#ffffff', dur: 0.25, alpha: 0.4 }, zoom: { fov: -8, dur: 1 } };
+const ORIGIN = (o) => (/^PLA/.test(o) ? 'PLA' : /^WWZ/.test(o) ? 'WWZ' : /^sample/.test(o) ? 'sample' : 'studio');
+
+const P = (path, value, label, coalesce) => editor.patch('level', path, value, { label: label || path, coalesce });
+const L = () => editor.level || {};
+const clone = (v) => JSON.parse(JSON.stringify(v));
+const isScenario = (l) => l && l.format === 'zh-scenario';
+
+export function ScenarioPanel() {
+  useTopic('level'); useTopic('ad');
+  const [tab, setTab] = useState('pace');
+  if (!isScenario(editor.level)) return <Empty icon="alert" title={t('sc.notScenario')} />;
+  const tabs = [
+    { id: 'lib', label: t('sc.tab.lib'), icon: 'folder' }, { id: 'pace', label: t('sc.tab.pace'), icon: 'clock' }, { id: 'player', label: t('sc.tab.player'), icon: 'target' },
+    { id: 'mech', label: t('sc.tab.mech'), icon: 'sliders' }, { id: 'fx', label: t('sc.tab.fx'), icon: 'sparkle' }, { id: 'end', label: t('sc.tab.end'), icon: 'flag' },
+  ];
+  return (
+    <div class="sc-panel" data-sc="panel">
+      <Tabs tabs={tabs} value={tab} onChange={setTab} icons class="sc-tabs" />
+      <div class="sc-body" data-sc-tab={tab}>
+        {tab === 'lib' && <Library />}{tab === 'pace' && <Pacing />}{tab === 'player' && <Player />}
+        {tab === 'mech' && <Mechanics />}{tab === 'fx' && <Events />}{tab === 'end' && <Ending />}
+      </div>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------------------------------------ library
+const SCENARIO_KEYS = ['map', 'player', 'rounds', 'mechanics', 'tutorial', 'fx', 'objective', 'camera', 'endcard'];
+function contentOf(doc) { const o = {}; for (const k of SCENARIO_KEYS) if (doc[k] !== undefined) o[k] = clone(doc[k]); return o; }
+export function applyScenario(doc, name) {
+  const cur = L(), next = { ...cur };
+  for (const k of SCENARIO_KEYS) delete next[k];
+  Object.assign(next, contentOf(doc));
+  next.id = doc.id || cur.id;
+  editor.replaceLevel(next, `Áp dụng kịch bản: ${name}`);
+  if (doc.endcard && typeof doc.endcard.afterSeconds === 'number') editor.patch('ad', 'endCardAfterSeconds', doc.endcard.afterSeconds, { label: 'end card timer' });
+  editor.toast(t('sc.lib.applied', { name }), { kind: 'ok' });
+}
+export function diffFromBase(doc) {
+  const base = plaBaseScenario();
+  return SCENARIO_KEYS.filter((k) => JSON.stringify(doc[k] ?? null) !== JSON.stringify(base[k] ?? null) && !(doc[k] === undefined && base[k] === undefined));
+}
+
+function Library() {
+  const [mine, setMine] = useState(loadPresets());
+  const [name, setName] = useState('');
+  const [builtins, setBuiltins] = useState(null);
+  useEffect(() => {
+    let live = true;
+    Promise.all(editor.assets.templates().map(async (tp) => { try { return { id: tp.id, doc: await editor.assets.templateJson(tp.id) }; } catch { return null; } }))
+      .then((l) => { if (live) setBuiltins(l.filter((x) => x && isScenario(x.doc))); });
+    return () => { live = false; };
+  }, []);
+  const diff = diffFromBase(L());
+  return (
+    <div>
+      <div class="sc-diff">{diff.length ? <>{t('sc.lib.diff')}: {diff.map((k) => <Chip key={k} on>{k}</Chip>)} <Button size="sm" onClick={() => applyScenario(plaBaseScenario(), 'PLA')}>{t('sc.lib.reset')}</Button></> : <Badge kind="ok">{t('sc.lib.same')}</Badge>}</div>
+      <Section id="sc-lib-builtin" title={t('sc.lib.builtin')} icon="star">
+        <div class="hint">{t('sc.lib.builtin.hint')}</div>
+        <div class="sc-cards">
+          {(builtins || []).map(({ id, doc }) => <PresetCard key={id} doc={doc} onApply={() => applyScenario(doc, doc.DraftName || doc.name)} />)}
+        </div>
+      </Section>
+      <Section id="sc-lib-mine" title={t('sc.lib.mine')} icon="save">
+        <div class="sc-row">
+          <TextField value={name} onChange={setName} placeholder={t('sc.lib.saveName')} commit="input" />
+          <Button variant="primary" icon="save" onClick={() => { const n = name.trim() || L().DraftName || 'preset'; savePreset(n, contentOf(L())); setMine(loadPresets()); setName(''); editor.toast(t('sc.lib.saved', { name: n }), { kind: 'ok' }); }}>{t('sc.lib.save')}</Button>
+        </div>
+        {!mine.length && <div class="hint">{t('sc.lib.mine.empty')}</div>}
+        <div class="sc-cards">
+          {mine.map((p) => <PresetCard key={p.id} doc={{ ...p.doc, name: p.name }} onApply={() => applyScenario(p.doc, p.name)}
+            extra={<><IconButton icon="download" tip={t('sc.lib.export')} onClick={() => downloadJson(`${p.name}.zhpreset.json`, { format: 'zh-scenario', version: 1, name: p.name, ...p.doc })} />
+              <IconButton icon="trash" danger tip={t('sc.lib.delete')} onClick={() => { deletePreset(p.id); setMine(loadPresets()); }} /></>} />)}
+        </div>
+        <div class="sc-row">
+          <label class="btn sm"><input type="file" accept=".json,application/json" style="display:none" onChange={async (e) => {
+            const f = e.currentTarget.files[0]; if (!f) return;
+            const doc = await readJsonFile(f);
+            if (!isScenario(doc)) { editor.toast(t('sc.lib.importBad'), { kind: 'error' }); return; }
+            savePreset(doc.name || f.name, contentOf(doc)); setMine(loadPresets());
+          }} />{t('sc.lib.import')}</label>
+          <Button size="sm" icon="download" onClick={() => downloadJson(`${L().DraftName || 'scenario'}.zhpreset.json`, { format: 'zh-scenario', version: 1, name: L().DraftName, ...contentOf(L()) })}>{t('sc.lib.export')}</Button>
+        </div>
+        <div class="hint">{t('sc.lib.storage')}</div>
+      </Section>
+    </div>
+  );
+}
+function PresetCard({ doc, onApply, extra }) {
+  const rounds = doc.rounds || [], n = rounds.reduce((s, r) => s + (r.bots || []).filter((b) => !b.off).reduce((a, b) => a + (b.quantity | 0), 0), 0);
+  const on = Object.entries(doc.mechanics || {}).filter(([, v]) => v && v.enabled).map(([k]) => t(`sc.m.${k}`));
+  return (
+    <div class="sc-card" data-sc="preset">
+      <div class="sc-card-h"><b>{doc.DraftName || doc.name}</b><span class="tx3">{rounds.length} đợt · {n} zombie</span></div>
+      <div class="sc-card-tags">{on.map((x) => <Chip key={x}>{x}</Chip>)}</div>
+      <div class="sc-row end">{extra}<Button size="sm" variant="primary" onClick={onApply}>{t('sc.lib.apply')}</Button></div>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------------------------------------ pacing
+function spanOf(b) { return (b.wait || 0) + Math.max(0, (b.quantity || 1) - 1) * (b.interval || 0); }
+function Pacing() {
+  const rounds = L().rounds || [];
+  const [check, setCheck] = useState(null);
+  const setRounds = (next, label) => P('rounds', next, label);
+  return (
+    <div>
+      {rounds.map((r, i) => <Round key={i} r={r} i={i} n={rounds.length} setRounds={setRounds} rounds={rounds} />)}
+      <div class="sc-row"><Button icon="plus" onClick={() => setRounds([...rounds, { bots: [{ zombie: 'bot_zombie_nor_nurse', botType: 'zombieNornurse', quantity: 4, wait: 0.5, interval: 0.8, onKill: null, notCount: false, off: false }], rewards: [] }], t('sc.pace.addRound'))}>{t('sc.pace.addRound')}</Button></div>
+      <Section id="sc-check" title={t('sc.pace.check')} icon="activity">
+        <div class="hint">{t('sc.pace.check.hint')}</div>
+        <Button variant="primary" icon="play" data-sc="check" onClick={() => setCheck(runCheck(L()))}>{t('sc.pace.check')}</Button>
+        {check && <table class="sc-table" data-sc="checkTable"><thead><tr><th>{t('sc.pace.col.who')}</th><th>{t('sc.pace.col.result')}</th><th>{t('sc.pace.col.time')}</th><th>{t('sc.pace.col.minhp')}</th></tr></thead>
+          <tbody>{check.map((row) => <tr key={row.who}><td>{row.who}</td><td class={row.won === row.n ? 'ok' : row.won ? 'warn' : 'bad'}>{row.won}/{row.n} {t('sc.pace.won')}</td><td>{row.time}</td><td>{row.minHp}</td></tr>)}</tbody></table>}
+      </Section>
+    </div>
+  );
+}
+export function runCheck(doc) {
+  const C = compileScenario(doc), rows = [];
+  for (const who of [{ s: 1 }, { s: 0.6 }, { s: 0.3 }, { s: null }]) {
+    let won = 0, ts = [], minHp = 1;
+    for (const seed of [1, 2, 3]) {
+      const sim = createZhSim(C, { seed });
+      if (who.s != null) sim.setBot({ skill: who.s, heal: true });
+      while (!sim.done && sim.time < 120) { sim.step(STEP); const h = sim.snapshot().hpPct; if (h < minHp) minHp = h; }
+      if (sim.result === 'won') won++;
+      ts.push(sim.done ? sim.time : 120);
+    }
+    rows.push({ who: who.s == null ? t('sc.pace.idle') : t('sc.pace.skill', { s: who.s }), won, n: 3, time: `${Math.min(...ts).toFixed(1)}–${Math.max(...ts).toFixed(1)} s`, minHp: `${Math.round(minHp * 100)} %` });
+  }
+  return rows;
+}
+function Round({ r, i, n, rounds, setRounds }) {
+  const upd = (patch, label) => setRounds(rounds.map((x, k) => (k === i ? { ...x, ...patch } : x)), label);
+  const bots = r.bots || [], rewards = r.rewards || [];
+  const counted = bots.filter((b) => !b.off && !b.notCount).reduce((s, b) => s + (b.quantity | 0), 0);
+  const last = Math.max(0, ...bots.filter((b) => b.onKill == null).map(spanOf));
+  const maxT = Math.max(4, last + 1, ...rewards.map((w) => (w.wait || 0) + 1));
+  const move = (d) => { const a = rounds.slice(); [a[i], a[i + d]] = [a[i + d], a[i]]; setRounds(a, 'move round'); };
+  return (
+    <Section id={`sc-round-${i}`} title={t('sc.pace.round', { n: i + 1 })} icon="wave" actions={<>
+      <IconButton icon="duplicate" tip={t('sc.pace.dupRound')} onClick={() => setRounds([...rounds.slice(0, i + 1), clone(r), ...rounds.slice(i + 1)], t('sc.pace.dupRound'))} />
+      {i > 0 && <IconButton icon="chevDown" class="flip" tip={t('sc.pace.up')} onClick={() => move(-1)} />}
+      {i < n - 1 && <IconButton icon="chevDown" tip={t('sc.pace.down')} onClick={() => move(1)} />}
+      {n > 1 && <IconButton icon="trash" danger tip={t('sc.pace.delRound')} onClick={() => setRounds(rounds.filter((_, k) => k !== i), t('sc.pace.delRound'))} />}
+    </>}>
+      <div class="sc-sum" data-sc="summary">{t('sc.pace.summary', { n: counted, t: last.toFixed(1) })}</div>
+      <Timeline bots={bots} rewards={rewards} maxT={maxT} />
+      <div class="sc-sub">{t('sc.pace.zombies')}</div>
+      {bots.map((b, k) => (
+        <div class="sc-grp" key={k} data-sc="group">
+          <div class="sc-row"><Select value={b.zombie} options={ZOMBIES} onChange={(v) => upd({ bots: bots.map((x, j) => (j === k ? { ...x, zombie: v } : x)) }, 'zombie type')} />
+            <Select value={b.botType} options={PATHS} onChange={(v) => upd({ bots: bots.map((x, j) => (j === k ? { ...x, botType: v } : x)) }, 'path')} />
+            <IconButton icon="trash" danger onClick={() => upd({ bots: bots.filter((_, j) => j !== k) }, 'delete group')} /></div>
+          <div class="sc-grid4">
+            <Field label={t('sc.pace.qty')} stack><NumberField value={b.quantity} min={1} max={60} onChange={(v) => upd({ bots: bots.map((x, j) => (j === k ? { ...x, quantity: v } : x)) }, 'count')} /></Field>
+            <Field label={t('sc.pace.wait')} stack><NumberField value={b.wait} min={0} max={120} step={0.1} precision={2} onChange={(v) => upd({ bots: bots.map((x, j) => (j === k ? { ...x, wait: v } : x)) }, 'wait')} /></Field>
+            <Field label={t('sc.pace.interval')} stack><NumberField value={b.interval} min={0} max={30} step={0.05} precision={2} onChange={(v) => upd({ bots: bots.map((x, j) => (j === k ? { ...x, interval: v } : x)) }, 'interval')} /></Field>
+            <Field label={t('sc.pace.onKill')} tip={t('sc.pace.onKill.tip')} stack><NumberField value={b.onKill || 0} min={0} max={200} onChange={(v) => upd({ bots: bots.map((x, j) => (j === k ? { ...x, onKill: v > 0 ? v : null } : x)) }, 'on kill')} /></Field>
+          </div>
+          <Check value={!b.notCount} label={t('sc.pace.count')} onChange={(v) => upd({ bots: bots.map((x, j) => (j === k ? { ...x, notCount: !v } : x)) }, 'counts')} />
+        </div>
+      ))}
+      <Button size="sm" icon="plus" onClick={() => upd({ bots: [...bots, { zombie: 'bot_zombie_nor_nurse', botType: 'zombieNornurse', quantity: 3, wait: 0, interval: 0.5, onKill: null, notCount: false, off: false }] }, t('sc.pace.addBot'))}>{t('sc.pace.addBot')}</Button>
+      <div class="sc-sub">{t('sc.pace.rewards')}</div>
+      {rewards.map((w, k) => (
+        <div class="sc-row" key={k} data-sc="reward">
+          <Select value={w.reward} options={REWARDS} onChange={(v) => upd({ rewards: rewards.map((x, j) => (j === k ? { ...x, reward: v } : x)) }, 'pickup')} />
+          <NumberField value={w.wait} min={0} max={120} step={0.5} precision={1} unit="s" onChange={(v) => upd({ rewards: rewards.map((x, j) => (j === k ? { ...x, wait: v } : x)) }, 'pickup wait')} />
+          <NumberField value={w.onKill || 0} min={0} max={200} unit="kill" onChange={(v) => upd({ rewards: rewards.map((x, j) => (j === k ? { ...x, onKill: v > 0 ? v : null } : x)) }, 'pickup on kill')} />
+          <IconButton icon="trash" danger onClick={() => upd({ rewards: rewards.filter((_, j) => j !== k) }, 'delete pickup')} />
+        </div>
+      ))}
+      <Button size="sm" icon="plus" onClick={() => upd({ rewards: [...rewards, { reward: 'powerup_reward_hitable', quantity: 1, interval: 0, wait: 3, onKill: null, off: false }] }, t('sc.pace.addReward'))}>{t('sc.pace.addReward')}</Button>
+    </Section>
+  );
+}
+const ZCOL = { bot_zombie_nor_nurse: '#9fb08a', bot_zom_dog_suicide: '#d08a5a', bot_zom_bomber: '#e05a4a' };
+function Timeline({ bots, rewards, maxT }) {
+  const W = 300, rowH = 12, rows = bots.length + rewards.length, H = Math.max(1, rows) * rowH + 16, x = (s) => 4 + (s / maxT) * (W - 8);
+  return (
+    <svg class="sc-tl" viewBox={`0 0 ${W} ${H}`} data-sc="timeline" aria-label={t('sc.pace.timeline')}>
+      {Array.from({ length: Math.floor(maxT) + 1 }, (_, s) => <line key={s} x1={x(s)} x2={x(s)} y1={0} y2={H - 12} class="sc-tl-grid" />)}
+      {bots.map((b, k) => {
+        const y = k * rowH + 2;
+        if (b.onKill != null) return <text key={k} x={4} y={y + 9} class="sc-tl-kill">@{b.onKill} kill × {b.quantity}</text>;
+        return Array.from({ length: b.quantity | 0 }, (_, q) => <circle key={`${k}-${q}`} cx={x((b.wait || 0) + q * (b.interval || 0))} cy={y + 5} r={3.2} fill={ZCOL[b.zombie] || '#aaa'} />);
+      })}
+      {rewards.map((w, k) => { const y = (bots.length + k) * rowH + 2; return w.onKill != null ? <text key={`r${k}`} x={4} y={y + 9} class="sc-tl-kill">◆ @{w.onKill} kill</text> : <rect key={`r${k}`} x={x(w.wait || 0) - 4} y={y + 1} width={8} height={8} transform={`rotate(45 ${x(w.wait || 0)} ${y + 5})`} fill="#ffd34d" />; })}
+      {Array.from({ length: Math.floor(maxT / 2) + 1 }, (_, s) => <text key={`t${s}`} x={x(s * 2)} y={H - 2} class="sc-tl-t">{s * 2}s</text>)}
+    </svg>
+  );
+}
+
+// ------------------------------------------------------------------------------------------------ player
+function Player() {
+  const p = L().player || {}, v = p.view || {}, cam = L().camera || {};
+  return (
+    <div>
+      <Section id="sc-pl-ctl" title={t('sc.pl.control')} icon="target">
+        <Field label={t('sc.pl.control')} tip={t('sc.pl.ctl.tip')} stack><Segmented block value={p.control || 'hold'} options={[{ value: 'hold', label: t('sc.pl.ctl.hold') }, { value: 'button', label: t('sc.pl.ctl.button') }]} onChange={(x) => P('player.control', x, 'controls')} /></Field>
+        <Field label={t('sc.pl.sens')}><Slider value={v.sensitivity ?? 1} min={0.3} max={3} step={0.05} onInput={(x) => P('player.view.sensitivity', x, 'sensitivity', 'sens')} /></Field>
+        <Field label={t('sc.pl.yaw')}><Slider value={(v.yaw || [-37, 37])[1]} min={10} max={90} step={1} unit="°" onInput={(x) => P('player.view.yaw', [-x, x], 'yaw limit', 'yaw')} /></Field>
+        <Field label={t('sc.pl.pitch')}><Slider value={(v.pitch || [-30, 30])[1]} min={5} max={80} step={1} unit="°" onInput={(x) => P('player.view.pitch', [-x, x], 'pitch limit', 'pitch')} /></Field>
+        <Field label={t('sc.pl.fov')} tip={t('sc.pl.fov.tip')}><Slider value={cam.fov ?? 37} min={25} max={70} step={1} unit="°" onInput={(x) => P('camera.fov', x, 'fov', 'fov')} /></Field>
+      </Section>
+      <Section id="sc-pl-stats" title={t('sc.pl.hp')} icon="heart">
+        <Field label={t('sc.pl.hp')}><NumberField value={p.hp ?? 1000} min={1} max={100000} step={50} onChange={(x) => P('player.hp', x, 'max hp')} /></Field>
+        <Field label={t('sc.pl.startHp')} tip={t('sc.pl.startHp.tip')}><Slider value={p.startHpPct ?? 100} min={5} max={100} step={1} unit="%" onInput={(x) => P('player.startHpPct', x, 'start hp', 'shp')} /></Field>
+        <Field label={t('sc.pl.weapon')} stack><Select value={p.weapon || 'w50'} options={WEAPONS} onChange={(x) => P('player.weapon', x, 'weapon')} /></Field>
+        <Field label={t('sc.pl.reserve')} tip={t('sc.pl.reserve.tip')}>
+          <div class="sc-row"><Check value={p.reserve == null} label={t('sc.pl.reserve.inf')} onChange={(x) => P('player.reserve', x ? null : 480, 'reserve')} />
+            {p.reserve != null && <NumberField value={p.reserve} min={0} max={9999} step={10} onChange={(x) => P('player.reserve', x, 'reserve')} />}</div>
+        </Field>
+        <Field label={t('sc.pl.objective')} stack><TextField value={L().objective || 'KILL THEM ALL'} onChange={(x) => P('objective', x, 'objective')} /></Field>
+        <Field label={t('sc.pl.map')}><span class="tx2">wwz02 · scene_wwz02_section1 (PLA)</span></Field>
+      </Section>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------------------------------------ mechanics
+function Mechanics() {
+  const m = L().mechanics || {};
+  return (
+    <div>
+      <div class="hint">{t('sc.m.hint')}</div>
+      {Object.entries(MECHANICS).map(([k, def]) => {
+        const cur = { ...def, ...(m[k] || {}) }, origin = ORIGIN(def.origin);
+        return (
+          <div class={`sc-mech ${cur.enabled ? 'on' : ''}`} key={k} data-sc-mech={k}>
+            <div class="sc-row"><Toggle value={cur.enabled} onChange={(x) => P(`mechanics.${k}`, { ...cur, enabled: x }, `${k} ${x ? 'on' : 'off'}`)} />
+              <b class="grow">{t(`sc.m.${k}`)}</b><span title={def.origin}><Badge kind={origin === 'studio' ? 'warn' : 'info'}>{t(`sc.m.origin.${origin}`)}</Badge></span></div>
+            {cur.enabled && <div class="sc-grid3">{Object.entries(def).filter(([p]) => !['enabled', 'origin'].includes(p)).map(([p, dv]) => (
+              <Field key={p} label={t(`sc.m.p.${p}`)} stack>
+                {p === 'gift' ? <Select value={cur.gift} options={WEAPONS} onChange={(x) => P(`mechanics.${k}`, { ...cur, gift: x }, 'gift')} />
+                  : typeof dv === 'boolean' ? <Toggle value={cur[p]} onChange={(x) => P(`mechanics.${k}`, { ...cur, [p]: x }, p)} />
+                    : <NumberField value={cur[p]} min={0} max={100000} step={dv < 1 ? 0.05 : 1} precision={dv < 1 ? 2 : 0} onChange={(x) => P(`mechanics.${k}`, { ...cur, [p]: x }, p)} />}
+              </Field>))}</div>}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------------------------------------ events: tutorial + fx rules
+const TEMPLATES = {
+  multi: { on: 'multiKill', do: [{ kind: 'banner', text: 'MULTI KILL x{n}!', dur: 1.2 }, { kind: 'flash', color: '#fff2a8', dur: 0.15, alpha: 0.25 }] },
+  head: { on: 'hit', match: { weak: true }, every: 1, do: [{ kind: 'banner', text: 'WEAK POINT!', dur: 0.8 }] },
+  last: { on: 'lastZombie', do: [{ kind: 'zoom', fov: -10, dur: 1.5 }, { kind: 'banner', text: 'CLEARED!', dur: 2 }] },
+  hit: { on: 'playerHit', do: [{ kind: 'flash', color: '#b00000', dur: 0.35, alpha: 0.35 }, { kind: 'shake', amp: 0.06, dur: 0.25 }] },
+};
+function Events() {
+  const tut = L().tutorial || { enabled: true, steps: [{ id: 'swipe', text: 'SWIPE TO KILL ZOMBIES', until: 'aimMove' }, { id: 'tap', text: 'TAP TO SHOOT', until: 'shot' }] };
+  const rules = (L().fx && L().fx.rules) || [];
+  const setRules = (next, label) => P('fx', { rules: next }, label);
+  const setTut = (next, label) => P('tutorial', next, label);
+  return (
+    <div>
+      <Section id="sc-tut" title={t('sc.fx.tut')} icon="help">
+        <div class="sc-row"><Toggle value={tut.enabled !== false} onChange={(x) => setTut({ ...tut, enabled: x }, 'tutorial')} /><span>{t('sc.fx.tut.on')}</span></div>
+        {tut.enabled !== false && tut.steps.map((s, k) => (
+          <div class="sc-row" key={k} data-sc="tutStep">
+            <Chip>{s.id}</Chip>
+            <TextField value={s.text} onChange={(x) => setTut({ ...tut, steps: tut.steps.map((q, j) => (j === k ? { ...q, text: x } : q)) }, 'tutorial text')} />
+            <Select value={s.until} options={[{ value: 'aimMove', label: 'vuốt' }, { value: 'shot', label: 'bắn phát đầu' }, { value: 'fireButton', label: 'chạm nút bắn' }, { value: 'kill', label: 'kill đầu' }]} onChange={(x) => setTut({ ...tut, steps: tut.steps.map((q, j) => (j === k ? { ...q, until: x } : q)) }, 'tutorial until')} />
+          </div>))}
+      </Section>
+      <Section id="sc-rules" title={t('sc.fx.rules')} icon="sparkle">
+        <div class="hint">{t('sc.fx.rules.hint')}</div>
+        <div class="sc-row wrap"><span class="tx3">{t('sc.fx.templates')}:</span>{Object.keys(TEMPLATES).map((k) => <Chip key={k} onClick={() => setRules([...rules, clone(TEMPLATES[k])], t(`sc.fx.tpl.${k}`))}>{t(`sc.fx.tpl.${k}`)}</Chip>)}</div>
+        {rules.map((r, i) => {
+          const setR = (patch, label) => setRules(rules.map((x, j) => (j === i ? { ...x, ...patch } : x)), label);
+          return (
+            <div class="sc-rule" key={i} data-sc="rule">
+              <div class="sc-row"><span class="tx3">{t('sc.fx.on')}</span><Select value={r.on} options={EV} onChange={(x) => setR({ on: x }, 'rule event')} />
+                <Check value={!!r.once} label={t('sc.fx.once')} onChange={(x) => setR({ once: x }, 'once')} />
+                {r.on === 'hit' && <Check value={!!(r.match && r.match.weak)} label={t('sc.fx.weakOnly')} onChange={(x) => setR({ match: x ? { weak: true } : undefined }, 'match')} />}
+                {r.on === 'spawn' && <Select value={(r.match && r.match.zombie) || ''} options={[{ value: '', label: t('sc.fx.anyZombie') }, ...ZOMBIES]} onChange={(x) => setR({ match: x ? { zombie: x } : undefined }, 'match')} />}
+                <span class="grow" /><IconButton icon="trash" danger tip={t('sc.fx.del')} onClick={() => setRules(rules.filter((_, j) => j !== i), 'delete rule')} /></div>
+              {(r.do || []).map((a, k) => {
+                const setA = (patch, label) => setR({ do: r.do.map((x, j) => (j === k ? { ...x, ...patch } : x)) }, label);
+                return (
+                  <div class="sc-act" key={k}>
+                    <Select value={a.kind} options={FX_KINDS.map((x) => ({ value: x, label: t(`sc.fx.k.${x}`) }))} onChange={(x) => setR({ do: r.do.map((q, j) => (j === k ? { kind: x, ...FX_PARAMS[x] } : q)) }, 'effect kind')} />
+                    {a.kind === 'banner' && <TextField value={a.text} onChange={(x) => setA({ text: x }, 'banner text')} />}
+                    {a.kind === 'shake' && <NumberField value={a.amp} min={0} max={1} step={0.01} precision={2} onChange={(x) => setA({ amp: x }, 'shake')} />}
+                    {a.kind === 'flash' && <input type="color" value={a.color} onInput={(e) => setA({ color: e.currentTarget.value }, 'flash colour')} />}
+                    {a.kind === 'zoom' && <NumberField value={a.fov} min={-30} max={30} step={1} unit="°" onChange={(x) => setA({ fov: x }, 'zoom')} />}
+                    <NumberField value={a.dur} min={0.05} max={10} step={0.05} precision={2} unit="s" onChange={(x) => setA({ dur: x }, 'duration')} />
+                    <IconButton icon="x" onClick={() => setR({ do: r.do.filter((_, j) => j !== k) }, 'delete effect')} />
+                  </div>);
+              })}
+              <Button size="sm" icon="plus" onClick={() => setR({ do: [...(r.do || []), { kind: 'banner', ...FX_PARAMS.banner }] }, t('sc.fx.addAction'))}>{t('sc.fx.addAction')}</Button>
+            </div>);
+        })}
+        <Button icon="plus" onClick={() => setRules([...rules, { on: 'kill', do: [{ kind: 'banner', ...FX_PARAMS.banner }] }], t('sc.fx.add'))}>{t('sc.fx.add')}</Button>
+      </Section>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------------------------------------ ending
+function Ending() {
+  const ad = editor.ad || {}, m = (L().mechanics || {}).softLose || MECHANICS.softLose;
+  const store = (ad.storeUrls && (ad.storeUrls.android || ad.storeUrls.default)) || '—';
+  return (
+    <div>
+      <Section id="sc-end" title={t('sc.end.when')} icon="flag">
+        <Field label={t('sc.end.cap')} tip={t('sc.end.cap.tip')}><NumberField value={ad.endCardAfterSeconds || 0} min={0} max={180} step={1} unit="s" onChange={(x) => editor.patch('ad', 'endCardAfterSeconds', x, { label: 'end card timer' })} /></Field>
+        <div class="sc-row"><Toggle value={!!m.enabled} onChange={(x) => P('mechanics.softLose', { ...MECHANICS.softLose, ...m, enabled: x }, 'soft lose')} /><span>{t('sc.end.soft')}</span></div>
+        {m.enabled && <Field label={t('sc.m.p.gift')} stack><Select value={m.gift} options={WEAPONS} onChange={(x) => P('mechanics.softLose', { ...m, gift: x }, 'gift')} /></Field>}
+      </Section>
+      <Section id="sc-store" title={t('sc.end.store')} icon="link">
+        <div class="hint">{t('sc.end.store.tip')} <code>{store}</code></div>
+        <div class="sc-row"><Button size="sm" icon="download" onClick={() => editor.run('module.publish.open')}>{t('sc.end.openPublish')}</Button>
+          <Button size="sm" icon="layers" onClick={() => editor.run('uiedit.open')}>{t('sc.end.openUi')}</Button></div>
+        <div class="hint">{t('sc.end.ui')}</div>
+      </Section>
+    </div>
+  );
+}

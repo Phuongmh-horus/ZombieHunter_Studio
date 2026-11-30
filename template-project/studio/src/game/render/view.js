@@ -15,7 +15,8 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
   const play = mode === 'playtest' || mode === 'playable';
   let C = null, assets = null, lastSeq = 0;
 
-  const camera = play ? new THREE.PerspectiveCamera(CAMERA_DEFAULT.fov, 9 / 16, CAMERA_DEFAULT.near, CAMERA_DEFAULT.far) : null;
+  // every mode but 'scene' (the Scene view brings its own camera) looks through the game camera; in 'edit' the Core viewport then shows the player's view of the map
+  const camera = mode !== 'scene' ? new THREE.PerspectiveCamera(CAMERA_DEFAULT.fov, 9 / 16, CAMERA_DEFAULT.near, CAMERA_DEFAULT.far) : null;
   if (camera) { camera.rotation.order = 'YXZ'; scene.add(camera); }
   scene.fog = null;
 
@@ -45,21 +46,21 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
   const toThree = (p) => new THREE.Vector3(p[0], p[1], -p[2]);
 
   const api = {
-    async setLevel(compiled) {
+    async setLevel(compiled, ctx) {
       C = compiled;
       assets = assets || await loadGameAssets({ THREE, bank, map: C.map, mode });
       if (assets.world && !assets.world.parent) root.add(assets.world);
       if (assets.fog) scene.fog = assets.fog;
       if (assets.lights) for (const l of assets.lights) if (!l.parent) root.add(l);
-      if (camera) {
+      if (camera && play) {
         weaponRoot.children.filter((c) => c !== depthClear).forEach((c) => weaponRoot.remove(c));
         const w = assets.weaponView(C.player.weapon);
         weaponRoot.add(w.object); api._weapon = w;
-        pose(0, 0, 0);
       }
+      if (camera) pose(C.geo.forwardYaw, C.geo.pitch0, 0, 0, 0, C.geo.eye);
       for (const [, z] of zombies) z.dispose(); zombies.clear();
       for (const [, r] of rewards) root.remove(r.object); rewards.clear();
-      if (mode === 'edit') drawEditOverlay();
+      if (mode === 'scene') { drawEditOverlay(); sceneEntries(ctx && ctx.entries); }   // the Core's Flat view is a front elevation for grid games: nothing useful to draw there
     },
     update(dt, snap) {
       if (!snap || !C || !assets) return;
@@ -137,9 +138,27 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
     }
   }
 
+  // Scene view: one picking root per adapter.scene entry (userData.sceneKey = 'kind:id'), rebuilt on every level change
+  let entryRoot = null;
+  function sceneEntries(entries) {
+    if (entryRoot) root.remove(entryRoot);
+    entryRoot = new THREE.Group(); entryRoot.name = 'entries'; root.add(entryRoot);
+    const REWARD_KEY = { RapidFire: 'powerup_reward_hitable', ChangeMachineGun: 'Powerup_Lazer' };
+    for (const e of entries || []) {
+      const holder = new THREE.Group(); holder.userData.sceneKey = `${e.kind}:${e.id}`;
+      holder.position.copy(toThree(e.pos));
+      const vis = e.kind === 'reward' ? assets.reward(REWARD_KEY[e.type] || e.type).object : new THREE.Mesh(own(new THREE.ConeGeometry(0.25, 0.6, 12)), own(new THREE.MeshBasicMaterial({ color: 0x4ade80, wireframe: true })));
+      if (e.kind === 'player') { vis.rotation.x = -Math.PI / 2; holder.rotation.set(-(e.rot[0]) * D2R, -e.rot[1] * D2R, 0, 'YXZ'); }
+      vis.traverse((o) => { o.userData.sceneKey = holder.userData.sceneKey; });
+      holder.add(vis); entryRoot.add(holder);
+    }
+  }
+
+  let pathGroup = null;
   function drawEditOverlay() {
-    // spawn paths (PathManager), reward points and the player's eye, read from the compiled scene
-    const g = new THREE.Group(); g.name = 'paths';
+    // spawn paths (PathManager) used by the scenario's rounds and the player's eye, read from the compiled scene
+    if (pathGroup) root.remove(pathGroup);
+    const g = pathGroup = new THREE.Group(); g.name = 'paths';
     const colors = [0xff5a5a, 0x5ad1ff, 0xffd34d, 0x8cff6b, 0xd18cff];
     let k = 0;
     for (const [type, list] of Object.entries(C.geo.paths)) {

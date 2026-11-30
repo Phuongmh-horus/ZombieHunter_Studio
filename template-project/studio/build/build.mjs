@@ -19,7 +19,7 @@ const SRC = path.join(ROOT, 'src');
 const argv = process.argv.slice(2);
 const flag = (k) => argv.includes(k);
 const val = (k, d) => { const i = argv.indexOf(k); return i >= 0 && i + 1 < argv.length && !argv[i + 1].startsWith('--') ? argv[i + 1] : d; };
-export const MODULE_NAMES = ['viewport', 'inspector', 'analysis', 'publish', 'modellab', 'uiedit', 'profiler', 'properties', 'generator', 'workspace', 'playtest', 'assets', 'tour', 'scene', 'videoeditor', 'autotest'];   // a module without src/app/modules/<name>/index.js becomes an empty stub (owners may land in any order)
+export const MODULE_NAMES = ['scenario', 'viewport', 'inspector', 'analysis', 'publish', 'modellab', 'uiedit', 'profiler', 'properties', 'generator', 'workspace', 'playtest', 'assets', 'tour', 'scene', 'videoeditor', 'autotest'];   // a module without src/app/modules/<name>/index.js becomes an empty stub (owners may land in any order)
 
 function walk(dir, base = dir, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {

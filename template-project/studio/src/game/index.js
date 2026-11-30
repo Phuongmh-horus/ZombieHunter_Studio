@@ -58,6 +58,25 @@ export function validateLevel(json) {
   return { ok: !errors.length, errors, warnings };
 }
 
+// Scene view seam (docs/SCENE.md): the player camera and the pickup spawn points; moving a pickup writes level.layout.rewardPoints (one undo step).
+const REWARD_LABEL = { RapidFire: 'Vật phẩm: Bắn nhanh', ChangeMachineGun: 'Vật phẩm: Đổi súng' };
+const sceneSeam = {
+  entries(level) {
+    const C = compileScenario(level), out = [];
+    Object.entries(C.geo.rewardPoints).forEach(([type, lists], i) => out.push({ kind: 'reward', id: i + 1, type, label: REWARD_LABEL[type] || type, group: 'Vật phẩm', pos: lists[0][0].slice(), rot: [0, 0, 0], scale: [1, 1, 1], size: [0.8, 0.8, 0.8], offset: [0, 0.4, 0], scalable: false, color: '#ffd34d' }));
+    out.push({ kind: 'player', id: 0, label: 'Camera người chơi (cố định theo scene Unity)', group: 'Người chơi', pos: C.geo.eye.slice(), rot: [-C.geo.pitch0, C.geo.forwardYaw, 0], scale: [1, 1, 1], size: [0.4, 0.4, 0.6], offset: [0, 0, 0], scalable: false, color: '#4ade80' });
+    return out;
+  },
+  transformEntry(level, key, patch) {
+    const [kind, id] = key.split(':');
+    if (kind !== 'reward' || !patch.pos) return;
+    const type = Object.keys(compileScenario(level).geo.rewardPoints)[+id - 1];
+    if (!type) return;
+    level.layout = level.layout || {}; level.layout.rewardPoints = { ...(level.layout.rewardPoints || {}), [type]: patch.pos.slice() };
+  },
+  groundY: 0,
+};
+
 export const zhAdapter = {
   id: 'zombie-hunter',
   compileLevel, createSim, createRenderer, assetManifest, validateLevel,
@@ -73,6 +92,8 @@ export const zhAdapter = {
     { icon: 'clock', label: 'Round', value: `${snap.round + 1}/${snap.rounds}` },
   ],
   mechanics: MECHANICS,
+  scene: sceneSeam,
+  hasItem: (level, kind, id) => kind !== 'reward' || +id >= 1 && +id <= Object.keys(compileScenario(level).geo.rewardPoints).length,
   newLevel: () => plaBaseScenario(),
 };
 registerGameAdapter(zhAdapter);

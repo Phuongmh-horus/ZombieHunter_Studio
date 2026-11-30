@@ -1,5 +1,9 @@
 // Studio-only part of the game registration (imported by src/app/main.jsx, NEVER by the playable runtime).
 import { starterAdapter } from './index.js';
+import { editor } from '../app/core/editor.js';
+
+// this game has no grid: open the 3D Scene view instead of the Core's Flat elevation (once per session; the user can switch back)
+editor.on('ready', () => { try { editor.run('scene.mode.3d'); } catch (e) { /* scene module left out of a build */ } });
 
 /** scenario card for the level browser: name, rounds, zombie count and the switches that are on */
 starterAdapter.thumbnail = (json, width, height) => {
