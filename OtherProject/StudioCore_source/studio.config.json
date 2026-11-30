@@ -1,7 +1,0 @@
-{
-  "id": "studio-core",
-  "name": "Studio Core",
-  "pascal": "StudioCore",
-  "flat": "studiocore",
-  "note": "Branding tokens of this project. tools/new_game.mjs replaces them (id -> kebab id, name -> display name, pascal -> file names, flat -> storage keys / package id)."
-}

@@ -1,8 +1,0 @@
-{
-  "name": "portable-unity-asset-extract",
-  "version": "1.1.0",
-  "private": true,
-  "type": "module",
-  "engines": { "node": ">=20.9.0" },
-  "scripts": { "test": "node --test tests/portable.test.mjs" }
-}
