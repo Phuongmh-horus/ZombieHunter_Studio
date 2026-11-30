@@ -1,0 +1,443 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://research-toolpla.local/workflow/stage-manifest/0.1.0",
+  "title": "Research ToolPLA Workflow Stage Manifest",
+  "description": "Machine-readable execution contract for the 12-stage v1-candidate workflow.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "manifestId",
+    "status",
+    "verificationEvidence",
+    "purpose",
+    "contractFreeze",
+    "evidenceContracts",
+    "deliveryPolicy",
+    "runPolicy",
+    "stages"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "0.1.0" },
+    "manifestId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "status": {
+      "enum": ["planned", "candidate", "verified"]
+    },
+    "verificationEvidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "sha256", "kind"],
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "kind": {
+            "enum": ["static", "build", "runtime-flow", "visual", "profile-mock", "network-proof", "regression", "human-decision"]
+          }
+        }
+      }
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1
+    },
+    "contractFreeze": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["packageVersion", "fingerprint", "record"],
+      "properties": {
+        "packageVersion": { "const": "0.1.0" },
+        "fingerprint": {
+          "const": "c2fd080a457e8bd1a76f7dd56da0fa6e9aac908b401445b6484ff51d323ff07f"
+        },
+        "record": { "const": "../contract-freeze.json" }
+      }
+    },
+    "evidenceContracts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["manifest", "finding"],
+      "properties": {
+        "manifest": { "const": "EvidenceManifest" },
+        "finding": { "const": "ValidationFinding" }
+      }
+    },
+    "deliveryPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["templateBaseline", "companionSkillPackage", "productionPromotion"],
+      "properties": {
+        "templateBaseline": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["path", "adoptionStatus", "inheritanceMode"],
+          "properties": {
+            "path": { "const": "OtherProject/StudioCore_source" },
+            "adoptionStatus": { "const": "target-after-g3" },
+            "inheritanceMode": { "const": "extend-existing-core" }
+          }
+        },
+        "companionSkillPackage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["path", "required", "skills"],
+          "properties": {
+            "path": { "const": "OtherProject/SKILLs/SKILL_ToolPLA" },
+            "required": { "const": true },
+            "skills": {
+              "const": [
+                "unity-to-playable-studio",
+                "playable-studio-test-suite",
+                "playable-ad-network-export",
+                "threejs-procedural-character-anim"
+              ]
+            }
+          }
+        },
+        "productionPromotion": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "requiresForeignShapeProof",
+            "requiresHumanG3Approval",
+            "skillEvidenceMaySatisfyRuntimeProof",
+            "skillEvidenceMaySatisfyNetworkAcceptance"
+          ],
+          "properties": {
+            "requiresForeignShapeProof": { "const": true },
+            "requiresHumanG3Approval": { "const": true },
+            "skillEvidenceMaySatisfyRuntimeProof": { "const": false },
+            "skillEvidenceMaySatisfyNetworkAcceptance": { "const": false }
+          }
+        }
+      }
+    },
+    "runPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "attemptNumbers",
+        "preservePriorAttempts",
+        "resumeMode",
+        "authorizedOptionalStageIds",
+        "unauthorizedStageDisposition",
+        "networkAcceptanceStates"
+      ],
+      "properties": {
+        "attemptNumbers": {
+          "const": [0, 1, 2]
+        },
+        "preservePriorAttempts": { "const": true },
+        "resumeMode": { "const": "from-last-completed-stage" },
+        "authorizedOptionalStageIds": { "const": [10] },
+        "unauthorizedStageDisposition": { "const": "skip-with-evidence" },
+        "networkAcceptanceStates": {
+          "const": ["not-tested", "mock-pass", "preview-pass", "accepted", "rejected"]
+        },
+        "executionStateChain": {
+          "type": "array",
+          "items": {
+            "enum": ["generated", "authored", "validated", "built", "packaged", "network-verified"]
+          }
+        }
+      }
+    },
+    "stages": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": { "$ref": "#/$defs/stage" }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "status": { "const": "verified" } },
+        "required": ["status"]
+      },
+      "then": {
+        "properties": { "verificationEvidence": { "minItems": 1 } }
+      }
+    }
+  ],
+  "$defs": {
+    "sourceRef": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "id"],
+          "properties": {
+            "type": { "const": "external" },
+            "id": { "type": "string", "minLength": 1 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "stageId"],
+          "properties": {
+            "type": { "const": "stage" },
+            "stageId": { "type": "integer", "minimum": 0, "maximum": 11 }
+          }
+        }
+      ]
+    },
+    "consumerRef": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "stageId"],
+          "properties": {
+            "type": { "const": "stage" },
+            "stageId": { "type": "integer", "minimum": 0, "maximum": 11 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "id"],
+          "properties": {
+            "type": { "const": "external" },
+            "id": { "type": "string", "minLength": 1 }
+          }
+        }
+      ]
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifactId", "source", "required"],
+      "properties": {
+        "artifactId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "source": { "$ref": "#/$defs/sourceRef" },
+        "required": { "type": "boolean" }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifactId", "artifactType", "pathTemplate", "consumers"],
+      "properties": {
+        "artifactId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "artifactType": {
+          "enum": ["source-inventory", "analysis", "data-pack", "mapping", "project", "report", "build", "network-package", "evidence", "decision", "validation-report"]
+        },
+        "contractRef": {
+          "type": ["string", "null"]
+        },
+        "pathTemplate": {
+          "type": "string",
+          "minLength": 1
+        },
+        "consumers": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/consumerRef" }
+        }
+      }
+    },
+    "owners": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["automationOwner", "accountableOwner", "humanResponsibilities"],
+      "properties": {
+        "automationOwner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "accountableOwner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "humanResponsibilities": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "passCondition",
+        "validationLevels",
+        "requiredEvidenceKinds",
+        "profileRequired",
+        "networkAcceptanceEffect"
+      ],
+      "properties": {
+        "passCondition": {
+          "type": "string",
+          "minLength": 1
+        },
+        "validationLevels": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": ["static", "build", "runtime-flow", "visual", "profile-mock", "network-proof", "regression"]
+          }
+        },
+        "requiredEvidenceKinds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": ["command-log", "artifact", "screenshot", "trace", "portal-record", "human-decision"]
+          }
+        },
+        "profileRequired": { "type": "boolean" },
+        "networkAcceptanceEffect": {
+          "enum": ["none", "may-set-mock-pass", "may-set-official-status"]
+        }
+      }
+    },
+    "retry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "automaticAllowed",
+        "maxAutomaticAttempts",
+        "findingCodePrefix",
+        "escalationTriggers"
+      ],
+      "properties": {
+        "automaticAllowed": { "type": "boolean" },
+        "maxAutomaticAttempts": {
+          "type": "integer",
+          "enum": [0, 3]
+        },
+        "findingCodePrefix": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*_$"
+        },
+        "escalationTriggers": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "automaticAllowed": { "const": true } },
+            "required": ["automaticAllowed"]
+          },
+          "then": { "properties": { "maxAutomaticAttempts": { "const": 3 } } },
+          "else": { "properties": { "maxAutomaticAttempts": { "const": 0 } } }
+        }
+      ]
+    },
+    "persistence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stageRootTemplate", "attemptRootTemplate", "appendOnlyEvidence"],
+      "properties": {
+        "stageRootTemplate": {
+          "type": "string",
+          "pattern": "\\{runId\\}.*\\{stageId\\}"
+        },
+        "attemptRootTemplate": {
+          "type": "string",
+          "pattern": "\\{runId\\}.*\\{stageId\\}.*\\{attempt\\}"
+        },
+        "appendOnlyEvidence": { "const": true }
+      }
+    },
+    "stage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "key",
+        "name",
+        "objective",
+        "owners",
+        "dependencies",
+        "inputs",
+        "outputs",
+        "contractRefs",
+        "gate",
+        "retry",
+        "persistence"
+      ],
+      "properties": {
+        "id": { "type": "integer", "minimum": 0, "maximum": 11 },
+        "key": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "name": { "type": "string", "minLength": 1 },
+        "objective": { "type": "string", "minLength": 1 },
+        "owners": { "$ref": "#/$defs/owners" },
+        "dependencies": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "integer", "minimum": 0, "maximum": 11 }
+        },
+        "inputs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/input" }
+        },
+        "outputs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/output" }
+        },
+        "contractRefs": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "gate": { "$ref": "#/$defs/gate" },
+        "retry": { "$ref": "#/$defs/retry" },
+        "persistence": { "$ref": "#/$defs/persistence" },
+        "completionState": {
+          "enum": [
+            "intake-classified",
+            "analyzed",
+            "extracted",
+            "normalized",
+            "mapped",
+            "generated",
+            "authored",
+            "validated",
+            "built",
+            "packaged",
+            "network-verified",
+            "feedback-recorded"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "type": "object",
+            "properties": { "completionState": { "const": "network-verified" } },
+            "required": ["completionState"]
+          },
+          "then": {
+            "type": "object",
+            "properties": { "id": { "const": 10 } }
+          }
+        }
+      ]
+    }
+  }
+}

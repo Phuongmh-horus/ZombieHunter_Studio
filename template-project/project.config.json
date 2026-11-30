@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "0.1.0",
+  "projectId": "zombie-hunter",
+  "projectKind": "product",
+  "inputRevision": "sample-input-v1",
+  "profileId": "local-browser-smoke",
+  "payloadPath": "studio/data/levels/1.json",
+  "studioCore": {
+    "path": "../../../OtherProject/StudioCore_source",
+    "inheritanceMode": "extend-existing-core",
+    "adoptionStatus": "target-after-g3"
+  },
+  "adapter": {
+    "schemaVersion": "0.1.0",
+    "id": "starter",
+    "version": "0.1.0",
+    "requiredCapabilities": [
+      "compile",
+      "simulate",
+      "render",
+      "collect-assets"
+    ],
+    "optionalCapabilities": [
+      "validate"
+    ],
+    "extensionNamespaces": [
+      "starter"
+    ]
+  },
+  "companionSkills": {
+    "path": "../../../OtherProject/SKILLs/SKILL_ToolPLA",
+    "required": [
+      "unity-to-playable-studio",
+      "playable-studio-test-suite",
+      "playable-ad-network-export",
+      "threejs-procedural-character-anim"
+    ]
+  },
+  "budget": {
+    "maxTotalPlayableBytes": 5000000,
+    "warnTotalPlayableBytes": 4500000,
+    "maxAssetPackBytes": 5000000,
+    "maxSingleAssetBytes": 5000000,
+    "allowedTransports": [
+      "file",
+      "logical",
+      "embedded",
+      "url",
+      "archive-entry"
+    ]
+  },
+  "outputs": {
+    "editor": "../Output/TemplateProject.html",
+    "playable": "build/export/TemplateProject.html",
+    "validationReport": "build/validation-report.json",
+    "assetManifest": "build/asset-manifest.json",
+    "exportJob": "build/export-job.json"
+  }
+}

@@ -1,0 +1,165 @@
+// Scene view UI: mounted from a viewport HUD (so it lives inside the Core viewport `.vp`) and portalled over the whole viewport region; the Core viewport stays untouched
+// underneath. Flat mode shows only the "Flat | 2D | 3D" switch; 2D / 3D show the scene: hierarchy, tools, top bar, help. Without `adapter.scene` nothing renders.
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { createPortal } from 'preact/compat';
+import { editor } from '../../core/editor.js';
+import { registry } from '../../core/registry.js';
+import { t } from '../../core/i18n.js';
+import { useTopic } from '../../core/hooks.js';
+import { IconButton, Button, Segmented } from '../../ui/kit.jsx';
+import { Icon } from '../../ui/icons.jsx';
+import { showMenu } from '../../ui/overlay.jsx';
+import { S, setS, sceneOn, sceneAvailable, sceneHook, gizmoOn, keyOf } from './store.js';
+import { autoUpdate, setAutoUpdate } from '../playtest/auto-update.js';
+import { SceneView } from './SceneView.js';
+import { HierarchyPanel } from './Hierarchy.jsx';
+import { PLANE_IDS } from './scene_math.mjs';
+import { issuesOf } from './edit.js';
+
+let view = null;
+const pending = [];
+export const sceneView = () => view;
+/** run fn with the view: now, or as soon as the scene is mounted */
+export function whenView(fn) { if (view) fn(view); else pending.push(fn); }
+
+export function ModeSwitch({ compact }) {
+  useTopic('scene');
+  return (
+    <span class="sc-wrap" data-sc="mode-switch">
+      <Segmented class={'sc-modesw' + (compact ? ' compact' : '')} value={S.mode} onChange={(m) => setS({ mode: m })} options={[
+        { value: 'flat', label: t('scn.flat'), icon: 'frame', tip: t('scn.flat.tip') },
+        { value: '2d', label: '2D', icon: 'grid', tip: t('scn.2d.tip') },
+        { value: '3d', label: '3D', icon: 'cube', tip: t('scn.3d.tip') },
+      ]} />
+    </span>
+  );
+}
+
+const TOOLS = [['hand', 'hand', 'q'], ['move', 'move', 'w'], ['rotate', 'rotate', 'e'], ['scale', 'crop', 'r']];
+function ToolRail() {
+  useTopic('scene', 'selection');
+  return (
+    <div class="sc-tools glass" data-sc="tools">
+      {TOOLS.map(([id, icon, k]) => <IconButton icon={icon} size="lg" on={S.tool === id} tip={t('scn.tool.' + id)} kbd={k} data-sc-tool={id} onClick={() => editor.run('scene.tool.' + id)} />)}
+      <div class="divider" />
+      <IconButton icon="target" size="lg" tip={t('scn.frame')} kbd="f" onClick={() => editor.run('scene.frame')} data-sc="frame" />
+    </div>
+  );
+}
+
+const check = (label, on, onClick, icon) => ({ label, checked: on, icon, onClick });
+
+function TopBar() {
+  useTopic('scene', 'level', 'registry', 'playtest.autoUpdate');
+  const A = sceneHook(), G = S.gizmos, hasCam = !!editor.adapter.camera, canPlay = registry.commands.has('playtest.tab');
+  const sceneryOn = view && view.gr && typeof view.gr.setSceneryVisible === 'function';
+  const flip = (k, d) => () => setS({ gizmos: { [k]: !gizmoOn(k, d) } });
+  const shading = (e) => showMenu(e.currentTarget, [{ header: t('scn.shading') }, ...['shaded', 'wire', 'both'].map((m) => check(t('scn.shade.' + m), S.shading === m, () => setS({ shading: m })))], { minWidth: 220 });
+  const gizmos = (e) => showMenu(e.currentTarget, [{ header: t('scn.gizmos') },
+    check(t('scn.gz.grid'), gizmoOn('grid', true), flip('grid', true)),
+    ...(hasCam ? [check(t('scn.gz.frustum'), gizmoOn('frustum', true), flip('frustum', true))] : []),
+    ...(A && A.hierarchy && A.hierarchy.issues ? [check(t('scn.gz.issues'), gizmoOn('issues', true), flip('issues', true))] : []),
+    ...(sceneryOn ? [check(t('scn.gz.scenery'), gizmoOn('scenery', true), flip('scenery', true))] : []),
+    ...((A && A.gizmos) || []).map((d) => check(d.label, gizmoOn(d.id, d.default), flip(d.id, d.default)))], { minWidth: 260 });
+  const snap = (e) => showMenu(e.currentTarget, [
+    { header: t('scn.snap.move') }, ...[0.1, 0.25, 0.5, 1].map((v) => check(`${v} m`, S.snapMove === v, () => setS({ snapMove: v }))),
+    { header: t('scn.snap.rot') }, ...[5, 15, 45, 90].map((v) => check(`${v}°`, S.snapRot === v, () => setS({ snapRot: v }))),
+    { divider: true }, check(t('scn.snap.always'), S.snapAlways, () => setS({ snapAlways: !S.snapAlways })),
+  ], { minWidth: 240 });
+  return (
+    <div class="sc-top glass" data-sc="top">
+      <ModeSwitch />
+      {S.mode === '2d' && <span class="sc-wrap" data-sc="plane"><Segmented value={S.plane} onChange={(p) => setS({ plane: p })} options={PLANE_IDS.map((p) => ({ value: p, label: t('scn.plane.' + p), tip: t('scn.plane.' + p + '.tip') }))} /></span>}
+      <div class="divider v" />
+      <Button size="sm" variant="ghost" onClick={shading} tip={`${t('scn.shading')}: ${t('scn.shade.' + S.shading)}`} data-sc="shading"><Icon name={S.shading === 'shaded' ? 'eye' : 'grid'} size={14} /><Icon name="chevDown" size={12} /></Button>
+      <Button size="sm" variant="ghost" onClick={gizmos} tip={t('scn.gizmos')} data-sc="gizmos"><Icon name="layers" size={14} />{t('scn.gizmos')}<Icon name="chevDown" size={12} /></Button>
+      {hasCam && <>
+        <IconButton icon="camera" size="sm" tip={t('scn.align')} onClick={() => editor.run('scene.align')} data-sc="align" />
+        <IconButton icon="frame" size="sm" tip={t('scn.cam.set')} onClick={() => editor.run('scene.setCamera')} disabled={!(S.mode === '3d' && !S.iso)} data-sc="set-camera" />
+        <IconButton icon="link" size="sm" on={S.link} tip={t('scn.link.tip')} onClick={() => editor.run('scene.link')} data-sc="link" />
+      </>}
+      <div class="divider v" />
+      <Button size="sm" variant="ghost" onClick={() => setS({ pivot: S.pivot === 'pivot' ? 'center' : 'pivot' })} tip={`${t(S.pivot === 'pivot' ? 'scn.pivot' : 'scn.center')}: ${t(S.pivot === 'pivot' ? 'scn.pivot.tip' : 'scn.center.tip')}`} data-sc="pivot"><Icon name={S.pivot === 'pivot' ? 'pin' : 'target'} size={14} /></Button>
+      <Button size="sm" variant="ghost" onClick={() => setS({ space: S.space === 'global' ? 'local' : 'global' })} tip={`${t(S.space === 'global' ? 'scn.global' : 'scn.local')}: ${t('scn.space.tip')}`} data-sc="space"><Icon name={S.space === 'global' ? 'globe' : 'box'} size={14} /></Button>
+      <Button size="sm" variant="ghost" on={S.snapAlways} onClick={snap} tip={t('scn.snap.tip')} data-sc="snap"><Icon name="magnet" size={14} />{S.snapMove} m · {S.snapRot}°<Icon name="chevDown" size={12} /></Button>
+      <Button size="sm" variant="ghost" on={autoUpdate()} aria-pressed={autoUpdate()} onClick={() => setAutoUpdate(!autoUpdate())} data-sc="auto-update">Auto Update</Button>
+      <Button size="sm" variant="ghost" on={S.realtime} aria-pressed={!!S.realtime} onClick={() => setS({ realtime: !S.realtime })} tip={t('scn.realtime.tip')} data-sc="realtime-update">RealTime Update</Button>
+      <div class="grow" />
+      <IconButton icon="menu" size="sm" on={S.hierarchy} tip={t('scn.hier')} onClick={() => editor.run('scene.hier')} data-sc="hier-toggle" />
+      <IconButton icon="help" size="sm" tip={t('scn.help')} onClick={() => editor.run('scene.help')} data-sc="help" />
+      {canPlay && <Button size="sm" variant="ghost" icon="play" onClick={() => editor.run('playtest.tab')} tip={t('scn.playtest.tip')} data-sc="playtest">{t('scn.playtest')}</Button>}
+    </div>
+  );
+}
+
+function StatusLine() {
+  useTopic('selection', 'level', 'scene');
+  const A = sceneHook(), L = editor.level, list = A && L ? A.entries(L) : [], by = new Map(list.map((e) => [keyOf(e), e]));
+  const s = editor.selectedItems().filter((i) => by.has(keyOf(i))), e = s.length === 1 ? by.get(keyOf(s[0])) : null;
+  const bad = e && issuesOf(L).get(keyOf(e));
+  return (
+    <div class="sc-status" data-sc="status">
+      {e ? <span><b>{e.label}</b> <span class="mono">x {(+e.pos[0]).toFixed(2)} · y {(+e.pos[1]).toFixed(2)} · z {(+e.pos[2]).toFixed(2)}</span></span>
+        : s.length ? <b>{t('scn.sel.n', { n: s.length })}</b> : <span class="muted">{t('scn.hint.' + S.mode)}</span>}
+      {S.tool === 'scale' && s.length > 0 && !s.some((i) => by.get(keyOf(i)).scalable !== false) && <span class="sc-warn"><Icon name="info" size={12} />{t('scn.scaleOnly')}</span>}
+      {bad && <span class="sc-warn"><Icon name="alert" size={12} />{String(bad)}</span>}
+    </div>
+  );
+}
+
+const KEYS = [['q', 'scn.tool.hand'], ['w', 'scn.tool.move'], ['e', 'scn.tool.rotate'], ['r', 'scn.tool.scale'], ['f', 'scn.frame'],
+  ['scn.k.rmb', 'scn.k.look'], ['scn.k.wasd', 'scn.k.fly'], ['scn.k.alt', 'scn.k.orbit'], ['scn.k.mmb', 'scn.k.pan'], ['scn.k.wheel', 'scn.k.zoom'],
+  ['scn.k.ctrl', 'scn.k.snap'], ['scn.k.dbl', 'scn.k.frameObj'], ['scn.k.drag', 'scn.k.box'], ['ctrl+z', 'cmd.undo']];
+function Help({ close }) {
+  return (
+    <div class="sc-help glass" data-sc="help-box" onClick={close}>
+      <div class="sc-help-h"><Icon name="keyboard" size={16} /><b>{t('scn.help')}</b><span class="muted">{t('scn.help.close')}</span></div>
+      <div class="sc-keys">{KEYS.map(([k, l]) => <div class="sc-key"><span class="kbd">{k.startsWith('scn.') ? t(k) : k.toUpperCase()}</span><span>{t(l)}</span></div>)}</div>
+    </div>
+  );
+}
+
+function SceneRoot() {
+  useTopic('scene', 'level');
+  const host = useRef(null), [help, setHelp] = useState(false);
+  const on = sceneOn();
+  useEffect(() => {
+    if (!on || !host.current) return undefined;
+    let v = null;
+    try { v = view = new SceneView(host.current).init(); } catch (e) { console.error('scene view init failed', e); view = null; }
+    if (v) for (const fn of pending.splice(0)) { try { fn(v); } catch (e) { console.error('scene', e); } }
+    return () => { if (v) v.dispose(); if (view === v) view = null; };
+  }, [on]);
+  useEffect(() => { if (on && view) view.resize(); }, [on, S.hierarchy]);
+  useEffect(() => editor.on('scene.help', () => setHelp((h) => !h)), []);
+  useEffect(() => {
+    if (!help) return undefined;
+    const k = (e) => { if (e.key === 'Escape') { setHelp(false); e.preventDefault(); e.stopPropagation(); } };
+    addEventListener('keydown', k, true); return () => removeEventListener('keydown', k, true);
+  }, [help]);
+  return (
+    <div class={'sc-root' + (on ? '' : ' off')} data-sc="root">
+      {S.hierarchy && on && <aside class="sc-hier"><HierarchyPanel /></aside>}
+      <div class="sc-stage">
+        <div class="sc-host" ref={host} />
+        {on && <><TopBar /><ToolRail /><StatusLine /></>}
+        {help && on && <Help close={() => setHelp(false)} />}
+      </div>
+    </div>
+  );
+}
+
+/** registered as a viewport HUD (anchor 'tr'): the mode switch in the flat view + the portal of the scene over the whole viewport */
+export function SceneMount() {
+  useTopic('scene', 'level');
+  const ref = useRef(null), [vp, setVp] = useState(null);
+  useEffect(() => { setVp(ref.current ? ref.current.closest('.vp') : null); }, []);
+  const ok = sceneAvailable();
+  return (
+    <>
+      <span ref={ref} style="display:none" />
+      {ok && S.mode === 'flat' && <div class="sc-modehud glass" data-sc="mode-hud"><ModeSwitch compact /></div>}
+      {ok && vp && createPortal(<SceneRoot />, vp)}
+    </>
+  );
+}

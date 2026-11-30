@@ -1,0 +1,89 @@
+// "Mở màn" modal: shipped stages (ids from data/levels/*.json), saved projects and file entry points. Stage thumbnails: GameAdapter.thumbnail (optional, later).
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { editor } from '../core/editor.js';
+import { t } from '../core/i18n.js';
+import { Icon } from '../ui/icons.jsx';
+import { Tabs, cx, Spinner } from '../ui/kit.jsx';
+import { openModal, confirmDialog } from '../ui/overlay.jsx';
+import { listProjects, loadProject, deleteProject, openFile, pickFile } from '../core/persist.js';
+
+const thumbCache = new Map();
+/** stage thumbnail drawn lazily (IntersectionObserver) by GameAdapter.thumbnail -> src/shared/level/thumb.mjs drawStageThumb */
+function Thumb({ id }) {
+  const host = useRef(null);
+  useEffect(() => {
+    let dead = false;
+    const draw = async () => {
+      let cv = thumbCache.get(id);
+      if (!cv && editor.adapter.thumbnail) { try { cv = editor.adapter.thumbnail(await editor.assets.templateJson(id), 240, 320); } catch (e) { console.warn('thumbnail failed', id, e); } if (cv) thumbCache.set(id, cv); }
+      if (dead || !host.current || !cv) return;
+      const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv, 0, 0); c.style.cssText = 'width:100%;height:100%;object-fit:contain'; host.current.replaceChildren(c);
+    };
+    const io = typeof IntersectionObserver === 'function' ? new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); draw(); } }, { rootMargin: '160px' }) : null;
+    if (io && host.current) io.observe(host.current); else draw();
+    return () => { dead = true; io && io.disconnect(); };
+  }, [id]);
+  return <div class="lb-thumb" ref={host}><Spinner /></div>;
+}
+
+function Body({ close }) {
+  const [tab, setTab] = useState('templates');
+  const [projects, setProjects] = useState(null);
+  const [q, setQ] = useState('');
+  const refresh = () => listProjects().then(setProjects);
+  useEffect(() => { refresh(); }, []);
+  const tpl = editor.assets.templates().filter((l) => !q || l.id.includes(q.trim()));
+  const cur = editor.project.source;
+  const openTpl = async (id) => { await editor.openTemplate(id); close(true); editor.toast(t('proj.opened', { name: t('lv.stageN', { n: id }) }), { kind: 'success' }); };
+  const openProj = async (id) => { await loadProject(id); close(true); };
+  const delProj = async (p) => { if (await confirmDialog({ title: t('lv.delete'), message: t('lv.deleteAsk', { name: p.name }), danger: true, confirm: t('common.delete') })) { await deleteProject(p.id); refresh(); } };
+  const fromFile = async () => {
+    const f = await pickFile(); if (!f) return;
+    try { await openFile(f); close(true); editor.toast(t('proj.opened', { name: f.name }), { kind: 'success' }); } catch (e) { editor.toast(t('proj.openFail', { msg: e.message }), { kind: 'error' }); }
+  };
+  return (
+    <div class="lb">
+      <div class="lb-actions">
+        <button type="button" class="lb-act accent" onClick={() => { close(true); editor.run('generate.open'); }}>
+          <Icon name="wand" size={26} /><div><b>{t('lv.generate')}</b><span>{t('lv.generateSub')}</span></div>
+        </button>
+        <button type="button" class="lb-act" onClick={fromFile}>
+          <Icon name="upload" size={26} /><div><b>{t('lv.fromFile')}</b><span>{t('lv.fromFileSub')}</span></div>
+        </button>
+      </div>
+      <Tabs value={tab} onChange={setTab} tabs={[{ id: 'templates', label: t('lv.templates') }, { id: 'projects', label: t('lv.projects'), badge: projects?.length ? <span class="badge">{projects.length}</span> : null }]} />
+      {tab === 'templates' && (
+        <div>
+          <div class="row gap-8" style="padding:8px 2px"><input class="input" data-testid="lb-search" placeholder={t('lv.search')} value={q} onInput={(e) => setQ(e.currentTarget.value)} style="flex:1" /><span class="muted">{t('lv.count', { n: editor.assets.levelIds.length })}</span></div>
+          {!tpl.length ? <div class="empty"><Icon name="folder" size={34} stroke={1.4} /><div>{t('lv.emptyList')}</div></div> : (
+            <div class="lb-grid stages">
+              {tpl.map((l) => (
+                <button type="button" class={cx('lb-card card hover', cur === l.id && 'cur')} key={l.id} data-stage={l.id} onClick={() => openTpl(l.id)}>
+                  <Thumb id={l.id} />
+                  <div class="lb-meta">
+                    <div class="row"><b class="grow ellipsis">{t('lv.stageN', { n: l.id })}</b>{cur === l.id && <span class="chip on">{t('lv.current')}</span>}</div>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+      {tab === 'projects' && (
+        projects == null ? <div class="center" style="padding:40px"><Spinner size={22} /></div>
+          : !projects.length ? <div class="empty"><Icon name="folder" size={34} stroke={1.4} /><div>{t('lv.noProjects')}</div></div>
+            : <div class="lb-grid">{projects.map((p) => (
+              <div class="lb-card card hover" key={p.id} onClick={() => openProj(p.id)} role="button" tabIndex={0}>
+                <div class="lb-meta">
+                  <div class="row"><b class="grow ellipsis">{p.name}</b><button type="button" class="iconbtn sm danger" data-tip={t('lv.delete')} onClick={(e) => { e.stopPropagation(); delProj(p); }}><Icon name="trash" size={14} /></button></div>
+                  <div class="hint">{t('lv.savedAt', { t: new Date(p.savedAt).toLocaleString() })}</div>
+                </div>
+              </div>))}</div>
+      )}
+    </div>
+  );
+}
+let browserImpl = null;
+/** a module (workspace, feature 017) may replace the browser by a richer one: setLevelBrowserImpl(() => modalPromise) */
+export function setLevelBrowserImpl(fn) { browserImpl = fn; }
+export const openLevelBrowser = () => (browserImpl ? browserImpl() : openModal(Body, {}, { title: t('lv.title'), subtitle: t('lv.sub'), size: 'lg' }));

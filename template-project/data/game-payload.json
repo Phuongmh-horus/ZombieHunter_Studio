@@ -1,0 +1,9 @@
+{
+  "initialState": {
+    "score": 0,
+    "level": 1
+  },
+  "metadata": {
+    "title": "Sample Opaque Game"
+  }
+}

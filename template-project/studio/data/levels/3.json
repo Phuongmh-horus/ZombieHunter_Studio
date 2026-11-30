@@ -1,0 +1,17 @@
+{
+  "StageId": 3,
+  "DraftName": "Sample stage 3",
+  "Grid": {
+    "Columns": 13,
+    "Rows": 29,
+    "CellSize": 1.0
+  },
+  "Items": [
+    {
+      "Type": "box",
+      "Col": 1,
+      "Row": 2
+    }
+  ],
+  "Lanes": []
+}
