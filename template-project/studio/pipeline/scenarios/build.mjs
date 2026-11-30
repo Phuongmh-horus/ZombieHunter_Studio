@@ -20,11 +20,14 @@ const BASE_FX = [
   { on: 'explode', do: [{ kind: 'shake', amp: 0.18, dur: 0.5 }] },
 ];
 
+// Core frame metadata (the game ignores it; the Core shell and its mock-game suites read Grid): the starter's sizes
+const CORE_FRAME = { 1: { Columns: 11, Rows: 23, CellSize: 1 }, 2: { Columns: 9, Rows: 17, CellSize: 1 }, 3: { Columns: 13, Rows: 29, CellSize: 1 }, 4: { Columns: 11, Rows: 23, CellSize: 1 }, 5: { Columns: 9, Rows: 17, CellSize: 1 } };
+
 function make(id, n, name, fn) {
   const d = plaBaseScenario();
   d.id = id; d.name = name;
   fn(d);
-  return { n, doc: { StageId: n, DraftName: name, Grid: { Columns: 1, Rows: 1, CellSize: 1 }, ...d } };
+  return { n, doc: { StageId: n, DraftName: name, Grid: CORE_FRAME[n] || CORE_FRAME[1], ...d } };
 }
 
 export const SCENARIOS = [

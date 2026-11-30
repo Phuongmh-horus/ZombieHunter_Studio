@@ -2,8 +2,8 @@
  "StageId": 4,
  "DraftName": "S2 · Phục kích — Bất ngờ",
  "Grid": {
-  "Columns": 1,
-  "Rows": 1,
+  "Columns": 11,
+  "Rows": 23,
   "CellSize": 1
  },
  "format": "zh-scenario",

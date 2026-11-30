@@ -3,13 +3,14 @@ import { starterAdapter } from './index.js';
 import { editor } from '../app/core/editor.js';
 import MESHES from '../../data/gameplay/meshes.json' with { type: 'json' };
 
-starterAdapter.modelOptimize.models = () => MESHES.map((m) => ({ id: m.id, kind: m.kind, label: m.label }));
+const OURS = starterAdapter.id === 'zombie-hunter';   // test builds swap index.js for the mock game but still import this file
+if (OURS) starterAdapter.modelOptimize.models = () => MESHES.map((m) => ({ id: m.id, kind: m.kind, label: m.label }));
 
 // this game has no grid: open the 3D Scene view instead of the Core's Flat elevation (once per session; the user can switch back)
-editor.on('ready', () => { try { editor.run('scene.mode.3d'); } catch (e) { /* scene module left out of a build */ } });
+if (OURS) editor.on('ready', () => { try { editor.run('scene.mode.3d'); } catch (e) { /* scene module left out of a build */ } });
 
 /** scenario card for the level browser: name, rounds, zombie count and the switches that are on */
-starterAdapter.thumbnail = (json, width, height) => {
+if (OURS) starterAdapter.thumbnail = (json, width, height) => {
   const cv = document.createElement('canvas'); cv.width = width; cv.height = height;
   const g = cv.getContext('2d');
   const grad = g.createLinearGradient(0, 0, 0, height); grad.addColorStop(0, '#2a1416'); grad.addColorStop(1, '#0d0f14');
@@ -31,5 +32,5 @@ function ensureStore() {
   editor.ad = { ...editor.ad, storeUrls: { ios: STORE_URL, android: STORE_URL, default: STORE_URL } };
   editor.emit('ad');
 }
-editor.on('ready', ensureStore);
-editor.on('level', (e) => { if (e && (e.kind === 'load' || e.kind === 'replace')) queueMicrotask(ensureStore); });
+if (OURS) editor.on('ready', ensureStore);
+if (OURS) editor.on('level', (e) => { if (e && (e.kind === 'load' || e.kind === 'replace')) queueMicrotask(ensureStore); });

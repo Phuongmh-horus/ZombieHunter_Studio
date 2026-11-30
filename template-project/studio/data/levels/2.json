@@ -2,8 +2,8 @@
  "StageId": 2,
  "DraftName": "S0 · Ga ngầm — Vũ khí quà",
  "Grid": {
-  "Columns": 1,
-  "Rows": 1,
+  "Columns": 9,
+  "Rows": 17,
   "CellSize": 1
  },
  "format": "zh-scenario",

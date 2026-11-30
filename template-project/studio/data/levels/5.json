@@ -2,8 +2,8 @@
  "StageId": 5,
  "DraftName": "S3 · Mưa đạn — Sảng khoái",
  "Grid": {
-  "Columns": 1,
-  "Rows": 1,
+  "Columns": 9,
+  "Rows": 17,
   "CellSize": 1
  },
  "format": "zh-scenario",

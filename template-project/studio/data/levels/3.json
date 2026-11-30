@@ -2,8 +2,8 @@
  "StageId": 3,
  "DraftName": "S1 · Giữ vững — Suýt thua",
  "Grid": {
-  "Columns": 1,
-  "Rows": 1,
+  "Columns": 13,
+  "Rows": 29,
   "CellSize": 1
  },
  "format": "zh-scenario",
