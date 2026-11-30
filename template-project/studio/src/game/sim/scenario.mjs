@@ -90,6 +90,7 @@ export function compileScenario(doc, mapData = null) {
     id: d.id || 'scenario', name: d.name || d.id, cols: 1, rows: 1, cell: 1, bounds: { minX: -0.5, maxX: 0.5, minY: -1, maxY: 0 },
     map: d.map || 'wwz02', geo,
     player: { hp: p.hp ?? PLA.scene.player.HPMax, weapon: p.weapon || 'w50', reserve: p.reserve ?? null, control: p.control || 'hold',
+      fireZone: { x: -205, y: -186, r: 190, ...(p.fireZone || {}) },   // design px from the bottom-right corner (HUD fireBtn: sample 412x915 frame centre 334,844, r 66 -> x2.62)
       view: { sensitivity: v.sensitivity ?? 1, slerp: v.slerp ?? 20, yaw: v.yaw || [-37, 37], pitch: v.pitch || [-30, 30], init: v.init || [0, 0], axis: PLA.scene.inputAxisSensitivity, refWidth: 1080 } },
     weapons, zombies, rewards, rounds, mech,
     turnEnd: rounds.length,

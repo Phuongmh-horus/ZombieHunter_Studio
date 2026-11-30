@@ -19,7 +19,7 @@ export const CATEGORIES = [
   { id: 'vfx', match: /^vfx\//, about: 'vfx definitions + textures' },
 ];
 /** test oracles, hashes and sidecars never ship (they are inputs of node tests, not of the studio; adpreset.json = the ad length table, imported straight into the studio code by src/game/studio.js, feature 019); EXCEPT oracle/walltiles/ = the wall tile meshes the renderer draws (A3 data, R1 loads them from the bank) */
-export const EXCLUDE = [/^oracle\//, /\.sha256$/, /(^|\/)\./, /\.(md|txt|log|map)$/i, /^pack\.manifest\.json$/, /^adpreset\.json$/];
+export const EXCLUDE = [/^oracle\//, /^unity\/original\//, /^gameplay\//, /\.sha256$/, /(^|\/)\./, /\.(md|txt|log|map)$/i, /^pack\.manifest\.json$/, /^adpreset\.json$/];
 
 const walk = (dir, base = dir, out = []) => {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {

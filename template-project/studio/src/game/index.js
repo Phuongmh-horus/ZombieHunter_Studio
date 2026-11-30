@@ -1,62 +1,76 @@
-// THE registration point of the game. Imported by src/app/main.jsx (the studio) and src/playable/entry.js (the exported ad runtime):
-// importing this module registers the GameAdapter. The studio and the exporter never import the game directly (docs/EDITOR_CONTRACT.md section 7).
-// This is the STARTER game: a stage is { StageId, DraftName, Grid:{Columns,Rows,CellSize}, Items:[], Lanes:[] }; the sim is a clock that wins after
-// `options.duration` seconds. Replace this file (and data/) with your game; keep the five required members (docs/NEW_GAME.md).
-//   REQUIRED  compileLevel(json) -> compiled (pure)      createSim(compiled,{seed,options}) -> fixed-step sim      createRenderer(ctx) -> {setLevel,update,dispose}
-//             assetManifest(compiled, settings, {bank,prune}) -> {files, reasons}
-//   OPTIONAL  validateLevel, parseLevel, serializeLevel, levelName, levelId, docPaths, defaultSettings, settingsSchema, adPreset, adKnobs (false hides the Ad tab balance block), createPlayable, thumbnail
+// THE registration point of Zombie Hunter (imported by src/app/main.jsx and by the exported ad runtime src/playable/entry.js).
+// A level of this studio is a scenario document `zh-scenario/1` (docs/CONTRACTS.md section 3); there is no grid: the Core's frame falls back to its default.
 import { registerGameAdapter } from '../shared/game-adapter.mjs';
-import { mulberry32 } from '../shared/rng.mjs';
+import { compileScenario, plaBaseScenario, MECHANICS } from './sim/scenario.mjs';
+import { createZhSim } from './sim/sim.mjs';
+import { createDirector } from './director.mjs';
+import { createZhRenderer, CAMERA_DEFAULT } from './render/view.js';
+import { zhUiDoc, hudScope } from './hud.mjs';
+
+let viewport = { w: 412, h: 915 };   // last playable/playtest size: the fire-button zone needs the aspect (shortcut: one shared value; fine while one game view runs at a time)
 
 export function compileLevel(json) {
-  const g = (json && json.Grid) || {};
-  const cols = g.Columns || 11, rows = g.Rows || 23, cell = g.CellSize || 1;
-  return { id: json && json.StageId != null ? json.StageId : 0, cols, rows, cell,
-    bounds: { minX: -cols * cell / 2, maxX: cols * cell / 2, minY: -rows * cell, maxY: 0 },
-    items: ((json && json.Items) || []).length, lanes: ((json && json.Lanes) || []).length };
+  const C = compileScenario(json);
+  C.presentation = { tutorial: json && json.tutorial, fx: json && json.fx, objective: json && json.objective };
+  return C;
 }
 
-/** fixed step (the host calls step(0.02)); only the seeded rng may be random */
-export function createSim(compiled, { seed = 1, options = {} } = {}) {
-  const rng = mulberry32(seed), duration = options.duration || 6;
-  const sim = {
-    time: 0, done: false, result: null, score: 0, bot: null,
-    step(dt) { if (sim.done) return; sim.time += dt; sim.score += rng() * dt; if (sim.time >= duration) { sim.done = true; sim.result = 'won'; } },
-    forceEnd(win) { sim.done = true; sim.result = win ? 'won' : 'lost'; },
-    setBot(p) { sim.bot = p; },
-    snapshot() { return { time: sim.time, score: sim.score, angle: sim.time * 2 }; },
-    digest() { return `${compiled.id}:${sim.time.toFixed(3)}:${sim.score.toFixed(6)}:${sim.result}`; },
-  };
+export function createSim(C, { seed = 1 } = {}) {
+  const sim = createZhSim(C, { seed });
+  const dir = createDirector(C.presentation || {});
+  const step = sim.step, input = sim.input, snapshot = sim.snapshot;
+  sim.step = (dt) => { step(dt); dir.update(sim, dt); };
+  sim.input = (e) => input(e && e.type !== 'ui' ? { ...e, aspect: viewport.w / Math.max(1, viewport.h) } : e);
+  sim.snapshot = () => { const s = snapshot(); s.events = sim.eventsSince(Math.max(0, s.evSeq - 60)); s.dir = { tut: dir.tut, banner: dir.banner, objective: dir.objective, texts: dir.texts, camera: dir.camera(), flash: dir.flash() }; return s; };
+  sim.director = dir;
   return sim;
 }
 
-/** adds its objects to ctx.scene; modes 'edit' | 'playtest' | 'playable' */
-export function createRenderer({ THREE, scene }) {
-  const group = new THREE.Group();
-  const box = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0xffb41f }));
-  const frame = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0x1b2a40 }));
-  frame.position.z = -1; group.add(frame, box); scene.add(group);
-  return {
-    setLevel(c) { frame.scale.set(c.cols * c.cell, c.rows * c.cell, 1); frame.position.set(0, -c.rows * c.cell / 2, -1); box.position.set(0, -c.rows * c.cell / 2, 0); box.scale.setScalar(c.cell * 3); },
-    update(dt, snap) { if (snap) { box.rotation.z = snap.angle; box.rotation.x = snap.angle * 0.5; } },
-    dispose() { scene.remove(group); },
-  };
+export function createRenderer(ctx) {
+  const r = createZhRenderer(ctx);
+  const resize = r.resize;
+  r.resize = (w, h) => { if (ctx.mode !== 'edit') viewport = { w, h }; resize(w, h); };
+  return r;
 }
 
-/** exactly the data files this level needs (the exporter packs these + level.json); the bank has every file of data/ in the studio */
-export async function assetManifest(compiled, settings = {}, { bank } = {}) {
-  const files = docPaths.filter((p) => (bank ? bank.has(p) : true));
-  return { files, reasons: Object.fromEntries(files.map((p) => [p, 'starter game data document'])) };
+/** exactly the bank files a scenario needs (the exporter packs these): converted map + models once pipeline/unity has produced them */
+export async function assetManifest(C, settings = {}, { bank } = {}) {
+  const want = [`unity/scenes/${C.map}.json`];
+  const files = want.filter((p) => (bank ? bank.has(p) : false));
+  return { files, reasons: Object.fromEntries(files.map((p) => [p, `scene data of map ${C.map}`])) };
 }
 
-export const docPaths = ['rules.json', 'items.json'];
+export function validateLevel(json) {
+  const errors = [], warnings = [];
+  if (!json || json.format !== 'zh-scenario') errors.push({ code: 'NOT_SCENARIO', message: 'không phải tài liệu kịch bản zh-scenario', path: 'format' });
+  else {
+    if (!Array.isArray(json.rounds) || !json.rounds.length) errors.push({ code: 'NO_ROUNDS', message: 'kịch bản không có đợt (round) nào', path: 'rounds' });
+    (json.rounds || []).forEach((r, i) => {
+      const n = (r.bots || []).filter((b) => !b.off && !b.notCount).reduce((s, b) => s + (b.quantity | 0), 0);
+      if (!n) errors.push({ code: 'EMPTY_ROUND', message: `đợt ${i + 1} không có zombie nào được tính để thắng`, path: `rounds.${i}.bots` });
+    });
+    try { compileScenario(json); } catch (e) { errors.push({ code: 'COMPILE', message: e.message, path: '' }); }
+  }
+  return { ok: !errors.length, errors, warnings };
+}
 
-export const starterAdapter = {
-  id: 'starter',
-  compileLevel, createSim, createRenderer, assetManifest, docPaths,
-  validateLevel(json) { const errors = []; if (!json || !json.Grid) errors.push({ code: 'NO_GRID', message: 'the stage has no Grid', path: 'Grid' }); return { ok: !errors.length, errors, warnings: [] }; },
-  levelName: (json) => (json && (json.DraftName || `Stage ${json.StageId}`)) || 'stage',
-  levelId: (json) => `stage_${json && json.StageId}`,
+export const zhAdapter = {
+  id: 'zombie-hunter',
+  compileLevel, createSim, createRenderer, assetManifest, validateLevel,
+  levelName: (json) => (json && (json.name || json.id)) || 'Kịch bản',
+  levelId: (json) => String((json && json.id) || 'scenario').replace(/[^\w-]+/g, '-'),
+  docPaths: [],
   defaultSettings: () => ({}),
+  camera: { defaults: { projection: 'perspective', position: [0, 1.6, 0], rotation: [0, 0, 0], fov: CAMERA_DEFAULT.fov, orthSize: 4, near: CAMERA_DEFAULT.near, far: CAMERA_DEFAULT.far } },
+  ui: { defaultDoc: zhUiDoc, hud: (snap, game) => hudScope(snap, snap && snap.dir, game && game.compiled), sample: hudScope(null) },
+  playtestStats: (snap) => [
+    { icon: 'target', label: 'Kills', value: `${snap.kills}/${snap.total}` },
+    { icon: 'heart', label: 'HP', value: `${Math.round(snap.hp)}/${snap.hpMax}` },
+    { icon: 'clock', label: 'Round', value: `${snap.round + 1}/${snap.rounds}` },
+  ],
+  mechanics: MECHANICS,
+  newLevel: () => plaBaseScenario(),
 };
-registerGameAdapter(starterAdapter);
+registerGameAdapter(zhAdapter);
+/** alias kept for src/game/studio.js and the gameSwap build plugin */
+export const starterAdapter = zhAdapter;

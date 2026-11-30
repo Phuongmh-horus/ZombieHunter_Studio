@@ -16,8 +16,9 @@ const DOG_HIT = { body: { r: 0.35, y0: 0.05, y1: 0.75 }, weak: { r: 0.15, y: 0.6
 export function createZhSim(C, { seed = 1 } = {}) {
   const rng = mulberry32(seed >>> 0);
   const rand = (a, b) => a + (b - a) * rng();
-  const events = [];
-  const emit = (type, data) => events.push({ t: sim.time, type, ...(data || {}) });
+  const events = [];   // ring of the last 400 events, each with a sequence number (renderer, FX rules and tests read by seq)
+  let seq = 0, drained = 0;
+  const emit = (type, data) => { events.push({ seq: ++seq, t: sim.time, type, ...(data || {}) }); if (events.length > 400) events.shift(); };
   const M = C.mech, V = C.player.view;
 
   // ---------------- player (PlayerHP.cs, PlayerView.cs)
@@ -419,11 +420,26 @@ export function createZhSim(C, { seed = 1 } = {}) {
   };
 
   // ---------------- host seam
+  // Pointers: 'hold' (PLA: Input.GetMouseButton(0) aims AND fires) or 'button' (sample: drag anywhere aims, the HUD fire circle holds fire; two fingers work).
+  let aimId = null, fireId = null;
+  const inFireZone = (e) => {   // the fire button circle of the HUD document: anchor br, design canvas 1080 x 1920, u = min(w/1080, h/1920)
+    const fz = C.player.fireZone, aspect = e.aspect || 9 / 16, H = 1 / aspect, u = Math.min(1 / 1080, H / 1920);
+    const cx = 1 + fz.x * u, cy = H + fz.y * u;
+    return Math.hypot(e.x - cx, e.y * H - cy) <= fz.r * u;
+  };
   sim.input = (e) => {
     if (!e) return;
-    if (e.type === 'down') { P.held = true; P.lastX = e.x; P.lastY = e.y; if (C.player.control === 'hold') P.fireHeld = true; emit('touch', {}); }
-    else if (e.type === 'move') { if (P.held) { addLook(e.x - P.lastX, e.y - P.lastY); P.lastX = e.x; P.lastY = e.y; } }
-    else if (e.type === 'up') { P.held = false; if (C.player.control === 'hold') P.fireHeld = false; }
+    const id = e.id ?? 0;
+    if (e.type === 'down') {
+      emit('touch', {});
+      if (C.player.control === 'button' && inFireZone(e)) { fireId = id; P.fireHeld = true; emit('fireButton', { on: true }); return; }
+      aimId = id; P.held = true; P.lastX = e.x; P.lastY = e.y; if (C.player.control === 'hold') P.fireHeld = true;
+      emit('aimStart', {});
+    } else if (e.type === 'move') { if (P.held && id === aimId) { addLook(e.x - P.lastX, e.y - P.lastY); P.lastX = e.x; P.lastY = e.y; emit('aimMove', {}); } }
+    else if (e.type === 'up') {
+      if (id === fireId) { fireId = null; P.fireHeld = false; emit('fireButton', { on: false }); return; }
+      if (id === aimId) { aimId = null; P.held = false; if (C.player.control === 'hold') P.fireHeld = false; }
+    }
     else if (e.type === 'ui') {
       if (e.action === 'fire') P.fireHeld = e.phase ? e.phase === 'down' : !P.fireHeld;
       else if (e.action === 'fireDown') P.fireHeld = true;
@@ -434,9 +450,10 @@ export function createZhSim(C, { seed = 1 } = {}) {
   };
   sim.setBot = (b) => { sim.bot = b; };
   sim.forceEnd = (win) => end(win ? 'won' : 'lost');
-  sim.drainEvents = () => events.splice(0, events.length);
+  sim.drainEvents = () => { const out = events.filter((e) => e.seq > drained); drained = seq; return out; };
+  sim.eventsSince = (n) => events.filter((e) => e.seq > n);
   sim.snapshot = () => ({
-    time: sim.time, phase: sim.phase, round: sim.round, rounds: C.turnEnd, kills: sim.kills, total: roundTotal, totalKills: sim.totalKills,
+    time: sim.time, evSeq: seq, phase: sim.phase, round: sim.round, rounds: C.turnEnd, kills: sim.kills, total: roundTotal, totalKills: sim.totalKills,
     hp: P.hp, hpMax: P.hpMax, hpPct: P.hp / P.hpMax, lowHp: P.lowHp, immortal: P.immortalT > 0, respawnsLeft: M.respawn.enabled ? M.respawn.max - P.respawns : 0,
     yaw: P.cur[0], pitch: P.cur[1], camYaw: camYaw(), eye,
     weapon: W.id, ammo: W.mag, mag: W.w.mag, reserve: W.reserve, infinite: W.w.infinite, reloading: W.reloadT >= 0, reloadPhase: W.reloadPhase, firing: W.shooting && W.canShoot, spin: W.spin, shots: W.shots,
