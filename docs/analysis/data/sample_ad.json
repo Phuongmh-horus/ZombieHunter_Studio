@@ -1,0 +1,1534 @@
+{
+ "_meta": {
+  "source": "Zombie Fire 3D_ Offline Game-2026-11-27-0.html",
+  "analysed": "2026-11-30",
+  "method": "headless Chrome + hook window.jsons/blobs/sounds/eval"
+ },
+ "package": {
+  "LUCID": "LPG-44RE-F9C",
+  "applicationName": "Zombie Fire 3D: Offline Game",
+  "startupScene": "PA46_Subways_Vulcan_Gun",
+  "targetPlatform": "mintegral",
+  "androidLink": "https://play.google.com/store/apps/details?id=com.cover.zombie.fire.shooter",
+  "iosLink": "",
+  "orientation": "unspecified",
+  "MW_CONFIG": {
+   "close_time": 15,
+   "storekit": 0,
+   "disable_global_click": false,
+   "disable_auto_click": true,
+   "disable_yd_click": false,
+   "alway_portrait": false,
+   "alway_landscape": false,
+   "channel": "m",
+   "MTGMaterialUUID": "m_en_ZF_dGum9V8hr_p_an_ty"
+  },
+  "sdkCalls": [
+   "window.install()",
+   "window.gameStart()",
+   "window.gameEnd()",
+   "window.gameReady()",
+   "window.gameClose()",
+   "Luna.Unity.Playable.InstallFullGame -> pi.logCta + install()",
+   "Luna.Unity.LifeCycle.GameEnded -> luna:ended -> gameEnd()"
+  ],
+  "externalUrls": {
+   "cdnScripts": [
+    "https://sp2cdn-idea-global.zingfront.com/sp_opera/cdad9eb3ff33d4cb45791f3d1b36caab.js",
+    ".../1f8e31ced68ffaa408deb22543715ba6.js",
+    ".../71313b25d915d3753f94dc27c88a4c90.js",
+    ".../9eaf7013a013611555fa6316f06edfb0.js",
+    ".../6fc3954b01d8c4d4a79a87366c21c5af.js",
+    ".../mobvista_playable_js/DynamicLoader.js",
+    ".../3b36d1f981bd888888ae91fedd474658.js",
+    ".../mobvista_playable_js/m_util.js (document.write)"
+   ],
+   "debugOnly": [
+    "https://spectorcdn.babylonjs.com/spector.bundle.js (?spector)",
+    "https://mrdoob.github.io/stats.js/build/stats.min.js (?fps)"
+   ],
+   "store": "https://play.google.com/store/apps/details?id=com.cover.zombie.fire.shooter"
+  }
+ },
+ "cdnScriptSizes": {
+  "cdad..(code+8 mp3 x2)": 1826849,
+  "1f8e..(jsons)": 167127,
+  "71313..(data.blob)": 1255308,
+  "9eaf..(MW_CONFIG)": 8018,
+  "6fc3..(mtg sdk)": 45823,
+  "3b36..": 5107,
+  "DynamicLoader": 1293
+ },
+ "decoded": {
+  "code_eval0.js": 2917824,
+  "data.blob": 5013234,
+  "bundle.json(-1)": 1765501,
+  "shaders.json": 51259,
+  "bundle.json(-2)": 42373,
+  "audio_mp3_total_unique": 446354
+ },
+ "meshes": {
+  "count": 167,
+  "vbBytes": 1613600,
+  "ibBytes": 137082,
+  "top": [
+   {
+    "id": 26072,
+    "name": "Vulcan_Mesh_H",
+    "verts": 6826,
+    "vbBytes": 273040,
+    "ibBytes": 36036,
+    "path": "GameCore-DeadTarget/Assets/Resources/Data/Guns/Vulcan/Vulcan_Mesh_01.fbx"
+   },
+   {
+    "id": 377912,
+    "name": "wall3(Clone)",
+    "verts": 5408,
+    "vbBytes": 151424,
+    "ibBytes": 2034,
+    "path": "wall3(Clone)"
+   },
+   {
+    "id": 26948,
+    "name": "Object001",
+    "verts": 2103,
+    "vbBytes": 100944,
+    "ibBytes": 12540,
+    "path": "GameCore-SZ/Assets/MadProject/Data/3D/Zombies/Zombie_Normal_WalkerMale_01/Zombie_Male_1_H_Skin.FBX"
+   },
+   {
+    "id": 26982,
+    "name": "ZFemale_Mesh_M",
+    "verts": 1773,
+    "vbBytes": 85104,
+    "ibBytes": 10800,
+    "path": "GameCore-SZ/Assets/MadProject/Data/3D/Zombies/Female/Animations/FBXs/Z_Female_WalkSlowIdle_03.FBX"
+   },
+   {
+    "id": 27284,
+    "name": "Guns_M4A1_Idle_0001.prefab_Guns_008_Mesh_Mesh",
+    "verts": 3011,
+    "vbBytes": 72264,
+    "ibBytes": 13806,
+    "path": "GameCore-DeadTarget/Assets/Resources/Data/Guns/M4A1/Meshs/Guns_M4A1_Idle_0001.prefab_Guns_008_Mesh_Mesh.asset"
+   },
+   {
+    "id": 27000,
+    "name": "Z_FatMan",
+    "verts": 1572,
+    "vbBytes": 69168,
+    "ibBytes": 15588,
+    "path": "GameCore-SZ/Assets/MadProject/Data/3D/Zombies/FatMan/Animations/FBXs/Z_Boom_Skin_01.FBX"
+   },
+   {
+    "id": 25856,
+    "name": "CP_Hand_Mesh",
+    "verts": 1498,
+    "vbBytes": 59920,
+    "ibBytes": 13308,
+    "path": "GameCore-DeadTarget/Assets/Resources/Models/Player/CP_Hand_Mesh_0001.FBX"
+   },
+   {
+    "id": 379216,
+    "name": "Box114(Clone)",
+    "verts": 1430,
+    "vbBytes": 45760,
+    "ibBytes": 426,
+    "path": "Box114(Clone)"
+   },
+   {
+    "id": 379768,
+    "name": "Box114(Clone)",
+    "verts": 1430,
+    "vbBytes": 45760,
+    "ibBytes": 864,
+    "path": "Box114(Clone)"
+   },
+   {
+    "id": 380348,
+    "name": "Box114(Clone)",
+    "verts": 1430,
+    "vbBytes": 45760,
+    "ibBytes": 1116,
+    "path": "Box114(Clone)"
+   },
+   {
+    "id": 377772,
+    "name": "polySurface362(Clone)",
+    "verts": 1403,
+    "vbBytes": 44896,
+    "ibBytes": 234,
+    "path": "polySurface362(Clone)"
+   },
+   {
+    "id": 377572,
+    "name": "Object2240(Clone)",
+    "verts": 1506,
+    "vbBytes": 42168,
+    "ibBytes": 924,
+    "path": "Object2240(Clone)"
+   },
+   {
+    "id": 380322,
+    "name": "Object2240(Clone)",
+    "verts": 1506,
+    "vbBytes": 42168,
+    "ibBytes": 1656,
+    "path": "Object2240(Clone)"
+   },
+   {
+    "id": 27690,
+    "name": "Container_01_Mesh",
+    "verts": 916,
+    "vbBytes": 40304,
+    "ibBytes": 2940,
+    "path": "Scenes/PA28 - Subways/MadProject/DT Scenes/Object_Share/Model/Container_01_Mesh.FBX"
+   },
+   {
+    "id": 380030,
+    "name": "Container_01_Mesh(Clone)",
+    "verts": 916,
+    "vbBytes": 40304,
+    "ibBytes": 456,
+    "path": "Container_01_Mesh(Clone)"
+   },
+   {
+    "id": 377718,
+    "name": "Object2200(Clone)",
+    "verts": 1240,
+    "vbBytes": 34720,
+    "ibBytes": 1146,
+    "path": "Object2200(Clone)"
+   },
+   {
+    "id": 379236,
+    "name": "pCube119(Clone)",
+    "verts": 768,
+    "vbBytes": 21504,
+    "ibBytes": 744,
+    "path": "pCube119(Clone)"
+   },
+   {
+    "id": 25902,
+    "name": "Vulcan_Mag_H",
+    "verts": 888,
+    "vbBytes": 21312,
+    "ibBytes": 4896,
+    "path": "GameCore-DeadTarget/Assets/Resources/Data/Guns/Vulcan/Vulcan_Mesh_01.fbx"
+   },
+   {
+    "id": 377702,
+    "name": "polySurface89(Clone)",
+    "verts": 754,
+    "vbBytes": 21112,
+    "ibBytes": 6,
+    "path": "polySurface89(Clone)"
+   },
+   {
+    "id": 379802,
+    "name": "polySurface291(Clone)",
+    "verts": 754,
+    "vbBytes": 21112,
+    "ibBytes": 738,
+    "path": "polySurface291(Clone)"
+   }
+  ]
+ },
+ "animationClips": [
+  {
+   "id": 19202,
+   "name": "Hand_Swipe",
+   "length": 2,
+   "curves": 6,
+   "dir": "GameCore-DeadTarget/Assets/Resources/Animations/UI"
+  },
+  {
+   "id": 27356,
+   "name": "HGuns_M4A1_Idle_0001",
+   "length": 0.933,
+   "curves": 252,
+   "dir": "GameCore-DeadTarget/Assets/Resources/Models/Guns/M4A1/Anim_Hand_optimize"
+  },
+  {
+   "id": 27360,
+   "name": "HGuns_M4A1_RaiseUp_0001",
+   "length": 0.6,
+   "curves": 261,
+   "dir": "GameCore-DeadTarget/Assets/Resources/Models/Guns/M4A1/Anim_Hand"
+  },
+  {
+   "id": 27382,
+   "name": "HGuns_M4A1_ShootEnd_0001",
+   "length": 0.167,
+   "curves": 252,
+   "dir": "GameCore-DeadTarget/Assets/Resources/Models/Guns/M4A1/Anim_Hand"
+  },
+  {
+   "id": 27372,
+   "name": "HGuns_M4A1_Shoot_0001",
+   "length": 0.133,
+   "curves": 252,
+   "dir": "GameCore-DeadTarget/Assets/Resources/Models/Guns/M4A1/Anim_Hand"
+  },
+  {
+   "id": 27378,
+   "name": "HGuns_M4A1_ShootBegin_0001",
+   "length": 0.1,
+   "curves": 252,
+   "dir": "GameCore-DeadTarget/Assets/Resources/Models/Guns/M4A1/Anim_Hand"
+  },
+  {
+   "id": 27406,
+   "name": "Cam_Behit_Center_0001",
+   "length": 0.667,
+   "curves": 14,
+   "dir": "GameCore-DeadTarget/Assets/Resources/Models/Player/TempExport"
+  },
+  {
+   "id": 27366,
+   "name": "HGuns_M4A1_Reload_0001",
+   "length": 1.733,
+   "curves": 252,
+   "dir": "GameCore-DeadTarget/Assets/Resources/Models/Guns/M4A1/Anim_Hand"
+  },
+  {
+   "id": 27408,
+   "name": "Cam_M4A1_Shoot_0001",
+   "length": 0.133,
+   "curves": 7,
+   "dir": "GameCore-DeadTarget/Assets/Resources/Models/Guns/M4A1/Anim_Cam"
+  },
+  {
+   "id": 27388,
+   "name": "HGuns_M4A1_Idle_0001",
+   "length": 0.933,
+   "curves": 480,
+   "dir": "GameCore-DeadTarget/Assets/Resources/Models/Guns/M4A1/Anim_Hand"
+  },
+  {
+   "id": 27390,
+   "name": "HGuns_M4A1_TookDown_0001",
+   "length": 0.533,
+   "curves": 252,
+   "dir": "GameCore-DeadTarget/Assets/Resources/Models/Guns/M4A1/Anim_Hand"
+  },
+  {
+   "id": 27412,
+   "name": "Cam_M4A1_ShootBegin_0001",
+   "length": 0.1,
+   "curves": 10,
+   "dir": "GameCore-DeadTarget/Assets/Resources/Models/Guns/M4A1/Anim_Cam"
+  },
+  {
+   "id": 27414,
+   "name": "Cam_M4A1_ShootEnd_0001",
+   "length": 0.167,
+   "curves": 10,
+   "dir": "GameCore-DeadTarget/Assets/Resources/Models/Guns/M4A1/Anim_Cam"
+  },
+  {
+   "id": 27416,
+   "name": "Cam_Player_Move",
+   "length": 0.733,
+   "curves": 26,
+   "dir": "GameCore-DeadTarget/Assets/Resources/Animations/Zombies/AnimationExported/Player"
+  },
+  {
+   "id": 27488,
+   "name": "Zombie_Male_30_Lie",
+   "length": 0.033,
+   "curves": 315,
+   "dir": "AnimationBaker/UnityAnimations/UnityAnimations/Zombie_Male"
+  },
+  {
+   "id": 27492,
+   "name": "Zombie_Male_30_RunIdle",
+   "length": 0.967,
+   "curves": 83,
+   "dir": "AnimationBaker/UnityAnimations/UnityAnimations/Zombie_Male"
+  },
+  {
+   "id": 27498,
+   "name": "Zombie_FatMan_30_Walk1",
+   "length": 1.4,
+   "curves": 79,
+   "dir": "AnimationBaker/UnityAnimations/UnityAnimations/Zombie_FatMan"
+  },
+  {
+   "id": 27494,
+   "name": "Zombie_Male_30_Growl",
+   "length": 1.133,
+   "curves": 89,
+   "dir": "AnimationBaker/UnityAnimations/UnityAnimations/Zombie_Male"
+  },
+  {
+   "id": 27490,
+   "name": "Zombie_0001_StandDieHeavy_Head_0001",
+   "length": 1.767,
+   "curves": 430,
+   "dir": "GameCore-DeadTarget/Assets/Resources/Animations/Zombies/AnimationExported/Zoombie_0001/Legacy"
+  },
+  {
+   "id": 27502,
+   "name": "Zombie_FatMan_30_Walk",
+   "length": 1.6,
+   "curves": 92,
+   "dir": "AnimationBaker/UnityAnimations/UnityAnimations/Zombie_FatMan"
+  },
+  {
+   "id": 27500,
+   "name": "Zombie_FatMan_30_Walk2",
+   "length": 3.133,
+   "curves": 79,
+   "dir": "AnimationBaker/UnityAnimations/UnityAnimations/Zombie_FatMan"
+  },
+  {
+   "id": 27496,
+   "name": "Zombie_Male_30_JumpOnTarget",
+   "length": 1.367,
+   "curves": 315,
+   "dir": "AnimationBaker/UnityAnimations/UnityAnimations/Zombie_Male"
+  },
+  {
+   "id": 27484,
+   "name": "Zombie_Female_30_Attack2Loop",
+   "length": 1.433,
+   "curves": 620,
+   "dir": "AnimationBaker/UnityAnimations/UnityAnimations/Zombie_Female"
+  },
+  {
+   "id": 27486,
+   "name": "Zombie_Female_30_Z_Normal_DuBamCar_01",
+   "length": 2.333,
+   "curves": 640,
+   "dir": "AnimationBaker/UnityAnimations/UnityAnimations/Zombie_Female"
+  },
+  {
+   "id": 27504,
+   "name": "Zombie_Male_30_BeHit",
+   "length": 1.133,
+   "curves": 104,
+   "dir": "AnimationBaker/UnityAnimations/UnityAnimations/Zombie_Male"
+  },
+  {
+   "id": 27508,
+   "name": "Zombie_Male_30_Attack1",
+   "length": 1.6,
+   "curves": 83,
+   "dir": "AnimationBaker/UnityAnimations/Zombie_Male"
+  },
+  {
+   "id": 27540,
+   "name": "Guns_M4A1_Idle_0001",
+   "length": 0.933,
+   "curves": 75,
+   "dir": "GameCore-DeadTarget/Assets/Resources/Models/Guns/M4A1/Anim_Gun_optimize"
+  },
+  {
+   "id": 27544,
+   "name": "Guns_M4A1_RaiseUp_0001",
+   "length": 0.6,
+   "curves": 45,
+   "dir": "GameCore-DeadTarget/Assets/Resources/Models/Guns/M4A1/Anim_Gun"
+  },
+  {
+   "id": 27550,
+   "name": "Guns_M4A1_Reload_0001",
+   "length": 1.733,
+   "curves": 65,
+   "dir": "GameCore-DeadTarget/Assets/Resources/Models/Guns/M4A1/Anim_Gun"
+  },
+  {
+   "id": 27556,
+   "name": "Guns_M4A1_Shoot_0001",
+   "length": 0.133,
+   "curves": 54,
+   "dir": "GameCore-DeadTarget/Assets/Resources/Models/Guns/M4A1/Anim_Gun"
+  },
+  {
+   "id": 27562,
+   "name": "Guns_M4A1_ShootBegin_0001",
+   "length": 0.1,
+   "curves": 40,
+   "dir": "GameCore-DeadTarget/Assets/Resources/Models/Guns/M4A1/Anim_Gun"
+  },
+  {
+   "id": 27506,
+   "name": "Zombie_Male_30_AttackLoop",
+   "length": 1.567,
+   "curves": 315,
+   "dir": "AnimationBaker/UnityAnimations/UnityAnimations/Zombie_Male"
+  },
+  {
+   "id": 27510,
+   "name": "Zombie_Male_30_Growl",
+   "length": 1.133,
+   "curves": 430,
+   "dir": "AnimationBaker/UnityAnimations/Zombie_Male"
+  },
+  {
+   "id": 27572,
+   "name": "Guns_M4A1_Idle_0001",
+   "length": 0.933,
+   "curves": 75,
+   "dir": "GameCore-DeadTarget/Assets/Resources/Models/Guns/M4A1/Anim_Gun"
+  },
+  {
+   "id": 27566,
+   "name": "Guns_M4A1_ShootEnd_0001",
+   "length": 0.167,
+   "curves": 40,
+   "dir": "GameCore-DeadTarget/Assets/Resources/Models/Guns/M4A1/Anim_Gun"
+  },
+  {
+   "id": 27574,
+   "name": "Guns_M4A1_TookDown_0001",
+   "length": 0.533,
+   "curves": 72,
+   "dir": "GameCore-DeadTarget/Assets/Resources/Models/Guns/M4A1/Anim_Gun"
+  },
+  {
+   "id": 27660,
+   "name": "Anim_GunFPS_Vulcan_RaiseUp_01",
+   "length": 1.167,
+   "curves": 227,
+   "dir": "GameCore-DeadTarget/Assets/Resources/Data/Guns/Vulcan"
+  },
+  {
+   "id": 27678,
+   "name": "HitEffect",
+   "length": 2,
+   "curves": 4,
+   "dir": "GameCore-DeadTarget/Assets/Resources/Animations"
+  },
+  {
+   "id": 27604,
+   "name": "Anim_Hand_Vulcan_Idle_01",
+   "length": 1.333,
+   "curves": 467,
+   "dir": "GameCore-DeadTarget/Assets/Resources/Data/Guns/Vulcan"
+  },
+  {
+   "id": 27656,
+   "name": "Anim_Vulcan_Idle",
+   "length": 1.333,
+   "curves": 227,
+   "dir": "GameCore-DeadTarget/Assets/Resources/Data/Guns/Vulcan"
+  },
+  {
+   "id": 28878,
+   "name": "Hand_Swipe",
+   "length": 1,
+   "curves": 0,
+   "dir": "GameCore-DeadTarget/Assets/Resources/Textures/UI/_AllUI3"
+  },
+  {
+   "id": 27608,
+   "name": "Anim_Hand_Vulcan_RaiseUp_01",
+   "length": 1.167,
+   "curves": 467,
+   "dir": "GameCore-DeadTarget/Assets/Resources/Data/Guns/Vulcan"
+  },
+  {
+   "id": 28876,
+   "name": "bounce",
+   "length": 1,
+   "curves": 3,
+   "dir": "GameCore-DeadTarget/Assets/Resources/Animations/UI"
+  },
+  {
+   "id": 33478,
+   "name": "circle",
+   "length": 5.042,
+   "curves": 3,
+   "dir": "GameCore-DeadTarget/Assets/Resources/Animations/UI"
+  }
+ ],
+ "textures": [
+  {
+   "id": 142624,
+   "path": "Data/Effect/FX/___SKIN/Zealot/devotion.png",
+   "w": 512,
+   "h": 512
+  },
+  {
+   "id": 1158480,
+   "path": "",
+   "w": 1024,
+   "h": 1024
+  },
+  {
+   "id": 158316,
+   "path": "TextMesh Pro/Sprites/EmojiOne.png",
+   "w": 512,
+   "h": 512
+  },
+  {
+   "id": 1025878,
+   "path": "",
+   "w": 1024,
+   "h": 1024
+  },
+  {
+   "id": 26104,
+   "path": "GameCore-DeadTarget/Assets/Resources/Textures/UI/UISprite/bullet.png",
+   "w": 33,
+   "h": 24
+  },
+  {
+   "id": 1658,
+   "path": "GameCore-DeadTarget/Assets/Resources/Data/Effect/Textures/Turbulence_025_c.tga",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "id": 1666,
+   "path": "GameCore-DeadTarget/Assets/Resources/Data/Effect/Textures/T_Blood_Noise_H.png",
+   "w": 512,
+   "h": 512
+  },
+  {
+   "id": 26108,
+   "path": "GameCore-DeadTarget/Assets/Resources/Textures/UI/UISprite/GunInGame/M4A1.png",
+   "w": 122,
+   "h": 45
+  },
+  {
+   "id": 26106,
+   "path": "GameCore-DeadTarget/Assets/Resources/Textures/UI/_AllUI3/tutorial_arrow.png",
+   "w": 58,
+   "h": 72
+  },
+  {
+   "id": 26116,
+   "path": "GameCore-DeadTarget/Assets/Resources/Textures/UI/Crosshair/Crosshair.png",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "id": 26124,
+   "path": "GameCore-DeadTarget/Assets/Resources/Textures/UI/UISprite/heart.png",
+   "w": 35,
+   "h": 30
+  },
+  {
+   "id": 26122,
+   "path": "GameCore-DeadTarget/Assets/Resources/Textures/UI/UISprite/reload.png",
+   "w": 79,
+   "h": 79
+  },
+  {
+   "id": 26140,
+   "path": "GameCore-DeadTarget/Assets/Resources/Data/UI/Ui_WorldMap/UISprite/BackWhite.jpg",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": 26130,
+   "path": "GameCore-DeadTarget/Assets/Resources/Textures/UI/UISprite/BackWhite.jpg",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": 26160,
+   "path": "Scenes/PA13-Tokyo-M4A1/Texture/avatar.png",
+   "w": 251,
+   "h": 251
+  },
+  {
+   "id": 26162,
+   "path": "GameCore-DeadTarget/Assets/Resources/Textures/UI/UISprite/Back.png",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": 26164,
+   "path": "GameCore-DeadTarget/Assets/Resources/Textures/UI/UISprite/shoot2.png",
+   "w": 140,
+   "h": 140
+  },
+  {
+   "id": 26166,
+   "path": "GameCore-DeadTarget/Assets/Resources/Data/UI/Ui_WorldMap/_AllUI2/clock.png",
+   "w": 32,
+   "h": 36
+  },
+  {
+   "id": 26176,
+   "path": "GameCore-DeadTarget/Assets/Resources/Textures/UI/UISprite/circle.png",
+   "w": 200,
+   "h": 200
+  },
+  {
+   "id": 26178,
+   "path": "GameCore-DeadTarget/Assets/Resources/Data/UI/Ui_WorldMap/_AllUI3/tutorial_hand_bright.png",
+   "w": 75,
+   "h": 139
+  },
+  {
+   "id": 26180,
+   "path": "GameCore-DeadTarget/Assets/Resources/Textures/UI/UISprite/GunInGame/Vulcan.png",
+   "w": 90,
+   "h": 40
+  },
+  {
+   "id": 28024,
+   "path": "Scenes/PA46-Subway-Vulcan-Gun/PA46_Subways_Vulcan_Gun/Lightmap-0_comp_light.exr",
+   "w": 512,
+   "h": 512
+  },
+  {
+   "id": 29928,
+   "path": "Scenes/PA28 - Subways/MadProject/ZH Scenes/Subway/Textures/Transtation_Wall.psd",
+   "w": 512,
+   "h": 512
+  },
+  {
+   "id": 27682,
+   "path": "GameCore-DeadTarget/Assets/Resources/Textures/UI/PlayerBehitImage/BossScratch.tga",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "id": 29934,
+   "path": "Scenes/PA28 - Subways/MadProject/DT Scenes/Object_Share/Texture/EVR_Car_all_01.psd",
+   "w": 512,
+   "h": 512
+  },
+  {
+   "id": 29942,
+   "path": "Scenes/PA06-CityCorner-FlameThrower/Texture/EVR_Train.psd",
+   "w": 512,
+   "h": 512
+  },
+  {
+   "id": 29948,
+   "path": "GameCore-DeadTarget/Assets/Resources/Models/Player/CP_Hand_Tex00.tga",
+   "w": 512,
+   "h": 256
+  },
+  {
+   "id": 29950,
+   "path": "Scenes/PA28 - Subways/MadProject/ZH Scenes/Subway/Textures/EVR_Train_Column.psd",
+   "w": 512,
+   "h": 512
+  },
+  {
+   "id": 29936,
+   "path": "Scenes/PA28 - Subways/MadProject/ZH Scenes/Subway/Textures/Transtation_Roof.tga",
+   "w": 512,
+   "h": 512
+  },
+  {
+   "id": 29954,
+   "path": "Scenes/_Share/Objects/Texture/Asset_Rycycle.tga",
+   "w": 512,
+   "h": 512
+  },
+  {
+   "id": 29964,
+   "path": "Scenes/_Share/Texture/Dirty_alpha.tga",
+   "w": 256,
+   "h": 256
+  },
+  {
+   "id": 29966,
+   "path": "Scenes/PA28 - Subways/MadProject/ZH Scenes/Subway/Textures/Transtation_Floor03.psd",
+   "w": 512,
+   "h": 512
+  },
+  {
+   "id": 29972,
+   "path": "Scenes/PA28 - Subways/MadProject/ZH Scenes/Subway/Textures/metro.tga",
+   "w": 512,
+   "h": 512
+  },
+  {
+   "id": 31902,
+   "path": "GameCore-DeadTarget/Assets/Resources/Data/Effect/Textures/Bullet_0001.png",
+   "w": 32,
+   "h": 32
+  },
+  {
+   "id": 31946,
+   "path": "GameCore-DeadTarget/Assets/Resources/Data/Effect/Textures/ElfAura01Ray.tga",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "id": 32152,
+   "path": "GameCore-DeadTarget/Assets/Resources/Data/Effect/Textures/puff.tga",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "id": 32604,
+   "path": "GameCore-DeadTarget/Assets/Resources/Data/Guns/Vulcan/Vulcan/VulcanMat_8.tga",
+   "w": 1024,
+   "h": 1024
+  },
+  {
+   "id": 33470,
+   "path": "GameCore-DeadTarget/Assets/Resources/Data/Guns/Vulcan/Vulcan 1/devotion.png",
+   "w": 512,
+   "h": 512
+  },
+  {
+   "id": 33474,
+   "path": "Scenes/PA06-CityCorner-FlameThrower/Texture/EVR_TrainStation_Plan.psd",
+   "w": 512,
+   "h": 512
+  },
+  {
+   "id": 33488,
+   "path": "GameCore-SZ/Assets/MadProject/Data/3D/Zombies/Zombie_Normal_WalkerMale_01/Texture/Zombie_Male_01_GS.psd",
+   "w": 512,
+   "h": 512
+  },
+  {
+   "id": 33496,
+   "path": "GameCore-SZ/Assets/MadProject/Data/3D/Zombies/Female/Model/Textures/Zombie_Female_Tex_01.psd",
+   "w": 512,
+   "h": 512
+  },
+  {
+   "id": 33500,
+   "path": "GameCore-SZ/Assets/MadProject/Data/3D/Zombies/FatMan/Model/Textures/Zombie_FatMan_Tex.tga",
+   "w": 512,
+   "h": 512
+  },
+  {
+   "id": 44140,
+   "path": "GameCore-DeadTarget/Assets/Resources/Data/Effect/MyEF/MyEF/Textures/FX_Glow_Trail.png",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "id": 45736,
+   "path": "GameCore-DeadTarget/Assets/Resources/Data/Guns/M4A1/Textures/Diffuse_M4A1_4.tga",
+   "w": 512,
+   "h": 256
+  },
+  {
+   "id": 71244,
+   "path": "TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF - Fallback.asset",
+   "w": 1,
+   "h": 1
+  },
+  {
+   "id": 71258,
+   "path": "TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset",
+   "w": 512,
+   "h": 512
+  },
+  {
+   "id": 71334,
+   "path": "GameCore-DeadTarget/Assets/Effect/kechengtex/04_Smoke/Smoke_023_c.TGA",
+   "w": 128,
+   "h": 128
+  },
+  {
+   "id": 71336,
+   "path": "GameCore-DeadTarget/Assets/Effect/kechengtex/03_Turbulence/Turbulence_220_c.TGA",
+   "w": 256,
+   "h": 256
+  }
+ ],
+ "sounds": [
+  {
+   "id": 26028,
+   "path": "Scenes/PA28 - Subways/BGMMainGame.wav"
+  },
+  {
+   "id": 26038,
+   "path": "GameCore-DeadTarget/Assets/Resources/Sounds/SFXReloadM4A1.wav"
+  },
+  {
+   "id": 32868,
+   "path": "GameCore-DeadTarget/Assets/Resources/Sounds/SFXZomAttack.wav"
+  },
+  {
+   "id": 26034,
+   "path": "GameCore-DeadTarget/Assets/Resources/Sounds/SFXZomHit.wav"
+  },
+  {
+   "id": 26032,
+   "path": "GameCore-DeadTarget/Assets/Resources/Sounds/SFXZomDie.wav"
+  },
+  {
+   "id": 26030,
+   "path": "GameCore-DeadTarget/Assets/Resources/Sounds/SFXClick.wav"
+  },
+  {
+   "id": 26036,
+   "path": "GameCore-DeadTarget/Assets/Resources/Sounds/SFXShootM4A1.wav"
+  },
+  {
+   "id": 26320,
+   "path": "Scenes/PA48-Subway-Rewarded-Vulcan/Sounds/SFXFootstep 3.wav"
+  }
+ ],
+ "sprites": [
+  {
+   "id": 25838,
+   "path": "GameCore-DeadTarget/Assets/Resources/Textures/UI/UISprite/bullet.png"
+  },
+  {
+   "id": 25864,
+   "path": "GameCore-DeadTarget/Assets/Resources/Textures/UI/UISprite/reload.png"
+  },
+  {
+   "id": 25892,
+   "path": "GameCore-DeadTarget/Assets/Resources/Textures/UI/Crosshair/Crosshair.png"
+  },
+  {
+   "id": 26046,
+   "path": "GameCore-DeadTarget/Assets/Resources/Data/UI/Ui_WorldMap/UISprite/BackWhite.jpg"
+  },
+  {
+   "id": 25866,
+   "path": "GameCore-DeadTarget/Assets/Resources/Textures/UI/UISprite/heart.png"
+  },
+  {
+   "id": 25894,
+   "path": "GameCore-DeadTarget/Assets/Resources/Textures/UI/UISprite/GunInGame/M4A1.png"
+  },
+  {
+   "id": 26058,
+   "path": "GameCore-DeadTarget/Assets/Resources/Textures/UI/Crosshair/Crosshair.png"
+  },
+  {
+   "id": 26064,
+   "path": "GameCore-DeadTarget/Assets/Resources/Textures/UI/UISprite/Back.png"
+  },
+  {
+   "id": 26062,
+   "path": "Scenes/PA13-Tokyo-M4A1/Texture/avatar.png"
+  },
+  {
+   "id": 25880,
+   "path": "GameCore-DeadTarget/Assets/Resources/Textures/UI/UISprite/BackWhite.jpg"
+  },
+  {
+   "id": 26070,
+   "path": "GameCore-DeadTarget/Assets/Resources/Textures/UI/UISprite/shoot2.png"
+  },
+  {
+   "id": 26076,
+   "path": "GameCore-DeadTarget/Assets/Resources/Data/UI/Ui_WorldMap/_AllUI2/clock.png"
+  },
+  {
+   "id": 26090,
+   "path": "GameCore-DeadTarget/Assets/Resources/Textures/UI/UISprite/circle.png"
+  },
+  {
+   "id": 26098,
+   "path": "GameCore-DeadTarget/Assets/Resources/Textures/UI/_AllUI3/tutorial_arrow.png"
+  },
+  {
+   "id": 26100,
+   "path": "GameCore-DeadTarget/Assets/Resources/Data/UI/Ui_WorldMap/_AllUI3/tutorial_hand_bright.png"
+  },
+  {
+   "id": 26158,
+   "path": "GameCore-DeadTarget/Assets/Resources/Textures/UI/UISprite/GunInGame/Vulcan.png"
+  },
+  {
+   "id": 27680,
+   "path": "GameCore-DeadTarget/Assets/Resources/Textures/UI/PlayerBehitImage/BossScratch.tga"
+  }
+ ],
+ "prefabs": [
+  {
+   "id": 25830,
+   "path": "GameCore-DeadTarget/Assets/Prefabs/HurtEffect.prefab"
+  },
+  {
+   "id": 25916,
+   "path": "GameCore-DeadTarget/Assets/Resources/Data/Guns/Vulcan/Vulcan 1/Vulcan_8_par.prefab"
+  },
+  {
+   "id": 26008,
+   "path": "Scenes/PA28 - Subways/MadProject/ZH Scenes/Subway/Models/tran.fbx"
+  },
+  {
+   "id": 26112,
+   "path": "GameCore-DeadTarget/Assets/Prefabs/SmokeBlood.prefab"
+  },
+  {
+   "id": 26144,
+   "path": "Scenes/PA46-Subway-Vulcan-Gun/Zombies 1/Zombie_Female 1.prefab"
+  },
+  {
+   "id": 25842,
+   "path": "Scenes/PA28 - Subways/MadProject/DT Scenes/Object_Share/Model/Container_01_Mesh.FBX"
+  },
+  {
+   "id": 26146,
+   "path": "Scenes/PA46-Subway-Vulcan-Gun/Zombies 1/Zombie_FatMan 1.prefab"
+  },
+  {
+   "id": 26134,
+   "path": "GameCore-DeadTarget/Assets/Prefabs/Bullets/Bullet.prefab"
+  },
+  {
+   "id": 26152,
+   "path": "GameCore-DeadTarget/Assets/Prefabs/Guns/M4A1_Fullmesh_Skin4.prefab"
+  },
+  {
+   "id": 26142,
+   "path": "Scenes/PA46-Subway-Vulcan-Gun/Zombies 1/Zombie_Male1.prefab"
+  },
+  {
+   "id": 26154,
+   "path": "GameCore-DeadTarget/Assets/Prefabs/Effects/FireEffect_M4A1.prefab"
+  },
+  {
+   "id": 26156,
+   "path": "GameCore-DeadTarget/Assets/Prefabs/Guns/Gun_Vulcan.prefab"
+  },
+  {
+   "id": 26284,
+   "path": "GameCore-DeadTarget/Assets/Prefabs/HP.prefab"
+  },
+  {
+   "id": 26648,
+   "path": "GameCore-DeadTarget/Assets/ModernGunEffects/Effects/BulletLines/baseLineEffect.prefab"
+  }
+ ],
+ "materials": [
+  {
+   "id": 25826,
+   "name": "Asset_Roof"
+  },
+  {
+   "id": 25840,
+   "name": "EVR_Train"
+  },
+  {
+   "id": 158314,
+   "name": "TextMeshPro/Sprite"
+  },
+  {
+   "id": 25852,
+   "name": "Transtation_Roof"
+  },
+  {
+   "id": 25854,
+   "name": "CP_Hand_Tex00"
+  },
+  {
+   "id": 25858,
+   "name": "EVR_TrainStation_Object_all"
+  },
+  {
+   "id": 25868,
+   "name": "EVR_Train_Column"
+  },
+  {
+   "id": 25870,
+   "name": "Transtation_Wall"
+  },
+  {
+   "id": -2748,
+   "name": "Default UI Material"
+  },
+  {
+   "id": 25884,
+   "name": "EVR_TrainStation_Wall03"
+  },
+  {
+   "id": 25886,
+   "name": "Dirty_alpha"
+  },
+  {
+   "id": 26040,
+   "name": "metro"
+  },
+  {
+   "id": 25890,
+   "name": "Transtation_Floor03"
+  },
+  {
+   "id": 25876,
+   "name": "Asset_Rycycle"
+  },
+  {
+   "id": 25900,
+   "name": "VulcanMat_8"
+  },
+  {
+   "id": 25912,
+   "name": "M_Zealot_Pattern"
+  },
+  {
+   "id": 26088,
+   "name": "EVR_TrainStation_Plan"
+  },
+  {
+   "id": 26092,
+   "name": "Mat_EF_Shoot_0001"
+  },
+  {
+   "id": 26094,
+   "name": "Particles_SmokeA"
+  },
+  {
+   "id": 26096,
+   "name": "EF_ShootWall_0001"
+  },
+  {
+   "id": 26212,
+   "name": "singleFlame"
+  },
+  {
+   "id": 26266,
+   "name": "Smoke_Blood"
+  },
+  {
+   "id": 26938,
+   "name": "OutlineMask"
+  },
+  {
+   "id": 26940,
+   "name": "OutlineFill"
+  },
+  {
+   "id": 26998,
+   "name": "Zombie_FatMan_01"
+  },
+  {
+   "id": 26980,
+   "name": "Zombie_Female_01"
+  },
+  {
+   "id": 27282,
+   "name": "Material_M4A1 4"
+  },
+  {
+   "id": 27688,
+   "name": "EVR_Car_all_01"
+  },
+  {
+   "id": 26946,
+   "name": "Zombie_Male_1_H_Mat_01"
+  },
+  {
+   "id": 71242,
+   "name": "LiberationSans SDF Material"
+  },
+  {
+   "id": 27694,
+   "name": "M_Zealot_Pattern"
+  },
+  {
+   "id": 71256,
+   "name": "LiberationSans SDF Material"
+  }
+ ],
+ "fonts": [
+  {
+   "path": "TextMesh Pro/Fonts/LiberationSans.ttf",
+   "glyphAtlas": "1024x1024 SDF"
+  },
+  {
+   "path": "GameCore-SZ/Assets/MadProject/Resources/Fonts/Oswald-SemiBold.ttf",
+   "glyphAtlas": "1024x1024 SDF"
+  }
+ ],
+ "enums": {
+  "EEnemyCharacterType": {
+   "$kind": 6,
+   "HOMELESS": 0,
+   "MACHINIST": 1,
+   "PATIENT": 2,
+   "MALE": 3,
+   "POLICE": 4,
+   "FAT_DADDY": 5,
+   "BOSS_1": 6,
+   "FEMALE": 7,
+   "RUNNER": 8,
+   "JUMPER": 9,
+   "BAT": 10,
+   "BAT_QUEEN": 11
+  },
+  "EEnemyState": {
+   "$kind": 6,
+   "NONE": 0,
+   "IDLE": 1,
+   "WALK": 2,
+   "STAND_ATTACK": 3,
+   "STAND_HIT": 4,
+   "STAND_DIE": 5,
+   "STAND_DIE_HEAVY": 6,
+   "BURNING_1": 7,
+   "BURNING_DIE": 8,
+   "BURNING_2": 9,
+   "BURNING_3": 10,
+   "ShakeCar": 11,
+   "Crawl": 12,
+   "LocomotionSpeed": 13,
+   "Attack": 14,
+   "Attack1": 15,
+   "Attack2": 16,
+   "Attack2Loop": 17,
+   "Lie": 18,
+   "Die": 19,
+   "Run": 20,
+   "Growl": 21,
+   "WALK2": 22,
+   "WALK3": 23,
+   "JumpOnTarget": 24,
+   "EatCorpse": 25,
+   "THROW_STONE": 27,
+   "APPROACH_PLAYER": 28,
+   "ATTACK_PLAYER": 29,
+   "SCATTER": 30,
+   "Jumping": 31,
+   "TakingHostage": 32,
+   "JumpingEnd": 33,
+   "JumpingInAir": 34,
+   "HURT": 35,
+   "SHOCK_ELECTRIC": 36
+  },
+  "EEnemyActionType": {
+   "$kind": 6,
+   "WALK": 0,
+   "WALK_CLIMB_UP": 1,
+   "RUN": 2,
+   "RUN_CLIMB_UP": 3,
+   "CRAWL": 4,
+   "CRAWL_CLIMB_UP": 5,
+   "BOSS_WALK": 6,
+   "FLY": 7,
+   "JUMP": 8,
+   "BOSS_FLY": 9,
+   "WALK_2": 10,
+   "GROWL": 11,
+   "IDLE": 12
+  },
+  "EGunType": {
+   "$kind": 6,
+   "NONE": 0,
+   "M1911": 1,
+   "M4A1": 2,
+   "XM1014": 3,
+   "FLAME_THROWER": 4,
+   "M73A2": 5,
+   "BARRET_M82": 6,
+   "DR_CROW": 7,
+   "SSG3000": 8,
+   "VULCAN": 9,
+   "CUSTOM1": 10,
+   "CUSTOM2": 11,
+   "AW50": 12,
+   "MAGNUM": 13
+  }
+ },
+ "waves": {
+  "managerType": "TokyoMissionManager",
+  "startGun": "M4A1 (type 2)",
+  "missionCount": 1,
+  "sessions": [
+   {
+    "index": 0,
+    "walkSpeed": 0.800000011920929,
+    "crawlSpeed": 0.5,
+    "runSpeed": 1,
+    "animWalkMul": 1,
+    "animRunMul": 1,
+    "npcSpeed": 0.5,
+    "npcCount": 1,
+    "delay": 0,
+    "zombies": [
+     {
+      "type": "FAT_DADDY",
+      "action": "WALK",
+      "state": "WALK2",
+      "hp": 120
+     },
+     {
+      "type": "FEMALE",
+      "action": "WALK",
+      "state": "WALK3",
+      "hp": 90
+     },
+     {
+      "type": "MALE",
+      "action": "WALK",
+      "state": "WALK",
+      "hp": 120
+     },
+     {
+      "type": "FEMALE",
+      "action": "WALK",
+      "state": "WALK3",
+      "hp": 120
+     }
+    ]
+   },
+   {
+    "index": 1,
+    "walkSpeed": 3,
+    "crawlSpeed": 0.5,
+    "runSpeed": 2,
+    "animWalkMul": 1,
+    "animRunMul": 1,
+    "npcSpeed": 0.5,
+    "npcCount": 0,
+    "delay": 0,
+    "zombies": [
+     {
+      "type": "MALE",
+      "action": "WALK",
+      "state": "Run",
+      "hp": 90
+     }
+    ]
+   },
+   {
+    "index": 2,
+    "walkSpeed": 3,
+    "crawlSpeed": 0.5,
+    "runSpeed": 2,
+    "animWalkMul": 1,
+    "animRunMul": 1,
+    "npcSpeed": 0.5,
+    "npcCount": 0,
+    "delay": 0,
+    "zombies": [
+     {
+      "type": "FEMALE",
+      "action": "WALK",
+      "state": "Run",
+      "hp": 90
+     }
+    ]
+   },
+   {
+    "index": 3,
+    "walkSpeed": 3,
+    "crawlSpeed": 0.5,
+    "runSpeed": 3,
+    "animWalkMul": 1,
+    "animRunMul": 1.5,
+    "npcSpeed": 0.5,
+    "npcCount": 0,
+    "delay": 0,
+    "zombies": [
+     {
+      "type": "FEMALE",
+      "action": "WALK",
+      "state": "Run",
+      "hp": 90
+     }
+    ]
+   },
+   {
+    "index": 4,
+    "walkSpeed": 3,
+    "crawlSpeed": 0.5,
+    "runSpeed": 3,
+    "animWalkMul": 1,
+    "animRunMul": 1.5,
+    "npcSpeed": 0.5,
+    "npcCount": 0,
+    "delay": 0,
+    "zombies": [
+     {
+      "type": "FAT_DADDY",
+      "action": "WALK",
+      "state": "Run",
+      "hp": 120
+     }
+    ]
+   }
+  ]
+ },
+ "guns": {
+  "M4A1_skin4": {
+   "type": 2,
+   "mag": 30,
+   "stock": 480,
+   "damage": 30,
+   "shootRate": 0.1,
+   "accurate": 100,
+   "speed": 200,
+   "handPosLandscape": [
+    0.2,
+    -1.762,
+    0.35
+   ],
+   "handPosPortrait": [
+    0.05,
+    -1.762,
+    0.35
+   ]
+  },
+  "Vulcan": {
+   "type": 9,
+   "mag": 30,
+   "stock": 720,
+   "damage": 30,
+   "shootRate": 0.1,
+   "accurate": 100,
+   "speed": 200,
+   "handPosLandscape": [
+    0.2,
+    -1.96,
+    0.4
+   ],
+   "handPosPortrait": [
+    -0.23,
+    -2.14,
+    0.68
+   ]
+  }
+ },
+ "flow": {
+  "loseConditions": [
+   "PlayerDie (HP 0)",
+   "NPCDead",
+   "GameTimeOut(false)"
+  ],
+  "winCondition": "all sessions cleared -> MissionComplete -> GameOver -> luna:ended -> window.gameEnd()",
+  "gift": "Vulcan box drops on BAT_QUEEN death, GameFail or GameOver; pickup delay 1s, rotate 0.5s; then CTAButton enabled; click -> Luna.Unity.Playable.InstallFullGame -> window.install()",
+  "tutorial": [
+   "SWIPE TO KILL ZOMBIES (waits for swipe)",
+   "TAP TO SHOOT (waits for fire press)"
+  ],
+  "idleBehaviour": "game waits for input indefinitely (70s idle: no change)",
+  "autoRedirect": "none observed; MW disable_auto_click=true"
+ },
+ "hud": {
+  "refViewport": [
+   412,
+   915
+  ],
+  "hpPanel": [
+   7,
+   7,
+   221,
+   22
+  ],
+  "hpBarColor": "#8E0000",
+  "objectivePanel": [
+   7,
+   33,
+   221,
+   41
+  ],
+  "objectiveText": "KILL THEM ALL",
+  "avatarCenter": [
+   32,
+   53
+  ],
+  "avatarRadius": 16,
+  "ammoPanel": [
+   277,
+   7,
+   128,
+   68
+  ],
+  "ammoText": "30/480",
+  "crosshairCenter": [
+   206,
+   437
+  ],
+  "fireButton": {
+   "center": [
+    334,
+    844
+   ],
+   "innerRadius": 56,
+   "outerRadius": 66,
+   "ringColor": "#72B2CD"
+  },
+  "reloadButton": {
+   "center": [
+    228,
+    850
+   ],
+   "radius": 20
+  },
+  "tutorial1": {
+   "bandY": [
+    335,
+    400
+   ],
+   "text": "SWIPE TO KILL ZOMBIES",
+   "textCenter": [
+    206,
+    368
+   ],
+   "arrowsLR": [
+    [
+     90,
+     457
+    ],
+    [
+     320,
+     457
+    ]
+   ]
+  },
+  "tutorial2": {
+   "text": "TAP TO SHOOT",
+   "textCenter": [
+    290,
+    696
+   ],
+   "arrow": [
+    305,
+    748
+   ]
+  },
+  "fonts": [
+   "Oswald-SemiBold",
+   "LiberationSans SDF"
+  ],
+  "preloader": {
+   "bg": "#914AFA",
+   "logoTopPct": 82.6
+  }
+ },
+ "timeline": [
+  {
+   "t": 0,
+   "ev": "luna:ready/build/start/started, PLAYABLE:gameStart"
+  },
+  {
+   "t": 1.3,
+   "ev": "scene visible, waits for swipe"
+  },
+  {
+   "t": "~4.5 after first fire",
+   "ev": "wave1 reaches player"
+  },
+  {
+   "t": "~9-17",
+   "ev": "waves 2-5 (single runners) in quick succession"
+  },
+  {
+   "t": "~17-26",
+   "ev": "HP 0 or wave5 cleared"
+  },
+  {
+   "t": "+1s",
+   "ev": "Vulcan gift falls"
+  },
+  {
+   "t": "+3s",
+   "ev": "Vulcan equipped 30/720, CTA enabled"
+  }
+ ],
+ "images": [
+  "sample_01_tutorial_swipe.png",
+  "sample_02_tutorial_tap_to_shoot.png",
+  "sample_03_lost_vulcan_frozen_horde.png",
+  "sample_hud_top.png",
+  "sample_hud_bottom.png",
+  "sample_timeline_03_14s_m4a1.png",
+  "sample_timeline_15_26s_lose_gift_vulcan.png"
+ ]
+}

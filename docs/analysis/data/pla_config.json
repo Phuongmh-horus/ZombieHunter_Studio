@@ -1,0 +1,1904 @@
+{
+ "_meta": {
+  "source": "/mnt/DULIEU/PLAYABLE/PLA_ZombieHunter",
+  "unity": "2022.3.62f3",
+  "luna": "7.0.0",
+  "generated": "2026-11-30",
+  "note": "Gia tri doc tu YAML that; guid:xxx = asset khong co trong project PLA (bot linh con nguoi cua game goc)"
+ },
+ "luna": {
+  "activeScene": "Assets/GameplayScenes/scene_wwz02_section1.unity",
+  "disabledScenes": [
+   "Assets/Scenes/Map6_Zombie.unity",
+   "Assets/Scenes/Map6_Zombie_Test.unity"
+  ],
+  "creativeName": "Zombie_Playable_Map_6",
+  "minify": true,
+  "forceBase64": true,
+  "enableRealtimeShadows": false,
+  "textureDefault": {
+   "maxWidth": 512,
+   "maxHeight": 512,
+   "format": "png32",
+   "compression": "quantSize",
+   "quality": 65
+  }
+ },
+ "scenesUsingZombieFramework": {
+  "GameplayScenes/scene_wwz02_section1": {
+   "config": "Assets/MINHDEV/ScriptableObject/BotConfig/BotConfigGameZombie 1.asset",
+   "result": "Assets/MINHDEV/ScriptableObject/GameResult/GameResultData 1.asset",
+   "weapons": [
+    "Assets/MINHDEV/ScriptableObject/Weapon/Weapon50.asset",
+    "Assets/MINHDEV/ScriptableObject/Weapon/Weapon87.asset"
+   ],
+   "HPMax": 1000,
+   "nSpawns": 10
+  },
+  "GameplayScenes/Map6_Zombie": {
+   "config": "Assets/MINHDEV/ScriptableObject/BotConfig/BotConfigGameZombie 2.asset",
+   "result": "Assets/MINHDEV/ScriptableObject/GameResult/GameResultData 1.asset",
+   "weapons": [
+    "Assets/MINHDEV/ScriptableObject/Weapon/Weapon50.asset",
+    "Assets/MINHDEV/ScriptableObject/Weapon/Weapon87.asset"
+   ],
+   "HPMax": 1000,
+   "nSpawns": 9
+  },
+  "GameplayScenes/Map6_Zombie_Test": {
+   "config": "Assets/MINHDEV/ScriptableObject/BotConfig/BotConfigGameZombie 1.asset",
+   "result": "Assets/MINHDEV/ScriptableObject/GameResult/GameResultData 1.asset",
+   "weapons": [
+    "Assets/MINHDEV/ScriptableObject/Weapon/Weapon50.asset",
+    "Assets/MINHDEV/ScriptableObject/Weapon/Weapon87.asset"
+   ],
+   "HPMax": 1000,
+   "nSpawns": 10
+  }
+ },
+ "activeScene": {
+  "scene": "scene_wwz02_section1",
+  "scenario": "BotConfigGameZombie 1.asset",
+  "result": "GameResultData 1.asset",
+  "weapons": [
+   "Weapon50 (primary minigun)",
+   "Weapon87 (secondary, bat khi nhat ChangeMachineGun)"
+  ],
+  "player": {
+   "HPMax": 1000,
+   "hpQueueTick": 0.1,
+   "view": {
+    "sensitivity": 1,
+    "slerp": 20,
+    "horizontal": [
+     -37,
+     37
+    ],
+    "vertical": [
+     -30,
+     30
+    ],
+    "weaponView": false,
+    "limit": true
+   },
+   "weaponController": {
+    "shootBasedOnGunDirection": true,
+    "aimAssistRadius": 33,
+    "referenceWidth": 887,
+    "volume": 0.4,
+    "shakeCam": [
+     -0.3,
+     0.3
+    ],
+    "distance": 65,
+    "layers": {
+     "bot": "bit6(64)",
+     "tank": "bit8(256)",
+     "reward": "bit7(128)",
+     "gas": "bit11(2048)",
+     "concrete": "bit9(512)",
+     "weakPoint": "layer10"
+    }
+   },
+   "ui": {
+    "timeEndConfig": 30,
+    "timeCountdownActive": false,
+    "delayShowEndHud": 3,
+    "tapToPlay": true
+   }
+  },
+  "environment": {
+   "cameras": [
+    {
+     "name": "MainCamera",
+     "fov": 37,
+     "near": 0.28,
+     "far": 2000,
+     "depth": 0
+    },
+    {
+     "name": "WeaponCamera",
+     "fov": 37,
+     "near": 0.28,
+     "far": 2000,
+     "depth": 1
+    }
+   ],
+   "fog": {
+    "mode": "linear",
+    "start": 6.6,
+    "end": 193.83,
+    "color": [
+     0.7971698,
+     0.9476744,
+     1.0
+    ]
+   },
+   "ambient": {
+    "mode": "custom",
+    "intensity": 0
+   },
+   "lights": {
+    "area": 21,
+    "point": 5,
+    "other": 1,
+    "realtimeShadows": false
+   }
+  }
+ },
+ "scenarios": {
+  "AircraftY801.asset": {
+   "_note": "BotConfigSO (stats of one enemy), not ConfigGame"
+  },
+  "Aircraft_Y8_AirDefense.asset": {
+   "_note": "BotConfigSO (stats of one enemy), not ConfigGame"
+  },
+  "BotConfigGameAirCraftShooting.asset": [
+   {
+    "botConfigs": [
+     {
+      "botPrefab": "guid:e91f31dec74575240b645d96c4753879#2250729235527057076",
+      "botType": 4,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 1,
+      "botDelaySpawn": 0,
+      "WaitToSpawn": 0,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     },
+     {
+      "botPrefab": "guid:cf91889a0840a1546ac93f10d271939c#3593287816044124444",
+      "botType": 5,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 4,
+      "botDelaySpawn": 0,
+      "WaitToSpawn": 0,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     }
+    ],
+    "rewardConfig": []
+   }
+  ],
+  "BotConfigGameEZMODE.asset": [
+   {
+    "botConfigs": [
+     {
+      "botPrefab": "guid:9ba7b4dcb20149f428ca8f9a3db28cda#5129223786313370449",
+      "botType": 2,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 10,
+      "botDelaySpawn": 0.2,
+      "WaitToSpawn": 0,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     }
+    ],
+    "rewardConfig": [
+     {
+      "rewardPrefab": "Assets/Resources/RewardPrefab/powerup_reward_hitable.prefab#4836216111489335372",
+      "rewardType": 1,
+      "isNotUse": 0,
+      "rewardQuantity": 1,
+      "RewardDelaySpawn": 0,
+      "WaitToSpawn": 0,
+      "IsSpawmOnBotKill": 1,
+      "BotkillSpawn": 3
+     }
+    ]
+   },
+   {
+    "botConfigs": [
+     {
+      "botPrefab": "guid:9ba7b4dcb20149f428ca8f9a3db28cda#5129223786313370449",
+      "botType": 2,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 5,
+      "botDelaySpawn": 0.2,
+      "WaitToSpawn": 0,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     },
+     {
+      "botPrefab": "guid:c0cdb395c8e4cc04e8179adb635c8ad2#5954677888002334249",
+      "botType": 1,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 10,
+      "botDelaySpawn": 0.2,
+      "WaitToSpawn": 3,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     }
+    ],
+    "rewardConfig": [
+     {
+      "rewardPrefab": "Assets/Resources/RewardPrefab/Powerup_MachineGun.prefab#513784016035025631",
+      "rewardType": 2,
+      "isNotUse": 0,
+      "rewardQuantity": 1,
+      "RewardDelaySpawn": 0,
+      "WaitToSpawn": 0,
+      "IsSpawmOnBotKill": 1,
+      "BotkillSpawn": 3
+     }
+    ]
+   },
+   {
+    "botConfigs": [
+     {
+      "botPrefab": "guid:c0cdb395c8e4cc04e8179adb635c8ad2#5954677888002334249",
+      "botType": 1,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 5,
+      "botDelaySpawn": 0.2,
+      "WaitToSpawn": 0,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     },
+     {
+      "botPrefab": "guid:68611f37b57f4804f99d39457b17a368#2807929077495207021",
+      "botType": 1,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 10,
+      "botDelaySpawn": 0.2,
+      "WaitToSpawn": 3,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     },
+     {
+      "botPrefab": "guid:885ac82a8a28d234fa73a855bb379ef8#105941269747811075",
+      "botType": 7,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 1,
+      "botDelaySpawn": 0,
+      "WaitToSpawn": 0,
+      "IsSpawmOnBotKill": 1,
+      "BotkillSpawn": 15
+     }
+    ],
+    "rewardConfig": []
+   }
+  ],
+  "BotConfigGameHARDMODE.asset": [
+   {
+    "botConfigs": [
+     {
+      "botPrefab": "guid:9ba7b4dcb20149f428ca8f9a3db28cda#5129223786313370449",
+      "botType": 2,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 10,
+      "botDelaySpawn": 0.2,
+      "WaitToSpawn": 0,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     }
+    ],
+    "rewardConfig": [
+     {
+      "rewardPrefab": "Assets/Resources/RewardPrefab/powerup_reward_hitable.prefab#4836216111489335372",
+      "rewardType": 1,
+      "isNotUse": 0,
+      "rewardQuantity": 1,
+      "RewardDelaySpawn": 0,
+      "WaitToSpawn": 0,
+      "IsSpawmOnBotKill": 1,
+      "BotkillSpawn": 3
+     }
+    ]
+   },
+   {
+    "botConfigs": [
+     {
+      "botPrefab": "guid:9ba7b4dcb20149f428ca8f9a3db28cda#5129223786313370449",
+      "botType": 2,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 5,
+      "botDelaySpawn": 0.2,
+      "WaitToSpawn": 0,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     },
+     {
+      "botPrefab": "guid:c0cdb395c8e4cc04e8179adb635c8ad2#5954677888002334249",
+      "botType": 1,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 10,
+      "botDelaySpawn": 0.2,
+      "WaitToSpawn": 3,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     }
+    ],
+    "rewardConfig": [
+     {
+      "rewardPrefab": "Assets/Resources/RewardPrefab/Powerup_MachineGun.prefab#513784016035025631",
+      "rewardType": 2,
+      "isNotUse": 0,
+      "rewardQuantity": 1,
+      "RewardDelaySpawn": 0,
+      "WaitToSpawn": 0,
+      "IsSpawmOnBotKill": 1,
+      "BotkillSpawn": 3
+     }
+    ]
+   },
+   {
+    "botConfigs": [
+     {
+      "botPrefab": "guid:c0cdb395c8e4cc04e8179adb635c8ad2#5954677888002334249",
+      "botType": 1,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 5,
+      "botDelaySpawn": 0.2,
+      "WaitToSpawn": 0,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     },
+     {
+      "botPrefab": "guid:68611f37b57f4804f99d39457b17a368#2807929077495207021",
+      "botType": 1,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 10,
+      "botDelaySpawn": 0.2,
+      "WaitToSpawn": 3,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     },
+     {
+      "botPrefab": "guid:885ac82a8a28d234fa73a855bb379ef8#105941269747811075",
+      "botType": 7,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 1,
+      "botDelaySpawn": 0,
+      "WaitToSpawn": 0,
+      "IsSpawmOnBotKill": 1,
+      "BotkillSpawn": 10
+     }
+    ],
+    "rewardConfig": []
+   }
+  ],
+  "BotConfigGameKB101.asset": [
+   {
+    "botConfigs": [
+     {
+      "botPrefab": "guid:c45f830870b276748be2cadc1126887d#4553882886089298111",
+      "botType": 1,
+      "isNotUse": 1,
+      "isNotCount": 0,
+      "botQuantity": 15,
+      "botDelaySpawn": 0.2,
+      "WaitToSpawn": 0
+     },
+     {
+      "botPrefab": "guid:bbd04cbc5ea773a4696adb6c3f94868c#5129223786313370449",
+      "botType": 2,
+      "isNotUse": 1,
+      "isNotCount": 0,
+      "botQuantity": 15,
+      "botDelaySpawn": 0.2,
+      "WaitToSpawn": 5
+     },
+     {
+      "botPrefab": "guid:9a61cde1cfaaae14ca5c4e1f98b082d7#4272809099401945200",
+      "botType": 6,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 1,
+      "botDelaySpawn": 0.2,
+      "WaitToSpawn": 0
+     }
+    ],
+    "rewardConfig": [
+     {
+      "rewardPrefab": "Assets/Resources/RewardPrefab/powerup_reward_hitable.prefab#4836216111489335372",
+      "rewardType": 1,
+      "isNotUse": 0,
+      "rewardQuantity": 1,
+      "RewardDelaySpawn": 0,
+      "WaitToSpawn": 10
+     }
+    ]
+   },
+   {
+    "botConfigs": [
+     {
+      "botPrefab": "guid:c0cdb395c8e4cc04e8179adb635c8ad2#5954677888002334249",
+      "botType": 1,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 40,
+      "botDelaySpawn": 0.5,
+      "WaitToSpawn": 0
+     },
+     {
+      "botPrefab": "guid:f18523b34f61e954484be9c47a4307a7#2024162317518760557",
+      "botType": 1,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 10,
+      "botDelaySpawn": 0.2,
+      "WaitToSpawn": 0
+     }
+    ],
+    "rewardConfig": [
+     {
+      "rewardPrefab": "Assets/Resources/RewardPrefab/Powerup_MachineGun.prefab#513784016035025631",
+      "rewardType": 2,
+      "isNotUse": 0,
+      "rewardQuantity": 1,
+      "RewardDelaySpawn": 0,
+      "WaitToSpawn": 5
+     }
+    ]
+   },
+   {
+    "botConfigs": [
+     {
+      "botPrefab": "guid:9d229833d6b648a43aebc874bc95e966#1312138446727467939",
+      "botType": 1,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 20,
+      "botDelaySpawn": 0.2,
+      "WaitToSpawn": 0
+     },
+     {
+      "botPrefab": "guid:68611f37b57f4804f99d39457b17a368#2807929077495207021",
+      "botType": 1,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 1,
+      "botDelaySpawn": 0.2,
+      "WaitToSpawn": 0
+     }
+    ],
+    "rewardConfig": [
+     {
+      "rewardPrefab": "Assets/Resources/RewardPrefab/powerup_reward_hitable.prefab#4836216111489335372",
+      "rewardType": 1,
+      "isNotUse": 1,
+      "rewardQuantity": 1,
+      "RewardDelaySpawn": 0,
+      "WaitToSpawn": 0
+     }
+    ]
+   }
+  ],
+  "BotConfigGameKBTest 1.asset": [
+   {
+    "botConfigs": [
+     {
+      "botPrefab": "guid:885ac82a8a28d234fa73a855bb379ef8#105941269747811075",
+      "botType": 7,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 1,
+      "botDelaySpawn": 0,
+      "WaitToSpawn": 0,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     }
+    ],
+    "rewardConfig": []
+   }
+  ],
+  "BotConfigGameKBTest.asset": [
+   {
+    "botConfigs": [
+     {
+      "botPrefab": "guid:e91f31dec74575240b645d96c4753879#2250729235527057076",
+      "botType": 4,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 1,
+      "botDelaySpawn": 0,
+      "WaitToSpawn": 0,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     },
+     {
+      "botPrefab": "guid:cf91889a0840a1546ac93f10d271939c#3593287816044124444",
+      "botType": 5,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 4,
+      "botDelaySpawn": 0,
+      "WaitToSpawn": 0,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     }
+    ],
+    "rewardConfig": []
+   }
+  ],
+  "BotConfigGameZombie 1.asset": [
+   {
+    "botConfigs": [
+     {
+      "botPrefab": "Assets/_Game/Resources/Bot/bot_zom_dog_suicide.prefab#6779813234384481769",
+      "botType": 16,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 5,
+      "botDelaySpawn": 6,
+      "WaitToSpawn": 0,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     },
+     {
+      "botPrefab": "Assets/_Game/Resources/Bot/bot_zom_bomber.prefab#7525382896854225312",
+      "botType": 16,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 3,
+      "botDelaySpawn": 4,
+      "WaitToSpawn": 2,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     },
+     {
+      "botPrefab": "Assets/ManhGV/Bot/bot_zombie_nor_nurse.prefab#2390104761491677984",
+      "botType": 9,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 5,
+      "botDelaySpawn": 0.3,
+      "WaitToSpawn": 0,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     },
+     {
+      "botPrefab": "Assets/ManhGV/Bot/bot_zombie_nor_nurse.prefab#2390104761491677984",
+      "botType": 9,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 5,
+      "botDelaySpawn": 0.3,
+      "WaitToSpawn": 5,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     }
+    ],
+    "rewardConfig": [
+     {
+      "rewardPrefab": "Assets/Resources/RewardPrefab/powerup_reward_hitable.prefab#4836216111489335372",
+      "rewardType": 1,
+      "isNotUse": 0,
+      "rewardQuantity": 1,
+      "RewardDelaySpawn": 0,
+      "WaitToSpawn": 6,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     },
+     {
+      "rewardPrefab": "Assets/Resources/RewardPrefab/Powerup_Lazer.prefab#2759798458802482863",
+      "rewardType": 2,
+      "isNotUse": 0,
+      "rewardQuantity": 1,
+      "RewardDelaySpawn": 0,
+      "WaitToSpawn": 10,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     }
+    ]
+   }
+  ],
+  "BotConfigGameZombie 2.asset": [
+   {
+    "botConfigs": [
+     {
+      "botPrefab": "Assets/_Game/Resources/Bot/boss_zom_ogre_optimize.prefab#1795397794844944352",
+      "botType": 15,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 1,
+      "botDelaySpawn": 0,
+      "WaitToSpawn": 20,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     },
+     {
+      "botPrefab": "Assets/_Game/Resources/Bot/bot_zom_bighand.prefab#8712233571818246872",
+      "botType": 8,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 3,
+      "botDelaySpawn": 4.5,
+      "WaitToSpawn": 1,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     },
+     {
+      "botPrefab": "Assets/NAMHP/Prefab/bot/bot_zombie_nor_crawl_bikini.prefab#7097618213940066977",
+      "botType": 14,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 3,
+      "botDelaySpawn": 0.2,
+      "WaitToSpawn": 8,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     },
+     {
+      "botPrefab": "Assets/NAMHP/Prefab/bot/bot_zombie_nor_bikini_Fall.prefab#7097618213940066977",
+      "botType": 12,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 5,
+      "botDelaySpawn": 0.2,
+      "WaitToSpawn": 0,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     },
+     {
+      "botPrefab": "Assets/NAMHP/Prefab/bot/bot_zombie_nor_bikini.prefab#7097618213940066977",
+      "botType": 8,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 5,
+      "botDelaySpawn": 0.3,
+      "WaitToSpawn": 1,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     },
+     {
+      "botPrefab": "Assets/NAMHP/Prefab/bot/bot_zombie_nor_crawl_bikini.prefab#7097618213940066977",
+      "botType": 14,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 3,
+      "botDelaySpawn": 0.4,
+      "WaitToSpawn": 16,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     },
+     {
+      "botPrefab": "Assets/NAMHP/Prefab/bot/bot_zombie_nor_bikini.prefab#7097618213940066977",
+      "botType": 8,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 5,
+      "botDelaySpawn": 0.3,
+      "WaitToSpawn": 5,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     }
+    ],
+    "rewardConfig": [
+     {
+      "rewardPrefab": "Assets/Resources/RewardPrefab/Powerup_MachineGun.prefab#513784016035025631",
+      "rewardType": 2,
+      "isNotUse": 0,
+      "rewardQuantity": 1,
+      "RewardDelaySpawn": 0,
+      "WaitToSpawn": 10,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     }
+    ]
+   }
+  ],
+  "BotConfigGameZombie.asset": [
+   {
+    "botConfigs": [
+     {
+      "botPrefab": "Assets/ManhGV/Bot/bot_zombie_nor_nurse.prefab#2390104761491677984",
+      "botType": 9,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 3,
+      "botDelaySpawn": 0.3,
+      "WaitToSpawn": 0,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     },
+     {
+      "botPrefab": "Assets/ManhGV/Bot/bot_zombie_nor_nurse_mix.prefab#7522516067667758612",
+      "botType": 10,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 2,
+      "botDelaySpawn": 0.35,
+      "WaitToSpawn": 0,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     },
+     {
+      "botPrefab": "Assets/ManhGV/Bot/bot_zombie_nor_woman_mixTestClim.prefab#7061303506747552063",
+      "botType": 12,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 5,
+      "botDelaySpawn": 0.35,
+      "WaitToSpawn": 5,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     },
+     {
+      "botPrefab": "Assets/ManhGV/Bot/bot_zombie_nor_nurse.prefab#2390104761491677984",
+      "botType": 9,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 4,
+      "botDelaySpawn": 0.3,
+      "WaitToSpawn": 8,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     },
+     {
+      "botPrefab": "Assets/ManhGV/Bot/bot_zombie_nor_nurse_mix.prefab#7522516067667758612",
+      "botType": 10,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 4,
+      "botDelaySpawn": 0.25,
+      "WaitToSpawn": 8,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     },
+     {
+      "botPrefab": "Assets/NAMHP/Prefab/bot/bot_zombie_nor_bikini.prefab#7097618213940066977",
+      "botType": 12,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 3,
+      "botDelaySpawn": 0,
+      "WaitToSpawn": 15,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     },
+     {
+      "botPrefab": "Assets/ManhGV/Bot/bot_zombie_nor_nurse_mix.prefab#7522516067667758612",
+      "botType": 10,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 3,
+      "botDelaySpawn": 0.25,
+      "WaitToSpawn": 15,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     },
+     {
+      "botPrefab": "Assets/ManhGV/Bot/bot_zombie_nor_nurse.prefab#2390104761491677984",
+      "botType": 9,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 4,
+      "botDelaySpawn": 0.3,
+      "WaitToSpawn": 15,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     },
+     {
+      "botPrefab": "Assets/ManhGV/Bot/boss_zom_chainsaw.prefab#9200817530134141101",
+      "botType": 13,
+      "isNotUse": 0,
+      "isNotCount": 0,
+      "botQuantity": 1,
+      "botDelaySpawn": 0,
+      "WaitToSpawn": 15,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     }
+    ],
+    "rewardConfig": [
+     {
+      "rewardPrefab": "Assets/Resources/RewardPrefab/powerup_reward_hitable.prefab#4836216111489335372",
+      "rewardType": 1,
+      "isNotUse": 0,
+      "rewardQuantity": 1,
+      "RewardDelaySpawn": 0,
+      "WaitToSpawn": 6,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     },
+     {
+      "rewardPrefab": "Assets/Resources/RewardPrefab/Powerup_MachineGun.prefab#513784016035025631",
+      "rewardType": 2,
+      "isNotUse": 0,
+      "rewardQuantity": 1,
+      "RewardDelaySpawn": 0,
+      "WaitToSpawn": 10,
+      "IsSpawmOnBotKill": 0,
+      "BotkillSpawn": 0
+     }
+    ]
+   }
+  ],
+  "FighterF15.asset": {
+   "_note": "BotConfigSO (stats of one enemy), not ConfigGame"
+  }
+ },
+ "weapons": {
+  "Weapon114.asset": {
+   "weaponId": 114,
+   "damage": 60,
+   "FireRate": 0.05,
+   "audioClip": {
+    "fileID": 0
+   },
+   "AudioStartBarrel": {
+    "fileID": 0
+   },
+   "AudioEndBarrel": {
+    "fileID": 0
+   },
+   "AudioReloadIn": {
+    "fileID": 0
+   },
+   "AudioReloadOut": {
+    "fileID": 0
+   },
+   "inaccuracy": 0.01,
+   "recoilAmount": 0.01,
+   "bulletCount": 100,
+   "reloadTime": 0.5,
+   "infiniteBullet": 1,
+   "Fire": {
+    "fileID": 0
+   },
+   "FireR": {
+    "fileID": 0
+   },
+   "Idle": {
+    "fileID": 0
+   },
+   "_reloadAnimIn": {
+    "fileID": 0
+   },
+   "_reloadAnimOn": {
+    "fileID": 0
+   },
+   "_reloadAnimOut": {
+    "fileID": 0
+   },
+   "WaitToShoot": 0,
+   "MaxSpeedRotaBarrel": 0,
+   "TimeMinSpeed": 0,
+   "MinSpeedRotaBarrel": 0,
+   "isGatlingGun": 0
+  },
+  "Weapon26.asset": {
+   "damage": 10,
+   "FireRate": 0.1,
+   "audioClip": "Assets/AudioClip/W26_Sound_frire.ogg#8300000",
+   "AudioStartBarrel": {
+    "fileID": 0
+   },
+   "AudioEndBarrel": {
+    "fileID": 0
+   },
+   "AudioReloadIn": {
+    "fileID": 0
+   },
+   "AudioReloadOut": {
+    "fileID": 0
+   },
+   "inaccuracy": 0.01,
+   "recoilAmount": 0.01,
+   "bulletCount": 30,
+   "reloadTime": 2,
+   "infiniteBullet": 1,
+   "Fire": {
+    "fileID": 0
+   },
+   "Idle": {
+    "fileID": 0
+   },
+   "_reloadAnimIn": {
+    "fileID": 0
+   },
+   "_reloadAnimOn": {
+    "fileID": 0
+   },
+   "_reloadAnimOut": {
+    "fileID": 0
+   },
+   "WaitToShoot": 1,
+   "MaxSpeedRotaBarrel": 0,
+   "TimeMinSpeed": 0,
+   "MinSpeedRotaBarrel": 0,
+   "isGatlingGun": 0
+  },
+  "Weapon50.asset": {
+   "weaponId": 0,
+   "damage": 100,
+   "FireRate": 0.1,
+   "audioClip": "Assets/AudioClip/Firing loop w50 Userper.ogg#8300000",
+   "AudioStartBarrel": "Assets/AudioClip/MiniGunStart.ogg#8300000",
+   "AudioEndBarrel": "Assets/AudioClip/MinigunEnd.ogg#8300000",
+   "AudioReloadIn": "Assets/AudioClip/Clip in reload w 50  user.mp3#8300000",
+   "AudioReloadOut": "Assets/AudioClip/Close reload w 50  user.mp3#8300000",
+   "inaccuracy": 0.01,
+   "recoilAmount": 0.008,
+   "bulletCount": 80,
+   "reloadTime": 2,
+   "infiniteBullet": 0,
+   "Fire": "Assets/Animation/WeaponAnim/Weapon50/FPS_anim_W50_Fire.anim#7400000",
+   "FireR": {
+    "fileID": 0
+   },
+   "Idle": "Assets/Animation/WeaponAnim/Weapon50/FPS_anim_W50_Idle.anim#7400000",
+   "_reloadAnimIn": "Assets/Animation/WeaponAnim/Weapon50/FPS_anim_W50_Reload_In.anim#7400000",
+   "_reloadAnimOn": "Assets/Animation/WeaponAnim/Weapon50/FPS_anim_W50_Reload_On.anim#7400000",
+   "_reloadAnimOut": "Assets/Animation/WeaponAnim/Weapon50/FPS_anim_W50_Reload_Out.anim#7400000",
+   "WaitToShoot": 0.5,
+   "MaxSpeedRotaBarrel": 850,
+   "TimeMinSpeed": 1,
+   "MinSpeedRotaBarrel": 0,
+   "isGatlingGun": 1
+  },
+  "Weapon87.asset": {
+   "weaponId": 0,
+   "damage": 60,
+   "FireRate": 0.1,
+   "audioClip": "Assets/AudioClip/Firing loop w50 Userper.ogg#8300000",
+   "AudioStartBarrel": "Assets/AudioClip/MiniGunStart.ogg#8300000",
+   "AudioEndBarrel": "Assets/AudioClip/MinigunEnd.ogg#8300000",
+   "AudioReloadIn": {
+    "fileID": 0
+   },
+   "AudioReloadOut": {
+    "fileID": 0
+   },
+   "inaccuracy": 0.01,
+   "recoilAmount": 0.008,
+   "bulletCount": 100,
+   "reloadTime": 2,
+   "infiniteBullet": 1,
+   "Fire": "Assets/Animation/WeaponAnim/Weapon87/FPS_anim_W87_Fire.anim#7400000",
+   "FireR": {
+    "fileID": 0
+   },
+   "Idle": "Assets/Animation/WeaponAnim/Weapon87/FPS_anim_W87_Idle.anim#7400000",
+   "_reloadAnimIn": "Assets/Animation/WeaponAnim/Weapon87/FPS_anim_W87_Reload_In.anim#7400000",
+   "_reloadAnimOn": "Assets/Animation/WeaponAnim/Weapon87/FPS_anim_W87_Reload_On.anim#7400000",
+   "_reloadAnimOut": "Assets/Animation/WeaponAnim/Weapon87/FPS_anim_W87_Reload_Out.anim#7400000",
+   "WaitToShoot": 0,
+   "MaxSpeedRotaBarrel": 850,
+   "TimeMinSpeed": 1,
+   "MinSpeedRotaBarrel": 0,
+   "isGatlingGun": 1
+  }
+ },
+ "gameResults": {
+  "GameResultData 1.asset": {
+   "TurnEnd": 1,
+   "TurnCount": 0,
+   "IsCountTurn": 1,
+   "BotLandingCount": 0,
+   "BotLandingCountConfig": 0,
+   "IsCountLandingBot": 0,
+   "BotKillCount": 0,
+   "IsCountBotKill": 1
+  },
+  "GameResultData.asset": {
+   "TurnEnd": 3,
+   "TurnCount": 0,
+   "IsCountTurn": 1,
+   "BotLandingCount": 0,
+   "BotLandingCountConfig": 30,
+   "IsCountLandingBot": 0,
+   "BotKillCount": 0,
+   "IsCountBotKill": 1
+  }
+ },
+ "botStats": {
+  "Boss_Ogre_Blood_Bullet.asset": {
+   "id": 111,
+   "BotName": "Blood",
+   "health": 200,
+   "HealthThreshold": 0,
+   "WeaknessHealth": 0,
+   "isCanImmortal": 0,
+   "attackDuration": 2,
+   "damage": 55,
+   "fireRate": 2,
+   "timeAttack": 3,
+   "timeReload": 0,
+   "botType": 0,
+   "Model": {
+    "fileID": 0
+   },
+   "moveSpeed": 0,
+   "rocketSpeed": 0,
+   "targetRotation": 0,
+   "turretRotation": 0,
+   "wheelSpeed": 0,
+   "damageScales": [
+    {
+     "DamageType": 0,
+     "ScaleValue": 1
+    },
+    {
+     "DamageType": 1,
+     "ScaleValue": 1
+    }
+   ],
+   "carryAttributes": []
+  },
+  "Boss_Ogre_ConfigSO.asset": {
+   "id": 111,
+   "BotName": "BossOgre",
+   "health": 12000,
+   "HealthThreshold": 0,
+   "WeaknessHealth": 0,
+   "isCanImmortal": 0,
+   "attackDuration": 2,
+   "damage": 55,
+   "fireRate": 2,
+   "timeAttack": 3,
+   "timeReload": 0,
+   "botType": 15,
+   "Model": "Assets/_Game/Resources/Bot/boss_zom_ogre.prefab#1274137586264449248",
+   "moveSpeed": 3,
+   "rocketSpeed": 0,
+   "targetRotation": 0,
+   "turretRotation": 0,
+   "wheelSpeed": 0,
+   "damageScales": [
+    {
+     "DamageType": 0,
+     "ScaleValue": 1
+    },
+    {
+     "DamageType": 1,
+     "ScaleValue": 1.5
+    }
+   ],
+   "carryAttributes": []
+  },
+  "BotZom_nor_bikini_Fall_ConfigSO.asset": {
+   "id": 111,
+   "BotName": "nor_woman_bikini",
+   "health": 150,
+   "HealthThreshold": 0,
+   "WeaknessHealth": 0,
+   "isCanImmortal": 0,
+   "attackDuration": 2,
+   "damage": 15,
+   "fireRate": 2,
+   "timeAttack": 3,
+   "timeReload": 3,
+   "botType": 12,
+   "Model": "Assets/NAMHP/Prefab/bot/bot_zombie_nor_bikini.prefab#902343148443264646",
+   "moveSpeed": 2,
+   "rocketSpeed": 0,
+   "targetRotation": 0,
+   "turretRotation": 0,
+   "wheelSpeed": 0,
+   "damageScales": [],
+   "carryAttributes": []
+  },
+  "BotZom_nor_bikini_Sewer_ConfigSO.asset": {
+   "id": 111,
+   "BotName": "nor_woman_bikini",
+   "health": 150,
+   "HealthThreshold": 0,
+   "WeaknessHealth": 0,
+   "isCanImmortal": 0,
+   "attackDuration": 2,
+   "damage": 15,
+   "fireRate": 2,
+   "timeAttack": 3,
+   "timeReload": 3,
+   "botType": 14,
+   "Model": "Assets/NAMHP/Prefab/bot/bot_zombie_nor_crawl_bikini.prefab#902343148443264646",
+   "moveSpeed": 2,
+   "rocketSpeed": 0,
+   "targetRotation": 0,
+   "turretRotation": 0,
+   "wheelSpeed": 0,
+   "damageScales": [],
+   "carryAttributes": []
+  },
+  "Bot_Big_Hand_ConfigSO.asset": {
+   "id": 111,
+   "BotName": "BotBigHand",
+   "health": 800,
+   "HealthThreshold": 0,
+   "WeaknessHealth": 0,
+   "isCanImmortal": 0,
+   "attackDuration": 2,
+   "damage": 25,
+   "fireRate": 2,
+   "timeAttack": 3,
+   "timeReload": 3,
+   "botType": 8,
+   "Model": "Assets/_Game/Resources/Bot/bot_zom_bighand.prefab#7228813149426650989",
+   "moveSpeed": 2,
+   "rocketSpeed": 0,
+   "targetRotation": 0,
+   "turretRotation": 0,
+   "wheelSpeed": 0,
+   "damageScales": [
+    {
+     "DamageType": 0,
+     "ScaleValue": 1
+    },
+    {
+     "DamageType": 1,
+     "ScaleValue": 1.5
+    }
+   ],
+   "carryAttributes": []
+  },
+  "Bot_Zom_Bomber_ConfigSO.asset": {
+   "id": 111,
+   "BotName": "BotBigHand",
+   "health": 3000,
+   "HealthThreshold": 0,
+   "WeaknessHealth": 0,
+   "isCanImmortal": 0,
+   "attackDuration": 2,
+   "damage": 25,
+   "fireRate": 2,
+   "timeAttack": 3,
+   "timeReload": 3,
+   "botType": 8,
+   "Model": "Assets/_Game/Resources/Bot/bot_zom_bighand.prefab#7228813149426650989",
+   "moveSpeed": 2,
+   "rocketSpeed": 0,
+   "targetRotation": 0,
+   "turretRotation": 0,
+   "wheelSpeed": 0,
+   "damageScales": [
+    {
+     "DamageType": 0,
+     "ScaleValue": 1
+    },
+    {
+     "DamageType": 1,
+     "ScaleValue": 1.5
+    }
+   ],
+   "carryAttributes": []
+  },
+  "Bot_Zom_Dog_ConfigSO.asset": {
+   "id": 111,
+   "BotName": "BotDogSuicide",
+   "health": 800,
+   "HealthThreshold": 0,
+   "WeaknessHealth": 0,
+   "isCanImmortal": 0,
+   "attackDuration": 2,
+   "damage": 20,
+   "fireRate": 2,
+   "timeAttack": 3,
+   "timeReload": 3,
+   "botType": 16,
+   "Model": "Assets/_Game/Resources/Bot/bot_zom_dog_suicide.prefab#5080206780412237871",
+   "moveSpeed": 5,
+   "rocketSpeed": 0,
+   "targetRotation": 0,
+   "turretRotation": 0,
+   "wheelSpeed": 0,
+   "damageScales": [
+    {
+     "DamageType": 0,
+     "ScaleValue": 1
+    },
+    {
+     "DamageType": 1,
+     "ScaleValue": 1.5
+    }
+   ],
+   "carryAttributes": []
+  },
+  "_other": {
+   "Assets/ManhGV/Map/BotConfingSO/BotZom_nor_woman_mix_ConfigSO.asset": {
+    "id": 111,
+    "BotName": "nor_woman_mix",
+    "health": 100,
+    "HealthThreshold": 0,
+    "WeaknessHealth": 0,
+    "isCanImmortal": 0,
+    "attackDuration": 2,
+    "damage": 15,
+    "fireRate": 2,
+    "timeAttack": 3,
+    "timeReload": 3,
+    "botType": 11,
+    "Model": "Assets/ManhGV/Bot/bot_zombie_nor_woman_mix.prefab#5193686019602985186",
+    "moveSpeed": 3,
+    "rocketSpeed": 0,
+    "targetRotation": 0,
+    "turretRotation": 0,
+    "wheelSpeed": 0,
+    "damageScales": [],
+    "carryAttributes": []
+   },
+   "Assets/ManhGV/Map/BotConfingSO/BotZom_nor_nurse_ConfigSO.asset": {
+    "id": 111,
+    "BotName": "nor_nurse",
+    "health": 100,
+    "HealthThreshold": 0,
+    "WeaknessHealth": 0,
+    "isCanImmortal": 0,
+    "attackDuration": 2,
+    "damage": 15,
+    "fireRate": 2,
+    "timeAttack": 3,
+    "timeReload": 3,
+    "botType": 9,
+    "Model": "Assets/ManhGV/Bot/bot_zombie_nor_nurse.prefab#2192624201294298778",
+    "moveSpeed": 2.7,
+    "rocketSpeed": 0,
+    "targetRotation": 0,
+    "turretRotation": 0,
+    "wheelSpeed": 0,
+    "damageScales": [],
+    "carryAttributes": []
+   },
+   "Assets/ManhGV/Map/BotConfingSO/BotZom_nor_suit_ConfigSO.asset": {
+    "id": 111,
+    "BotName": "nor_suit",
+    "health": 100,
+    "HealthThreshold": 0,
+    "WeaknessHealth": 0,
+    "isCanImmortal": 0,
+    "attackDuration": 2,
+    "damage": 15,
+    "fireRate": 2,
+    "timeAttack": 3,
+    "timeReload": 3,
+    "botType": 8,
+    "Model": "Assets/ManhGV/Bot/bot_zombie_nor_suit.prefab#1640022564616512269",
+    "moveSpeed": 0.79,
+    "rocketSpeed": 0,
+    "targetRotation": 0,
+    "turretRotation": 0,
+    "wheelSpeed": 0,
+    "damageScales": [],
+    "carryAttributes": []
+   },
+   "Assets/ManhGV/Map/BotConfingSO/BossZom_chainsawConfigSO.asset": {
+    "id": 1,
+    "BotName": "Boss Zom Chainsaw",
+    "health": 30000,
+    "HealthThreshold": 0,
+    "WeaknessHealth": 0,
+    "isCanImmortal": 0,
+    "attackDuration": 2,
+    "damage": 100,
+    "fireRate": 2,
+    "timeAttack": 3,
+    "timeReload": 3,
+    "botType": 13,
+    "Model": "Assets/ManhGV/Bot/boss_zom_chainsaw.prefab#8744893567718911792",
+    "moveSpeed": 3.3,
+    "rocketSpeed": 0,
+    "targetRotation": 0,
+    "turretRotation": 0,
+    "wheelSpeed": 0,
+    "damageScales": [],
+    "carryAttributes": []
+   },
+   "Assets/ManhGV/Map/BotConfingSO/BotZom_nor_woman_mix_Clim_ConfigSO.asset": {
+    "id": 111,
+    "BotName": "nor_woman_mix",
+    "health": 100,
+    "HealthThreshold": 0,
+    "WeaknessHealth": 0,
+    "isCanImmortal": 0,
+    "attackDuration": 2,
+    "damage": 15,
+    "fireRate": 2,
+    "timeAttack": 3,
+    "timeReload": 3,
+    "botType": 12,
+    "Model": "Assets/ManhGV/Bot/bot_zombie_nor_woman_mixTestClim.prefab#5193686019602985186",
+    "moveSpeed": 3,
+    "rocketSpeed": 0,
+    "targetRotation": 0,
+    "turretRotation": 0,
+    "wheelSpeed": 0,
+    "damageScales": [],
+    "carryAttributes": []
+   },
+   "Assets/ManhGV/Map/BotConfingSO/BotZom_nor_nurse_mix_ConfigSO.asset": {
+    "id": 111,
+    "BotName": "nor_nurse_mix",
+    "health": 100,
+    "HealthThreshold": 0,
+    "WeaknessHealth": 0,
+    "isCanImmortal": 0,
+    "attackDuration": 2,
+    "damage": 15,
+    "fireRate": 2,
+    "timeAttack": 3,
+    "timeReload": 3,
+    "botType": 10,
+    "Model": "Assets/ManhGV/Bot/bot_zombie_nor_nurse_mix.prefab#8287742875744623970",
+    "moveSpeed": 3,
+    "rocketSpeed": 0,
+    "targetRotation": 0,
+    "turretRotation": 0,
+    "wheelSpeed": 0,
+    "damageScales": [],
+    "carryAttributes": []
+   }
+  }
+ },
+ "enums": {
+  "BotType": [
+   "None",
+   "Infantry",
+   "Parachutist",
+   "AirForce",
+   "AirForceDetector",
+   "FighterF15",
+   "Mech_Robot",
+   "Tank",
+   "zombieNorsuit",
+   "zombieNornurse",
+   "zombieNornursemix",
+   "zombieNorwormanmix",
+   "zombieNorwormanmixClim",
+   "BossChainsaw",
+   "zombieNorCrawl",
+   "BossOgre",
+   "ZombieSuicide"
+  ],
+  "RewardType": [
+   "None",
+   "RapidFire",
+   "ChangeMachineGun",
+   "ChangeRocket"
+  ],
+  "DamageType": [
+   "Normal",
+   "Weekness",
+   "Gas"
+  ]
+ },
+ "assetClosure": {
+  "wwz02": {
+   "files": 441,
+   "bytes": 248124647,
+   "byExt": {
+    ".unity": {
+     "n": 1,
+     "bytes": 3540939
+    },
+    ".ogg": {
+     "n": 14,
+     "bytes": 614503
+    },
+    ".mp3": {
+     "n": 27,
+     "bytes": 737166
+    },
+    ".prefab": {
+     "n": 53,
+     "bytes": 12071650
+    },
+    ".mat": {
+     "n": 94,
+     "bytes": 250279
+    },
+    ".tga": {
+     "n": 29,
+     "bytes": 111479553
+    },
+    ".png": {
+     "n": 81,
+     "bytes": 54165962
+    },
+    ".shader": {
+     "n": 17,
+     "bytes": 48288
+    },
+    ".fbx": {
+     "n": 26,
+     "bytes": 8806686
+    },
+    ".asset": {
+     "n": 25,
+     "bytes": 2425357
+    },
+    ".anim": {
+     "n": 59,
+     "bytes": 47181989
+    },
+    ".controller": {
+     "n": 10,
+     "bytes": 108299
+    },
+    ".ttf": {
+     "n": 1,
+     "bytes": 75356
+    },
+    ".mixer": {
+     "n": 1,
+     "bytes": 6275
+    },
+    ".lighting": {
+     "n": 1,
+     "bytes": 1869
+    },
+    ".tif": {
+     "n": 2,
+     "bytes": 6610476
+    }
+   },
+   "top": [
+    {
+     "bytes": 16777260,
+     "path": "Assets/Texture/Turret Break Texture.tga"
+    },
+    {
+     "bytes": 12582956,
+     "path": "Assets/Texture/T_FP_W86.tga"
+    },
+    {
+     "bytes": 12582956,
+     "path": "Assets/Map/Map WWZombie7/Texture/T_Mask_Z07.tga"
+    },
+    {
+     "bytes": 9969272,
+     "path": "Assets/_Game/ManhKD/Zom_Bomber/WaterSplash2.PNG"
+    },
+    {
+     "bytes": 6764256,
+     "path": "Assets/ManhGV/Map/bot_nor/Animation/Eat_StandUpDontFix.anim"
+    },
+    {
+     "bytes": 5444993,
+     "path": "Assets/Map/Turret Bunkers/Texture/T_Assets.png"
+    },
+    {
+     "bytes": 5430917,
+     "path": "Assets/ManhGV/Map/Boss_Chainsaw/Textures/Effect/entrails_low2_entrails_AlbedoTransparency.png"
+    },
+    {
+     "bytes": 5174117,
+     "path": "Assets/Map/Turret Bunkers/Texture/T_HopDan.png"
+    },
+    {
+     "bytes": 4194348,
+     "path": "Assets/Map/Map WWZombie2/Texture/T_Z02_Assets.tga"
+    },
+    {
+     "bytes": 4103864,
+     "path": "Assets/ManhGV/Effects/Effect_ConcreteImpact/Sprites/Fireball1.tif"
+    },
+    {
+     "bytes": 3709242,
+     "path": "Assets/Map/Map WWZombie2/Texture/T_Z02_Trans.tga"
+    },
+    {
+     "bytes": 3540939,
+     "path": "Assets/GameplayScenes/scene_wwz02_section1.unity"
+    },
+    {
+     "bytes": 3425936,
+     "path": "Assets/_Game/MDuc/Bot/Zombie/Bot_BigHand/Zombie_BigHand/bot_zom_BigHand.fbx"
+    },
+    {
+     "bytes": 3162155,
+     "path": "Assets/Texture/noise.png"
+    },
+    {
+     "bytes": 3145772,
+     "path": "Assets/_Game/Textures/Weapons/FP/T_FP_W114.tga"
+    },
+    {
+     "bytes": 3145772,
+     "path": "Assets/_Game/Textures/Weapons/FM/T_FM_W98_N.tga"
+    },
+    {
+     "bytes": 3145772,
+     "path": "Assets/_Game/Textures/Weapons/FM/T_FM_W98_D.tga"
+    },
+    {
+     "bytes": 3145772,
+     "path": "Assets/_Game/Textures/Character/T_bot_zom_Explosion_mix_Mask_Emis.tga"
+    },
+    {
+     "bytes": 3145772,
+     "path": "Assets/_Game/Textures/Character/T_bot_zom_Dog_Mix_Emis.tga"
+    },
+    {
+     "bytes": 3145772,
+     "path": "Assets/_Game/Textures/Character/T_bot_zom_BigHand.tga"
+    },
+    {
+     "bytes": 3145772,
+     "path": "Assets/Texture/common_39.tga"
+    },
+    {
+     "bytes": 3145772,
+     "path": "Assets/Texture/T_Turret_BH06_crate.tga"
+    },
+    {
+     "bytes": 3145772,
+     "path": "Assets/Texture/T_Turret_BH06.tga"
+    },
+    {
+     "bytes": 3145772,
+     "path": "Assets/Texture/T_FP_W50.tga"
+    },
+    {
+     "bytes": 3145772,
+     "path": "Assets/Texture/T_FP_Launcher_HellfireMissile_Lv2.tga"
+    },
+    {
+     "bytes": 3145772,
+     "path": "Assets/Texture/T_FP_FullSkin.tga"
+    },
+    {
+     "bytes": 3145772,
+     "path": "Assets/Map/Map WWZombie2/Texture/T_TerrainDetail_Z02_04.tga"
+    },
+    {
+     "bytes": 3145772,
+     "path": "Assets/Map/Map WWZombie2/Texture/T_TerrainDetail_Z02_03.tga"
+    },
+    {
+     "bytes": 3145772,
+     "path": "Assets/Map/Map WWZombie2/Texture/T_TerrainDetail_Z02_02.tga"
+    },
+    {
+     "bytes": 3145772,
+     "path": "Assets/Map/Map WWZombie2/Texture/T_TerrainDetail_Z02_01.tga"
+    },
+    {
+     "bytes": 3145772,
+     "path": "Assets/ManhGV/Map/bot_nor/BotZom_1/Textures/Character/T_bot_zom_Nurse_emis.tga"
+    },
+    {
+     "bytes": 3145772,
+     "path": "Assets/ManhGV/Map/bot_nor/BotZom_1/Textures/Character/T_bot_zom_Nurse.tga"
+    },
+    {
+     "bytes": 2721490,
+     "path": "Assets/_Game/AnimatorAndClip/Bots/Zombie/bot_zom_bighand/bot_zom_bighand_Attack2.anim"
+    },
+    {
+     "bytes": 2613460,
+     "path": "Assets/_Game/AnimatorAndClip/Bots/Zombie/bot_zom_dog/bot_zom_dog_attack_Fixed.anim"
+    },
+    {
+     "bytes": 2569348,
+     "path": "Assets/Map/Map WWZombie2/Texture/T_TerrainMask_Z02.tga"
+    },
+    {
+     "bytes": 2506612,
+     "path": "Assets/_Game/Sprites/Imagematerial/Explosion 1.tif"
+    },
+    {
+     "bytes": 2497320,
+     "path": "Assets/ManhGV/Map/bot_nor/Animation/Death_1.anim"
+    },
+    {
+     "bytes": 2259190,
+     "path": "Assets/ManhGV/Map/bot_nor/Animation/Dead.anim"
+    },
+    {
+     "bytes": 2241638,
+     "path": "Assets/_Game/AnimatorAndClip/Bots/Zombie/bot_zom_bighand/bot_zom_bighand_Dead.anim"
+    },
+    {
+     "bytes": 2051283,
+     "path": "Assets/_Game/AnimatorAndClip/Bots/Zombie/bot_zom_dog/bot_zom_dog_run_Fixed.anim"
+    }
+   ]
+  },
+  "Map6_Zombie": {
+   "files": 449,
+   "bytes": 295565621,
+   "byExt": {
+    ".unity": {
+     "n": 1,
+     "bytes": 7122986
+    },
+    ".mp3": {
+     "n": 32,
+     "bytes": 817298
+    },
+    ".mat": {
+     "n": 103,
+     "bytes": 282650
+    },
+    ".shader": {
+     "n": 15,
+     "bytes": 49544
+    },
+    ".prefab": {
+     "n": 38,
+     "bytes": 12333414
+    },
+    ".controller": {
+     "n": 11,
+     "bytes": 156442
+    },
+    ".anim": {
+     "n": 55,
+     "bytes": 33705788
+    },
+    ".fbx": {
+     "n": 33,
+     "bytes": 11630224
+    },
+    ".png": {
+     "n": 91,
+     "bytes": 54573876
+    },
+    ".tga": {
+     "n": 26,
+     "bytes": 162240904
+    },
+    ".asset": {
+     "n": 22,
+     "bytes": 5368802
+    },
+    ".ogg": {
+     "n": 13,
+     "bytes": 577894
+    },
+    ".lighting": {
+     "n": 1,
+     "bytes": 1872
+    },
+    ".jpg": {
+     "n": 3,
+     "bytes": 11158
+    },
+    ".ttf": {
+     "n": 1,
+     "bytes": 75356
+    },
+    ".giparams": {
+     "n": 1,
+     "bytes": 662
+    },
+    ".mixer": {
+     "n": 1,
+     "bytes": 6275
+    },
+    ".tif": {
+     "n": 2,
+     "bytes": 6610476
+    }
+   },
+   "top": [
+    {
+     "bytes": 16777260,
+     "path": "Assets/Texture/Turret Break Texture.tga"
+    },
+    {
+     "bytes": 16777260,
+     "path": "Assets/Map/Map WWZombie3/Texture/T_Vehicle_Z03.tga"
+    },
+    {
+     "bytes": 16777260,
+     "path": "Assets/Map/Map WWZombie3/Texture/T_Trans_Z03.tga"
+    },
+    {
+     "bytes": 12582956,
+     "path": "Assets/_Game/MANHPT/EffectZombie/OrgeEffect/Texture/T_Rock_05_N.TGA"
+    },
+    {
+     "bytes": 12582956,
+     "path": "Assets/_Game/MANHPT/EffectZombie/OrgeEffect/Texture/T_Rock_04_D.TGA"
+    },
+    {
+     "bytes": 12582956,
+     "path": "Assets/Texture/T_FP_W86.tga"
+    },
+    {
+     "bytes": 12582956,
+     "path": "Assets/Map/Map WWZombie7/Texture/T_Mask_Z07.tga"
+    },
+    {
+     "bytes": 12582956,
+     "path": "Assets/Map/Map WWZombie3/Texture/T_Assets_Z03.tga"
+    },
+    {
+     "bytes": 9969272,
+     "path": "Assets/_Game/ManhKD/Zom_Bomber/WaterSplash2.PNG"
+    },
+    {
+     "bytes": 8866710,
+     "path": "Assets/_Game/MANHPT/PoisonBlob/RealisticSmoke02_6x6.png"
+    },
+    {
+     "bytes": 7122986,
+     "path": "Assets/GameplayScenes/Map6_Zombie.unity"
+    },
+    {
+     "bytes": 5430917,
+     "path": "Assets/ManhGV/Map/Boss_Chainsaw/Textures/Effect/entrails_low2_entrails_AlbedoTransparency.png"
+    },
+    {
+     "bytes": 4194348,
+     "path": "Assets/Map/Map WWZombie3/Texture/Crack_NM.tga"
+    },
+    {
+     "bytes": 4103864,
+     "path": "Assets/ManhGV/Effects/Effect_ConcreteImpact/Sprites/Fireball1.tif"
+    },
+    {
+     "bytes": 3425936,
+     "path": "Assets/_Game/MDuc/Bot/Zombie/Bot_BigHand/Zombie_BigHand/bot_zom_BigHand.fbx"
+    },
+    {
+     "bytes": 3162155,
+     "path": "Assets/Texture/noise.png"
+    },
+    {
+     "bytes": 3145772,
+     "path": "Assets/_Game/Textures/Weapons/FM/T_FM_W98_N.tga"
+    },
+    {
+     "bytes": 3145772,
+     "path": "Assets/_Game/Textures/Weapons/FM/T_FM_W98_D.tga"
+    },
+    {
+     "bytes": 3145772,
+     "path": "Assets/_Game/Textures/Character/T_bot_zom_Bikini_Mix_emis.tga"
+    },
+    {
+     "bytes": 3145772,
+     "path": "Assets/_Game/Textures/Character/T_bot_zom_Bikini_Mix.tga"
+    },
+    {
+     "bytes": 3145772,
+     "path": "Assets/_Game/Textures/Character/T_bot_zom_BigHand.tga"
+    },
+    {
+     "bytes": 3145772,
+     "path": "Assets/_Game/Textures/Character/T_boss_zom_Ogre_emis.tga"
+    },
+    {
+     "bytes": 3145772,
+     "path": "Assets/Texture/common_39.tga"
+    },
+    {
+     "bytes": 3145772,
+     "path": "Assets/Texture/T_Turret_BH06_crate.tga"
+    },
+    {
+     "bytes": 3145772,
+     "path": "Assets/Texture/T_Turret_BH06.tga"
+    },
+    {
+     "bytes": 3145772,
+     "path": "Assets/Texture/T_FP_W50.tga"
+    },
+    {
+     "bytes": 3145772,
+     "path": "Assets/Texture/T_FP_Launcher_HellfireMissile_Lv2.tga"
+    },
+    {
+     "bytes": 3145772,
+     "path": "Assets/Texture/T_FP_FullSkin.tga"
+    },
+    {
+     "bytes": 3145772,
+     "path": "Assets/ManhGV/Map/bot_nor/BotZom_2_3/Textures/Character/T_bot_zom_Women_Mix_emis.tga"
+    },
+    {
+     "bytes": 3145772,
+     "path": "Assets/ManhGV/Map/bot_nor/BotZom_2_3/Textures/Character/T_bot_zom_Women_Mix.tga"
+    },
+    {
+     "bytes": 2721490,
+     "path": "Assets/_Game/AnimatorAndClip/Bots/Zombie/bot_zom_bighand/bot_zom_bighand_Attack2.anim"
+    },
+    {
+     "bytes": 2506612,
+     "path": "Assets/_Game/Sprites/Imagematerial/Explosion 1.tif"
+    },
+    {
+     "bytes": 2241638,
+     "path": "Assets/_Game/AnimatorAndClip/Bots/Zombie/bot_zom_bighand/bot_zom_bighand_Dead.anim"
+    },
+    {
+     "bytes": 2226283,
+     "path": "Assets/ManhGV/Map/BotRoiTrentran/ZombieNormal_Fall01.anim"
+    },
+    {
+     "bytes": 2052432,
+     "path": "Assets/_Game/Textures/Character/T_boss_zom_Ogre.png"
+    },
+    {
+     "bytes": 2043780,
+     "path": "Assets/ManhGV/Map/bot_nor/AnimFixWoman/ZombieNormal_Explosion_DeathRight.anim"
+    },
+    {
+     "bytes": 2043061,
+     "path": "Assets/Map/Map WWZombie7/Texture/T_Road_2_Z07.png"
+    },
+    {
+     "bytes": 1904630,
+     "path": "Assets/ManhGV/Map/Boss_Chainsaw/Textures/Effect/bloodliquid1.png"
+    },
+    {
+     "bytes": 1897218,
+     "path": "Assets/_Game/Models/Props/Vent/T_Vent_Sewer.png"
+    },
+    {
+     "bytes": 1872761,
+     "path": "Assets/ManhGV/Effects/Effect_ConcreteImpact/Textures/SmokeTrails.png"
+    }
+   ]
+  }
+ },
+ "zombieAI": {
+  "states": [
+   "Start",
+   "Move",
+   "Attack",
+   "Dead",
+   "DeadExplosion"
+  ],
+  "hitStaggerSeconds": 1.5,
+  "attackCycle": {
+   "windup": 1,
+   "afterHit": 1,
+   "reloadSeconds": "BotConfigSO.timeReload"
+  },
+  "moveRotateSlerp": 10,
+  "waypointReach": 0.1
+ },
+ "comparisonWithOriginal": {
+  "plaScripts": 230,
+  "originalScripts": 4227,
+  "sameGuid": 8,
+  "lines": {
+   "BotNetwork": {
+    "orig": 2081,
+    "pla": 331
+   },
+   "BotManager": {
+    "orig": 2988,
+    "pla": 73
+   },
+   "UIManager": {
+    "orig": 1776,
+    "pla": 305
+   }
+  }
+ },
+ "screenshotMatch": {
+  "matchesPLA": false,
+  "reason": "Chuoi \"KILL THEM ALL\" va dinh dang ammo 28/480 khong co trong scene/prefab/runtime cua PLA; HUD PLA: ROUND n, kill/total, Bullet Count: n"
+ }
+}

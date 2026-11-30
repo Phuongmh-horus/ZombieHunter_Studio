@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schemaVersion": "0.1.0",
+  "gameId": "zombie-hunter",
+  "gameplayAnalysis": {
+    "coreLoop": {
+      "summary": "Nguoi choi dung yen o goc nhin thu nhat, vuot de xoay camera ngam, giu nut ban de bat zombie theo tung wave (zombie di bo/chay toi), tu dong nap dan khi het bang, nhat hop vu khi/booster bang cach ban. Mau (Zombie Fire 3D): M4A1 30/480, 5 wave, 8 zombie + 1 NPC. PLA_ZombieHunter: minigun hitscan, 1 round 18 zombie. WorldWarZ goc: thap phao co dinh (BeachHead) theo round BotKilled.",
+      "provenance": "observed",
+      "confidence": 0.85,
+      "evidenceRefs": [
+        "doc://docs/analysis/04_SAMPLE_AD.md#2b",
+        "doc://docs/analysis/03_PLA_PROJECT.md",
+        "doc://docs/analysis/01_WWZ_GAMEPLAY.md#2"
+      ]
+    },
+    "winCondition": {
+      "summary": "Diet het zombie cua moi wave/round (mau: het session -> GameOver -> luna:ended; PLA: TurnEnd 18 kill; WorldWarZ: danh sach BotKilled rong). Nhanh THANG cua mau moi quan sat duoc mot phan (dung nguoi choi bat tu) nen chua xac minh day du cac buoc sau khi thang.",
+      "provenance": "observed",
+      "confidence": 0.75,
+      "evidenceRefs": [
+        "doc://docs/analysis/04_SAMPLE_AD.md#2c",
+        "doc://docs/analysis/01_WWZ_GAMEPLAY.md#2"
+      ],
+      "humanReviewRequired": true
+    },
+    "loseCondition": {
+      "summary": "HP nguoi choi ve 0 hoac NPC can bao ve chet (mau). Trong mau day la 'thua mem': khong hien man thua ma roi vu khi Vulcan, dong bang zombie, bat CTA. WorldWarZ goc: het HP -> hoi sinh toi da 2 lan (dem nguoc 15 s, bao ve 2 s, 80% HP), NearDeath ton tai trong code nhung bang null o ca 72 level. PLA: khong co trang thai sap thua.",
+      "provenance": "inferred",
+      "confidence": 0.7,
+      "evidenceRefs": [
+        "doc://docs/analysis/04_SAMPLE_AD.md#2b",
+        "doc://docs/analysis/01_WWZ_GAMEPLAY.md#hidden",
+        "doc://docs/analysis/03_PLA_PROJECT.md"
+      ],
+      "humanReviewRequired": true
+    },
+    "ctaTrigger": {
+      "triggerType": "cta_button_after_gift_then_network_endcard",
+      "targetUrl": "https://play.google.com/store/apps/details?id=com.horus.zombie.war",
+      "provenance": "assumption",
+      "confidence": 0.4,
+      "evidenceRefs": [
+        "doc://docs/analysis/04_SAMPLE_AD.md#1",
+        "project://GameGoc/WorldWarZ/ProjectSettings/ProjectSettings.asset#applicationIdentifier"
+      ],
+      "humanReviewRequired": true
+    },
+    "interactionModel": {
+      "type": "drag-to-aim + hold-fire-button + reload-button + weapon-swap",
+      "provenance": "observed",
+      "confidence": 0.9,
+      "evidenceRefs": [
+        "doc://docs/analysis/04_SAMPLE_AD.md#3",
+        "doc://docs/analysis/03_PLA_PROJECT.md"
+      ]
+    }
+  },
+  "assetInventorySummary": {
+    "firstImpressionAssets": [
+      "env/Subway (WorldWarZ Map WWZombie1 Asset_Subway_001, PA28-Subways trong mau)",
+      "zombie/Full_Zom_* skins (Zombie_Normal.controller, 35 state)",
+      "fp/FPS_anim_W87 + T_FP_W86 (tay + sung FPS cua PLA_ZombieHunter, ung vien cho sung trong anh tham chieu)",
+      "ui/heart, avatar, crosshair, shoot2, reload (HUD cua anh tham chieu/mau)",
+      "vfx/muzzle flash, mau, khoi"
+    ]
+  }
+}
