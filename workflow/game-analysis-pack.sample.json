@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schemaVersion": "0.1.0",
+  "gameId": "turn-gated-conduit",
+  "gameplayAnalysis": {
+    "coreLoop": {
+      "summary": "Player rotates pipes to connect water flow before timer expires.",
+      "provenance": "observed",
+      "confidence": 0.95,
+      "evidenceRefs": ["scene://Assets/Scenes/Main.unity#PipeManager"]
+    },
+    "winCondition": {
+      "summary": "Conduit connects source to sink with unbroken flow.",
+      "provenance": "observed",
+      "confidence": 0.90,
+      "evidenceRefs": ["code://Assets/Scripts/FlowManager.cs#CheckWin"]
+    },
+    "loseCondition": {
+      "summary": "Time runs out before conduit connection is complete.",
+      "provenance": "inferred",
+      "confidence": 0.75,
+      "evidenceRefs": ["prefab://Assets/Prefabs/TimerUI.prefab"],
+      "humanReviewRequired": true
+    },
+    "ctaTrigger": {
+      "triggerType": "immediate_on_win_or_timeout",
+      "targetUrl": "https://example.com/store-redirect",
+      "provenance": "assumption",
+      "confidence": 0.50,
+      "humanReviewRequired": true
+    },
+    "interactionModel": {
+      "type": "tap",
+      "provenance": "observed",
+      "confidence": 0.92,
+      "evidenceRefs": ["code://Assets/Scripts/TouchHandler.cs"]
+    }
+  },
+  "assetInventorySummary": {
+    "firstImpressionAssets": [
+      "textures/title_logo.png",
+      "textures/pipe_straight.png",
+      "textures/pipe_corner.png"
+    ]
+  }
+}

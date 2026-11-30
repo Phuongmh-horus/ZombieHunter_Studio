@@ -1,0 +1,20 @@
+.ve-panel { display: flex; flex-direction: column; min-width: 0; }
+.ve-hideui [data-fs="playtest-screen"] > *:not(canvas) { visibility: hidden; }
+.ve-handon [data-fs="playtest-screen"], .ve-handon [data-fs="playtest-screen"] * { cursor: none !important; }
+.ve-hand { position: fixed; display: none; z-index: 99999; pointer-events: none; user-select: none; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .35)); }
+.ve-hand-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
+.ve-thumb { width: 28px; height: 28px; object-fit: contain; background: var(--bg-2); border: 1px solid var(--line); border-radius: 4px; }
+.ve-pivot { display: flex; flex-direction: column; gap: 8px; }
+.ve-pivot-box { position: relative; align-self: center; width: 200px; height: 200px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 6px; cursor: crosshair; touch-action: none; user-select: none; }
+.ve-pivot-box img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.ve-pivot-dot { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--acc); box-shadow: 0 0 0 2px #fff, 0 0 0 3px #000; pointer-events: none; }
+.ve-pivot-btns { display: flex; justify-content: flex-end; gap: 8px; }
+.rc-panel { display: flex; flex-direction: column; min-width: 0; height: 100%; }
+.rc-top { display: flex; align-items: flex-start; gap: 12px; padding: 8px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.rc-fps { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+.rc-body { display: flex; flex: 1; min-height: 0; }
+.rc-list { width: 160px; flex: none; border-right: 1px solid var(--line); padding: 6px; overflow: auto; }
+.rc-row { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 4px; cursor: pointer; }
+.rc-row.on { background: var(--bg-2); }
+.rc-right { flex: 1; min-width: 0; overflow: auto; padding: 6px 8px; }
+.rc-warn { color: var(--warn, #e0a030); }

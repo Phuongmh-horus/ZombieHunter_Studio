@@ -1,0 +1,38 @@
+{
+  "name": "zombie-hunter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zombie Hunter: Three.js scenario studio + playable-ad exporter (15 networks), derived from the Studio Core template.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node build/build.mjs --out dist/ZombieHunter.html",
+    "build:fast": "node build/build.mjs --fast --out dist/dev.html",
+    "export:list": "node build/export-cli.mjs --list-networks",
+    "test:all": "node tools/test_all.mjs",
+    "test:all:fast": "node tools/test_all.mjs --fast",
+    "test:shell": "node tools/studio_shell_test.mjs dist/ZombieHunter.html",
+    "test:shell:dev": "node tools/studio_shell_test.mjs dist/dev.html",
+    "test:strings": "node tools/tests/strings_test.mjs",
+    "test:rng": "node tools/tests/rng_test.mjs",
+    "test:networks": "node pipeline/networks/test_networks.mjs --export && node pipeline/networks/test_adapters.mjs",
+    "test:export": "node pipeline/export/test_export.mjs --quick",
+    "perf:game": "node tools/perf_game.mjs",
+    "regress:editor": "node tools/regress_render.mjs editor scratch/regress_editor.json",
+    "test:adapter": "node tools/tests/adapter_test.mjs",
+    "regress:game": "node tools/regress_render.mjs game scratch/regress_game.json --game mock",
+    "test:renderer": "node tools/studio_renderer_test.mjs",
+    "new-game": "node tools/new_game.mjs"
+  },
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.3",
+    "meshoptimizer": "^0.25.0",
+    "playwright-core": "^1.63.0",
+    "preact": "^10.29.8",
+    "sharp": "^0.35.5",
+    "three": "^0.186.1"
+  }
+}

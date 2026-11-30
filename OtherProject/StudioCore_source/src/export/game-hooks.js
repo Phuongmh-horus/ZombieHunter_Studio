@@ -1,0 +1,45 @@
+// Everything the exporter needs from the game, routed through the GameAdapter (src/shared/game-adapter.mjs). exporter.js imports ONLY from here.
+//   parseLevel / validateLevel   level text|object -> plain JSON object; findings { errors:[{code,message,path?}], warnings:[...] }
+//   docPaths()                   bank documents the game wants checked / pruned (adapter.docPaths)
+//   createSmokeSim(json, s)      builds the sim through the adapter and steps it 40 x 0.02 s (catches a level that cannot run before the file is written)
+//   collectAssets(...)           adapter.assetManifest -> { paths, docs (replacement content), reasons, missing, warnings, used, variants (path -> lite variant path), lite (what the lite profiles save) }
+import { getGameAdapter } from '../shared/game-adapter.mjs';
+
+export function parseLevel(src) {
+  const A = getGameAdapter();
+  if (A.parseLevel) return A.parseLevel(src);
+  return typeof src === 'string' ? JSON.parse(src) : JSON.parse(JSON.stringify(src));
+}
+export function validateLevel(json, opts) {
+  const A = getGameAdapter();
+  const r = A.validateLevel ? A.validateLevel(json, opts) : { ok: true, errors: [], warnings: [] };
+  return { errors: r.errors || [], warnings: r.warnings || [] };
+}
+export const docPaths = () => getGameAdapter().docPaths || [];
+/** extra settings keys the game accepts (same format as SETTINGS_SCHEMA in validate.js), merged into the generic schema */
+export const settingsSchema = () => getGameAdapter().settingsSchema || null;
+/** id used in file names / the report: the adapter's `levelId(json)`, else `stage_<StageId>`, else json.id */
+export function levelId(json) {
+  const A = getGameAdapter();
+  if (A.levelId) return String(A.levelId(json));
+  return json && json.StageId != null ? `stage_${json.StageId}` : String((json && json.id) || 'level');
+}
+export function levelTitle(json) {
+  const A = getGameAdapter();
+  return (A.levelName ? A.levelName(json) : json && (json.DraftName || json.name)) || levelId(json);
+}
+export function createSmokeSim(json, settings = {}) {
+  const A = getGameAdapter();
+  const sim = A.createSim(A.compileLevel(json), { seed: 1, options: { smoke: true, settings } });
+  for (let i = 0; i < 40; i++) sim.step(0.02);
+  return sim;
+}
+/** async: the adapter may read documents of the bank to decide what the level needs. */
+export async function collectAssets({ level, settings, bank, prune = true }) {
+  const A = getGameAdapter();
+  const m = (await A.assetManifest(A.compileLevel(level), settings, { bank, prune })) || {};
+  const docs = { ...(m.replace || {}) };
+  const paths = [...new Set([...(m.files || []), ...Object.keys(docs)])].sort();
+  const reasons = new Map(paths.map((p) => [p, (m.reasons && m.reasons[p]) || 'asset manifest']));
+  return { paths, docs, reasons, missing: m.missing || [], warnings: m.warnings || [], used: m.used || {}, variants: m.variants || {}, lite: m.lite || null };
+}

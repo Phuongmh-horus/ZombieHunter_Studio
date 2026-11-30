@@ -1,0 +1,23 @@
+{
+  "contractPackageVersion": "0.1.0",
+  "schemaDialect": "https://json-schema.org/draft/2020-12/schema",
+  "freezeFingerprint": "c2fd080a457e8bd1a76f7dd56da0fa6e9aac908b401445b6484ff51d323ff07f",
+  "sourceGitHead": "6fd49132f5b6afb1f9ebbb27f9343580b8b45729",
+  "sourceState": "dirty; schema hashes are the freeze identity",
+  "authorization": {
+    "date": "2026-10-09",
+    "decision": "authorized",
+    "scope": "candidate/proof work only",
+    "approvalRecord": "CANDIDATE_AUTHORIZATION.md"
+  },
+  "schemas": [
+    { "name": "ProjectEnvelope", "id": "https://research-toolpla.local/contracts/project-envelope/0.1.0", "sha256": "74546e325cab85c44d64325d2754bb8136d9e4c50e8da229e7d730748312dfa8" },
+    { "name": "GameAdapter", "id": "https://research-toolpla.local/contracts/game-adapter/0.1.0", "sha256": "e32f4f1f09b58c7f39c49c9b117ee9db8bc39dc855668a4cd6fefda7be00bdbb" },
+    { "name": "EditorExtension", "id": "https://research-toolpla.local/contracts/editor-extension/0.1.0", "sha256": "fa41f712475c701b632ec17502ab12d0a40ca564a92220cb6a8fdf583c48ac07" },
+    { "name": "Simulation", "id": "https://research-toolpla.local/contracts/simulation/0.1.0", "sha256": "bc899c859691b0b307839e996f76e65b4abe94c11d9e4222d2992ffa55b388c4" },
+    { "name": "AssetManifest", "id": "https://research-toolpla.local/contracts/asset-manifest/0.1.0", "sha256": "08ad8dc1c4239862be23c622482e32ee6cfa3e1611ebaa0d5faf784e0ee7319f" },
+    { "name": "ExportJob", "id": "https://research-toolpla.local/contracts/export-job/0.1.0", "sha256": "88dc9d7a9879790679f87cdf1cde771bab2b361752de419fca0bce871328e7a7" },
+    { "name": "ValidationFinding", "id": "https://research-toolpla.local/contracts/validation-finding/0.1.0", "sha256": "ef85bc6fa38d52a4f7452083db9bee2af699b3c8b346f4f078c5e1b7398b0c7f" },
+    { "name": "EvidenceManifest", "id": "https://research-toolpla.local/contracts/evidence-manifest/0.1.0", "sha256": "c72d9c2a830645d27073e4990210b6833d871d20f93e21b7ad23733ac15888f4" }
+  ]
+}

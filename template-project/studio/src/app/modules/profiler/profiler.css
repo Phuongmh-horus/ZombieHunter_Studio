@@ -1,0 +1,43 @@
+/* profiler module: the "Hiệu năng" card of the Publish Export tab (frame: the host's .pb-card). Selectors start with .pf. Tokens: ui/theme.css. */
+.pf { font-size: 12px; }
+.pf h4 { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 12px 0 4px; font-size: 12.5px; }
+.pf-attach { display: grid; gap: 2px; padding: 6px 8px; margin: 6px 0; border-radius: 8px; border: 1px dashed var(--line, rgba(255, 255, 255, 0.15)); }
+.pf-attach.on { border: 1px solid #ffcc33; background: rgba(255, 204, 51, 0.08); }
+.pf-attach.on .pb-sub { color: var(--warn); }
+.pf-srcbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 4px 0; }
+.pf-srcbar .input { flex: 1 1 180px; min-width: 150px; max-width: 260px; }
+.pf-file { position: relative; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.pf-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.pf-warn { color: var(--warn); line-height: 1.35; }
+.pf-src { display: flex; align-items: center; gap: 6px; justify-content: space-between; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line, rgba(255, 255, 255, 0.1)); color: var(--tx-2); }
+.pf-report { display: grid; gap: 4px; }
+.pf-dev { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.pf-bar { display: flex; height: 14px; border-radius: 4px; overflow: hidden; gap: 1px; background: var(--bg-3, rgba(255, 255, 255, 0.04)); }
+.pf-bar.thin { height: 8px; }
+.pf-bar i { display: block; min-width: 2px; }
+.pf-legend { display: flex; flex-wrap: wrap; gap: 2px 12px; color: var(--tx-2); }
+.pf-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; }
+.pf-sub { margin-top: 4px; color: var(--tx-2); }
+.pf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 2px 12px; }
+.pf-k { color: var(--tx-2); margin-right: 6px; }
+.pf-flag { color: var(--warn); }
+.pf-flag.none { color: var(--tx-3); }
+.pf-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; }
+.pf-stat { display: grid; gap: 1px; padding: 5px 8px; border-radius: 8px; background: var(--bg-3, rgba(255, 255, 255, 0.03)); }
+.pf-stat b { font-size: 14px; font-weight: 650; }
+.pf-g { justify-self: start; font-size: 10.5px; padding: 0 6px; border-radius: 9px; line-height: 16px; font-weight: 600; }
+.pf-g.pass { background: rgba(102, 187, 106, 0.18); color: var(--ok); }
+.pf-g.warn { background: rgba(255, 183, 77, 0.18); color: var(--warn); }
+.pf-g.fail { background: rgba(229, 83, 75, 0.18); color: var(--err, #e5534b); }
+.pf-g.na { color: var(--tx-3); }
+.pf-chart { width: 100%; height: 90px; border-radius: 6px; background: var(--bg-3, rgba(255, 255, 255, 0.03)); }
+.pf-issues { margin: 0; padding: 0; list-style: none; display: grid; gap: 2px; }
+.pf-issues li { display: flex; align-items: flex-start; gap: 5px; line-height: 1.35; }
+.pf-issues li.fail { color: var(--err, #e5534b); }
+.pf-issues li.warn { color: var(--warn); }
+.pf-issues li.pass { color: var(--ok); }
+.pf-marks summary { cursor: pointer; color: var(--tx-2); }
+.pf-marks > div { display: flex; flex-wrap: wrap; gap: 2px 10px; padding: 4px 0; color: var(--tx-2); }
+.pf-mark.user { color: #ffcc33; }
+.pf-mark.error { color: var(--err, #e5534b); }
+.pf-mono { font-family: var(--mono, ui-monospace, monospace); }

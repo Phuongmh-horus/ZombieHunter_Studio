@@ -1,0 +1,1347 @@
+{
+  "schemaVersion": "0.1.0",
+  "manifestId": "turn-gated-conduit-v1-candidate",
+  "status": "planned",
+  "verificationEvidence": [],
+  "purpose": "Planned foreign-shape workflow input. This manifest is not runtime, visual, browser, preview, or network acceptance evidence.",
+  "contractFreeze": {
+    "packageVersion": "0.1.0",
+    "fingerprint": "c2fd080a457e8bd1a76f7dd56da0fa6e9aac908b401445b6484ff51d323ff07f",
+    "record": "../contract-freeze.json"
+  },
+  "evidenceContracts": {
+    "manifest": "EvidenceManifest",
+    "finding": "ValidationFinding"
+  },
+  "deliveryPolicy": {
+    "templateBaseline": {
+      "path": "OtherProject/StudioCore_source",
+      "adoptionStatus": "target-after-g3",
+      "inheritanceMode": "extend-existing-core"
+    },
+    "companionSkillPackage": {
+      "path": "OtherProject/SKILLs/SKILL_ToolPLA",
+      "required": true,
+      "skills": [
+        "unity-to-playable-studio",
+        "playable-studio-test-suite",
+        "playable-ad-network-export",
+        "threejs-procedural-character-anim"
+      ]
+    },
+    "productionPromotion": {
+      "requiresForeignShapeProof": true,
+      "requiresHumanG3Approval": true,
+      "skillEvidenceMaySatisfyRuntimeProof": false,
+      "skillEvidenceMaySatisfyNetworkAcceptance": false
+    }
+  },
+  "runPolicy": {
+    "attemptNumbers": [
+      0,
+      1,
+      2
+    ],
+    "preservePriorAttempts": true,
+    "resumeMode": "from-last-completed-stage",
+    "authorizedOptionalStageIds": [
+      10
+    ],
+    "unauthorizedStageDisposition": "skip-with-evidence",
+    "networkAcceptanceStates": [
+      "not-tested",
+      "mock-pass",
+      "preview-pass",
+      "accepted",
+      "rejected"
+    ],
+    "executionStateChain": [
+      "generated",
+      "authored",
+      "validated",
+      "built",
+      "packaged",
+      "network-verified"
+    ]
+  },
+  "stages": [
+    {
+      "id": 0,
+      "key": "intake",
+      "name": "Intake",
+      "objective": "Inventory and classify authorized source, GDD, assets, configuration, provenance, and access gaps.",
+      "owners": {
+        "automationOwner": "intake-agent",
+        "accountableOwner": "project-manager",
+        "humanResponsibilities": [
+          "resolve source authority, licensing, exclusions, and scope"
+        ]
+      },
+      "dependencies": [],
+      "inputs": [
+        {
+          "artifactId": "original-game",
+          "source": {
+            "type": "external",
+            "id": "turn-gated-conduit-source"
+          },
+          "required": true
+        },
+        {
+          "artifactId": "gdd-docs",
+          "source": {
+            "type": "external",
+            "id": "turn-gated-conduit-design"
+          },
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "artifactId": "intake-manifest",
+          "artifactType": "source-inventory",
+          "contractRef": null,
+          "pathTemplate": "runs/{runId}/stages/00-intake/attempts/{attempt}/artifacts/intake-manifest.json",
+          "consumers": [
+            {
+              "type": "stage",
+              "stageId": 1
+            },
+            {
+              "type": "stage",
+              "stageId": 2
+            }
+          ]
+        }
+      ],
+      "contractRefs": [
+        "EvidenceManifest",
+        "ValidationFinding"
+      ],
+      "gate": {
+        "passCondition": "Every source is classified as present, unavailable, or excluded and carries provenance or a finding.",
+        "validationLevels": [
+          "static"
+        ],
+        "requiredEvidenceKinds": [
+          "artifact",
+          "command-log"
+        ],
+        "profileRequired": false,
+        "networkAcceptanceEffect": "none"
+      },
+      "retry": {
+        "automaticAllowed": false,
+        "maxAutomaticAttempts": 0,
+        "findingCodePrefix": "INTAKE_",
+        "escalationTriggers": [
+          "missing authority",
+          "licensing uncertainty",
+          "unresolved scope"
+        ]
+      },
+      "persistence": {
+        "stageRootTemplate": "runs/{runId}/stages/{stageId}",
+        "attemptRootTemplate": "runs/{runId}/stages/{stageId}/attempts/{attempt}",
+        "appendOnlyEvidence": true
+      },
+      "completionState": "intake-classified"
+    },
+    {
+      "id": 1,
+      "key": "analyze",
+      "name": "Analyze",
+      "objective": "Describe gameplay, UI, data, dependencies, capabilities, and unknowns with evidence or explicit assumptions.",
+      "owners": {
+        "automationOwner": "analysis-agent",
+        "accountableOwner": "gameplay-owner",
+        "humanResponsibilities": [
+          "decide unresolved gameplay intent and approve assumptions"
+        ]
+      },
+      "dependencies": [
+        0
+      ],
+      "inputs": [
+        {
+          "artifactId": "intake-manifest",
+          "source": {
+            "type": "stage",
+            "stageId": 0
+          },
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "artifactId": "game-analysis-pack",
+          "artifactType": "analysis",
+          "contractRef": null,
+          "pathTemplate": "runs/{runId}/stages/01-analyze/attempts/{attempt}/artifacts/game-analysis-pack.json",
+          "consumers": [
+            {
+              "type": "stage",
+              "stageId": 4
+            },
+            {
+              "type": "external",
+              "id": "human-gameplay-review"
+            }
+          ]
+        }
+      ],
+      "contractRefs": [
+        "ProjectEnvelope",
+        "GameAdapter",
+        "EvidenceManifest",
+        "ValidationFinding"
+      ],
+      "gate": {
+        "passCondition": "Every conclusion cites source evidence or is labelled as an assumption with an owner.",
+        "validationLevels": [
+          "static"
+        ],
+        "requiredEvidenceKinds": [
+          "artifact",
+          "human-decision"
+        ],
+        "profileRequired": false,
+        "networkAcceptanceEffect": "none"
+      },
+      "retry": {
+        "automaticAllowed": true,
+        "maxAutomaticAttempts": 3,
+        "findingCodePrefix": "ANALYZE_",
+        "escalationTriggers": [
+          "conflicting gameplay intent",
+          "third consecutive failure",
+          "core gameplay ambiguity"
+        ]
+      },
+      "persistence": {
+        "stageRootTemplate": "runs/{runId}/stages/{stageId}",
+        "attemptRootTemplate": "runs/{runId}/stages/{stageId}/attempts/{attempt}",
+        "appendOnlyEvidence": true
+      },
+      "completionState": "analyzed"
+    },
+    {
+      "id": 2,
+      "key": "extract",
+      "name": "Extract",
+      "objective": "Reproducibly extract authorized assets, data, scenes, and configuration without inventing game semantics.",
+      "owners": {
+        "automationOwner": "extraction-agent",
+        "accountableOwner": "asset-owner",
+        "humanResponsibilities": [
+          "approve protected-format handling and exclusions"
+        ]
+      },
+      "dependencies": [
+        0
+      ],
+      "inputs": [
+        {
+          "artifactId": "intake-manifest",
+          "source": {
+            "type": "stage",
+            "stageId": 0
+          },
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "artifactId": "raw-extraction-pack",
+          "artifactType": "data-pack",
+          "contractRef": null,
+          "pathTemplate": "runs/{runId}/stages/02-extract/attempts/{attempt}/artifacts/raw-extraction-pack.json",
+          "consumers": [
+            {
+              "type": "stage",
+              "stageId": 3
+            }
+          ]
+        },
+        {
+          "artifactId": "raw-asset-manifest",
+          "artifactType": "data-pack",
+          "contractRef": "AssetManifest",
+          "pathTemplate": "runs/{runId}/stages/02-extract/attempts/{attempt}/artifacts/asset-manifest.json",
+          "consumers": [
+            {
+              "type": "stage",
+              "stageId": 3
+            }
+          ]
+        }
+      ],
+      "contractRefs": [
+        "AssetManifest",
+        "EvidenceManifest",
+        "ValidationFinding"
+      ],
+      "gate": {
+        "passCondition": "Every item is extracted, excluded, or blocked with a reason and provenance.",
+        "validationLevels": [
+          "static"
+        ],
+        "requiredEvidenceKinds": [
+          "artifact",
+          "command-log"
+        ],
+        "profileRequired": false,
+        "networkAcceptanceEffect": "none"
+      },
+      "retry": {
+        "automaticAllowed": true,
+        "maxAutomaticAttempts": 3,
+        "findingCodePrefix": "EXTRACT_",
+        "escalationTriggers": [
+          "protected format",
+          "missing authority",
+          "third consecutive failure"
+        ]
+      },
+      "persistence": {
+        "stageRootTemplate": "runs/{runId}/stages/{stageId}",
+        "attemptRootTemplate": "runs/{runId}/stages/{stageId}/attempts/{attempt}",
+        "appendOnlyEvidence": true
+      },
+      "completionState": "extracted"
+    },
+    {
+      "id": 3,
+      "key": "normalize",
+      "name": "Normalize",
+      "objective": "Convert extracted material to canonical identifiers and target formats while preserving provenance.",
+      "owners": {
+        "automationOwner": "normalization-agent",
+        "accountableOwner": "technical-lead",
+        "humanResponsibilities": [
+          "approve lossy thresholds and quality trade-offs"
+        ]
+      },
+      "dependencies": [
+        2
+      ],
+      "inputs": [
+        {
+          "artifactId": "raw-extraction-pack",
+          "source": {
+            "type": "stage",
+            "stageId": 2
+          },
+          "required": true
+        },
+        {
+          "artifactId": "raw-asset-manifest",
+          "source": {
+            "type": "stage",
+            "stageId": 2
+          },
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "artifactId": "normalized-game-pack",
+          "artifactType": "data-pack",
+          "contractRef": null,
+          "pathTemplate": "runs/{runId}/stages/03-normalize/attempts/{attempt}/artifacts/normalized-game-pack.json",
+          "consumers": [
+            {
+              "type": "stage",
+              "stageId": 4
+            },
+            {
+              "type": "stage",
+              "stageId": 5
+            }
+          ]
+        },
+        {
+          "artifactId": "normalized-asset-manifest",
+          "artifactType": "data-pack",
+          "contractRef": "AssetManifest",
+          "pathTemplate": "runs/{runId}/stages/03-normalize/attempts/{attempt}/artifacts/asset-manifest.json",
+          "consumers": [
+            {
+              "type": "stage",
+              "stageId": 5
+            }
+          ]
+        },
+        {
+          "artifactId": "webp-conversion-report",
+          "artifactType": "validation-report",
+          "contractRef": "ValidationFinding",
+          "pathTemplate": "runs/{runId}/stages/03-normalize/attempts/{attempt}/artifacts/webp-conversion-report.json",
+          "consumers": [
+            {
+              "type": "stage",
+              "stageId": 7
+            },
+            {
+              "type": "stage",
+              "stageId": 8
+            }
+          ]
+        },
+        {
+          "artifactId": "3d-asset-benchmark-report",
+          "artifactType": "report",
+          "contractRef": "EvidenceManifest",
+          "pathTemplate": "runs/{runId}/stages/03-normalize/attempts/{attempt}/artifacts/3d-asset-benchmark-report.json",
+          "consumers": [
+            {
+              "type": "stage",
+              "stageId": 7
+            },
+            {
+              "type": "stage",
+              "stageId": 8
+            }
+          ]
+        }
+      ],
+      "contractRefs": [
+        "AssetManifest",
+        "EvidenceManifest",
+        "ValidationFinding"
+      ],
+      "gate": {
+        "passCondition": "Schema validation and conversion manifest pass with no unapproved lossy conversion.",
+        "validationLevels": [
+          "static"
+        ],
+        "requiredEvidenceKinds": [
+          "artifact",
+          "command-log",
+          "human-decision"
+        ],
+        "profileRequired": false,
+        "networkAcceptanceEffect": "none"
+      },
+      "retry": {
+        "automaticAllowed": true,
+        "maxAutomaticAttempts": 3,
+        "findingCodePrefix": "NORMALIZE_",
+        "escalationTriggers": [
+          "quality trade-off",
+          "non-deterministic conversion",
+          "third consecutive failure"
+        ]
+      },
+      "persistence": {
+        "stageRootTemplate": "runs/{runId}/stages/{stageId}",
+        "attemptRootTemplate": "runs/{runId}/stages/{stageId}/attempts/{attempt}",
+        "appendOnlyEvidence": true
+      },
+      "completionState": "normalized"
+    },
+    {
+      "id": 4,
+      "key": "map",
+      "name": "Map",
+      "objective": "Classify capabilities as common, candidate, game-specific, or unsupported without silently dropping features.",
+      "owners": {
+        "automationOwner": "mapping-agent",
+        "accountableOwner": "contract-owner",
+        "humanResponsibilities": [
+          "approve new generic capabilities, approximations, and unsupported dispositions"
+        ]
+      },
+      "dependencies": [
+        1,
+        3
+      ],
+      "inputs": [
+        {
+          "artifactId": "game-analysis-pack",
+          "source": {
+            "type": "stage",
+            "stageId": 1
+          },
+          "required": true
+        },
+        {
+          "artifactId": "normalized-game-pack",
+          "source": {
+            "type": "stage",
+            "stageId": 3
+          },
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "artifactId": "mapping-manifest",
+          "artifactType": "mapping",
+          "contractRef": "GameAdapter",
+          "pathTemplate": "runs/{runId}/stages/04-map/attempts/{attempt}/artifacts/mapping-manifest.json",
+          "consumers": [
+            {
+              "type": "stage",
+              "stageId": 5
+            },
+            {
+              "type": "external",
+              "id": "contract-review"
+            }
+          ]
+        },
+        {
+          "artifactId": "template-integration-plan",
+          "artifactType": "mapping",
+          "contractRef": null,
+          "pathTemplate": "runs/{runId}/stages/04-map/attempts/{attempt}/artifacts/template-integration-plan.json",
+          "consumers": [
+            {
+              "type": "stage",
+              "stageId": 5
+            },
+            {
+              "type": "external",
+              "id": "human-template-review"
+            }
+          ]
+        }
+      ],
+      "contractRefs": [
+        "GameAdapter",
+        "EditorExtension",
+        "Simulation",
+        "AssetManifest",
+        "EvidenceManifest",
+        "ValidationFinding"
+      ],
+      "gate": {
+        "passCondition": "No core feature is silently dropped; every unsupported item has an owner and decision state.",
+        "validationLevels": [
+          "static"
+        ],
+        "requiredEvidenceKinds": [
+          "artifact",
+          "human-decision"
+        ],
+        "profileRequired": false,
+        "networkAcceptanceEffect": "none"
+      },
+      "retry": {
+        "automaticAllowed": false,
+        "maxAutomaticAttempts": 0,
+        "findingCodePrefix": "MAP_",
+        "escalationTriggers": [
+          "missing capability",
+          "generic contract change",
+          "gameplay approximation"
+        ]
+      },
+      "persistence": {
+        "stageRootTemplate": "runs/{runId}/stages/{stageId}",
+        "attemptRootTemplate": "runs/{runId}/stages/{stageId}/attempts/{attempt}",
+        "appendOnlyEvidence": true
+      },
+      "completionState": "mapped"
+    },
+    {
+      "id": 5,
+      "key": "generate-migrate",
+      "name": "Generate / Migrate",
+      "objective": "Create a capability package and project envelope from approved mappings and normalized inputs.",
+      "owners": {
+        "automationOwner": "generation-agent",
+        "accountableOwner": "technical-lead",
+        "humanResponsibilities": [
+          "approve any change to core gameplay semantics"
+        ]
+      },
+      "dependencies": [
+        3,
+        4
+      ],
+      "inputs": [
+        {
+          "artifactId": "normalized-game-pack",
+          "source": {
+            "type": "stage",
+            "stageId": 3
+          },
+          "required": true
+        },
+        {
+          "artifactId": "normalized-asset-manifest",
+          "source": {
+            "type": "stage",
+            "stageId": 3
+          },
+          "required": true
+        },
+        {
+          "artifactId": "mapping-manifest",
+          "source": {
+            "type": "stage",
+            "stageId": 4
+          },
+          "required": true
+        },
+        {
+          "artifactId": "template-integration-plan",
+          "source": {
+            "type": "stage",
+            "stageId": 4
+          },
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "artifactId": "generated-project-envelope",
+          "artifactType": "project",
+          "contractRef": "ProjectEnvelope",
+          "pathTemplate": "runs/{runId}/stages/05-generate/attempts/{attempt}/artifacts/project-envelope.json",
+          "consumers": [
+            {
+              "type": "stage",
+              "stageId": 6
+            }
+          ]
+        },
+        {
+          "artifactId": "game-capability-package",
+          "artifactType": "project",
+          "contractRef": "GameAdapter",
+          "pathTemplate": "runs/{runId}/stages/05-generate/attempts/{attempt}/artifacts/game-capability-package.json",
+          "consumers": [
+            {
+              "type": "stage",
+              "stageId": 6
+            },
+            {
+              "type": "stage",
+              "stageId": 7
+            }
+          ]
+        },
+        {
+          "artifactId": "skill-package-manifest",
+          "artifactType": "source-inventory",
+          "contractRef": null,
+          "pathTemplate": "runs/{runId}/stages/05-generate/attempts/{attempt}/artifacts/skill-package-manifest.json",
+          "consumers": [
+            {
+              "type": "stage",
+              "stageId": 7
+            },
+            {
+              "type": "external",
+              "id": "output-templateproject-delivery"
+            }
+          ]
+        }
+      ],
+      "contractRefs": [
+        "ProjectEnvelope",
+        "GameAdapter",
+        "EditorExtension",
+        "Simulation",
+        "AssetManifest",
+        "EvidenceManifest",
+        "ValidationFinding"
+      ],
+      "gate": {
+        "passCondition": "Static validation and selected contract tests pass against frozen contract package 0.1.0.",
+        "validationLevels": [
+          "static"
+        ],
+        "requiredEvidenceKinds": [
+          "artifact",
+          "command-log"
+        ],
+        "profileRequired": false,
+        "networkAcceptanceEffect": "none"
+      },
+      "retry": {
+        "automaticAllowed": true,
+        "maxAutomaticAttempts": 3,
+        "findingCodePrefix": "GENERATE_",
+        "escalationTriggers": [
+          "core gameplay change",
+          "contract mismatch",
+          "third consecutive failure"
+        ]
+      },
+      "persistence": {
+        "stageRootTemplate": "runs/{runId}/stages/{stageId}",
+        "attemptRootTemplate": "runs/{runId}/stages/{stageId}/attempts/{attempt}",
+        "appendOnlyEvidence": true
+      },
+      "completionState": "generated"
+    },
+    {
+      "id": 6,
+      "key": "author",
+      "name": "Author",
+      "objective": "Configure level, HUD, tutorial, flow, and ad content only through supported authoring and extension boundaries.",
+      "owners": {
+        "automationOwner": "authoring-agent",
+        "accountableOwner": "creative-owner",
+        "humanResponsibilities": [
+          "own creative intent and approve hierarchy or semantic decisions outside the authoring contract"
+        ]
+      },
+      "dependencies": [
+        5
+      ],
+      "inputs": [
+        {
+          "artifactId": "generated-project-envelope",
+          "source": {
+            "type": "stage",
+            "stageId": 5
+          },
+          "required": true
+        },
+        {
+          "artifactId": "game-capability-package",
+          "source": {
+            "type": "stage",
+            "stageId": 5
+          },
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "artifactId": "authored-project-envelope",
+          "artifactType": "project",
+          "contractRef": "ProjectEnvelope",
+          "pathTemplate": "runs/{runId}/stages/06-author/attempts/{attempt}/artifacts/project-envelope.json",
+          "consumers": [
+            {
+              "type": "stage",
+              "stageId": 7
+            },
+            {
+              "type": "stage",
+              "stageId": 8
+            }
+          ]
+        },
+        {
+          "artifactId": "authoring-change-set",
+          "artifactType": "report",
+          "contractRef": null,
+          "pathTemplate": "runs/{runId}/stages/06-author/attempts/{attempt}/artifacts/change-set.json",
+          "consumers": [
+            {
+              "type": "stage",
+              "stageId": 7
+            }
+          ]
+        }
+      ],
+      "contractRefs": [
+        "ProjectEnvelope",
+        "GameAdapter",
+        "EditorExtension",
+        "EvidenceManifest",
+        "ValidationFinding"
+      ],
+      "gate": {
+        "passCondition": "Save/load and migration checks pass, and every changed field is traceable.",
+        "validationLevels": [
+          "static",
+          "runtime-flow"
+        ],
+        "requiredEvidenceKinds": [
+          "artifact",
+          "trace",
+          "human-decision"
+        ],
+        "profileRequired": false,
+        "networkAcceptanceEffect": "none"
+      },
+      "retry": {
+        "automaticAllowed": true,
+        "maxAutomaticAttempts": 3,
+        "findingCodePrefix": "AUTHOR_",
+        "escalationTriggers": [
+          "creative decision",
+          "unsupported hierarchy change",
+          "core gameplay change"
+        ]
+      },
+      "persistence": {
+        "stageRootTemplate": "runs/{runId}/stages/{stageId}",
+        "attemptRootTemplate": "runs/{runId}/stages/{stageId}/attempts/{attempt}",
+        "appendOnlyEvidence": true
+      },
+      "completionState": "authored"
+    },
+    {
+      "id": 7,
+      "key": "validate",
+      "name": "Validate",
+      "objective": "Run static, runtime, visual, flow, and regression checks without conflating their evidence levels.",
+      "owners": {
+        "automationOwner": "validation-agent",
+        "accountableOwner": "quality-owner",
+        "humanResponsibilities": [
+          "approve parity gaps, waivers, and any lowered gate with expiry"
+        ]
+      },
+      "dependencies": [
+        3,
+        5,
+        6
+      ],
+      "inputs": [
+        {
+          "artifactId": "authored-project-envelope",
+          "source": {
+            "type": "stage",
+            "stageId": 6
+          },
+          "required": true
+        },
+        {
+          "artifactId": "authoring-change-set",
+          "source": {
+            "type": "stage",
+            "stageId": 6
+          },
+          "required": true
+        },
+        {
+          "artifactId": "game-capability-package",
+          "source": {
+            "type": "stage",
+            "stageId": 5
+          },
+          "required": true
+        },
+        {
+          "artifactId": "skill-package-manifest",
+          "source": {
+            "type": "stage",
+            "stageId": 5
+          },
+          "required": true
+        },
+        {
+          "artifactId": "webp-conversion-report",
+          "source": {
+            "type": "stage",
+            "stageId": 3
+          },
+          "required": true
+        },
+        {
+          "artifactId": "3d-asset-benchmark-report",
+          "source": {
+            "type": "stage",
+            "stageId": 3
+          },
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "artifactId": "validation-report",
+          "artifactType": "report",
+          "contractRef": "ValidationFinding",
+          "pathTemplate": "runs/{runId}/stages/07-validate/attempts/{attempt}/artifacts/validation-report.json",
+          "consumers": [
+            {
+              "type": "stage",
+              "stageId": 8
+            },
+            {
+              "type": "stage",
+              "stageId": 11
+            },
+            {
+              "type": "external",
+              "id": "human-quality-review"
+            }
+          ]
+        },
+        {
+          "artifactId": "simulation-evidence",
+          "artifactType": "evidence",
+          "contractRef": "Simulation",
+          "pathTemplate": "runs/{runId}/stages/07-validate/attempts/{attempt}/artifacts/simulation-evidence.json",
+          "consumers": [
+            {
+              "type": "stage",
+              "stageId": 8
+            }
+          ]
+        }
+      ],
+      "contractRefs": [
+        "ProjectEnvelope",
+        "GameAdapter",
+        "Simulation",
+        "ValidationFinding",
+        "EvidenceManifest"
+      ],
+      "gate": {
+        "passCondition": "No blocker remains; every waiver has Human approval and expiry.",
+        "validationLevels": [
+          "static",
+          "runtime-flow",
+          "visual",
+          "regression"
+        ],
+        "requiredEvidenceKinds": [
+          "command-log",
+          "artifact",
+          "trace",
+          "screenshot",
+          "human-decision"
+        ],
+        "profileRequired": false,
+        "networkAcceptanceEffect": "none"
+      },
+      "retry": {
+        "automaticAllowed": true,
+        "maxAutomaticAttempts": 3,
+        "findingCodePrefix": "VALIDATE_",
+        "escalationTriggers": [
+          "blocker after third attempt",
+          "non-determinism",
+          "parity waiver",
+          "quality gate change"
+        ]
+      },
+      "persistence": {
+        "stageRootTemplate": "runs/{runId}/stages/{stageId}",
+        "attemptRootTemplate": "runs/{runId}/stages/{stageId}/attempts/{attempt}",
+        "appendOnlyEvidence": true
+      },
+      "completionState": "validated"
+    },
+    {
+      "id": 8,
+      "key": "build-optimize",
+      "name": "Build / Optimize",
+      "objective": "Produce a deterministic bundle and apply only optimization rules authorized by a versioned profile.",
+      "owners": {
+        "automationOwner": "build-agent",
+        "accountableOwner": "release-engineer",
+        "humanResponsibilities": [
+          "select quality and size trade-offs not already authorized by the profile"
+        ]
+      },
+      "dependencies": [
+        3,
+        6,
+        7
+      ],
+      "inputs": [
+        {
+          "artifactId": "authored-project-envelope",
+          "source": {
+            "type": "stage",
+            "stageId": 6
+          },
+          "required": true
+        },
+        {
+          "artifactId": "validation-report",
+          "source": {
+            "type": "stage",
+            "stageId": 7
+          },
+          "required": true
+        },
+        {
+          "artifactId": "simulation-evidence",
+          "source": {
+            "type": "stage",
+            "stageId": 7
+          },
+          "required": true
+        },
+        {
+          "artifactId": "webp-conversion-report",
+          "source": {
+            "type": "stage",
+            "stageId": 3
+          },
+          "required": true
+        },
+        {
+          "artifactId": "3d-asset-benchmark-report",
+          "source": {
+            "type": "stage",
+            "stageId": 3
+          },
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "artifactId": "export-job",
+          "artifactType": "build",
+          "contractRef": "ExportJob",
+          "pathTemplate": "runs/{runId}/stages/08-build/attempts/{attempt}/artifacts/export-job.json",
+          "consumers": [
+            {
+              "type": "stage",
+              "stageId": 9
+            }
+          ]
+        },
+        {
+          "artifactId": "playable-js",
+          "artifactType": "build",
+          "contractRef": null,
+          "pathTemplate": "runs/{runId}/stages/08-build/attempts/{attempt}/artifacts/playable.js",
+          "consumers": [
+            {
+              "type": "stage",
+              "stageId": 9
+            }
+          ]
+        }
+      ],
+      "contractRefs": [
+        "ProjectEnvelope",
+        "AssetManifest",
+        "ExportJob",
+        "EvidenceManifest",
+        "ValidationFinding"
+      ],
+      "gate": {
+        "passCondition": "Build succeeds deterministically and measured thresholds satisfy the selected profile.",
+        "validationLevels": [
+          "build"
+        ],
+        "requiredEvidenceKinds": [
+          "command-log",
+          "artifact"
+        ],
+        "profileRequired": true,
+        "networkAcceptanceEffect": "none"
+      },
+      "retry": {
+        "automaticAllowed": true,
+        "maxAutomaticAttempts": 3,
+        "findingCodePrefix": "BUILD_",
+        "escalationTriggers": [
+          "no approved optimization meets profile",
+          "non-deterministic output",
+          "quality trade-off"
+        ]
+      },
+      "persistence": {
+        "stageRootTemplate": "runs/{runId}/stages/{stageId}",
+        "attemptRootTemplate": "runs/{runId}/stages/{stageId}/attempts/{attempt}",
+        "appendOnlyEvidence": true
+      },
+      "completionState": "built"
+    },
+    {
+      "id": 9,
+      "key": "package-profile",
+      "name": "Package / Profile",
+      "objective": "Apply a versioned network profile, wrapper, SDK integration, and package rules without claiming official acceptance.",
+      "owners": {
+        "automationOwner": "packaging-agent",
+        "accountableOwner": "release-engineer",
+        "humanResponsibilities": [
+          "approve network policy and campaign data"
+        ]
+      },
+      "dependencies": [
+        8
+      ],
+      "inputs": [
+        {
+          "artifactId": "export-job",
+          "source": {
+            "type": "stage",
+            "stageId": 8
+          },
+          "required": true
+        },
+        {
+          "artifactId": "playable-js",
+          "source": {
+            "type": "stage",
+            "stageId": 8
+          },
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "artifactId": "network-package",
+          "artifactType": "network-package",
+          "contractRef": "ExportJob",
+          "pathTemplate": "runs/{runId}/stages/09-package/attempts/{attempt}/artifacts/network-package.html",
+          "consumers": [
+            {
+              "type": "stage",
+              "stageId": 10
+            }
+          ]
+        },
+        {
+          "artifactId": "profile-check-report",
+          "artifactType": "report",
+          "contractRef": "EvidenceManifest",
+          "pathTemplate": "runs/{runId}/stages/09-package/attempts/{attempt}/artifacts/profile-check-report.json",
+          "consumers": [
+            {
+              "type": "stage",
+              "stageId": 10
+            },
+            {
+              "type": "stage",
+              "stageId": 11
+            }
+          ]
+        }
+      ],
+      "contractRefs": [
+        "ExportJob",
+        "EvidenceManifest",
+        "ValidationFinding"
+      ],
+      "gate": {
+        "passCondition": "Static profile and mock checks pass; the strongest permitted status is mock-pass.",
+        "validationLevels": [
+          "profile-mock"
+        ],
+        "requiredEvidenceKinds": [
+          "command-log",
+          "artifact"
+        ],
+        "profileRequired": true,
+        "networkAcceptanceEffect": "may-set-mock-pass"
+      },
+      "retry": {
+        "automaticAllowed": true,
+        "maxAutomaticAttempts": 3,
+        "findingCodePrefix": "PACKAGE_",
+        "escalationTriggers": [
+          "network incompatibility",
+          "adapter contract change",
+          "campaign policy decision"
+        ]
+      },
+      "persistence": {
+        "stageRootTemplate": "runs/{runId}/stages/{stageId}",
+        "attemptRootTemplate": "runs/{runId}/stages/{stageId}/attempts/{attempt}",
+        "appendOnlyEvidence": true
+      },
+      "completionState": "packaged"
+    },
+    {
+      "id": 10,
+      "key": "network-proof",
+      "name": "Network Proof",
+      "objective": "Use an official preview, device, or approval route and bind the result to the exact package hash.",
+      "owners": {
+        "automationOwner": "evidence-collector",
+        "accountableOwner": "human-network-operator",
+        "humanResponsibilities": [
+          "perform portal or account actions and make the release decision"
+        ]
+      },
+      "dependencies": [
+        9
+      ],
+      "inputs": [
+        {
+          "artifactId": "network-package",
+          "source": {
+            "type": "stage",
+            "stageId": 9
+          },
+          "required": true
+        },
+        {
+          "artifactId": "profile-check-report",
+          "source": {
+            "type": "stage",
+            "stageId": 9
+          },
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "artifactId": "acceptance-evidence",
+          "artifactType": "evidence",
+          "contractRef": "EvidenceManifest",
+          "pathTemplate": "runs/{runId}/stages/10-network-proof/attempts/{attempt}/artifacts/acceptance-evidence.json",
+          "consumers": [
+            {
+              "type": "stage",
+              "stageId": 11
+            },
+            {
+              "type": "external",
+              "id": "human-release-decision"
+            }
+          ]
+        }
+      ],
+      "contractRefs": [
+        "EvidenceManifest",
+        "ValidationFinding"
+      ],
+      "gate": {
+        "passCondition": "Official evidence sets preview-pass, accepted, or rejected; mock-pass never satisfies this gate.",
+        "validationLevels": [
+          "network-proof"
+        ],
+        "requiredEvidenceKinds": [
+          "portal-record",
+          "human-decision",
+          "artifact"
+        ],
+        "profileRequired": true,
+        "networkAcceptanceEffect": "may-set-official-status"
+      },
+      "retry": {
+        "automaticAllowed": false,
+        "maxAutomaticAttempts": 0,
+        "findingCodePrefix": "NETWORK_",
+        "escalationTriggers": [
+          "portal issue",
+          "account authority",
+          "network rejection",
+          "campaign decision"
+        ]
+      },
+      "persistence": {
+        "stageRootTemplate": "runs/{runId}/stages/{stageId}",
+        "attemptRootTemplate": "runs/{runId}/stages/{stageId}/attempts/{attempt}",
+        "appendOnlyEvidence": true
+      },
+      "completionState": "network-verified"
+    },
+    {
+      "id": 11,
+      "key": "feedback-regression",
+      "name": "Feedback / Regression",
+      "objective": "Classify validation, preview, production, and reviewer feedback into decisions and regression cases.",
+      "owners": {
+        "automationOwner": "feedback-agent",
+        "accountableOwner": "project-manager",
+        "humanResponsibilities": [
+          "approve policy, contract, scope, and exception changes"
+        ]
+      },
+      "dependencies": [
+        7,
+        9
+      ],
+      "inputs": [
+        {
+          "artifactId": "validation-report",
+          "source": {
+            "type": "stage",
+            "stageId": 7
+          },
+          "required": true
+        },
+        {
+          "artifactId": "profile-check-report",
+          "source": {
+            "type": "stage",
+            "stageId": 9
+          },
+          "required": false
+        },
+        {
+          "artifactId": "acceptance-evidence",
+          "source": {
+            "type": "stage",
+            "stageId": 10
+          },
+          "required": false
+        }
+      ],
+      "outputs": [
+        {
+          "artifactId": "regression-decision",
+          "artifactType": "decision",
+          "contractRef": "ValidationFinding",
+          "pathTemplate": "runs/{runId}/stages/11-feedback/attempts/{attempt}/artifacts/regression-decision.json",
+          "consumers": [
+            {
+              "type": "external",
+              "id": "future-workflow-runs"
+            }
+          ]
+        },
+        {
+          "artifactId": "contract-change-request",
+          "artifactType": "decision",
+          "contractRef": null,
+          "pathTemplate": "runs/{runId}/stages/11-feedback/attempts/{attempt}/artifacts/contract-change-request.json",
+          "consumers": [
+            {
+              "type": "external",
+              "id": "a3-contract-review"
+            }
+          ]
+        },
+        {
+          "artifactId": "kpi-baseline-report",
+          "artifactType": "report",
+          "contractRef": null,
+          "pathTemplate": "runs/{runId}/stages/11-feedback/attempts/{attempt}/artifacts/kpi-baseline-report.json",
+          "consumers": [
+            {
+              "type": "external",
+              "id": "management-kpi-review"
+            }
+          ]
+        }
+      ],
+      "contractRefs": [
+        "ValidationFinding",
+        "EvidenceManifest"
+      ],
+      "gate": {
+        "passCondition": "Every closed defect has a disposition plus regression evidence or a Human-approved exception.",
+        "validationLevels": [
+          "regression"
+        ],
+        "requiredEvidenceKinds": [
+          "artifact",
+          "human-decision",
+          "trace"
+        ],
+        "profileRequired": false,
+        "networkAcceptanceEffect": "none"
+      },
+      "retry": {
+        "automaticAllowed": false,
+        "maxAutomaticAttempts": 0,
+        "findingCodePrefix": "REGRESSION_",
+        "escalationTriggers": [
+          "contract change",
+          "policy change",
+          "unresolved defect",
+          "exception approval"
+        ]
+      },
+      "persistence": {
+        "stageRootTemplate": "runs/{runId}/stages/{stageId}",
+        "attemptRootTemplate": "runs/{runId}/stages/{stageId}/attempts/{attempt}",
+        "appendOnlyEvidence": true
+      },
+      "completionState": "feedback-recorded"
+    }
+  ]
+}

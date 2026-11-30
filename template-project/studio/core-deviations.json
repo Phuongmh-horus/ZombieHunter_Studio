@@ -1,0 +1,4 @@
+{
+  "build/build.mjs": "2026-11-30: page <title> and <noscript> now use the display name from studio.config.json (was the literal 'Template Project'); no other behaviour changed.",
+  "src/export/matrix.js": "2026-11-30: first line of the export-all README.txt says 'Zombie Hunter' instead of the literal 'Template Project'."
+}

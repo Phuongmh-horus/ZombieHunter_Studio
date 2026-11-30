@@ -1,0 +1,13 @@
+{
+  "name": "portable-studio-scene-game-windows",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.9.0"
+  },
+  "scripts": { "test": "node --test tests/unity-camera.test.mjs" },
+  "peerDependencies": {
+    "three": ">=0.150.0"
+  }
+}

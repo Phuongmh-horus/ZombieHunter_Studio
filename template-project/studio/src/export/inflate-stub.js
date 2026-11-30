@@ -1,0 +1,31 @@
+// A tiny synchronous inflate (RFC 1951, "puff" style) written as a source string: the HTML bootstrap of `compressRuntime` embeds it, so the
+// exported file does not need the bundled fflate to unpack the (deflated) runtime. INFLATE_SRC evaluates to  function(u8, outLength) -> Uint8Array.
+// ~1 KB minified, ~25 MB/s on a desktop (the 800 KB runtime inflates in ~40 ms).
+export const INFLATE_SRC = [
+  'function(b,n){',
+  'var o=new Uint8Array(n),p=0,i=0,k=0,c=0,',
+  'LB=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258],',
+  'LX=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0],',
+  'DB=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577],',
+  'DX=[0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13],',
+  'CO=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];',
+  'function g(m){while(c<m){k|=b[i++]<<c;c+=8}var v=k&((1<<m)-1);k>>>=m;c-=m;return v}',
+  'function H(l,m){var t=new Uint16Array(16),s=new Uint16Array(m),f=new Uint16Array(16),j;',
+  'for(j=0;j<m;j++)t[l[j]]++;t[0]=0;for(j=1;j<16;j++)f[j]=f[j-1]+t[j-1];',
+  'for(j=0;j<m;j++)if(l[j])s[f[l[j]]++]=j;return[t,s]}',
+  'function S(h){var d=0,f=0,x=0,l,e;for(l=1;l<16;l++){d|=g(1);e=h[0][l];if(d-e<f)return h[1][x+(d-f)];x+=e;f+=e;f<<=1;d<<=1}throw 1}',
+  'var fl,fd,j,l8=new Uint8Array(288);',
+  'for(j=0;j<288;j++)l8[j]=j<144?8:j<256?9:j<280?7:8;fl=H(l8,288);fd=H(new Uint8Array(30).fill(5),30);',
+  'var last,t;',
+  'do{last=g(1);t=g(2);',
+  'if(t==0){k=0;c=0;var ln=b[i]|b[i+1]<<8;i+=4;o.set(b.subarray(i,i+ln),p);p+=ln;i+=ln}',
+  'else{var lh,dh;',
+  'if(t==1){lh=fl;dh=fd}',
+  'else{var nl=g(5)+257,nd=g(5)+1,nc=g(4)+4,cl=new Uint8Array(19),a,r,q;',
+  'for(j=0;j<nc;j++)cl[CO[j]]=g(3);var ch=H(cl,19),ls=new Uint8Array(nl+nd);j=0;',
+  'while(j<nl+nd){a=S(ch);if(a<16)ls[j++]=a;else{r=0;q=a==16?3+g(2):a==17?3+g(3):11+g(7);if(a==16)r=ls[j-1];while(q--)ls[j++]=r}}',
+  'lh=H(ls.subarray(0,nl),nl);dh=H(ls.subarray(nl),nd)}',
+  'for(;;){var s=S(lh);if(s<256)o[p++]=s;else if(s==256)break;else{s-=257;var ln2=LB[s]+g(LX[s]),ds=S(dh),dd=DB[ds]+g(DX[ds]);while(ln2--){o[p]=o[p-dd];p++}}}}',
+  '}while(!last);',
+  'return o}',
+].join('');

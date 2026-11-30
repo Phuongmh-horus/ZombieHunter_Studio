@@ -1,0 +1,19 @@
+{
+  "name": "research-toolpla-pipeline-v1",
+  "version": "1.0.0",
+  "description": "Pipeline MVP skeleton for Research ToolPLA v1-candidate",
+  "type": "module",
+  "main": "src/index.mjs",
+  "exports": "./src/index.mjs",
+  "bin": {
+    "toolpla-pipeline": "./src/cli.mjs",
+    "toolpla-asset-extractor": "./src/cli-asset-extractor.mjs",
+    "toolpla-measure-kpi": "./src/measure-kpi.mjs"
+  },
+  "scripts": {
+    "test": "node --test tests/**/*.mjs",
+    "cli": "node src/cli.mjs"
+  },
+  "author": "",
+  "license": "ISC"
+}
