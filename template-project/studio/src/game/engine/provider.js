@@ -1,5 +1,5 @@
 // Bridge from the game renderer (src/game/render/assets.js) to the Unity conversions of pipeline/unity, read through the studio / ad AssetBank
-// (paths under unity/), so the editor, the playtest and every export draw exactly the same bytes. Tier: settings.assetTier ('production' default | 'lite').
+// (paths under unity/), so the editor, the playtest and every export draw exactly the same bytes. Tier: settings.quality.assetTier ('ad' default | 'lite' | 'production').
 import * as THREE from 'three';
 import { UnityAssets, createUnityModel, createUnityScene, createUnityRoot, createUnitySkybox, applyCullingMask } from './unity-model.js';
 

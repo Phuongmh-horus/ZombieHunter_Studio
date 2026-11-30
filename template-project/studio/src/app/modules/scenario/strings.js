@@ -47,7 +47,11 @@ registerStrings('vi', {
   // end
   'sc.end.when': 'Khi nào hiện màn kết thúc', 'sc.end.cap': 'Hiện màn kết thúc sau (giây chơi)', 'sc.end.cap.tip': '0 = khi thắng/thua. Ghi vào cấu hình quảng cáo của dự án (Publish › Ad).',
   'sc.end.soft': 'Thua mềm (mẫu): HP về 0 → zombie đứng im, rơi súng quà, đổi súng rồi hiện CTA', 'sc.end.store': 'Link store (một link cho mọi kịch bản)', 'sc.end.store.tip': 'Sửa ở Publish › Ad. Hiện tại:',
-  'sc.end.ui': 'Màn thắng / thua và nút CTA sửa ở trình sửa UI', 'sc.end.openUi': 'Mở trình sửa UI', 'sc.end.openPublish': 'Mở Publish',
+  'sc.end.ui': 'Màn thắng / thua và nút CTA sửa ở trình sửa UI',
+  'sc.end.tier': 'Chất lượng asset (xem trước + xuất)', 'sc.end.tier.ad': 'Quảng cáo (mặc định)', 'sc.end.tier.lite': 'Lite (nhẹ hơn)',
+  'sc.end.tier.ad.hint': 'Mesh và animation đầy đủ như Unity; texture/lightmap tối đa 512 px đúng luật Luna của playable PLA thật. ~4,7 MB một file HTML.',
+  'sc.end.tier.lite.hint': 'Mesh nhân vật giảm còn ~50 % tam giác, texture 512 px, animation giảm key: nhẹ hơn ~0,8 MB nhưng KHÁC Unity (xem docs/ASSETS_UNITY.md). Chỉ dùng khi mạng yêu cầu file nhỏ.',
+  'sc.end.modellab': 'Model Lab', 'sc.end.assetlab': 'Ảnh & âm thanh', 'sc.end.openUi': 'Mở trình sửa UI', 'sc.end.openPublish': 'Mở Publish',
 });
 
 registerStrings('en', {
@@ -90,5 +94,9 @@ registerStrings('en', {
   'sc.fx.weakOnly': 'weak point only', 'sc.fx.anyZombie': 'any zombie',
   'sc.end.when': 'When the end card shows', 'sc.end.cap': 'Show the end card after (seconds of play)', 'sc.end.cap.tip': '0 = on win / lose. Stored in the project ad config (Publish › Ad).',
   'sc.end.soft': 'Soft lose (sample): HP 0 → zombies freeze, a gift gun drops, swap, then the CTA', 'sc.end.store': 'Store link (one link for every scenario)', 'sc.end.store.tip': 'Edit in Publish › Ad. Now:',
-  'sc.end.ui': 'Win / lose screens and the CTA button are edited in the UI editor', 'sc.end.openUi': 'Open the UI editor', 'sc.end.openPublish': 'Open Publish',
+  'sc.end.ui': 'Win / lose screens and the CTA button are edited in the UI editor',
+  'sc.end.tier': 'Asset quality (preview + export)', 'sc.end.tier.ad': 'Ad (default)', 'sc.end.tier.lite': 'Lite (smaller)',
+  'sc.end.tier.ad.hint': 'Full Unity meshes and animation; textures/lightmaps capped at 512 px like Luna did for the real PLA ad. About 4.7 MB per HTML file.',
+  'sc.end.tier.lite.hint': 'Character meshes cut to ~50 % triangles, 512 px textures, reduced animation keys: ~0.8 MB smaller but NOT identical to Unity (docs/ASSETS_UNITY.md). Use only when a network needs a smaller file.',
+  'sc.end.modellab': 'Model Lab', 'sc.end.assetlab': 'Images & audio', 'sc.end.openUi': 'Open the UI editor', 'sc.end.openPublish': 'Open Publish',
 });

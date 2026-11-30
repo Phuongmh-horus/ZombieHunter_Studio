@@ -50,7 +50,7 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
     async setLevel(compiled, ctx) {
       C = compiled;
       assets = assets || await loadGameAssets({ THREE, bank, map: C.map, mode, settings });
-      if (play && !audio) audio = createGameAudio({ bank, settings, tier: (settings && settings.assetTier) || 'ad' });
+      if (play && !audio) audio = createGameAudio({ bank, settings, tier: (settings && settings.quality && settings.quality.assetTier) || 'ad' });
       if (assets.world && !assets.world.parent) root.add(assets.world);
       if (assets.fog) scene.fog = assets.fog;
       if (assets.lights) for (const l of assets.lights) if (!l.parent) root.add(l);

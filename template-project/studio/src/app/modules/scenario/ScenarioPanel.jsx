@@ -342,6 +342,12 @@ function Ending() {
         <div class="sc-row"><Toggle value={!!m.enabled} onChange={(x) => P('mechanics.softLose', { ...MECHANICS.softLose, ...m, enabled: x }, 'soft lose')} /><span>{t('sc.end.soft')}</span></div>
         {m.enabled && <Field label={t('sc.m.p.gift')} stack><Select value={m.gift} options={WEAPONS} onChange={(x) => P('mechanics.softLose', { ...m, gift: x }, 'gift')} /></Field>}
       </Section>
+      <Section id="sc-tier" title={t('sc.end.tier')} icon="image">
+        <Segmented block value={(editor.settings.quality && editor.settings.quality.assetTier) || 'ad'} options={[{ value: 'ad', label: t('sc.end.tier.ad') }, { value: 'lite', label: t('sc.end.tier.lite') }]}
+          onChange={(x) => editor.patch('settings', 'quality.assetTier', x === 'ad' ? undefined : x, { label: 'asset tier' })} />
+        <div class="hint">{t((editor.settings.quality && editor.settings.quality.assetTier) === 'lite' ? 'sc.end.tier.lite.hint' : 'sc.end.tier.ad.hint')}</div>
+        <div class="sc-row"><Button size="sm" icon="cube" onClick={() => editor.run('modellab.open')}>{t('sc.end.modellab')}</Button><Button size="sm" icon="image" onClick={() => editor.run('module.assets.open')}>{t('sc.end.assetlab')}</Button></div>
+      </Section>
       <Section id="sc-store" title={t('sc.end.store')} icon="link">
         <div class="hint">{t('sc.end.store.tip')} <code>{store}</code></div>
         <div class="sc-row"><Button size="sm" icon="download" onClick={() => editor.run('module.publish.open')}>{t('sc.end.openPublish')}</Button>

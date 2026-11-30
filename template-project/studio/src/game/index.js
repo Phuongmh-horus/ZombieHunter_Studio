@@ -9,8 +9,9 @@ import { zhUiDoc, hudScope } from './hud.mjs';
 import { registerUnityAssets } from './render/assets.js';
 import { createUnityAssets, unityFilesFor } from './engine/provider.js';
 import { audioFilesFor, AUDIO_EVENTS } from './engine/audio.js';
+import { zmeshCodec } from './engine/zmesh-modelopt.js';
 
-registerUnityAssets(({ bank, map, mode, settings }) => createUnityAssets({ bank, map, mode, tier: (settings && settings.assetTier) || undefined }));
+registerUnityAssets(({ bank, map, mode, settings }) => createUnityAssets({ bank, map, mode, tier: (settings && settings.quality && settings.quality.assetTier) || undefined }));
 
 let viewport = { w: 412, h: 915 };   // last playable/playtest size: the fire-button zone needs the aspect (shortcut: one shared value; fine while one game view runs at a time)
 
@@ -45,7 +46,7 @@ export function createRenderer(ctx) {
 /** exactly the bank files a scenario needs (the exporter packs these): converted map + models once pipeline/unity has produced them */
 export async function assetManifest(C, settings = {}, { bank } = {}) {
   if (!bank) return { files: [], reasons: {} };
-  const tier = settings.assetTier || 'ad';
+  const tier = (settings.quality && settings.quality.assetTier) || 'ad';
   const music = !(settings.audio && settings.audio.bgm === false);
   const files = [...await unityFilesFor(bank, C.map, tier), ...(await audioFilesFor(bank, tier)).filter((p) => music || !/Background_BH1/.test(p))].sort();
   return { files, reasons: Object.fromEntries(files.map((p) => [p, `Unity ${tier}: map ${C.map} + playable prefabs`])) };
@@ -101,6 +102,8 @@ export const zhAdapter = {
   mechanics: MECHANICS,
   scene: sceneSeam,
   audioEvents: AUDIO_EVENTS,
+  // Model Lab (src/shared/modelopt): settings.modelDetail reduces the production meshes of the ad / production tiers; the studio adds models() (src/game/studio.js)
+  modelOptimize: { codec: zmeshCodec, resolve: async (bank, id) => `unity/production/meshes/${id}.zmesh`, budgets: { zombie: { tris: 6000 }, weapon: { tris: 8000 }, pickup: { tris: 4000 }, map: { tris: 12000 } } },
   hasItem: (level, kind, id) => kind !== 'reward' || +id >= 1 && +id <= Object.keys(compileScenario(level).geo.rewardPoints).length,
   newLevel: () => plaBaseScenario(),
 };

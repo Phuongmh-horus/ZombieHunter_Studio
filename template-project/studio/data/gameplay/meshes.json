@@ -1,0 +1,207 @@
+[
+ {
+  "id": "pla-576fe7c07509-4300000",
+  "kind": "map",
+  "label": "Map · Skybox"
+ },
+ {
+  "id": "pla-2f7105a54e4c-4300000",
+  "kind": "map",
+  "label": "Map · AirCondition_L1_On"
+ },
+ {
+  "id": "pla-0358c1d95c35-4300000",
+  "kind": "map",
+  "label": "Map · Buildin_L1_On"
+ },
+ {
+  "id": "pla-9d138672acbc-4300000",
+  "kind": "map",
+  "label": "Map · Building_Plane_L1_On"
+ },
+ {
+  "id": "pla-bfa16800ac63-358619155524843871",
+  "kind": "map",
+  "label": "Map · WZ_02_Car"
+ },
+ {
+  "id": "pla-bfa16800ac63-n6119967971012217582",
+  "kind": "map",
+  "label": "Map · WZ_02_Hangrao"
+ },
+ {
+  "id": "pla-666c2e1b3eea-4300000",
+  "kind": "map",
+  "label": "Map · HangRao_L2_On"
+ },
+ {
+  "id": "pla-adc847326f90-4300000",
+  "kind": "map",
+  "label": "Map · HangRao_L1_On"
+ },
+ {
+  "id": "pla-b44c2f51297d-4300000",
+  "kind": "map",
+  "label": "Map · Grass_L1_On"
+ },
+ {
+  "id": "pla-fb56087aa1d7-4300000",
+  "kind": "map",
+  "label": "Map · RocksL1_On"
+ },
+ {
+  "id": "pla-a91299d91d53-4300000",
+  "kind": "map",
+  "label": "Map · Gross_L2_Off"
+ },
+ {
+  "id": "pla-deb50870ac3c-4300000",
+  "kind": "map",
+  "label": "Map · Bloods_L1_Off"
+ },
+ {
+  "id": "pla-62128a792943-4300000",
+  "kind": "map",
+  "label": "Map · Others_L3_On"
+ },
+ {
+  "id": "pla-e986cf3ecf8e-4300000",
+  "kind": "map",
+  "label": "Map · Other_L1_On"
+ },
+ {
+  "id": "pla-fc17a6a6b92d-4300000",
+  "kind": "map",
+  "label": "Map · God Ray Group"
+ },
+ {
+  "id": "pla-bfa16800ac63-6430463528155761221",
+  "kind": "map",
+  "label": "Map · WZ_02_Terrain"
+ },
+ {
+  "id": "pla-e2694d66b97c-n5455740421396307855",
+  "kind": "map",
+  "label": "Map · Glass.002"
+ },
+ {
+  "id": "pla-e2694d66b97c-n9146618070568788744",
+  "kind": "map",
+  "label": "Map · Glass"
+ },
+ {
+  "id": "pla-e2694d66b97c-n7980434691162617461",
+  "kind": "map",
+  "label": "Map · Glass.001"
+ },
+ {
+  "id": "pla-e2694d66b97c-689877866357220256",
+  "kind": "map",
+  "label": "Map · Glass.003"
+ },
+ {
+  "id": "pla-e2694d66b97c-3167552322937243001",
+  "kind": "map",
+  "label": "Map · Glass.004"
+ },
+ {
+  "id": "pla-cea517fda64c-8365610282948919742",
+  "kind": "map",
+  "label": "Map · Turret_Hospital"
+ },
+ {
+  "id": "pla-cea517fda64c-2907183132813004543",
+  "kind": "map",
+  "label": "Map · Turret_Hospital.001"
+ },
+ {
+  "id": "pla-3f811cd30ea3-8937892084882944135",
+  "kind": "map",
+  "label": "Map · Trans_road_cong.001"
+ },
+ {
+  "id": "pla-3f811cd30ea3-6572685601948074758",
+  "kind": "map",
+  "label": "Map · MiengCong"
+ },
+ {
+  "id": "pla-3f811cd30ea3-1384043679771425708",
+  "kind": "map",
+  "label": "Map · MiengCong.001"
+ },
+ {
+  "id": "pla-3f811cd30ea3-6307773899321863308",
+  "kind": "map",
+  "label": "Map · MiengCong.002"
+ },
+ {
+  "id": "pla-3f811cd30ea3-n6456163409576989381",
+  "kind": "map",
+  "label": "Map · NapCong"
+ },
+ {
+  "id": "pla-7b8a8dca4c20-n723753336963680283",
+  "kind": "map",
+  "label": "Map · tay_Cam"
+ },
+ {
+  "id": "pla-39b72796fa1e-n2776007767649863944",
+  "kind": "map",
+  "label": "Map · GrenadeLauncher_Low3_polySurface1"
+ },
+ {
+  "id": "pla-ac7db860eec8-4300000",
+  "kind": "zombie",
+  "label": "bot_zombie_nor_nurse · oci_1"
+ },
+ {
+  "id": "pla-6f1075c362a4-6999109878295924817",
+  "kind": "zombie",
+  "label": "bot_zombie_nor_nurse · Zom_Nurse_LOD2"
+ },
+ {
+  "id": "pla-323b4a97f952-n1633821710574564935",
+  "kind": "zombie",
+  "label": "bot_zom_dog_suicide · LOD0"
+ },
+ {
+  "id": "pla-5d68675088c5-2696286324309052098",
+  "kind": "zombie",
+  "label": "bot_zom_bomber · Bot_Explosion_mix_Leg_hurt"
+ },
+ {
+  "id": "pla-5d68675088c5-5925297789775291138",
+  "kind": "zombie",
+  "label": "bot_zom_bomber · Bot_Explosion_mix_LOD1"
+ },
+ {
+  "id": "pla-d5583b10cc9c-4203827579022411643",
+  "kind": "pickup",
+  "label": "powerup_reward_hitable · Icon_powerup"
+ },
+ {
+  "id": "pla-f35609cfc35a-n3216978245634601648",
+  "kind": "pickup",
+  "label": "Powerup_Lazer · nongsung2"
+ },
+ {
+  "id": "pla-f35609cfc35a-248281446204528750",
+  "kind": "pickup",
+  "label": "Powerup_Lazer · thansung"
+ },
+ {
+  "id": "pla-7b8a8dca4c20-n3828658282960094767",
+  "kind": "weapon",
+  "label": "Weapon50 · Usurper_FP"
+ },
+ {
+  "id": "pla-0d301c0f0ea2-n6104198227271102507",
+  "kind": "weapon",
+  "label": "Weapon87 · Taycam"
+ },
+ {
+  "id": "pla-0d301c0f0ea2-8433102424218004842",
+  "kind": "weapon",
+  "label": "Weapon87 · FP_Skin"
+ }
+]

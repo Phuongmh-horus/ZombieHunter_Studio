@@ -1,6 +1,9 @@
 // Studio-only part of the game registration (imported by src/app/main.jsx, NEVER by the playable runtime).
 import { starterAdapter } from './index.js';
 import { editor } from '../app/core/editor.js';
+import MESHES from '../../data/gameplay/meshes.json' with { type: 'json' };
+
+starterAdapter.modelOptimize.models = () => MESHES.map((m) => ({ id: m.id, kind: m.kind, label: m.label }));
 
 // this game has no grid: open the 3D Scene view instead of the Core's Flat elevation (once per session; the user can switch back)
 editor.on('ready', () => { try { editor.run('scene.mode.3d'); } catch (e) { /* scene module left out of a build */ } });
@@ -19,3 +22,14 @@ starterAdapter.thumbnail = (json, width, height) => {
   g.fillStyle = '#ff6b5a'; g.font = `${Math.round(height / 9)}px sans-serif`; g.fillText(on ? `${on} cơ chế bật` : 'luật gốc PLA', width / 2, height * 0.7);
   return cv;
 };
+
+// One store link for every scenario (Human Gate 1, 2026-11-30): filled in whenever the loaded project has none; Publish > Ad can still change it.
+export const STORE_URL = 'https://play.google.com/store/apps/details?id=com.horus.zombie.war';
+function ensureStore() {
+  const u = editor.ad && editor.ad.storeUrls;
+  if (u && (u.android || u.ios || u.default)) return;
+  editor.ad = { ...editor.ad, storeUrls: { ios: STORE_URL, android: STORE_URL, default: STORE_URL } };
+  editor.emit('ad');
+}
+editor.on('ready', ensureStore);
+editor.on('level', (e) => { if (e && (e.kind === 'load' || e.kind === 'replace')) queueMicrotask(ensureStore); });
