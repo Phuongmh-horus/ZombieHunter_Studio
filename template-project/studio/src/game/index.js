@@ -11,6 +11,10 @@ let viewport = { w: 412, h: 915 };   // last playable/playtest size: the fire-bu
 
 export function compileLevel(json) {
   const C = compileScenario(json);
+  const g = (json && json.Grid) || {};   // Core frame (the editor's flat view and ids); the game itself has no grid
+  C.cols = g.Columns || 1; C.rows = g.Rows || 1; C.cell = g.CellSize || 1;
+  C.bounds = { minX: -C.cols * C.cell / 2, maxX: C.cols * C.cell / 2, minY: -C.rows * C.cell, maxY: 0 };
+  if (json && json.StageId != null) C.id = json.StageId;
   C.presentation = { tutorial: json && json.tutorial, fx: json && json.fx, objective: json && json.objective };
   return C;
 }
@@ -57,8 +61,8 @@ export function validateLevel(json) {
 export const zhAdapter = {
   id: 'zombie-hunter',
   compileLevel, createSim, createRenderer, assetManifest, validateLevel,
-  levelName: (json) => (json && (json.name || json.id)) || 'Kịch bản',
-  levelId: (json) => String((json && json.id) || 'scenario').replace(/[^\w-]+/g, '-'),
+  levelName: (json) => (json && (json.DraftName || json.name || json.id)) || 'Kịch bản',
+  levelId: (json) => (json && json.StageId != null ? `stage_${json.StageId}` : String((json && json.id) || 'scenario').replace(/[^\w-]+/g, '-')),
   docPaths: [],
   defaultSettings: () => ({}),
   camera: { defaults: { projection: 'perspective', position: [0, 1.6, 0], rotation: [0, 0, 0], fov: CAMERA_DEFAULT.fov, orthSize: 4, near: CAMERA_DEFAULT.near, far: CAMERA_DEFAULT.far } },

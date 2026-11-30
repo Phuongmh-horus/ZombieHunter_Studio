@@ -1,6 +1,10 @@
 // Scenario document `zh-scenario/1` (docs/CONTRACTS.md section 3) -> compiled level the sim and the renderer read.
 // Pure: no DOM, no THREE. Unity values are kept as they are (Unity coordinates, seconds, degrees).
 import PLA from '../../../data/gameplay/pla.json' with { type: 'json' };
+import HIT from '../../../data/gameplay/hitboxes.json' with { type: 'json' };
+import WWZ02 from '../../../data/gameplay/maps/wwz02.json' with { type: 'json' };
+
+const MAPS = { wwz02: WWZ02 };   // pipeline/gameplay/map-geometry.mjs
 
 export const STEP = 0.02;
 
@@ -43,17 +47,16 @@ function placeholderMap() {
   const lane = (x0, x1, n) => Array.from({ length: n }, (_, i) => { const x = x0 + (x1 - x0) * (n > 1 ? i / (n - 1) : 0.5); return [[x, 0, 32 + (i % 3) * 3], [x * 0.7, 0, 18], [x * 0.35, 0, 6], [x * 0.25, 0, 3.2]]; });
   const paths = {};
   for (const t of PLA.enums.botType) paths[t] = lane(-6, 6, 5).map((points) => ({ points }));
-  return { placeholder: true, eye: [0, 1.6, 0], forwardYaw: 0, paths, rewardPoints: { RapidFire: [[[-2.5, 1.2, 12]]], ChangeMachineGun: [[[2.5, 1.2, 14]]], ChangeRocket: [[[0, 1.2, 14]]] } };
+  return { placeholder: true, head: [0, 1.6, 0], camOffset: [0, 0, 0], pitch0: 0, eye: [0, 1.6, 0], forwardYaw: 0, spawnCount: {}, paths, rewardPoints: { RapidFire: [[[-2.5, 1.2, 12]]], ChangeMachineGun: [[[2.5, 1.2, 14]]], ChangeRocket: [[[0, 1.2, 14]]] } };
 }
 
-/** Load the scene data the extraction pipeline wrote (injected by the adapter; null -> placeholder). */
-export function mapGeometry(mapData) {
-  if (!mapData || !mapData.gameplay) return placeholderMap();
-  const gp = mapData.gameplay, paths = {};
-  for (const p of gp.paths || []) (paths[PLA.enums.botType[p.botType] || p.botType] ||= []).push({ points: p.points });
-  const rewardPoints = {};
-  for (const r of gp.rewardPoints || []) (rewardPoints[PLA.enums.rewardType[r.rewardType] || r.rewardType] ||= []).push(r.points);
-  return { placeholder: false, eye: gp.eye, forwardYaw: gp.forwardYaw || 0, paths, rewardPoints };
+/** Gameplay geometry of a map (paths, reward points, camera rig); an unknown map falls back to the placeholder lanes. */
+export function mapGeometry(map) {
+  const m = MAPS[map];
+  if (!m) return placeholderMap();
+  const rp = {};
+  for (const [k, lists] of Object.entries(m.rewardPoints)) rp[k] = lists;
+  return { placeholder: false, head: m.head, camOffset: m.camOffset, pitch0: m.camPitch0, forwardYaw: m.camYaw0, eye: [m.head[0] + m.camOffset[0], m.head[1] + m.camOffset[1], m.head[2] + m.camOffset[2]], paths: m.paths, rewardPoints: rp, spawnCount: m.spawnCount };
 }
 
 function zombieType(key) {
@@ -62,8 +65,8 @@ function zombieType(key) {
   return { key, behaviour: z.behaviour, health: z.health, damage: z.damage, moveSpeed: z.moveSpeed, timeReload: z.timeReload, weakScale: z.damageScales.weakness ?? 1, normalScale: z.damageScales.normal ?? 1,
     healthThreshold: z.HealthThreshold, canImmortal: !!z.isCanImmortal, moveStart: z.moveIndexList ? z.moveIndexList[1] : (z.moveIndexStart || 0), haveStart: !!z.haveStart, start: z.start || null,
     rotationSpeed: z.rotationSpeed ?? 10, rotationThreshold: z.rotationThreshold ?? 5, hideAfter: z.attack?.hideAfter ?? 2, lookRotationSpeed: z.attack?.lookRotationSpeed ?? 5,
-    // shortcut: anim-event time of TakeDamageToPlayer is read from the attack clip by pipeline/unity; 1 s until that data is wired.
-    explodeAt: z.attack?.explodeAt ?? 1.0, isBoss: z.isBoss };
+    explodeAt: HIT[key]?.events?.TakeDamageToPlayer?.[0]?.time ?? 1.0,   // AnimEventBomber.TakeDamageToPlayer clip event (bomber 0.783 s, dog 0 s)
+    hit: HIT[key]?.volumes?.length ? HIT[key].volumes : null, isBoss: z.isBoss };
 }
 
 function weapon(id) {
@@ -73,15 +76,15 @@ function weapon(id) {
 }
 
 /** Resolve a scenario document (+ optional extracted map data) into the compiled level. Deterministic, never mutates its input. */
-export function compileScenario(doc, mapData = null) {
+export function compileScenario(doc) {
   const d = doc && doc.format === 'zh-scenario' ? doc : plaBaseScenario();
   const mech = { ...clone(MECHANICS) };
   for (const [k, v] of Object.entries(d.mechanics || {})) if (mech[k]) mech[k] = { ...mech[k], ...v };
-  const geo = mapGeometry(mapData);
+  const geo = mapGeometry(d.map || 'wwz02');
   const zombies = {}, rewards = {};
   const rounds = (d.rounds || []).map((r) => ({
     bots: (r.bots || []).filter((b) => !b.off).map((b) => { zombies[b.zombie] ||= zombieType(b.zombie); return { zombie: b.zombie, botType: b.botType || PLA.enums.botType[PLA.zombies[b.zombie].botType], quantity: b.quantity | 0, interval: +b.interval || 0, wait: +b.wait || 0, onKill: b.onKill ?? null, notCount: !!b.notCount }; }),
-    rewards: (r.rewards || []).filter((b) => !b.off).map((b) => { const R = PLA.rewards[b.reward]; rewards[b.reward] ||= { key: b.reward, type: R.rewardType, maxHealth: R.maxHealth, value: R.rewardValue, spin: R.rotationSpeed }; return { reward: b.reward, quantity: b.quantity | 0, interval: +b.interval || 0, wait: +b.wait || 0, onKill: b.onKill ?? null }; }),
+    rewards: (r.rewards || []).filter((b) => !b.off).map((b) => { const R = PLA.rewards[b.reward]; rewards[b.reward] ||= { key: b.reward, type: R.rewardType, maxHealth: R.maxHealth, value: R.rewardValue, spin: R.rotationSpeed, hit: HIT[b.reward]?.volumes || null }; return { reward: b.reward, quantity: b.quantity | 0, interval: +b.interval || 0, wait: +b.wait || 0, onKill: b.onKill ?? null }; }),
     lookAt: r.lookAt || null,
   }));
   const p = d.player || {}, v = p.view || {};

@@ -9,9 +9,10 @@ const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const len = (v) => Math.hypot(v[0], v[1], v[2]);
 const angleDiff = (a, b) => { let d = (b - a) % 360; if (d > 180) d -= 360; if (d < -180) d += 360; return d; };
 
-// Hit volumes in zombie-local space (y up, z forward). shortcut: generic humanoid capsule + head sphere until pipeline/unity exports the prefab colliders.
-const DEFAULT_HIT = { body: { r: 0.32, y0: 0.1, y1: 1.45 }, weak: { r: 0.16, y: 1.62 } };
-const DOG_HIT = { body: { r: 0.35, y0: 0.05, y1: 0.75 }, weak: { r: 0.15, y: 0.6, z: 0.45 } };
+// Fallback hit volumes (prefab-root space) for a zombie or reward without exported colliders (data/gameplay/hitboxes.json has the real ones).
+const HUMAN_VOLS = [{ k: 'capsule', kind: 'body', a: [0, 0.4, 0], b: [0, 1.45, 0], r: 0.3 }];
+const DOG_VOLS = [{ k: 'box', kind: 'body', c: [0, 0.77, 0], q: [0, 0, 0, 1], h: [0.2, 0.7, 0.75] }];
+const REWARD_VOLS = [{ k: 'sphere', kind: 'body', c: [0, 0.4, 0], r: 0.5 }];
 
 export function createZhSim(C, { seed = 1 } = {}) {
   const rng = mulberry32(seed >>> 0);
@@ -45,9 +46,12 @@ export function createZhSim(C, { seed = 1 } = {}) {
   equip(C.player.weapon);
   let roundTotal = 0, roundT = 0, pending = [], betweenT = -1, fewLeftShown = false, giftT = -1, reviveT = -1;
 
-  const eye = C.geo.eye;
-  const camYaw = () => C.geo.forwardYaw + P.cur[0];
-  const camDir = (yawDeg = camYaw(), pitchDeg = P.cur[1]) => { const y = yawDeg * D2R, p = pitchDeg * D2R; return [Math.sin(y) * Math.cos(p), Math.sin(p), Math.cos(y) * Math.cos(p)]; };
+  // Camera rig (scene wwz02): MainRoot yaws, Head pitches, MainCamera sits at camOffset from the head and is tilted pitch0 more; the ray starts at the camera.
+  const G = C.geo, eye = G.eye;
+  const camYaw = () => G.forwardYaw + P.cur[0];
+  const camPitch = () => G.pitch0 + P.cur[1];
+  const camPos = () => rotY(rotUp(G.camOffset, P.cur[1]), camYaw()).map((v, i) => v + G.head[i]);
+  const camDir = (yawDeg = camYaw(), pitchDeg = camPitch()) => { const y = yawDeg * D2R, p = pitchDeg * D2R; return [Math.sin(y) * Math.cos(p), Math.sin(p), Math.cos(y) * Math.cos(p)]; };
 
   function pickPath(botType) {
     const list = C.geo.paths[botType] || C.geo.paths.zombieNornurse || Object.values(C.geo.paths)[0];
@@ -77,7 +81,7 @@ export function createZhSim(C, { seed = 1 } = {}) {
     const Rw = C.rewards[cfg.reward];
     const lists = C.geo.rewardPoints[Rw.type] || [[[0, 1.2, 12]]];
     const pos = lists[Math.floor(rng() * lists.length)][0].slice();   // SpawnRewardManager.GetSpawnPoint -> SpawnPoint[0]
-    const r = { id: nextId++, key: Rw.key, type: Rw.type, value: Rw.value, pos, hp: Rw.maxHealth, maxHp: Rw.maxHealth, collected: false, applyT: -1, goneT: -1, spin: 0, spinSpeed: Rw.spin };
+    const r = { id: nextId++, key: Rw.key, type: Rw.type, value: Rw.value, pos, hit: Rw.hit, hp: Rw.maxHealth, maxHp: Rw.maxHealth, collected: false, applyT: -1, goneT: -1, spin: 0, spinSpeed: Rw.spin };
     R.push(r);
     emit('rewardSpawn', { id: r.id, reward: r.key });
   }
@@ -177,21 +181,16 @@ export function createZhSim(C, { seed = 1 } = {}) {
   // ---------------- shooting (WeaponController.OnShooting / Shoot / FireFromMuzzle)
   function raycast(o, d) {
     let best = null;
+    const consider = (t, hitInfo) => { if (t != null && (!best || t < best.t - 1e-9)) best = { t, ...hitInfo }; };
     for (const z of Z) {
       if (z.state === 'dead' || z.state === 'gone' || z.hidden) continue;
-      const H = z.T.behaviour === 'suicide' && z.key.includes('dog') ? DOG_HIT : DEFAULT_HIT;
-      const yr = z.yaw * D2R, cs = Math.cos(yr), sn = Math.sin(yr);
-      const local = (lx, ly, lz) => [z.pos[0] + lx * cs + lz * sn, z.pos[1] + ly, z.pos[2] - lx * sn + lz * cs];
-      const w = local(0, H.weak.y, H.weak.z || 0);
-      const tw = raySphere(o, d, w, H.weak.r);
-      if (tw != null && (!best || tw < best.t)) best = { t: tw, z, weak: true };
-      const tb = rayCapsule(o, d, local(0, H.body.y0, 0), local(0, H.body.y1, 0), H.body.r);
-      if (tb != null && (!best || tb < best.t - 1e-6)) best = { t: tb, z, weak: false };
+      const vols = z.T.hit || (z.key.includes('dog') ? DOG_VOLS : HUMAN_VOLS);
+      for (const v of vols) consider(rayVolume(o, d, v, z.pos, z.yaw), { z, weak: v.kind === 'weak' });
     }
     for (const r of R) {
       if (r.collected) continue;
-      const t = raySphere(o, d, r.pos, 0.55);
-      if (t != null && (!best || t < best.t)) best = { t, reward: r };
+      const vols = r.hit || REWARD_VOLS;
+      for (const v of vols) consider(rayVolume(o, d, v, r.pos, r.spin), { reward: r });
     }
     return best;
   }
@@ -204,7 +203,7 @@ export function createZhSim(C, { seed = 1 } = {}) {
     d = rotXY(d, ux * W.w.inaccuracy, uy * W.w.inaccuracy);
     const l = len(d); d = [d[0] / l, d[1] / l, d[2] / l];
     W.shots++;
-    const hit = raycast(eye, d);
+    const hit = raycast(camPos(), d);
     emit('shot', { dir: d, hit: hit ? (hit.z ? 'zombie' : 'reward') : 'world', dist: hit ? hit.t : 65, electric: P.electric });
     if (hit && hit.z) damageZombie(hit.z, W.w.damage, hit.weak);
     else if (hit && hit.reward) collectHit(hit.reward, W.w.damage);
@@ -354,9 +353,9 @@ export function createZhSim(C, { seed = 1 } = {}) {
     }
     if (b.rewards !== false) for (const r of R) if (!r.collected && len(sub(r.pos, eye)) < best + 8) { target = r.pos; break; }
     if (!target) { P.fireHeld = false; P.held = false; return; }
-    const d = sub(target, eye), err = (1 - (b.skill ?? 1)) * 4;
-    P.total[0] = clamp(Math.atan2(d[0], d[2]) * R2D - C.geo.forwardYaw + rand(-err, err), V.yaw[0], V.yaw[1]);
-    P.total[1] = clamp(Math.atan2(d[1], Math.hypot(d[0], d[2])) * R2D + rand(-err, err), V.pitch[0], V.pitch[1]);
+    const d = sub(target, camPos()), err = (1 - (b.skill ?? 1)) * 4;
+    P.total[0] = clamp(Math.atan2(d[0], d[2]) * R2D - G.forwardYaw + rand(-err, err), V.yaw[0], V.yaw[1]);
+    P.total[1] = clamp(Math.atan2(d[1], Math.hypot(d[0], d[2])) * R2D - G.pitch0 + rand(-err, err), V.pitch[0], V.pitch[1]);
     P.held = true; P.fireHeld = true;
     if (b.heal && M.healSupport.enabled && P.hp / P.hpMax < 0.4) useSupport('heal');
   }
@@ -455,7 +454,7 @@ export function createZhSim(C, { seed = 1 } = {}) {
   sim.snapshot = () => ({
     time: sim.time, evSeq: seq, phase: sim.phase, round: sim.round, rounds: C.turnEnd, kills: sim.kills, total: roundTotal, totalKills: sim.totalKills,
     hp: P.hp, hpMax: P.hpMax, hpPct: P.hp / P.hpMax, lowHp: P.lowHp, immortal: P.immortalT > 0, respawnsLeft: M.respawn.enabled ? M.respawn.max - P.respawns : 0,
-    yaw: P.cur[0], pitch: P.cur[1], camYaw: camYaw(), eye,
+    yaw: P.cur[0], pitch: camPitch(), camYaw: camYaw(), eye: camPos(),
     weapon: W.id, ammo: W.mag, mag: W.w.mag, reserve: W.reserve, infinite: W.w.infinite, reloading: W.reloadT >= 0, reloadPhase: W.reloadPhase, firing: W.shooting && W.canShoot, spin: W.spin, shots: W.shots,
     swapping: P.swapT > 0, rapid: P.rapid != null, electric: P.electric, healCd: Math.max(0, P.healCd), missileCd: Math.max(0, P.missileCd), timeScale: sim.timeScale,
     zombies: Z.filter((z) => z.state !== 'gone').map((z) => ({ id: z.id, key: z.key, state: z.state, pos: z.pos, yaw: z.yaw, hp: z.hp, maxHp: z.maxHp, t: z.t, deadT: z.deadT, hidden: !!z.hidden, frozen: z.frozen, hitAge: sim.time - z.lastHit, rotating: z.rotating })),
@@ -488,4 +487,30 @@ function rotXY(d, ax, ay) {   // Quaternion.Euler(ax, ay, 0) * d (degrees, Unity
   const c2 = Math.cos(y), s2 = Math.sin(y);
   [dx, dz] = [dx * c2 + dz * s2, -dx * s2 + dz * c2];
   return [dx, dy, dz];
+}
+
+// ---------- geometry helpers (Unity: left-handed, y up)
+function rotY(v, deg) { const a = deg * D2R, c = Math.cos(a), s = Math.sin(a); return [v[0] * c + v[2] * s, v[1], -v[0] * s + v[2] * c]; }
+function rotUp(v, deg) { const a = deg * D2R, c = Math.cos(a), s = Math.sin(a); return [v[0], v[1] * c + v[2] * s, -v[1] * s + v[2] * c]; }
+const qconj = (q) => [-q[0], -q[1], -q[2], q[3]];
+const qmul = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
+const qrot = (q, v) => { const p = qmul(qmul(q, [v[0], v[1], v[2], 0]), qconj(q)); return [p[0], p[1], p[2]]; };
+const qYaw = (deg) => { const a = deg * D2R / 2; return [0, Math.sin(a), 0, Math.cos(a)]; };
+/** ray (o, unit d) against one volume of an object at `pos` turned `yaw` degrees about Unity Y; returns the hit distance or null */
+function rayVolume(o, d, v, pos, yaw) {
+  const W = (p) => { const r = rotY(p, yaw); return [r[0] + pos[0], r[1] + pos[1], r[2] + pos[2]]; };
+  if (v.k === 'sphere') return raySphere(o, d, W(v.c), v.r);
+  if (v.k === 'capsule') return rayCapsule(o, d, W(v.a), W(v.b), v.r);
+  const q = qmul(qYaw(yaw), v.q), inv = qconj(q), c = W(v.c);
+  const lo = qrot(inv, sub(o, c)), ld = qrot(inv, d);
+  let t0 = -Infinity, t1 = Infinity;
+  for (let i = 0; i < 3; i++) {
+    if (Math.abs(ld[i]) < 1e-12) { if (Math.abs(lo[i]) > v.h[i]) return null; continue; }
+    let a = (-v.h[i] - lo[i]) / ld[i], b = (v.h[i] - lo[i]) / ld[i];
+    if (a > b) [a, b] = [b, a];
+    if (a > t0) t0 = a; if (b < t1) t1 = b;
+    if (t0 > t1) return null;
+  }
+  if (t1 < 0) return null;
+  return t0 > 0 ? t0 : 0;
 }

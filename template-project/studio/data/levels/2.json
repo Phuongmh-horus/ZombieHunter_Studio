@@ -1,8 +1,15 @@
 {
+ "StageId": 2,
+ "DraftName": "PLA wwz02 (bản sao B)",
+ "Grid": {
+  "Columns": 9,
+  "Rows": 17,
+  "CellSize": 1.0
+ },
  "format": "zh-scenario",
  "version": 1,
- "id": "pla-wwz02",
- "name": "PLA wwz02 (bản gốc)",
+ "id": "pla-wwz02-b",
+ "name": "PLA wwz02 (bản sao B)",
  "map": "wwz02",
  "player": {
   "hp": 1000,
