@@ -130,7 +130,12 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
     camera.position.set(eye[0] + sx * 0.3, eye[1] + sy * 0.3, -eye[2]);
     camera.rotation.set((pitchDeg + sy * 8) * D2R, -(yawDeg + sx * 8) * D2R, 0);
     const fov = ((C && C.presentation && C.presentation.camera.fov) || CAMERA_DEFAULT.fov) + zoom;
-    if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
+    if (camera.fov !== fov) {
+      camera.fov = fov; camera.updateProjectionMatrix();
+      // the gun is posed for the PLA WeaponCamera (fov 37): scaling its camera-space x/y by tan(fov/2)/tan(37/2) projects it exactly as at 37 on any map fov (WWZ 60)
+      const k = Math.tan(((fov - zoom) * D2R) / 2) / Math.tan((CAMERA_DEFAULT.fov * D2R) / 2);
+      weaponRoot.scale.set(k, k, 1);
+    }
   }
 
   // Unity VFX (engine/particles.js): world effects under a z-mirrored root, the muzzle flash under the weapon model (weapon layer)
@@ -171,7 +176,10 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
     for (const e of entries || []) {
       const holder = new THREE.Group(); holder.userData.sceneKey = `${e.kind}:${e.id}`;
       holder.position.copy(toThree(e.pos));
-      const vis = e.kind === 'reward' ? assets.reward(REWARD_KEY[e.type] || e.type).object : new THREE.Mesh(own(new THREE.ConeGeometry(0.25, 0.6, 12)), own(new THREE.MeshBasicMaterial({ color: 0x4ade80, wireframe: true })));
+      const vis = e.kind === 'reward' ? assets.reward(REWARD_KEY[e.type] || e.type).object
+        : e.kind === 'spawn' ? new THREE.Mesh(own(new THREE.CylinderGeometry(0.3, 0.3, 1.8, 10)), own(new THREE.MeshBasicMaterial({ color: 0xff5a4a, transparent: true, opacity: 0.45, depthWrite: false })))
+          : new THREE.Mesh(own(new THREE.ConeGeometry(0.25, 0.6, 12)), own(new THREE.MeshBasicMaterial({ color: 0x4ade80, wireframe: true })));
+      if (e.kind === 'spawn') vis.position.y = 0.9;
       if (e.kind === 'player') { vis.rotation.x = -Math.PI / 2; holder.rotation.set(-(e.rot[0]) * D2R, -e.rot[1] * D2R, 0, 'YXZ'); }
       vis.traverse((o) => { o.userData.sceneKey = holder.userData.sceneKey; });
       holder.add(vis); entryRoot.add(holder);

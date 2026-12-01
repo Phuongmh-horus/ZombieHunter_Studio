@@ -25,6 +25,9 @@ registerStrings('vi', {
   'ue.order': 'Thứ tự lớp', 'ue.order.back': 'Xuống dưới cùng', 'ue.order.backward': 'Xuống một lớp', 'ue.order.forward': 'Lên một lớp', 'ue.order.front': 'Lên trên cùng',
   'ue.nine': '9-slice (giữ viền)', 'ue.sliced': 'Ảnh 9-slice (viền {s} px giữ nguyên khi đổi kích thước)', 'ue.importImg': 'Nhập ảnh',
   'ue.webp.done': '{name}: {a} KB → {b} KB ({type})', 'ue.webp.fail': 'Không đọc được ảnh {name}', 'ue.webp.big': '{name}: {b} KB, quá 3 MB nên không nhận',
+  'ue.lockWH': 'Giữ tỉ lệ rộng/cao', 'ue.nativeSize': 'Về kích thước gốc của ảnh', 'ue.nativeFail': 'Không đọc được kích thước ảnh.', 'ue.resetTf': 'Về mặc định', 'ue.resetTf.tip': 'Vị trí, kích thước, neo, xoay, tỉ lệ như giao diện gốc của game.',
+  'ue.fit': 'Cách đặt ảnh', 'ue.fit.tip': 'Kéo giãn cho vừa khung, giữ tỉ lệ trong khung, hoặc giữ tỉ lệ và cắt phần thừa.', 'ue.fit.stretch': 'Kéo giãn', 'ue.fit.contain': 'Vừa khung', 'ue.fit.cover': 'Phủ kín',
+  'ue.align': 'Căn chữ', 'ue.align.left': 'Trái', 'ue.align.center': 'Giữa', 'ue.align.right': 'Phải', 'ue.bold': 'Chữ đậm', 'ue.shadow': 'Đổ bóng',
 });
 registerStrings('en', {
   'ue.top': 'UI', 'ue.cmd.open': 'Open the UI editor', 'ue.cmd.bg': 'Change the ad background', 'ue.title': 'UI editor', 'ue.subtitle': 'Ad UI, end screens and background',
@@ -50,4 +53,7 @@ registerStrings('en', {
   'ue.order': 'Layer order', 'ue.order.back': 'Send to back', 'ue.order.backward': 'Send backward', 'ue.order.forward': 'Bring forward', 'ue.order.front': 'Bring to front',
   'ue.nine': '9-slice', 'ue.sliced': '9-slice image (the {s} px borders keep their size)', 'ue.importImg': 'Import image',
   'ue.webp.done': '{name}: {a} KB → {b} KB ({type})', 'ue.webp.fail': 'Could not read the image {name}', 'ue.webp.big': '{name}: {b} KB is over 3 MB and was refused',
+  'ue.lockWH': 'Keep width/height ratio', 'ue.nativeSize': 'Original image size', 'ue.nativeFail': 'Could not read the image size.', 'ue.resetTf': 'Reset', 'ue.resetTf.tip': 'Position, size, anchor, rotation and scale as in the game default UI.',
+  'ue.fit': 'Image fit', 'ue.fit.tip': 'Stretch to the box, keep the ratio inside the box, or keep the ratio and crop.', 'ue.fit.stretch': 'Stretch', 'ue.fit.contain': 'Contain', 'ue.fit.cover': 'Cover',
+  'ue.align': 'Text align', 'ue.align.left': 'Left', 'ue.align.center': 'Centre', 'ue.align.right': 'Right', 'ue.bold': 'Bold', 'ue.shadow': 'Shadow',
 });

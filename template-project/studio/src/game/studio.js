@@ -1,5 +1,6 @@
 // Studio-only part of the game registration (imported by src/app/main.jsx, NEVER by the playable runtime).
 import { starterAdapter } from './index.js';
+import { registerMap } from './sim/scenario.mjs';
 import { editor } from '../app/core/editor.js';
 import { registerSlot } from '../app/core/registry.js';
 import MESHES from '../../data/gameplay/meshes.json' with { type: 'json' };
@@ -39,3 +40,15 @@ if (OURS) editor.on('level', (e) => { if (e && (e.kind === 'load' || e.kind === 
 // Exports of this game use the base85 pack (Core docs/PUBLISH.md: -6.25 % of the pack, script-safe alphabet; the Core applies it by itself only once a
 // file is over its limit). With the Unity scene a file sits at ~4.7 MB instead of ~4.97 MB of 5 MB, which leaves room for scenario edits.
 if (OURS) registerSlot({ id: 'zh.export.b85', slot: 'publish.export.options', options: () => ({ encoding: 'b85' }) });
+
+// Maps other than the built-in wwz02 (data/gameplay/maps/catalog.json, pipeline/gameplay/wwz-map-geometry.mjs) are fetched from the bank at startup and
+// registered with the sim; the level open at that moment is then recompiled (rev bump + a full level event) so a scenario on such a map leaves the placeholder.
+async function registerMaps() {
+  const bank = editor.assets && editor.assets.bank;
+  if (!bank || !bank.has || !bank.has('gameplay/maps/catalog.json')) return;
+  const catalog = await bank.json('gameplay/maps/catalog.json');
+  const maps = await Promise.all(catalog.filter((m) => m.id !== 'wwz02').map((m) => bank.json(`gameplay/maps/${m.id}.json`).then((j) => [m.id, j]).catch(() => null)));
+  for (const e of maps) if (e) registerMap(e[0], e[1]);
+  if (editor.level && editor.level.map && editor.level.map !== 'wwz02') { editor.rev++; editor.emit('level', { kind: 'maps', full: true }); }
+}
+if (OURS) editor.on('ready', () => { registerMaps().catch((e) => console.warn('[zh] map registration failed', e && e.message)); });

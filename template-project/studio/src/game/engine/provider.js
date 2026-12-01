@@ -16,7 +16,7 @@ const WEAPON_MODEL = { w50: 'Weapon50', w87: 'Weapon87', w114: 'Weapon114' };
 // 'Electric' (BotNetwork.vfxGiatDien) is left out: its Unlit/Electric shader has no texture the player can draw, and chain lightning is off in wwz02
 export const VFX_USED = ['BloodEffectZom', 'MetalImpact', 'ConcreteImpact', 'BomberExplotion_1', 'Weapon50'];
 export const UNITY_PREFABS = ['bot_zombie_nor_nurse', 'bot_zom_dog_suicide', 'bot_zom_bomber', 'bot_zom_bighand', 'powerup_reward_hitable', 'Powerup_Lazer', 'Weapon50', 'Weapon87'];
-const SCENE_OF_MAP = { wwz02: 'wwz02_section1' };
+const SCENE_OF_MAP = { wwz02: 'wwz02_section1' };   // rule for every other map: map id = scene id (wwz0N_sK, pipeline/unity/convert-wwz-maps.mjs, data/gameplay/maps/catalog.json)
 
 // asset tiers of an export / preview: geometry + clips tier and texture tier
 export const TIERS = { production: ['production', 'production'], ad: ['production', 'lite'], lite: ['lite', 'lite'] };
@@ -45,7 +45,8 @@ export async function createUnityAssets({ bank, map, mode, tier = DEFAULT_TIER }
   world.add(gammaHook);
   const f = sceneJson.render.fog;
   const fog = f && f.enabled ? new THREE.Fog(new THREE.Color(f.color[0], f.color[1], f.color[2]), f.start, f.end) : null;
-  const camPose = mainCam, weapons = sceneJson.gameplay.weapons;
+  const rig = sceneJson.gameplay.weaponRig;   // WWZ maps: the PLA gun rig (weapons + the MainCamera they hang under) copied from wwz02_section1
+  const camPose = rig ? rig.camera : mainCam, weapons = rig ? rig.weapons : sceneJson.gameplay.weapons;
   await Promise.all(UNITY_PREFABS.map((id) => A.model(id).catch(() => null)));   // warm the json cache (geometry and textures load on first instance)
 
   /** an object that fills itself when the model is ready (instantiation is async; the sim never waits for visuals) */
@@ -132,7 +133,11 @@ export async function createUnityAssets({ bank, map, mode, tier = DEFAULT_TIER }
 
   const vfx = createVfxLibrary({ bank, assets: A });
   for (const id of VFX_USED) vfx.load(id);   // warm: the first hit should not wait for a fetch
-  return { world, fog, lights: sky ? [sky] : [], zombie, reward, weaponView, vfx, dispose() {} };
+  // WWZ maps: every light is baked; the few renderers without a lightmap (grass cards, glass, far backdrops) are lit by Unity's ambient only.
+  // shortcut: ambient = sky colour x intensity (Unity's Skybox ambient uses SH of the skybox); wwz02 keeps its exact PLA look (no ambient added)
+  const amb = sceneJson.project === 'WWZ' && sceneJson.render.ambient;
+  const ambient = amb && amb.sky ? new THREE.AmbientLight(new THREE.Color(amb.sky[0], amb.sky[1], amb.sky[2]), (amb.intensity || 1) * Math.PI) : null;
+  return { world, fog, lights: [sky, ambient].filter(Boolean), zombie, reward, weaponView, vfx, dispose() {} };
 }
 
 /** Every bank file a map + the playable prefabs need at one tier (scene / model JSON + the tier files they reference). */

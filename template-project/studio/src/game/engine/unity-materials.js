@@ -84,10 +84,13 @@ export function createUnityMaterial(desc, tex, opts = {}) {
       approx = '_Decor/_Mask layer not composited (no decor texture bound on M_FP_W114)';
       break;
     case 'Mobile/Diffuse':
-    case 'Legacy Shaders/Diffuse':
-      material = opts.lightMap ? new THREE.MeshBasicMaterial({ map, color: new THREE.Color(color[0], color[1], color[2]), ...lm }) : new THREE.MeshLambertMaterial({ map, color: new THREE.Color(color[0], color[1], color[2]) });
+    case 'Legacy Shaders/Diffuse': {
+      // Mobile/Diffuse has no _Color property: a _Color left in the .mat (WWZ03 M_Assets_Z03 = red) is ignored by Unity
+      const c = name === 'Mobile/Diffuse' ? [1, 1, 1] : color;
+      material = opts.lightMap ? new THREE.MeshBasicMaterial({ map, color: new THREE.Color(c[0], c[1], c[2]), ...lm }) : new THREE.MeshLambertMaterial({ map, color: new THREE.Color(c[0], c[1], c[2]) });
       if (!opts.lightMap) approx = 'Lambert without lightmap: realtime light model of three differs from Unity forward base';
       break;
+    }
     case 'Horus/Transparent/Cutout smoothly/Diffuse':
       material = opts.lightMap ? new THREE.MeshBasicMaterial({ map, color: new THREE.Color(color[0], color[1], color[2]), opacity: color[3], ...lm }) : new THREE.MeshLambertMaterial({ map, color: new THREE.Color(color[0], color[1], color[2]), opacity: color[3] });
       Object.assign(material, { transparent: true, depthWrite: false, side: CULL[Number(desc.floats._Cull ?? 0)] ?? THREE.DoubleSide });
@@ -99,10 +102,40 @@ export function createUnityMaterial(desc, tex, opts = {}) {
       break;
     }
     case 'Horus/Terrain/4 Modifiable Details':
+    case 'Horus/Terrain/4 Rotatable Details':   // = Modifiable without _MaskMultiply (default 1)
       material = terrainMaterial(desc, tex, opts);
       break;
+    case 'Horus/Terrain/4 Details': {   // WWZ: scalar tiling per layer, no offset / rotation
+      const colors = { ...desc.colors };
+      for (const k of ['_Tiling', '_Tiling1', '_Tiling2', '_Tiling3', '_Tiling4']) if (desc.floats[k] != null && !colors[k]) colors[k] = [Number(desc.floats[k]), Number(desc.floats[k]), 0, 0];
+      material = terrainMaterial({ ...desc, colors, floats: { ...desc.floats, _Rotate: 0, _Rotate1: 0, _Rotate2: 0, _Rotate3: 0, _Rotate4: 0 } }, tex, opts);
+      break;
+    }
     case 'Horus/GodRay 2':
       material = godRayMaterial(desc);
+      break;
+    case 'Horus/GodRay 3':   // WWZ "GodRay 2.shader": the |u-0.5| falloff narrows towards uv.y = 1 (remap over (1-uv.y)/2)
+      material = godRayMaterial(desc, true);
+      break;
+    case 'Horus/Unlit/Transparent':   // WWZ THIN/Shaders/Unlit-Transparent.shader: tex, alpha blend, ZWrite off, Cull [_Cull], fog
+      material = new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, fog: true, side: CULL[Number(desc.floats._Cull ?? 0)] ?? THREE.DoubleSide });
+      break;
+    case 'Horus/UnlitTransparentWithOpacity':   // WWZ TIENTV/ShaderHaveOpacitySlide.shader: alpha *= _Opacity, Cull Off, no fog
+      material = new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide, opacity: Number(desc.floats._Opacity ?? 0.5) });
+      break;
+    case 'Horus/Unlit/Texture - No Fog': {   // tex * _Color, fog mixed in by _Fog (0 = none)
+      const fogK = Number(desc.floats._Fog ?? 0);
+      material = new THREE.MeshBasicMaterial({ map, color: new THREE.Color(color[0], color[1], color[2]), fog: fogK >= 0.5 });
+      if (fogK > 0 && fogK < 1) approx = `_Fog ${fogK} rounded to ${fogK >= 0.5 ? 'full' : 'no'} fog`;
+      break;
+    }
+    case 'Legacy Shaders/Particles/Additive':
+    case 'Unlit/S_Fire':
+    case 'Unlit/S_Fire_Ver2':
+    case 'Unlit/S_Bloom':
+    case 'PLCustoms/Fresnel':
+      material = new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, color: new THREE.Color(...col(desc.colors._TintColor || desc.colors._Color, [0.5, 0.5, 0.5, 0.5]).slice(0, 3)) });
+      if (name !== 'Legacy Shaders/Particles/Additive') approx = `effect shader "${name}" drawn as an additive texture (1 object per map at most)`;
       break;
     case 'Unlit/GlowEye':
       material = glowEyeMaterial(desc, tex('_MainTex'));
@@ -188,7 +221,7 @@ function terrainMaterial(desc, tex, opts) {
   return m;
 }
 
-function godRayMaterial(desc) {
+function godRayMaterial(desc, taper = false) {
   const c = col(desc.colors._Color, [1, 1, 1, 0.5]);
   const kw = new Set(desc.keywords || []);
   const additive = Number(desc.floats._DstBlend ?? 1) === 1;
@@ -203,7 +236,7 @@ function godRayMaterial(desc) {
       }`,
     fragmentShader: `#include <fog_pars_fragment>
       uniform vec4 uColor; uniform float uPower; varying vec2 vUv;
-      void main() { vec4 col = uColor; col.a *= vUv.y; col.a *= pow(clamp(1.0 - abs(vUv.x - 0.5) / 0.5, 0.0, 1.0), uPower);
+      void main() { vec4 col = uColor; col.a *= vUv.y; col.a *= pow(clamp(1.0 - abs(vUv.x - 0.5) / ${taper ? 'max((1.0 - vUv.y) / 2.0, 1e-4)' : '0.5'}, 0.0, 1.0), uPower);
         gl_FragColor = col;
         #include <fog_fragment>
       }`,

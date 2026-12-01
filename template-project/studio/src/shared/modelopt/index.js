@@ -83,7 +83,7 @@ export const modelsJsonResolver = (indexPath = 'models/models.json', dir = 'mode
 };
 
 const wanted = (detail) => Object.entries(detail || {}).filter(([, v]) => clampDetail(v) < 1);
-const copyBank = (bank) => new bank.constructor(new Map(bank.files), bank.baseUrl, { urlMode: bank.urlMode });
+const copyBank = (bank) => new bank.constructor(new Map(bank.files), bank.baseUrl, { urlMode: bank.urlMode, index: bank.index });
 
 /**
  * AssetBank copy for the export: the file of every model with detail < 1 holds the reduced bytes.

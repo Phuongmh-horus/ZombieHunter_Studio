@@ -13,7 +13,7 @@ import { useTopic } from '../../core/hooks.js';
 import { Button, IconButton, Field, NumberField, TextField, Select, Toggle, Segmented, Tabs, Section, Chip } from '../../ui/kit.jsx';
 import { Icon } from '../../ui/icons.jsx';
 import { createUi } from '../../../shared/ui/runtime.js';
-import { findElement, validateDoc, resolveUiDoc, defaultUiDoc, SCALE_MODES, IDLE_ANIMS, IN_ANIMS, ACTIONS, isColor } from '../../../shared/ui/doc.mjs';
+import { findElement, validateDoc, resolveUiDoc, defaultUiDoc, SCALE_MODES, IDLE_ANIMS, IN_ANIMS, ACTIONS, TEXT_ALIGNS, IMAGE_FITS, isColor } from '../../../shared/ui/doc.mjs';
 import * as U from '../../../shared/ui/ops.mjs';
 import { moveDrag, rotateDrag, resizeDrag, HANDLES } from '../../../shared/ui/stage.mjs';
 import { pickImage } from './webp.js';
@@ -36,6 +36,19 @@ export const currentDoc = () => resolveUiDoc(editor.adapter, editor.settings || 
 export function saveUi(doc, label = t('ue.edit'), co) {
   editor.patch('settings', 'uiDoc', doc, co ? { label, coalesce: co } : { label });
 }
+
+/** natural size of an image asset (bank path or data URL), null when it cannot be decoded */
+async function imageSize(src) {
+  try {
+    const im = new Image();
+    im.src = /^(data:|blob:|https?:)/.test(src) ? src : await editor.assets.bank.url(src);
+    await im.decode();
+    return [im.naturalWidth, im.naturalHeight];
+  } catch (e) { return null; }
+}
+/** the element with this id in the game's own default UI (what "reset" goes back to), or null for an element the user added */
+function defaultOf(id) { try { const d = editor.adapter.ui && editor.adapter.ui.defaultDoc; const hit = d && findElement(typeof d === 'function' ? d() : d, id); return hit ? hit.el : null; } catch (e) { return null; } }
+const TRANSFORM_KEYS = ['anchor', 'pivot', 'x', 'y', 'w', 'h', 'rot', 'scale', 'scaleX', 'scaleY', 'scaleMode'];
 
 /** first 9-slice borders of an image asset (bank path or data URL): a quarter of its smaller side in every direction, 8 px when it cannot be decoded */
 async function defaultSlice(src) {
@@ -117,6 +130,7 @@ function Stage({ doc, screen, aspect, sel, onSelect, onEdit, onEnd }) {
 
 /** Unity-like inspector of one element: General, Position and size, then Image / Text / Bar / Animation as the type needs */
 function ElementProps({ doc, id, aspect, set, setSel }) {
+  const [lockWH, setLockWH] = useState(false);
   const hit = findElement(doc, id); if (!hit) return null;
   const el = hit.el, e = U.viewOf(el, aspect), p = (k) => (v) => set({ [k]: v }), co = (k) => (v) => set({ [k]: v }, 'p:' + id + ':' + k);
   const assetOpts = [{ value: '', label: t('ue.none') }, ...Object.keys(doc.assets || {}).map((k) => ({ value: k, label: k }))];
@@ -144,7 +158,9 @@ function ElementProps({ doc, id, aspect, set, setSel }) {
   };
   return (
     <div class="ue-props ue-insp" data-ue="inspector" data-el={id}>
-      <div class="ue-insp-head"><b class="grow ellipsis">{e.name || id}</b><Chip>{e.type}</Chip>{overridden && <Chip color="var(--warn)">{aspect}</Chip>}</div>
+      <div class="ue-insp-head"><b class="grow ellipsis">{e.name || id}</b>
+        {e.type === 'group' ? <Chip>{t('ue.add.group')}</Chip> : <span data-ue="type"><Select value={e.type} options={['image', 'text', 'button', 'progress'].map((ty) => ({ value: ty, label: t('ue.add.' + ty) }))} onChange={(ty) => set({ type: ty, ...(ty !== 'image' && ty !== 'progress' && e.text === undefined ? { text: e.name || 'Text' } : {}), ...(ty === 'image' || ty === 'progress' ? { text: undefined } : {}) })} /></span>}
+        {overridden && <Chip color="var(--warn)">{aspect}</Chip>}</div>
       <Section id="ue-gen" title={t('ue.sec.general')}>
         <Field label={t('ue.name')}><TextField value={e.name || ''} onChange={p('name')} /></Field>
         <Field label="id"><TextField value={id} mono onChange={(v) => { const d = U.renameId(doc, id, v); if (d === doc) { editor.toast(t('ue.idTaken', { id: v }), { kind: 'warning' }); return; } saveUi(d, t('ue.rename')); setSel(String(v).trim()); }} /></Field>
@@ -153,7 +169,8 @@ function ElementProps({ doc, id, aspect, set, setSel }) {
         {e.type !== 'group' && <Field label={t('ue.action')}><Select value={e.action || 'none'} options={[...new Set([...ACTIONS, ...(e.action ? [e.action] : [])])].map((a) => ({ value: a, label: tOr('ue.act.' + a, a) }))} onChange={p('action')} /></Field>}
         <Field label={t('ue.when')} tip={t('ue.when.tip')}><TextField value={e.when || ''} mono placeholder="—" onChange={(v) => set({ when: v.trim() || undefined })} /></Field>
       </Section>
-      <Section id="ue-pos" title={t('ue.sec.transform')} actions={overridden ? <Button size="sm" onClick={() => saveUi(U.clearResponsive(doc, id, aspect), t('ue.resetAspect'))} data-ue="reset-aspect">{t('ue.resetAspect')}</Button> : null}>
+      <Section id="ue-pos" title={t('ue.sec.transform')} actions={overridden ? <Button size="sm" onClick={() => saveUi(U.clearResponsive(doc, id, aspect), t('ue.resetAspect'))} data-ue="reset-aspect">{t('ue.resetAspect')}</Button>
+        : defaultOf(id) ? <Button size="sm" icon="undo" tip={t('ue.resetTf.tip')} data-ue="reset-transform" onClick={() => { const d = defaultOf(id); set(Object.fromEntries(TRANSFORM_KEYS.map((k) => [k, d[k] === undefined ? undefined : JSON.parse(JSON.stringify(d[k]))]))); }}>{t('ue.resetTf')}</Button> : null}>
         {aspect !== 'portrait' && <div class="hint">{t('ue.aspectHint', { a: t('ue.' + aspect) })}</div>}
         <Field label={t('ue.anchor')}>
           <div class="ue-anch" data-ue="anchor">{ANCH.map(([x, y]) => <button type="button" title={ANCH_NAME[x + ',' + y]} data-a={ANCH_NAME[x + ',' + y]} class={ax === x && ay === y ? 'on' : ''} onClick={() => set({ anchor: anchorVal(x, y) })} />)}</div>
@@ -161,7 +178,12 @@ function ElementProps({ doc, id, aspect, set, setSel }) {
         </Field>
         {Pair(t('ue.pivot'), N(px, (v) => set({ pivot: [v, py] }, 'p:' + id + ':px'), { step: 0.05, precision: 2, scrub: 'x' }), N(py, (v) => set({ pivot: [px, v] }, 'p:' + id + ':py'), { step: 0.05, precision: 2, scrub: 'y' }))}
         {Pair(t('ue.position'), N(e.x || 0, co('x'), { scrub: 'x' }), N(e.y || 0, co('y'), { scrub: 'y' }))}
-        {Pair(t('ue.sizeWH'), N(e.w, co('w'), { min: 1, scrub: 'w' }), N(e.h, co('h'), { min: 1, scrub: 'h' }))}
+        <Field label={t('ue.sizeWH')}><div class="ue-pair ue-wh">
+          {N(e.w, (v) => set(lockWH && e.w ? { w: v, h: Math.max(1, Math.round(v * e.h / e.w)) } : { w: v }, 'p:' + id + ':w'), { min: 1, scrub: 'w' })}
+          <IconButton size="sm" icon={lockWH ? 'lock' : 'unlock'} on={lockWH} tip={t('ue.lockWH')} onClick={() => setLockWH(!lockWH)} data-ue="lock-wh" />
+          {N(e.h, (v) => set(lockWH && e.h ? { h: v, w: Math.max(1, Math.round(v * e.w / e.h)) } : { h: v }, 'p:' + id + ':h'), { min: 1, scrub: 'h' })}
+        </div></Field>
+        {e.img && !isColor(e.img) && <Field label=""><Button size="sm" icon="image" data-ue="native-size" onClick={async () => { const s = await imageSize((doc.assets || {})[e.img] || e.img); if (s) set({ w: s[0], h: s[1] }); else editor.toast(t('ue.nativeFail'), { kind: 'warning' }); }}>{t('ue.nativeSize')}</Button></Field>}
         {Pair(t('ue.scale'), N(sx, (v) => set({ scaleX: v, scaleY: sy, scale: undefined }, 'p:' + id + ':sx'), { step: 0.05, precision: 2, scrub: 'x' }), N(sy, (v) => set({ scaleX: sx, scaleY: v, scale: undefined }, 'p:' + id + ':sy'), { step: 0.05, precision: 2, scrub: 'y' }))}
         <Field label={t('ue.rot')}>{N(e.rot || 0, co('rot'), { unit: '°' })}</Field>
         <Field label={t('ue.scaleMode')} tip={t('ue.scaleMode.tip')}><Select value={e.scaleMode || ''} options={[{ value: '', label: t('ue.inherit') }, ...SCALE_MODES.map((m) => ({ value: m, label: t('ue.sm.' + m) }))]} onChange={(v) => set({ scaleMode: v || undefined })} /></Field>
@@ -173,6 +195,7 @@ function ElementProps({ doc, id, aspect, set, setSel }) {
         <Section id="ue-img" title={t('ue.sec.image')}>
           {Paint(t('ue.image'), e.img || !e.fill ? 'img' : 'fill')}
           <Field label={t('ue.radius')}>{N(e.radius || 0, co('radius'), { min: 0 })}</Field>
+          {e.img && !isColor(e.img) && <Field label={t('ue.fit')} tip={t('ue.fit.tip')}><Segmented value={e.fit || 'stretch'} options={IMAGE_FITS.map((f) => ({ value: f, label: t('ue.fit.' + f) }))} onChange={(v) => set({ fit: v === 'stretch' ? undefined : v })} /></Field>}
           {e.img && (() => {
             const k = e.img, ns = (doc.nineSlice || {})[k];
             const toggle = async (on) => {
@@ -203,6 +226,8 @@ function ElementProps({ doc, id, aspect, set, setSel }) {
           <Field label={t('ue.font')}><Select value={e.font || Object.keys(doc.fonts || {})[0] || ''} options={Object.keys(doc.fonts || {}).map((f) => ({ value: f, label: doc.fonts[f].family || f }))} onChange={p('font')} /></Field>
           <Field label={t('ue.fontSize')}>{N(e.size || 40, co('size'), { min: 6, max: 400 })}</Field>
           <Field label={t('ue.color')}><input type="color" class="ue-color" value={e.color || '#ffffff'} onInput={(ev) => set({ color: ev.currentTarget.value }, 'p:' + id + ':color')} /><span class="mono muted">{e.color || '#ffffff'}</span></Field>
+          <Field label={t('ue.align')}><Segmented value={e.align || 'center'} options={TEXT_ALIGNS.map((a) => ({ value: a, label: t('ue.align.' + a) }))} onChange={(v) => set({ align: v === 'center' ? undefined : v })} /></Field>
+          <Field label={t('ue.bold')}><Toggle value={e.bold !== false} onChange={(v) => set({ bold: v ? undefined : false })} /><span class="muted" style="margin-left:10px">{t('ue.shadow')}</span><Toggle value={!!e.shadow} onChange={(v) => set({ shadow: v || undefined })} /></Field>
           <Field label={t('ue.stroke')}>{N(e.stroke || 0, co('stroke'), { min: 0, max: 20 })}<input type="color" class="ue-color" value={e.strokeColor || '#000000'} onInput={(ev) => set({ strokeColor: ev.currentTarget.value }, 'p:' + id + ':strokeColor')} /></Field>
         </Section>
       )}

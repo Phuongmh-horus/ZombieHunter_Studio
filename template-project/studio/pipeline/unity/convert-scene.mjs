@@ -129,7 +129,7 @@ export async function convertScene(def, { only, manifest } = {}) {
     }))),
   };
   const out = { format: 'zh-unity-scene', version: 1, id: def.id, source: Manifest.source(c, abs), coords: 'unity (left-handed, Y up); runtime converts three.z = -unity.z', gameplay, render };
-  if (only !== 'gameplay') Object.assign(render, await exportStaticScene(c, def, scene, nodes, manifest));
+  if (only !== 'gameplay') Object.assign(render, await exportStaticScene(c, def, scene, def.skip ? nodes.filter((n) => !def.skip(n)) : nodes, manifest, def.liteRatio));   // def.skip: nodes left out of the render export (WWZ: MapConfig gizmos)
   const file = writeJson(path.join(OUT, 'scenes', `${def.id}.json`), out, true);
   return { file, out, c, abs };
 }

@@ -4,9 +4,12 @@ Dành cho người làm quảng cáo (UA), dựng video (VE) và lập trình (D
 
 ## 1. Mở studio
 
-- Mở file `release/ZombieHunter.html` bằng **Google Chrome** (nháy đúp, hoặc kéo vào Chrome). Không cần server, không cần mạng.
+- Từ 2026-12-01 studio chạy bằng **máy chủ cục bộ** (17 bản đồ nằm trên đĩa, studio chỉ tải phần đang xem hoặc đang xuất). Cần Node.js 20+.
+  - Windows: nháy đúp `ZombieHunterStudio.cmd` ở thư mục gốc repo. Linux/macOS: `./ZombieHunterStudio.sh`. Lần đầu tự cài thư viện và dựng trang.
+  - Hoặc trong `template-project/studio`: `npm run build:server` rồi `npm run studio`, mở `http://127.0.0.1:5191/` bằng **Google Chrome**.
+  - Không cần mạng. Đóng cửa sổ máy chủ (Ctrl+C) là tắt studio. Đổi cổng: biến `PORT` (dự án đã lưu gắn với địa chỉ trang, nên giữ cổng cố định).
 - Lần đầu mở: studio nạp kịch bản "PLA wwz02 (bản gốc)" và chuyển sang khung nhìn **3D**.
-- Studio tự lưu (khoảng 2 giây sau mỗi thay đổi) vào bộ nhớ của trình duyệt. Mở lại file là thấy dự án cũ. Muốn mang sang máy khác: menu dự án › tải file dự án.
+- Studio tự lưu (khoảng 2 giây sau mỗi thay đổi) vào bộ nhớ của trình duyệt. Dự án lưu khi mở bản một-file cũ (`file://`) **không tự sang** bản máy chủ: dùng menu dự án › tải file dự án rồi mở lại ở bản mới.
 - Ngôn ngữ: nút **VI / EN** góc trên phải. Vai trò: **VE / UA / Dev** (mỗi vai trò thấy các bảng cần cho công việc của mình).
 
 ![Studio: chơi thử bên trái, cảnh 3D ở giữa, panel Kịch bản bên phải](img/studio_playtest_scene.png)
@@ -18,10 +21,13 @@ Dành cho người làm quảng cáo (UA), dựng video (VE) và lập trình (D
 | Thanh trên | mở/tạo màn, hoàn tác/làm lại, **Chơi thử**, **Giao diện** (sửa HUD), **Model** (Model Lab), **Xuất** |
 | Giữa | cảnh 3D của bản đồ thật (scene `wwz02` của Unity): đường đi của zombie đang dùng, điểm rơi vật phẩm (kéo để đổi chỗ), camera người chơi |
 | Trái | **PlayTest**: chơi thử ngay trong khung điện thoại (9:16, 9:19.5, 16:9…), bật "Bot tự chơi" để xem bot chơi |
-| Phải | **Kịch bản** (6 thẻ, mục 3) và **Thuộc tính** (nền, âm thanh, camera) |
+| Phải | **Kịch bản** (7 thẻ, mục 3) và **Thuộc tính** (đối tượng đang chọn, nền, âm thanh, camera) |
 | Dưới | **Xuất bản** (chọn mạng, đo dung lượng thật), **Asset (ảnh, âm thanh)**, **Auto Test** (độ khó theo kiểu người chơi) |
 
 ## 3. Panel Kịch bản
+
+### 3.0 Bản đồ
+Lưới ảnh các bản đồ của game gốc: PLA wwz02 và khu 1, khu 3 của 8 bản đồ WorldWarZ (khu 1 = level đầu, khu 3 = level trùm). Lọc theo **Map 1…8**. Bấm một ảnh: sân khấu đổi sang bản đồ đó (cảnh, ánh sáng, sương mù, vị trí và góc camera người chơi, đường đi của zombie), FOV lấy theo bản đồ, các điểm đã kéo trên bản đồ cũ bị bỏ. Một bước hoàn tác. Rê chuột lên ảnh để xem file scene Unity gốc và dung lượng.
 
 ### 3.1 Thư viện
 Sáu kịch bản có sẵn: bản gốc PLA và S0–S4 (`docs/SCENARIOS.md`). **Áp dụng** thay nội dung kịch bản đang mở bằng một bước hoàn tác (Ctrl+Z để quay lại). Dòng trên cùng cho biết kịch bản đang mở khác bản gốc PLA ở phần nào, và nút **Về bản gốc PLA**.
@@ -32,6 +38,8 @@ Sáu kịch bản có sẵn: bản gốc PLA và S0–S4 (`docs/SCENARIOS.md`). 
 ![Thư viện kịch bản](img/studio_library.png)
 
 ### 3.2 Nhịp độ
+**Vũ khí** (đầu thẻ): chọn súng (chấm • = kịch bản đang dùng, ✎ = đã chỉnh), sửa **sát thương / viên**, **băng đạn**, **thời gian giữa 2 phát**, **thời gian nạp**, **không cần nạp**, và **đạn dự trữ**. Ô có chấm màu là khác số gốc (rê chuột xem số gốc); **Về số gốc** bỏ mọi chỉnh của súng đó. Dòng dưới cùng tính sẵn sát thương/giây, số phát hạ một Nurse và thời gian bắn hết băng. Số chỉnh lưu trong kịch bản (`weapons`), bot kiểm tra và bản xuất dùng đúng số này.
+
 Mỗi **đợt** (round) gồm các nhóm zombie và vật phẩm:
 - **Loại**: Nurse (100 HP, đi bộ), Chó tự sát (800 HP, chạy nhanh, nổ khi tới), Bomber (3000 HP, nổ khi tới), Big Hand (800 HP, trùm: bắn trúng điểm yếu ×1,5, đủ 600 sát thương vào điểm yếu thì chết ngay).
 - **Đường đi**: nhóm đường đi trong scene Unity (số sau tên = số đường).
@@ -64,12 +72,22 @@ Công tắc của các cơ chế có thật. Nhãn cho biết nguồn: **PLA**, 
 - **Chất lượng asset**: *Quảng cáo* (mặc định: mesh và animation như Unity, texture 512 px như playable PLA thật) hoặc *Lite* (nhẹ hơn nhưng giảm mesh, khác Unity).
 - Link store: **một link chung** cho mọi kịch bản (`com.horus.zombie.war`), sửa ở Xuất bản › Ad.
 
+### 3.7 Đối tượng đang chọn (thẻ Thuộc tính)
+Bấm một vật trong cảnh 3D hoặc trong danh sách bên trái (vật phẩm, **điểm ra zombie**, camera người chơi): thẻ **Thuộc tính** mở và hiện
+- **Vị trí** X/Y/Z (kéo trên chữ hoặc gõ số; mỗi lần đổi là một bước hoàn tác) và **Về vị trí của map**. Camera người chơi gắn với ụ súng của bản đồ nên chỉ xem.
+- **Chung cho mọi … loại này**: vật phẩm: máu (bắn bao nhiêu để nhặt), nhịp bắn khi tăng tốc, tốc độ xoay; điểm ra zombie: số đường và các nhóm zombie dùng loại đường này; camera: FOV, độ nhạy, giới hạn xoay.
+- **Riêng đối tượng này**: đợt nào thả vật phẩm này; số điểm trên đường và khoảng cách tới người chơi. Nút **Sửa ở Nhịp độ** mở đúng thẻ.
+
 ## 4. Giao diện (HUD)
 Nút **Giao diện** mở trình sửa UI: kéo thả, đổi chữ/màu/cỡ cho thanh máu, khung nhiệm vụ, khung đạn, tâm ngắm, nút bắn, nút R, các màn thắng/thua và nút CTA. Bố cục mặc định đo theo ảnh tham chiếu (khung 412×915).
 
+Bảng bên phải (inspector) của phần tử: **đổi loại** (ảnh / chữ / nút / thanh), **kích thước** có khoá giữ tỉ lệ, **Về kích thước gốc của ảnh**, **Về mặc định** (vị trí, cỡ, neo, xoay như HUD gốc của game), với ảnh: **Cách đặt ảnh** (kéo giãn / vừa khung / phủ kín); với chữ: **căn trái/giữa/phải**, **chữ đậm**, **đổ bóng**.
+
 ## 5. Tối ưu
 - **Model Lab** (nút **Model**): chọn model, kéo "Giữ lại" để giảm tam giác, so sánh trước/sau; áp dụng cho mọi bản xuất. Không giảm gì là mặc định.
-- **Asset (ảnh, âm thanh)**: chỉnh chất lượng WebP, cắt và nén âm thanh từng file; nghe/xem trước–sau.
+- **Asset (ảnh, âm thanh)**:
+  - **Cài đặt chung** (luôn ở trên cùng): một mức cho mọi ảnh (hoặc mọi âm thanh) mà kịch bản đang mở dùng. Mẫu sẵn **Gốc / Cân bằng / Nhỏ / Rất nhỏ** hoặc tự kéo. **So sánh trước / sau** đo tổng dung lượng và cho xem file lớn nhất (ảnh: thanh kéo so sánh; âm thanh: nghe A/B). **Áp dụng cho tất cả**, **Hoàn tác** (hoặc Ctrl+Z). Ảnh dữ liệu (normal, mask…) không bị nén theo cài đặt chung.
+  - Chọn một file ở danh sách: phần chỉnh **riêng** của file hiện bên dưới và thắng cài đặt chung (chấm vàng = chỉnh riêng, chấm viền xanh = theo cài đặt chung). Ô **Chỉ file màn này dùng** ẩn các file của bản đồ khác.
 
 ![Model Lab](img/studio_modellab.png)
 

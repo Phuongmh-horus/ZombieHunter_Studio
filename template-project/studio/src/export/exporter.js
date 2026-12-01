@@ -14,7 +14,7 @@
 //           net.bodyEnd(ad)
 // The zip holds every bank file the level needs (adapter.assetManifest, via game-hooks.js collectAssets) with pruned JSON documents + level.json.
 import { gzipSync, deflateSync } from 'fflate';
-import { parseLevel, validateLevel, docPaths, settingsSchema, levelId, levelTitle, createSmokeSim, collectAssets } from './game-hooks.js';
+import { parseLevel, validateLevel, docPaths, settingsSchema, levelId, levelTitle, createSmokeSim, collectAssets, prepareExportLevel } from './game-hooks.js';
 import { AssetBank } from '../engine/bank.js';
 import * as NET from './networks.js';      // namespace import: the optional helpers (checkAdConfig / validateOutput) are used when present
 import { buildZip, packFiles, zipEntryStats } from './pack.js';
@@ -176,7 +176,7 @@ async function exportOnce({ level, settings = {}, ad = {}, network = 'generic', 
   docList.forEach((p, k) => { if (!docVals[k] && !isOptionalDoc(p)) errors.push({ code: 'BANK_MISSING_DOC', message: `the asset bank has no usable '${p}'` }); });
   if (fatal()) return emptyResult(errors, warnings, network);
 
-  const levelJson = JSON.parse(JSON.stringify(ld));
+  const levelJson = await prepareExportLevel(JSON.parse(JSON.stringify(ld)), B);   // e.g. the map geometry the ad runtime cannot look up
   const strippedSprites = [];
   const lid = levelId(levelJson), ltitle = levelTitle(levelJson);
 

@@ -21,8 +21,9 @@
 .dz.hidden { display: none !important; }
 .dz > .dock-head { display: flex; align-items: center; flex: none; min-height: 36px; padding-right: 6px; background: linear-gradient(180deg, #121a2a, var(--bg-1)); border-bottom: 1px solid var(--line-2); }
 .dz.shut > .dock-head { border-bottom: 0; }
-.dz > .dock-head .tabs { flex: 1 1 auto; min-width: 0; overflow: hidden; border-bottom: 0; }
-.dz > .dock-head .tabs .tab { max-width: 240px; }
+.dz > .dock-head .tabs { flex: 1 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; flex-wrap: nowrap; scrollbar-width: none; border-bottom: 0; }
+.dz > .dock-head .tabs::-webkit-scrollbar { display: none; }
+.dz > .dock-head .tabs .tab { max-width: 240px; flex: none; white-space: nowrap; }   /* one line per label; a narrow dock scrolls instead of wrapping "Kịch / bản" */
 .dz > .dock-head .grow { min-width: 4px; }
 .dz-acts { display: flex; align-items: center; gap: 2px; flex: none; }
 .dz > .dock-body { flex: 1 1 auto; min-height: 0; overflow: auto; position: relative; border-top: 1px solid var(--line); }

@@ -16,6 +16,32 @@ export function isDataAsset(path) {
   return DATA_ASSET.test(path);
 }
 
+// Global settings (settings.assetGlobal = { image?: { q, scale }, audio?: { gain, mono, kbps } }): applied to every image / audio file the open scenario
+// uses (GameAdapter.assetManifest) that has no edit of its own; data maps (normal, mask ...) never get the global image setting. A per-file edit wins.
+export const IMAGE_PRESETS = { orig: null, balanced: { q: 82, scale: 1 }, small: { q: 70, scale: 0.75 }, tiny: { q: 55, scale: 0.5 } };
+export const AUDIO_PRESETS = { orig: null, balanced: { gain: 1, mono: false, kbps: 64 }, small: { gain: 1, mono: true, kbps: 32 }, tiny: { gain: 1, mono: true, kbps: 16 } };
+export const globalOf = (kind) => ((editor.settings.assetGlobal || {})[kind]) || null;
+/** the setting that applies to a file: its own edit, else the global one of its kind (null = original bytes) */
+export function effectivePref(path, used) {
+  const own = (editor.settings.assetPrefs || {})[path];
+  if (own) return own;
+  if (!used || !used.has(path)) return null;
+  if (isImage(path)) return isDataAsset(path) ? null : globalOf('image');
+  if (isAudio(path)) { const a = globalOf('audio'); return a ? { trim: null, ...a } : null; }
+  return null;
+}
+let usedCache = { key: '', files: new Set() };
+/** image + audio files the open scenario ships (what the global setting may touch); cached per level revision and asset tier */
+export async function usedFiles() {
+  const bank = editor.assets && editor.assets.bank, c = editor.compiled, A = editor.adapter;
+  const key = `${editor.rev}|${JSON.stringify((editor.settings.quality || {}).assetTier || '')}|${editor.level && editor.level.map}`;
+  if (usedCache.key === key) return usedCache.files;
+  let files = [];
+  if (bank && c && A && typeof A.assetManifest === 'function') { try { files = (await A.assetManifest(c, editor.settings || {}, { bank })).files || []; } catch (e) { console.warn('assetManifest', e); } }
+  usedCache = { key, files: new Set(files.filter((p) => isImage(p) || isAudio(p))) };
+  return usedCache.files;
+}
+
 const originals = new Map();   // path -> original bytes
 const cache = new Map();       // key -> processed bytes
 let seq = 0, dirty = false;
@@ -77,7 +103,7 @@ export const KBPS = [96, 64, 48, 32, 24, 16, 12, 8];
  * trim / mono / gain, then Ogg Opus at `kbps`. The result is smaller than `orig` (the original bytes): the bitrate steps down until it is,
  * and if even the lowest does not fit the original is kept ({ kept: true }).
  */
-export async function processAudio(buf, { trim, gain = 1, mono = false, kbps = 48 } = {}, orig = null) {
+export async function processAudio(buf, { trim, gain = 1, mono = false, kbps = 48 } = {}, orig = null) {   // trim null = the whole clip
   const s = Math.max(0, trim ? trim[0] : 0), e = Math.min(buf.duration, trim ? trim[1] : buf.duration), dur = Math.max(0.02, e - s);
   const ch = mono ? 1 : Math.min(2, buf.numberOfChannels), n = Math.max(1, Math.round(dur * 48000));
   const oc = new OfflineAudioContext(ch, n, 48000), src = oc.createBufferSource(), g = oc.createGain();
@@ -108,9 +134,12 @@ async function make(path, orig, pref) {
 export async function syncAssetPrefs() {
   const bank = editor.assets && editor.assets.bank;
   if (!bank) return;
-  const prefs = editor.settings.assetPrefs || {}, my = ++seq;
-  for (const [p, o] of [...originals]) if (!prefs[p]) { bank.set(p, o); originals.delete(p); delete fx.errors[p]; dirty = true; }
-  for (const [p, pref] of Object.entries(prefs)) {
+  const my = ++seq, used = await usedFiles();
+  if (my !== seq) return;
+  const want = new Map();
+  for (const p of new Set([...Object.keys(editor.settings.assetPrefs || {}), ...used])) { const pref = effectivePref(p, used); if (pref) want.set(p, pref); }
+  for (const [p, o] of [...originals]) if (!want.has(p)) { bank.set(p, o); originals.delete(p); delete fx.errors[p]; dirty = true; }
+  for (const [p, pref] of want) {
     if (!bank.has(p) && !bank.baseUrl) continue;
     if (!originals.has(p)) { try { originals.set(p, await bank.bytes(p)); } catch (e) { fx.errors[p] = String(e.message || e); continue; } }
     const out = await make(p, originals.get(p), pref);
@@ -122,8 +151,31 @@ export async function syncAssetPrefs() {
 
 /** follow settings.assetPrefs: a document load (full) or an edit / undo of the key re-applies the bank */
 export function startAssetFx() {
-  editor.on('settings', (e) => { if (!e || e.full || /^assetPrefs/.test(e.path || '')) syncAssetPrefs(); });
+  editor.on('settings', (e) => { if (!e || e.full || /^(assetPrefs|assetGlobal|quality)/.test(e.path || '')) syncAssetPrefs(); });
+  editor.on('level', () => { if (globalOf('image') || globalOf('audio')) syncAssetPrefs(); });   // another map / scenario uses other files
   syncAssetPrefs();
+}
+
+/** set the global image / audio setting (null = originals): one undo step */
+export function setGlobal(kind, pref, label) {
+  const g = { ...(editor.settings.assetGlobal || {}) };
+  if (pref) g[kind] = pref; else delete g[kind];
+  editor.patch('settings', 'assetGlobal', Object.keys(g).length ? g : undefined, { label });
+}
+
+/** sizes before / after the global setting over the used files of a kind (own edits count as they are); onProgress(done, total) */
+export async function measureGlobal(kind, pref, onProgress = () => {}) {
+  const used = [...(await usedFiles())].filter(kind === 'image' ? isImage : isAudio), own = editor.settings.assetPrefs || {};
+  let before = 0, after = 0, n = 0, skipped = 0;
+  for (const p of used) {
+    const orig = await originalOf(p);
+    before += orig.length;
+    const pr = own[p] || (kind === 'image' && isDataAsset(p) ? null : pref ? (kind === 'audio' ? { trim: null, ...pref } : pref) : null);
+    if (!own[p] && kind === 'image' && isDataAsset(p)) skipped++;
+    after += pr ? (await make(p, orig, pr)).length : orig.length;
+    onProgress(++n, used.length);
+  }
+  return { files: used.length, before, after, skipped };
 }
 
 /** write one entry (pref undefined = reset the file); one undo step per file while it is being dragged */

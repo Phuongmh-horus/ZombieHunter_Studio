@@ -13,6 +13,13 @@ registerStrings('vi', {
   'al.bigger': 'Bản gốc đã rất nhỏ: không nén được nhỏ hơn nữa nên giữ nguyên bản gốc.',
   'al.noopus': 'Trình duyệt này không có bộ mã hóa Opus (WebCodecs AudioEncoder): chỉ nghe được bản gốc. Dùng Chrome hoặc Edge để chỉnh âm thanh.',
   'al.decodeFail': 'Không giải mã được file âm thanh này.',
+  'al.g.titleImg': 'Cài đặt chung cho mọi ảnh ({n} ảnh màn này dùng)', 'al.g.titleAud': 'Cài đặt chung cho mọi âm thanh ({n} file màn này dùng)',
+  'al.g.now': 'Đang dùng: {name}', 'al.g.off': 'Đang dùng file gốc', 'al.g.own': '{n} file có chỉnh riêng (giữ nguyên)',
+  'al.p.orig': 'Gốc', 'al.p.balanced': 'Cân bằng', 'al.p.small': 'Nhỏ', 'al.p.tiny': 'Rất nhỏ', 'al.p.custom': 'Tuỳ chỉnh',
+  'al.g.compare': 'So sánh trước / sau', 'al.g.apply': 'Áp dụng cho tất cả', 'al.g.undo': 'Hoàn tác', 'al.g.discard': 'Bỏ thay đổi',
+  'al.g.applied': 'Cài đặt chung: {name}', 'al.g.appliedToast': 'Đã áp dụng cho {n} file', 'al.g.total': 'Tổng {n} file',
+  'al.g.skipped': '{n} ảnh dữ liệu (normal, mask…) giữ nguyên vì nén mất dữ liệu làm sai hình.', 'al.g.sample': 'Mẫu (file lớn nhất)',
+  'al.onlyUsed': 'Chỉ file màn này dùng ({n})', 'al.row.own': 'Có chỉnh riêng', 'al.row.global': 'Theo cài đặt chung', 'al.selTitle': 'File đang chọn (chỉnh riêng, ưu tiên hơn cài đặt chung)',
 });
 registerStrings('en', {
   'panel.assets': 'Assets (image, audio)', 'al.cmd.open': 'Open asset quality (image, audio)',
@@ -26,4 +33,11 @@ registerStrings('en', {
   'al.bigger': 'The original is already tiny: it cannot be compressed smaller, so the original is kept.',
   'al.noopus': 'This browser has no Opus encoder (WebCodecs AudioEncoder): you can only listen to the original. Use Chrome or Edge to edit audio.',
   'al.decodeFail': 'This audio file cannot be decoded.',
+  'al.g.titleImg': 'Global setting for every image ({n} used by this stage)', 'al.g.titleAud': 'Global setting for every sound ({n} used by this stage)',
+  'al.g.now': 'Now: {name}', 'al.g.off': 'Now: original files', 'al.g.own': '{n} files have their own edit (kept)',
+  'al.p.orig': 'Original', 'al.p.balanced': 'Balanced', 'al.p.small': 'Small', 'al.p.tiny': 'Tiny', 'al.p.custom': 'Custom',
+  'al.g.compare': 'Compare before / after', 'al.g.apply': 'Apply to all', 'al.g.undo': 'Undo', 'al.g.discard': 'Discard changes',
+  'al.g.applied': 'Global asset setting: {name}', 'al.g.appliedToast': 'Applied to {n} files', 'al.g.total': '{n} files in total',
+  'al.g.skipped': '{n} data images (normal, mask…) stay as they are: lossy compression would change what they mean.', 'al.g.sample': 'Sample (largest file)',
+  'al.onlyUsed': 'Only files this stage uses ({n})', 'al.row.own': 'Own edit', 'al.row.global': 'Follows the global setting', 'al.selTitle': 'Selected file (own edit, wins over the global setting)',
 });

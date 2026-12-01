@@ -157,7 +157,10 @@ export function createUi({ container, doc: rawDoc, bank, onAction = () => {}, ed
       t.style.fontWeight = e.bold === false ? '400' : '900';
       t.style.webkitTextStroke = e.stroke ? `${e.stroke * u * 2}px ${e.strokeColor || '#000'}` : '';
       t.style.textShadow = e.shadow ? `0 ${3 * u}px ${6 * u}px rgba(0,0,0,.35)` : '';
+      const al = e.align === 'left' || e.align === 'right' ? e.align : 'center';   // text alignment inside the element box
+      t.style.justifyContent = al === 'left' ? 'flex-start' : al === 'right' ? 'flex-end' : 'center'; t.style.textAlign = al;
     }
+    if (!rec.slice && e.type !== 'progress') { rec.inner.style.backgroundSize = e.fit === 'contain' || e.fit === 'cover' ? e.fit : ''; rec.inner.style.backgroundPosition = e.fit ? 'center' : ''; }   // image fit: stretch (default) | contain | cover
     const anim = e.anim || {};
     rec.inner.className = 'su-in' + (anim.idle && anim.idle !== 'none' && !editable ? ' su-idle-' + anim.idle : '');
   }

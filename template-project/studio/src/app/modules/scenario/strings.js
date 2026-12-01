@@ -3,7 +3,7 @@ import { registerStrings } from '../../core/i18n.js';
 
 registerStrings('vi', {
   'panel.scenario': 'Kịch bản', 'cmd.scenario.open': 'Mở trình sửa kịch bản', 'cmd.scenario.check': 'Kiểm tra kịch bản bằng bot',
-  'sc.tab.lib': 'Thư viện', 'sc.tab.pace': 'Nhịp độ', 'sc.tab.player': 'Người chơi', 'sc.tab.mech': 'Cơ chế', 'sc.tab.fx': 'Sự kiện', 'sc.tab.end': 'Kết thúc',
+  'sc.tab.map': 'Bản đồ', 'sc.tab.lib': 'Thư viện', 'sc.tab.pace': 'Nhịp độ', 'sc.tab.player': 'Người chơi', 'sc.tab.mech': 'Cơ chế', 'sc.tab.fx': 'Sự kiện', 'sc.tab.end': 'Kết thúc',
   'sc.notScenario': 'Màn đang mở không phải kịch bản Zombie Hunter.',
   // library
   'sc.lib.builtin': 'Kịch bản có sẵn', 'sc.lib.builtin.hint': 'Áp dụng = thay nội dung kịch bản đang mở (một bước hoàn tác). Tên và ID màn giữ nguyên.',
@@ -52,11 +52,30 @@ registerStrings('vi', {
   'sc.end.tier.ad.hint': 'Mesh và animation đầy đủ như Unity; texture/lightmap tối đa 512 px đúng luật Luna của playable PLA thật. ~4,7 MB một file HTML.',
   'sc.end.tier.lite.hint': 'Mesh nhân vật giảm còn ~50 % tam giác, texture 512 px, animation giảm key: nhẹ hơn ~0,8 MB nhưng KHÁC Unity (xem docs/ASSETS_UNITY.md). Chỉ dùng khi mạng yêu cầu file nhỏ.',
   'sc.end.modellab': 'Model Lab', 'sc.end.assetlab': 'Ảnh & âm thanh', 'sc.end.openUi': 'Mở trình sửa UI', 'sc.end.openPublish': 'Mở Publish',
+  // map presets + weapons
+  'sc.map.title': 'Bản đồ (map gốc)', 'sc.map.hint': 'Chọn một khu của game gốc: sân khấu đổi theo bản đồ, camera, ánh sáng và đường đi của zombie (một bước hoàn tác).',
+  'sc.map.all': 'Tất cả', 'sc.map.applied': 'Đã chuyển sang {name}', 'sc.map.change': 'Đổi bản đồ',
+  'sc.w.title': 'Vũ khí', 'sc.w.reset': 'Về số gốc', 'sc.w.orig': 'Gốc: {v}',
+  'sc.w.damage': 'Sát thương / viên', 'sc.w.damage.tip': 'Trừ vào máu zombie mỗi viên trúng (điểm yếu nhân thêm).',
+  'sc.w.mag': 'Băng đạn', 'sc.w.mag.tip': 'Số viên trước khi phải nạp. Bị khoá khi súng bắn vô hạn.',
+  'sc.w.fireRate': 'Thời gian giữa 2 phát', 'sc.w.fireRate.tip': 'Giây giữa hai phát (nhỏ hơn = bắn nhanh hơn).',
+  'sc.w.reloadTime': 'Thời gian nạp', 'sc.w.reloadTime.tip': 'Giây để nạp đầy băng.',
+  'sc.w.infinite': 'Không cần nạp (bắn vô hạn)', 'sc.w.stats': '≈ {dps} sát thương/giây · {shots} phát hạ 1 nurse · băng {mag} viên ≈ {magT} s bắn liên tục',
+  // object inspector
+  'oi.title': 'Đối tượng đang chọn', 'oi.deselect': 'Bỏ chọn', 'oi.k.reward': 'Vật phẩm', 'oi.k.spawn': 'Điểm ra zombie', 'oi.k.player': 'Camera người chơi',
+  'oi.transform': 'Vị trí & hướng', 'oi.pos': 'Vị trí (m, toạ độ Unity)', 'oi.pos.tip': 'Kéo trên chữ X/Y/Z hoặc gõ số. Mỗi lần đổi là một bước hoàn tác.',
+  'oi.pos.fixed': 'Camera người chơi gắn với ụ súng của bản đồ; đổi bản đồ ở Kịch bản › Thư viện.', 'oi.rot': 'Góc nhìn ban đầu (°)', 'oi.rot.tip': 'Theo scene Unity của bản đồ (chỉ xem).',
+  'oi.noScale': 'Đối tượng này không đổi cỡ được.', 'oi.reset': 'Về vị trí của map', 'oi.reset.tip': 'Bỏ chỉnh sửa vị trí, dùng điểm có sẵn trong bản đồ.', 'oi.move': 'Di chuyển {name}',
+  'oi.shared': 'Chung cho mọi {kind}', 'oi.this': 'Riêng đối tượng này',
+  'oi.r.hp': 'Máu (bắn bao nhiêu để nhặt)', 'oi.r.hp.tip': 'Tổng sát thương cần bắn trúng để nhặt vật phẩm.', 'oi.r.value': 'Nhịp bắn khi tăng tốc', 'oi.r.value.tip': 'Giây giữa 2 phát khi đang có Bắn nhanh (nhỏ hơn = nhanh hơn).',
+  'oi.r.spin': 'Tốc độ xoay', 'oi.r.use': 'Đợt {round}: {name} · {when}', 'oi.r.unused': 'Chưa đợt nào thả vật phẩm này.', 'oi.atKill': 'khi đủ {n} kill', 'oi.atSec': 'sau {s}s',
+  'oi.s.routes': '{n} đường đi cho loại này trên bản đồ hiện tại.', 'oi.s.group': 'Đợt {round}: {name} × {n}', 'oi.s.points': 'Số điểm trên đường', 'oi.s.dist': 'Cách người chơi',
+  'oi.p.view': 'Góc nhìn & điều khiển (chung)', 'oi.p.hint': 'Vị trí và hướng ban đầu theo bản đồ', 'oi.openPacing': 'Sửa ở Nhịp độ',
 });
 
 registerStrings('en', {
   'panel.scenario': 'Scenario', 'cmd.scenario.open': 'Open the scenario editor', 'cmd.scenario.check': 'Check the scenario with bots',
-  'sc.tab.lib': 'Library', 'sc.tab.pace': 'Pacing', 'sc.tab.player': 'Player', 'sc.tab.mech': 'Mechanics', 'sc.tab.fx': 'Events', 'sc.tab.end': 'Ending',
+  'sc.tab.map': 'Map', 'sc.tab.lib': 'Library', 'sc.tab.pace': 'Pacing', 'sc.tab.player': 'Player', 'sc.tab.mech': 'Mechanics', 'sc.tab.fx': 'Events', 'sc.tab.end': 'Ending',
   'sc.notScenario': 'The open stage is not a Zombie Hunter scenario.',
   'sc.lib.builtin': 'Built-in scenarios', 'sc.lib.builtin.hint': 'Apply = replace the open scenario (one undo step). Stage name and id stay.',
   'sc.lib.apply': 'Apply', 'sc.lib.applied': 'Applied “{name}”', 'sc.lib.mine': 'My presets', 'sc.lib.mine.empty': 'No presets yet. Save the open scenario to reuse it in other projects.',
@@ -99,4 +118,21 @@ registerStrings('en', {
   'sc.end.tier.ad.hint': 'Full Unity meshes and animation; textures/lightmaps capped at 512 px like Luna did for the real PLA ad. About 4.7 MB per HTML file.',
   'sc.end.tier.lite.hint': 'Character meshes cut to ~50 % triangles, 512 px textures, reduced animation keys: ~0.8 MB smaller but NOT identical to Unity (docs/ASSETS_UNITY.md). Use only when a network needs a smaller file.',
   'sc.end.modellab': 'Model Lab', 'sc.end.assetlab': 'Images & audio', 'sc.end.openUi': 'Open the UI editor', 'sc.end.openPublish': 'Open Publish',
+  'sc.map.title': 'Map (original game)', 'sc.map.hint': 'Pick a section of the original game: the stage switches map, camera, lighting and zombie routes (one undo step).',
+  'sc.map.all': 'All', 'sc.map.applied': 'Switched to {name}', 'sc.map.change': 'Change map',
+  'sc.w.title': 'Weapons', 'sc.w.reset': 'Back to original', 'sc.w.orig': 'Original: {v}',
+  'sc.w.damage': 'Damage per bullet', 'sc.w.damage.tip': 'Taken from the zombie HP per hit (weak points multiply it).',
+  'sc.w.mag': 'Magazine', 'sc.w.mag.tip': 'Bullets before a reload. Locked when the gun never reloads.',
+  'sc.w.fireRate': 'Time between shots', 'sc.w.fireRate.tip': 'Seconds between two shots (lower = faster).',
+  'sc.w.reloadTime': 'Reload time', 'sc.w.reloadTime.tip': 'Seconds to refill the magazine.',
+  'sc.w.infinite': 'No reload (endless fire)', 'sc.w.stats': '≈ {dps} damage/s · {shots} shots per nurse · {mag}-round magazine ≈ {magT} s of fire',
+  'oi.title': 'Selected object', 'oi.deselect': 'Deselect', 'oi.k.reward': 'Pickup', 'oi.k.spawn': 'Zombie spawn point', 'oi.k.player': 'Player camera',
+  'oi.transform': 'Position & direction', 'oi.pos': 'Position (m, Unity coordinates)', 'oi.pos.tip': 'Drag on X/Y/Z or type a number. Each change is one undo step.',
+  'oi.pos.fixed': 'The player camera sits on the map turret; change the map in Scenario › Library.', 'oi.rot': 'Starting view angle (°)', 'oi.rot.tip': 'From the map Unity scene (read only).',
+  'oi.noScale': 'This object cannot be resized.', 'oi.reset': 'Back to the map point', 'oi.reset.tip': 'Drop the position edit and use the point that comes with the map.', 'oi.move': 'Move {name}',
+  'oi.shared': 'Shared by every {kind}', 'oi.this': 'This object only',
+  'oi.r.hp': 'HP (damage to collect)', 'oi.r.hp.tip': 'Total damage the player must hit it with to collect it.', 'oi.r.value': 'Fire interval while boosted', 'oi.r.value.tip': 'Seconds between shots while Rapid fire is on (lower = faster).',
+  'oi.r.spin': 'Spin speed', 'oi.r.use': 'Round {round}: {name} · {when}', 'oi.r.unused': 'No round drops this pickup yet.', 'oi.atKill': 'at {n} kills', 'oi.atSec': 'after {s}s',
+  'oi.s.routes': '{n} routes for this type on the current map.', 'oi.s.group': 'Round {round}: {name} × {n}', 'oi.s.points': 'Points on the route', 'oi.s.dist': 'Distance to player',
+  'oi.p.view': 'View & controls (shared)', 'oi.p.hint': 'Position and starting direction come from the map', 'oi.openPacing': 'Edit in Pacing',
 });

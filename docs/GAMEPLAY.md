@@ -65,3 +65,40 @@ Nguyên tắc: **luật = PLA_ZombieHunter** (playable Luna đang đóng gói, s
 ## 5. Kiểm tra
 
 `node tools/tests/zh_sim_test.mjs` (26 kiểm tra), `node tools/tests/adapter_test.mjs` (129), `node pipeline/gameplay/extract-pla.mjs` (oracle 87/87 so với bản trích giai đoạn 1), `node pipeline/scenarios/build.mjs --check` (bảng bot).
+
+## 6. Map WWZ (8 map × khu 1 và 3): đường đi zombie, camera, tường
+
+Mã: `pipeline/unity/convert-wwz-maps.mjs` (scene) → `pipeline/gameplay/wwz-map-geometry.mjs` → `data/gameplay/maps/<id>.json` (`zh-map-gameplay`, cùng dạng `wwz02.json`) + `catalog.json`. Id: `wwz0N_s1`, `wwz0N_s3` (N = 1..8). Kịch bản nào cũng chạy được trên mọi map (`doc.map = '<id>'`), không đổi gì khác.
+
+**Camera** (`head`, `camOffset = 0`, `camPitch0`, `camYaw0`, `fov`): người chơi ngồi trong turret (`ModeBeachHeadManager.Setup`: `TurretSpawnPointObject` đầu tiên theo sibling, `FightLevel.TurretIndex = 0` ở mọi level) → `LocalPlayer` gắn vào `BaseTurret.GunSpawnPoint` (Turret prefab của thế giới dùng map đó; GunSpawnPoint ở y = 2,184 trong mọi turret FP) → camera `head/FPCamera/Anim` (FOV 60, near 0,1, far 2000, culling mask 638647831). Không có offset đầu → camera xoay tại chỗ. FOV 60 được đưa vào `geo.fov`; `compileLevel` dùng nó khi kịch bản không đặt `camera.fov` (UI chọn map ghi `camera.fov` từ catalog). Súng PLA vẫn chiếu như ở FOV 37: `render/view.js` nhân x/y của lớp súng với tan(fov/2)/tan(18,5°).
+
+**Nhà → loại bot** (dữ liệu: `MapConfigBehaviour/AllHouses/<list>/<house>/ListPoints/<list>`, chỉ phần active như `ValidateAllHouses`; nguồn quy tắc: `BotStats[].CustomAttributes` OverrideHouse / OverrideSpawnPoint / OverrideRouteAttackRoute trong `docs/analysis/data/wwz_gameplay.json`). Mỗi map json có `pathSource` ghi nhà thật sự dùng.
+
+| Bot PLA (khoá sim) | Nhà WWZ (ưu tiên) | Danh sách điểm |
+|---|---|---|
+| zombieNorsuit, zombieNornurse | ZomMapHouse | SpawnPoints(50m) → BotDestinations → AttackPoints (zombie thường, StatId 3–5) |
+| zombieNornursemix | ZomMapHouse | SpawnPoints → BotDestinations → AttackPoints (horde, StatId 1–2) |
+| zombieNorwormanmixClim | JumpMapHouse | SpawnPoint → BotDestinationsWalk → BotDestinationsEndJump → AttackPoints (StatId 12; cú nhảy thành đoạn dốc thẳng) |
+| zombieNorCrawl | CrawlMapHouse | SpawnPoint → BotDestinationsCrawl → AttackPoints (StatId 13) |
+| ZombieSuicide | DogMapHouse, sau đó ZomMapHouse SpawnPoints(50m) | SpawnPoint → AttackPoints (chó, StatId 16–17) |
+| BossChainsaw | BigHandHouse | SpawnPoint → một chuỗi trong BotDestination (danh sách này là các chuỗi 3 điểm nối nhau) → AttackPoints (BigHand StatId 21; WWZ không có boss cưa máy) |
+| BossOgre | NormalOgreHouse, sau đó StingerMapHouse | SpawnPoints → AttackPoints (Ogre StatId 22) |
+
+Thiếu nhà → dùng tuyến ZomMapHouse (ghi `fallback` trong `pathSource`): wwz01_s1/s3 (chó, ogre), wwz03_s1 (clim), wwz04_s1 (crawl, chó, 2 boss), wwz04_s3 và wwz08_s3 (chỉ có ZomMapHouse: mọi loại trừ 3 loại thường), wwz08_s1 (ogre).
+
+**Cách ghép điểm** (giá trị studio): WWZ chọn ngẫu nhiên một điểm mỗi danh sách rồi đi bằng NavMesh. Sim cần danh sách đường cố định, nên mỗi điểm spawn cho một đường; các điểm của danh sách sau được chọn theo cùng thứ hạng ngang (trái → trái) so với hướng nhìn của turret. `points[0]` luôn là điểm spawn (chỗ sửa `layout.spawns` dựa vào).
+
+**Tránh vật cản thay cho NavMesh**: `NavMesh.asset` là dữ liệu Detour nhị phân, chưa giải mã. Mỗi đoạn thẳng cắt qua collider được thay bằng A* trên lưới 0,25 m của các collider hộp/cầu đứng trong dải 0,45–1,0 m trên mặt đường tại chỗ đó (bậc NavMesh ~0,45 m), nở theo bán kính zombie 0,35 m, rồi kéo dây (string pulling) còn vài góc; không tìm được thì thử vùng rộng hơn, rồi bán kính 0,12 m, cuối cùng giữ đường thẳng (`routing.unroutable`). Đoạn rơi > 1,5 m là cú nhảy khỏi gờ, không kiểm.
+
+**Tường chặn đạn** (`occluders`): collider hộp/cầu active, không trigger, layer Default của đạo cụ map (WWZ không có layer concrete/tank như PLA); bỏ collider chứa mắt hoặc điểm đường đi, bỏ thứ sau lưng turret (> 80°), xa > 80 m, hoặc thấp hơn mặt đường + 0,25 m. `kind` = metal theo tên (Car/Metal/Sign/Fence…), còn lại concrete. Chú ý: vũ khí turret WWZ có `PiercingWallPower 100` (xuyên tường); studio giữ luật PLA (tường chặn đạn).
+
+**Điểm vật phẩm**: WWZ thả booster tại điểm lúc chạy (`turret.RandomPointForBooster` / `MapHouseConfig.DropPositions`), scene không lưu → studio tự đặt 45–55 % quãng đường tới BotDestinations, tối đa 14 m, cao 1,2 m; `rewardPointsSource.derived = true`.
+
+**Kiểm tra**: `node tools/tests/zh_maps_test.mjs` — S0 (`data/levels/2.json`) trên cả 17 map: hình học thật, zombie ra/đi/không kẹt tại chỗ ra, không NaN (bot 20 s), zombie tới tầm đánh và trừ máu khi không ai bắn (40 s), đường không cắt collider (≤ 10 % đoạn), `mapGeo` nhúng khi xuất, và 3 bản xuất generic ≤ 5 000 000 B.
+
+| # | Khác Unity | Ảnh hưởng |
+|---|---|---|
+| G8 | A* trên collider thay NavMesh; đường thẳng giữa các góc | đường gần đúng, không trùng từng mét với Unity |
+| G9 | Một đường cố định / điểm spawn (Unity: chọn ngẫu nhiên mỗi danh sách) | ít tổ hợp đường hơn |
+| G10 | Hành vi riêng của WWZ (Licker, Stinger nhảy, Thrower, ăn xác, giả chết) không port; nhà của chúng không dùng | — |
+| G11 | Tường chặn đạn trên map WWZ (game gốc xuyên tường 100) | khó hơn bản gốc một chút |

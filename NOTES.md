@@ -18,6 +18,12 @@ Mục tiêu: Zombie Hunter Playable Ads Studio (Three.js + Preact, một file HT
 - Chưa: facebook_html 2 MB (vượt), mạng thật chưa duyệt, hành vi Ogre/Chainsaw, hitbox theo xương.
 - Thay đổi ngoài ý tôi trong cây làm việc (không phải tôi làm, chưa commit): `Input/` → `input/`, `_Docs/` bị xoá. Hỏi người dùng trước khi commit các thay đổi đó.
 
+## 2026-12-01 (phiên 2): map gốc, inspector, vũ khí, asset chung, máy chủ
+- Map: 16 khu WWZ (map 1–8 × khu 1, 3) + wwz02, catalog `data/gameplay/maps/catalog.json`, thẻ Kịch bản › **Bản đồ**. Kịch bản: `map`, `weapons{id:{damage,mag,fireRate,reloadTime,infinite}}`, `rewardStats{key:{maxHealth,value,spin}}`, `layout.spawns{"botType:i":[x,y,z]}`.
+- Inspector đối tượng: `src/app/modules/scenario/ObjectInspector.jsx` (slot `properties.section`); điểm ra zombie là entry `spawn` của seam scene.
+- Asset: `settings.assetGlobal` (fx.js `effectivePref`: chỉnh riêng > chung; chỉ file `assetManifest` của kịch bản đang mở).
+- Lệch lõi mới ghi trong `core-deviations.json` (bank index, layout.css tab, ui runtime align/fit...).
+
 ## Bố cục
 - `docs/`: `HUONG_DAN.md` (hướng dẫn), `GAMEPLAY.md` (luật + nguồn C#), `SCENARIOS.md`, `ASSETS_UNITY.md` (agent trích xuất), `VERIFICATION.md`, `CONTRACTS.md`, `PHASE1_TONG_HOP.md`, `analysis/`, `img/`.
 - `template-project/studio/`: game `src/game/` (sim, render, engine Unity, HUD, director), module `src/app/modules/scenario/`, `pipeline/{gameplay,unity,scenarios,pack}`, `data/{levels,gameplay,unity}`, `tools/zh_*.mjs`.
@@ -25,6 +31,7 @@ Mục tiêu: Zombie Hunter Playable Ads Studio (Three.js + Preact, một file HT
 - `data/unity/original/` (139 MB, lossless) không commit; `pipeline/unity` sinh lại từ Unity.
 
 ## Lệnh (trong `template-project/studio`)
+- **Chế độ máy chủ (mặc định từ 2026-12-01)**: `npm run build:server` (→ `dist/ZombieHunter.server.html`, ~4 MB, không nhúng data) rồi `npm run studio` (`tools/studio-server.mjs`, 127.0.0.1:5191, phục vụ `data/` trừ `unity/original/` + `/data/bank-index.json`). Launcher: `ZombieHunterStudio.{cmd,sh}` ở gốc repo. Bản một-file cũ vẫn build được nhưng chỉ có map wwz02.
 - Build studio: `node pipeline/pack/studio-pack.mjs && node build/build.mjs` (tất định: 2 lần cùng sha256).
 - Test: `CHROME_PATH=/usr/bin/google-chrome node tools/test_all.mjs --jobs 3` (máy này không có trình duyệt của Playwright).
 - Sim/kịch bản: `node tools/tests/zh_sim_test.mjs`, `node pipeline/scenarios/build.mjs --check`.

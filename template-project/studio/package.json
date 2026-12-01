@@ -10,6 +10,8 @@
   "scripts": {
     "build": "node build/build.mjs --out dist/ZombieHunter.html",
     "build:fast": "node build/build.mjs --fast --out dist/dev.html",
+    "build:server": "node build/build.mjs --no-data --out dist/ZombieHunter.server.html",
+    "studio": "node tools/studio-server.mjs",
     "export:list": "node build/export-cli.mjs --list-networks",
     "test:all": "node tools/test_all.mjs",
     "test:all:fast": "node tools/test_all.mjs --fast",

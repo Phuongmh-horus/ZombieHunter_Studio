@@ -29,6 +29,11 @@ export function levelTitle(json) {
   const A = getGameAdapter();
   return (A.levelName ? A.levelName(json) : json && (json.DraftName || json.name)) || levelId(json);
 }
+/** adapter.exportLevel(json, { bank }): last change to the level written into the ad (Zombie Hunter: its map geometry inline as `mapGeo`) */
+export async function prepareExportLevel(json, bank) {
+  const A = getGameAdapter();
+  return A.exportLevel ? (await A.exportLevel(json, { bank })) || json : json;
+}
 export function createSmokeSim(json, settings = {}) {
   const A = getGameAdapter();
   const sim = A.createSim(A.compileLevel(json), { seed: 1, options: { smoke: true, settings } });

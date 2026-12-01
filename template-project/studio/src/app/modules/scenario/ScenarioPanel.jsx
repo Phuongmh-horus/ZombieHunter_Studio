@@ -6,7 +6,7 @@ import { t } from '../../core/i18n.js';
 import { editor } from '../../core/editor.js';
 import { useTopic } from '../../core/hooks.js';
 import { Section, Field, Slider, NumberField, TextField, Select, Toggle, Check, Segmented, Tabs, Button, IconButton, Chip, Badge, Empty } from '../../ui/kit.jsx';
-import { MECHANICS, compileScenario, plaBaseScenario, STEP } from '../../../game/sim/scenario.mjs';
+import { MECHANICS, compileScenario, plaBaseScenario, STEP, weapon as weaponOf } from '../../../game/sim/scenario.mjs';
 import { createZhSim } from '../../../game/sim/sim.mjs';
 import { WEAPON_NAMES } from '../../../game/hud.mjs';
 import PLA from '../../../../data/gameplay/pla.json' with { type: 'json' };
@@ -34,19 +34,25 @@ const L = () => editor.level || {};
 const clone = (v) => JSON.parse(JSON.stringify(v));
 const isScenario = (l) => l && l.format === 'zh-scenario';
 
+let wantTab = null;
+const takeTab = () => { const x = wantTab; wantTab = null; return x; };
+/** open the Kịch bản panel on one of its tabs (works whether or not the panel is mounted) */
+export function openScenarioTab(tab) { wantTab = tab; editor.setUi({ inspectorOpen: true, inspectorTab: 'scenario' }); window.dispatchEvent(new CustomEvent('sc:tab')); }
+
 export function ScenarioPanel() {
   useTopic('level'); useTopic('ad');
-  const [tab, setTab] = useState('pace');
+  const [tab, setTab] = useState(() => takeTab() || 'map');
+  useEffect(() => { const on = () => { const x = takeTab(); if (x) setTab(x); }; window.addEventListener('sc:tab', on); return () => window.removeEventListener('sc:tab', on); }, []);
   if (!isScenario(editor.level)) return <Empty icon="alert" title={t('sc.notScenario')} />;
   const tabs = [
-    { id: 'lib', label: t('sc.tab.lib'), icon: 'folder' }, { id: 'pace', label: t('sc.tab.pace'), icon: 'clock' }, { id: 'player', label: t('sc.tab.player'), icon: 'target' },
+    { id: 'map', label: t('sc.tab.map'), icon: 'image' }, { id: 'lib', label: t('sc.tab.lib'), icon: 'folder' }, { id: 'pace', label: t('sc.tab.pace'), icon: 'clock' }, { id: 'player', label: t('sc.tab.player'), icon: 'target' },
     { id: 'mech', label: t('sc.tab.mech'), icon: 'sliders' }, { id: 'fx', label: t('sc.tab.fx'), icon: 'sparkle' }, { id: 'end', label: t('sc.tab.end'), icon: 'flag' },
   ];
   return (
     <div class="sc-panel" data-sc="panel">
       <Tabs tabs={tabs} value={tab} onChange={setTab} icons class="sc-tabs" />
       <div class="sc-body" data-sc-tab={tab}>
-        {tab === 'lib' && <Library />}{tab === 'pace' && <Pacing />}{tab === 'player' && <Player />}
+        {tab === 'map' && <MapPicker />}{tab === 'lib' && <Library />}{tab === 'pace' && <Pacing />}{tab === 'player' && <Player />}
         {tab === 'mech' && <Mechanics />}{tab === 'fx' && <Events />}{tab === 'end' && <Ending />}
       </div>
     </div>
@@ -54,7 +60,7 @@ export function ScenarioPanel() {
 }
 
 // ------------------------------------------------------------------------------------------------ library
-const SCENARIO_KEYS = ['map', 'player', 'rounds', 'mechanics', 'tutorial', 'fx', 'objective', 'camera', 'endcard'];
+const SCENARIO_KEYS = ['map', 'weapons', 'rewardStats', 'player', 'rounds', 'mechanics', 'tutorial', 'fx', 'objective', 'camera', 'endcard'];
 function contentOf(doc) { const o = {}; for (const k of SCENARIO_KEYS) if (doc[k] !== undefined) o[k] = clone(doc[k]); return o; }
 export function applyScenario(doc, name) {
   const cur = L(), next = { ...cur };
@@ -135,6 +141,7 @@ function Pacing() {
   const setRounds = (next, label) => P('rounds', next, label);
   return (
     <div>
+      <WeaponPacing />
       {rounds.map((r, i) => <Round key={i} r={r} i={i} n={rounds.length} setRounds={setRounds} rounds={rounds} />)}
       <div class="sc-row"><Button icon="plus" onClick={() => setRounds([...rounds, { bots: [{ zombie: 'bot_zombie_nor_nurse', botType: 'zombieNornurse', quantity: 4, wait: 0.5, interval: 0.8, onKill: null, notCount: false, off: false }], rewards: [] }], t('sc.pace.addRound'))}>{t('sc.pace.addRound')}</Button></div>
       <Section id="sc-check" title={t('sc.pace.check')} icon="activity">
@@ -239,12 +246,8 @@ function Player() {
         <Field label={t('sc.pl.hp')}><NumberField value={p.hp ?? 1000} min={1} max={100000} step={50} onChange={(x) => P('player.hp', x, 'max hp')} /></Field>
         <Field label={t('sc.pl.startHp')} tip={t('sc.pl.startHp.tip')}><Slider value={p.startHpPct ?? 100} min={5} max={100} step={1} unit="%" onInput={(x) => P('player.startHpPct', x, 'start hp', 'shp')} /></Field>
         <Field label={t('sc.pl.weapon')} stack><Select value={p.weapon || 'w50'} options={WEAPONS} onChange={(x) => P('player.weapon', x, 'weapon')} /></Field>
-        <Field label={t('sc.pl.reserve')} tip={t('sc.pl.reserve.tip')}>
-          <div class="sc-row"><Check value={p.reserve == null} label={t('sc.pl.reserve.inf')} onChange={(x) => P('player.reserve', x ? null : 480, 'reserve')} />
-            {p.reserve != null && <NumberField value={p.reserve} min={0} max={9999} step={10} onChange={(x) => P('player.reserve', x, 'reserve')} />}</div>
-        </Field>
         <Field label={t('sc.pl.objective')} stack><TextField value={L().objective || 'KILL THEM ALL'} onChange={(x) => P('objective', x, 'objective')} /></Field>
-        <Field label={t('sc.pl.map')}><span class="tx2">wwz02 · scene_wwz02_section1 (PLA)</span></Field>
+        <Field label={t('sc.pl.map')}><span class="tx2">{L().map || 'wwz02'}</span> <Button size="sm" onClick={() => openScenarioTab('map')}>{t('sc.map.change')}</Button></Field>
       </Section>
     </div>
   );
@@ -356,5 +359,95 @@ function Ending() {
         <div class="hint">{t('sc.end.ui')}</div>
       </Section>
     </div>
+  );
+}
+
+// ------------------------------------------------------------------------------------------------ map presets (data/gameplay/maps/catalog.json)
+const FALLBACK_MAPS = [{ id: 'wwz02', name: 'PLA · wwz02 khu 1', nameEn: 'PLA · wwz02 section 1', mapNo: 2, section: 1, thumb: null }];
+let catalogP = null;
+export function loadCatalog() {
+  if (!catalogP) catalogP = editor.assets.bank.json('gameplay/maps/catalog.json').then((l) => (Array.isArray(l) && l.length ? l : FALLBACK_MAPS)).catch(() => FALLBACK_MAPS);
+  return catalogP;
+}
+/** one undo step: switch the map, take its camera FOV, drop pickup / spawn points moved on the old map */
+export function applyMap(m) {
+  const cur = L(), next = { ...cur, map: m.id };
+  if (next.layout) { next.layout = { ...next.layout }; delete next.layout.rewardPoints; delete next.layout.spawns; if (!Object.keys(next.layout).length) delete next.layout; }   // points moved on the old map mean nothing on the new one
+  if (m.camera && m.camera.fov) next.camera = { ...(cur.camera || {}), fov: m.camera.fov };
+  editor.replaceLevel(next, `Bản đồ: ${m.name || m.id}`);
+  setTimeout(() => { const sc = editor.service('scene'); if (sc && sc.frame) sc.frame(); }, 400);   // the new map is somewhere else: show it whole
+  editor.toast(t('sc.map.applied', { name: m.name || m.id }), { kind: 'ok' });
+}
+function MapThumb({ m }) {
+  const [src, setSrc] = useState(null);
+  useEffect(() => { let live = true; if (m.thumb) editor.assets.url(m.thumb).then((u) => live && setSrc(u)).catch(() => {}); return () => { live = false; }; }, [m.thumb]);
+  return src ? <img src={src} alt="" loading="lazy" /> : <div class="sc-map-ph">{m.mapNo ? `M${m.mapNo}` : m.id}</div>;
+}
+function MapPicker() {
+  const [maps, setMaps] = useState(null);
+  const [q, setQ] = useState('all');
+  useEffect(() => { let live = true; loadCatalog().then((l) => live && setMaps(l)); return () => { live = false; }; }, []);
+  if (!maps) return null;
+  const cur = L().map || 'wwz02', en = /^en/.test(document.documentElement.lang || '');
+  const nums = [...new Set(maps.map((m) => m.mapNo).filter(Boolean))].sort((a, b) => a - b);
+  const shown = maps.filter((m) => q === 'all' || m.mapNo === +q);
+  return (
+    <Section id="sc-maps" title={t('sc.map.title')} icon="image">
+      <div class="hint">{t('sc.map.hint')}</div>
+      {nums.length > 1 && <div class="sc-row wrap"><Chip on={q === 'all'} onClick={() => setQ('all')}>{t('sc.map.all')}</Chip>{nums.map((n) => <Chip key={n} on={q === String(n)} onClick={() => setQ(String(n))}>Map {n}</Chip>)}</div>}
+      <div class="sc-maps" role="listbox" aria-label={t('sc.map.title')}>
+        {shown.map((m) => (
+          <button key={m.id} type="button" role="option" aria-selected={m.id === cur} class={`sc-map ${m.id === cur ? 'on' : ''}`} data-sc-map={m.id}
+            title={[m.name, m.source && m.source.path, m.bytes && m.bytes.ad ? `${(m.bytes.ad / 1e6).toFixed(2)} MB` : ''].filter(Boolean).join('\n')}
+            onClick={() => m.id !== cur && applyMap(m)}>
+            <MapThumb m={m} /><span>{(en && m.nameEn) || m.name || m.id}</span>
+          </button>))}
+      </div>
+    </Section>
+  );
+}
+
+// ------------------------------------------------------------------------------------------------ weapons (pacing)
+const WFIELDS = [
+  { k: 'damage', min: 1, max: 5000, step: 5, precision: 0 },
+  { k: 'mag', min: 1, max: 999, step: 1, precision: 0 },
+  { k: 'fireRate', min: 0.02, max: 2, step: 0.01, precision: 2, unit: 's' },
+  { k: 'reloadTime', min: 0.1, max: 10, step: 0.1, precision: 1, unit: 's' },
+];
+function usedWeapons(doc) {
+  const m = doc.mechanics || {}, out = [(doc.player && doc.player.weapon) || 'w50'];
+  if (m.softLose && m.softLose.enabled && m.softLose.gift) out.push(m.softLose.gift);
+  if ((doc.rounds || []).some((r) => (r.rewards || []).some((w) => !w.off && w.reward === 'Powerup_Lazer'))) out.push('w87');
+  return [...new Set(out)];
+}
+function WeaponPacing() {
+  const doc = L(), used = usedWeapons(doc);
+  const [id, setId] = useState(used[0]);
+  const wid = WEAPONS.some((w) => w.value === id) ? id : used[0];
+  const over = (doc.weapons && doc.weapons[wid]) || {}, base = weaponOf(wid), cur = weaponOf(wid, over);
+  const setOver = (patch, label) => {
+    const o = { ...over, ...patch };
+    for (const k of Object.keys(o)) if (o[k] === undefined || o[k] === base[k]) delete o[k];
+    const all = { ...(doc.weapons || {}) };
+    if (Object.keys(o).length) all[wid] = o; else delete all[wid];
+    P('weapons', Object.keys(all).length ? all : undefined, label);
+  };
+  const p = doc.player || {}, dps = cur.damage / cur.fireRate, nurse = 100;
+  return (
+    <Section id="sc-weapons" title={t('sc.w.title')} icon="target" actions={Object.keys(over).length ? <Button size="sm" onClick={() => setOver(Object.fromEntries(Object.keys(over).map((k) => [k, undefined])), t('sc.w.reset'))}>{t('sc.w.reset')}</Button> : null}>
+      <div class="sc-row wrap">{WEAPONS.map((w) => <Chip key={w.value} on={w.value === wid} onClick={() => setId(w.value)} data-sc-weapon={w.value}>{WEAPON_NAMES[w.value]}{used.includes(w.value) ? ' •' : ''}{doc.weapons && doc.weapons[w.value] ? ' ✎' : ''}</Chip>)}</div>
+      <div class="sc-grid2">
+        {WFIELDS.map((f) => (
+          <Field key={f.k} stack label={<>{t(`sc.w.${f.k}`)}{over[f.k] !== undefined && <span class="sc-changed" title={t('sc.w.orig', { v: base[f.k] })}> ●</span>}</>} tip={t(`sc.w.${f.k}.tip`)}>
+            <NumberField value={cur[f.k]} min={f.min} max={f.max} step={f.step} precision={f.precision} unit={f.unit} disabled={f.k === 'mag' && cur.infinite} onChange={(v) => setOver({ [f.k]: v }, `${wid} ${f.k}`)} />
+          </Field>))}
+      </div>
+      <Check value={cur.infinite} label={t('sc.w.infinite')} onChange={(v) => setOver({ infinite: v === base.infinite ? undefined : v }, `${wid} infinite`)} />
+      <Field label={t('sc.pl.reserve')} tip={t('sc.pl.reserve.tip')}>
+        <div class="sc-row"><Check value={p.reserve == null} label={t('sc.pl.reserve.inf')} onChange={(x) => P('player.reserve', x ? null : 480, 'reserve')} />
+          {p.reserve != null && <NumberField value={p.reserve} min={0} max={9999} step={10} onChange={(x) => P('player.reserve', x, 'reserve')} />}</div>
+      </Field>
+      <div class="sc-sum" data-sc="weaponStats">{t('sc.w.stats', { dps: Math.round(dps), shots: Math.ceil(nurse / cur.damage), mag: cur.infinite ? '∞' : cur.mag, magT: cur.infinite ? '∞' : (cur.mag * cur.fireRate).toFixed(1) })}</div>
+    </Section>
   );
 }

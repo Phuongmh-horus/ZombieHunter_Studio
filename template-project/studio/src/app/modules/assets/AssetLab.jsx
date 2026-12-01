@@ -5,9 +5,9 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { editor } from '../../core/editor.js';
 import { t } from '../../core/i18n.js';
 import { useTopic } from '../../core/hooks.js';
-import { Segmented, Slider, Toggle, Select, Button, IconButton, TextField, Field, Empty } from '../../ui/kit.jsx';
+import { Segmented, Slider, Toggle, Select, Button, IconButton, TextField, Field, Empty, Chip, Check, Progress } from '../../ui/kit.jsx';
 import { mimeOf } from '../../../engine/bank.js';
-import { isImage, isAudio, isDataAsset, originalOf, processImage, decodeAudio, processAudio, opusSupported, setPref, fx, KBPS } from './fx.js';
+import { isImage, isAudio, isDataAsset, originalOf, processImage, decodeAudio, processAudio, opusSupported, setPref, fx, KBPS, IMAGE_PRESETS, AUDIO_PRESETS, globalOf, setGlobal, measureGlobal, usedFiles } from './fx.js';
 
 const kb = (n) => (n >= 1048576 ? (n / 1048576).toFixed(2) + ' MB' : n >= 10240 ? Math.round(n / 1024) + ' KB' : (n / 1024).toFixed(1) + ' KB');
 const urlOf = (bytes, type) => URL.createObjectURL(new Blob([bytes], { type }));
@@ -39,7 +39,7 @@ function useSavedSync(path, apply) {
 }
 
 function ImageEditor({ path }) {
-  const pref = (editor.settings.assetPrefs || {})[path] || {};
+  const pref = (editor.settings.assetPrefs || {})[path] || globalOf('image') || {};   // no own edit: start from the global setting
   const [q, setQ0] = useState(pref.q ?? 80), [scale, setScale0] = useState(pref.scale ?? 1), [orig, setOrig] = useState(null), [res, setRes] = useState(null), [fail, setFail] = useState(null), touched = useRef(false);
   const setQ = (v) => { touched.current = true; setQ0(v); }, setScale = (v) => { touched.current = true; setScale0(v); };   // only a user edit writes the project
   const wrote = useSavedSync(path, (p) => { touched.current = false; setQ0(p ? p.q ?? 80 : 80); setScale0(p ? p.scale ?? 1 : 1); });
@@ -164,28 +164,99 @@ function AudioEditor({ path }) {
 /** opening a file writes nothing: only a change against what the project already holds (or the defaults) is an edit */
 const touched = (p, saved, buf) => JSON.stringify(p) !== JSON.stringify({ ...DEF(buf.duration), ...(saved || {}) });
 
-function Row({ path, on, changed, onPick }) {
+function Row({ path, on, changed, global, onPick }) {
   const bank = editor.assets.bank;
-  return <button type="button" class={'al-row' + (on ? ' on' : '')} onClick={() => onPick(path)} data-asset={path}><i class={'dot' + (changed ? ' on' : '')} /><span class="ellipsis">{path}</span><em>{kb(Math.max(0, bank.size(path)))}</em></button>;
+  return <button type="button" class={'al-row' + (on ? ' on' : '')} onClick={() => onPick(path)} data-asset={path} title={changed ? t('al.row.own') : global ? t('al.row.global') : ''}><i class={'dot' + (changed ? ' on' : global ? ' glob' : '')} /><span class="ellipsis">{path}</span><em>{kb(Math.max(0, bank.size(path)))}</em></button>;
+}
+
+const sameP = (a, b) => JSON.stringify(a || null) === JSON.stringify(b || null);
+/** always on top of the Assets pane: one setting for every image (or audio file) the open scenario ships, with presets, a before / after check and undo */
+function GlobalBox({ kind, used }) {
+  useTopic('settings');
+  const PRESETS = kind === 'image' ? IMAGE_PRESETS : AUDIO_PRESETS, cur = globalOf(kind);
+  const [draft, setDraft] = useState(cur), [prev, setPrev] = useState([]), [m, setM] = useState(null), [busy, setBusy] = useState(null), [sample, setSample] = useState(null);
+  useEffect(() => { setDraft(globalOf(kind)); setM(null); setSample(null); }, [kind, JSON.stringify(cur)]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const presetOf = (p) => Object.keys(PRESETS).find((k) => sameP(PRESETS[k], p)) || 'custom';
+  const d = draft || (kind === 'image' ? { q: 100, scale: 1 } : { gain: 1, mono: false, kbps: 96 });
+  const setD = (o) => { setDraft({ ...d, ...o }); setM(null); };
+  const files = [...used].filter(kind === 'image' ? isImage : isAudio), own = Object.keys(editor.settings.assetPrefs || {}).filter((p) => files.includes(p)).length;
+  const apply = (p) => { setPrev([...prev, cur]); setGlobal(kind, p, t('al.g.applied', { name: t('al.p.' + presetOf(p)) })); editor.toast(t('al.g.appliedToast', { n: files.length - own }), { kind: 'ok' }); };
+  const undo = () => { const last = prev[prev.length - 1]; setPrev(prev.slice(0, -1)); setGlobal(kind, last, t('al.g.undo')); };
+  const compare = async () => {
+    setBusy([0, 1]);
+    try {
+      setM(await measureGlobal(kind, draft, (a, b) => setBusy([a, b])));
+      if (kind === 'image') {   // the biggest image as the visual sample
+        const big = files.filter((p) => !isDataAsset(p)).sort((a, b) => editor.assets.bank.size(b) - editor.assets.bank.size(a))[0];
+        if (big) { const o = await originalOf(big), r = draft ? await processImage(o, draft) : { bytes: o }; setSample({ path: big, a: urlOf(o, mimeOf(big)), b: urlOf(r.bytes, draft ? 'image/webp' : mimeOf(big)) }); }
+      } else {
+        const big = files.sort((a, b) => editor.assets.bank.size(b) - editor.assets.bank.size(a))[0];
+        if (big) { const o = await originalOf(big), r = draft ? await processAudio(await decodeAudio(o), { trim: null, ...draft }, o) : { bytes: o }; setSample({ path: big, orig: o, edited: r.bytes, type: mimeOf(big) }); }
+      }
+    } catch (e) { editor.toast(String((e && e.message) || e), { kind: 'error' }); }
+    setBusy(null);
+  };
+  const changed = !sameP(draft, cur);
+  return (
+    <div class="al-glob" data-fs="asset-global">
+      <div class="al-glob-h"><b>{t(kind === 'image' ? 'al.g.titleImg' : 'al.g.titleAud', { n: files.length })}</b>
+        <span class="muted">{cur ? t('al.g.now', { name: t('al.p.' + presetOf(cur)) }) : t('al.g.off')}{own ? ' · ' + t('al.g.own', { n: own }) : ''}</span></div>
+      <div class="al-glob-p">{Object.keys(PRESETS).map((k) => <Chip key={k} on={presetOf(draft) === k} onClick={() => { setDraft(PRESETS[k]); setM(null); }} data-fs={'asset-preset-' + k}>{t('al.p.' + k)}</Chip>)}
+        {presetOf(draft) === 'custom' && <Chip on>{t('al.p.custom')}</Chip>}</div>
+      <div class="al-glob-f">
+        {kind === 'image' ? <>
+          <Field label={t('al.quality')}><Slider value={d.q} min={1} max={100} step={1} precision={0} unit="%" onChange={(q) => setD({ q })} /></Field>
+          <Field label={t('al.scale')}><Slider value={d.scale} min={0.1} max={1} step={0.05} format={(v) => Math.round(v * 100) + '%'} onChange={(scale) => setD({ scale })} /></Field>
+        </> : <>
+          <Field label={t('al.rate')}><Select value={d.kbps} options={KBPS.map((v) => ({ value: v, label: v + ' kbps' }))} onChange={(v) => setD({ kbps: +v })} /></Field>
+          <Field label={t('al.volume')}><Slider value={d.gain} min={0} max={2} step={0.05} format={(v) => Math.round(v * 100) + '%'} onChange={(gain) => setD({ gain })} /></Field>
+          <Field label={t('al.mono')}><Toggle value={!!d.mono} onChange={(mono) => setD({ mono })} /></Field>
+        </>}
+      </div>
+      <div class="al-glob-a">
+        <Button size="sm" icon="activity" onClick={compare} disabled={!!busy || !files.length} data-fs="asset-compare-global">{t('al.g.compare')}</Button>
+        <Button size="sm" variant="primary" icon="check" disabled={!changed} onClick={() => apply(draft)} data-fs="asset-apply-global">{t('al.g.apply')}</Button>
+        <Button size="sm" variant="ghost" icon="undo" disabled={!prev.length} onClick={undo} data-fs="asset-undo-global">{t('al.g.undo')}</Button>
+        {changed && <Button size="sm" variant="ghost" onClick={() => { setDraft(cur); setM(null); }}>{t('al.g.discard')}</Button>}
+      </div>
+      {busy && <div class="al-glob-busy"><Progress value={busy[0] / Math.max(1, busy[1])} /><span class="muted">{busy[0]}/{busy[1]}</span></div>}
+      {m && <div class="al-kv" data-fs="asset-global-result"><span>{t('al.g.total', { n: m.files })}</span><b class="mono">{kb(m.before)} → {kb(m.after)} <i class={m.after > m.before ? 'bad' : 'good'}>{pct(m.after, m.before)}</i></b></div>}
+      {m && m.skipped > 0 && <div class="hint">{t('al.g.skipped', { n: m.skipped })}</div>}
+      {sample && sample.a && <div class="al-glob-s"><Compare a={sample.a} b={sample.b} /><div class="hint ellipsis">{t('al.g.sample')}: {sample.path}</div></div>}
+      {sample && sample.orig && <div class="al-play"><span class="muted ellipsis">{t('al.g.sample')}: {sample.path}</span>
+        <Button size="sm" icon="play" onClick={() => play(sample.orig, sample.type)}>{t('al.orig')}</Button>
+        <Button size="sm" variant="primary" icon="play" onClick={() => play(sample.edited, 'audio/ogg')}>{t('al.edited')}</Button><IconButton icon="stop" size="sm" tip={t('al.stop')} onClick={stop} /></div>}
+    </div>
+  );
 }
 
 export function AssetLabPanel() {
   useTopic('settings', 'assetfx');
-  const [kind, setKind] = useState('image'), [sel, setSel] = useState(null), [q, setQ] = useState('');
+  useTopic('level');
+  // server mode lists every map's files: show only what the open scenario ships by default
+  const [kind, setKind] = useState('image'), [sel, setSel] = useState(null), [q, setQ] = useState(''), [onlyUsed, setOnlyUsed] = useState(() => !!(editor.assets && editor.assets.bank && editor.assets.bank.index)), [used, setUsed] = useState(new Set());
   const bank = editor.assets && editor.assets.bank;
+  useEffect(() => { let live = true; usedFiles().then((u) => live && setUsed(u)); return () => { live = false; }; }, [editor.rev, editor.level && editor.level.map, JSON.stringify(editor.settings.quality || null)]);   // eslint-disable-line react-hooks/exhaustive-deps
   const all = useMemo(() => (bank ? bank.paths().filter(kind === 'image' ? isImage : isAudio) : []), [kind, bank]);
-  if (!bank) return <Empty icon="image" title={t('panel.assets')} />;
-  const prefs = editor.settings.assetPrefs || {}, list = all.filter((p) => p.toLowerCase().includes(q.toLowerCase()));
+  const prefs = editor.settings.assetPrefs || {}, g = globalOf(kind);
+  const list = all.filter((p) => (!onlyUsed || used.has(p) || prefs[p]) && p.toLowerCase().includes(q.toLowerCase()));
   const cur = sel && all.includes(sel) ? sel : null;
+  useEffect(() => { if (cur) requestAnimationFrame(() => { const h = document.querySelector('.al-sel-h'); if (h) h.scrollIntoView({ block: 'start' }); }); }, [cur]);   // the file editor sits under the global box: bring it into a short dock's view
+  if (!bank) return <Empty icon="image" title={t('panel.assets')} />;
   return (
     <div class="al" data-fs="assets">
       <div class="al-list">
         <div data-fs="asset-kind"><Segmented value={kind} onChange={(k) => { setKind(k); setSel(null); }} options={[{ value: 'image', label: t('al.images') }, { value: 'audio', label: t('al.audio') }]} /></div>
         <TextField value={q} onChange={setQ} placeholder={t('al.filter')} />
-        <div class="al-rows">{list.map((p) => <Row key={p} path={p} on={p === cur} changed={!!prefs[p]} onPick={setSel} />)}</div>
+        <Check value={onlyUsed} label={t('al.onlyUsed', { n: [...used].filter(kind === 'image' ? isImage : isAudio).length })} onChange={setOnlyUsed} />
+        <div class="al-rows">{list.map((p) => <Row key={p} path={p} on={p === cur} changed={!!prefs[p]} global={!!g && used.has(p) && !(kind === 'image' && isDataAsset(p))} onPick={setSel} />)}</div>
         <div class="hint" data-fs="asset-hint">{t('al.hint', { n: Object.keys(prefs).length })}</div>
       </div>
-      <div class="al-pane">{!cur ? <div class="muted al-empty">{t('al.pick')}</div> : kind === 'image' ? <ImageEditor key={cur} path={cur} /> : <AudioEditor key={cur} path={cur} />}</div>
+      <div class="al-pane">
+        <GlobalBox kind={kind} used={used} />
+        <div class="al-sel-h">{cur ? t('al.selTitle') : ''}</div>
+        {!cur ? <div class="muted al-empty">{t('al.pick')}</div> : kind === 'image' ? <ImageEditor key={cur} path={cur} /> : <AudioEditor key={cur} path={cur} />}
+      </div>
     </div>
   );
 }

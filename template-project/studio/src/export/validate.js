@@ -92,6 +92,7 @@ const SETTINGS_SCHEMA = {
   game: { _obj: GAME_SCHEMA },
   uiDoc: (v) => { if (v == null) return null; const r = validateDoc(v); return r.ok ? null : `a studio-ui/1 document (${r.errors.slice(0, 2).map((e) => e.message).join('; ')})`; },
   backgroundImage: (v) => (v == null || typeof v === 'string' ? null : 'string (bank path or data URL, empty = none)'),
+  assetGlobal: (v) => (v == null || isObj(v) ? null : 'object { image?: { q, scale }, audio?: { gain, mono, kbps } }'),
   assetPrefs: (v) => (v == null || (isObj(v) && Object.values(v).every(isObj)) ? null : 'object of per-file edits { path: { q, scale } | { trim, gain, mono, kbps } }'),
   endCardDelay: (v) => (isNum(v) && v >= 0 && v <= 30 ? null : 'number 0..30'),
   maxRetries: (v) => (Number.isInteger(v) && v >= 0 ? null : 'integer >= 0'),

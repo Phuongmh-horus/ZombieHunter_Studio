@@ -148,6 +148,8 @@ export { trianglesBySubmesh };
 // ASSUMPTION (no Unity artifact in either Library, fileID hash not reproducible): Headbullet.fbx has two meshes;
 // HeadBullet_2 spans -454..7 cm along x (a streak) -> node "Trail"; HeadBullet_1 is the 17 cm head -> node "Norman".
 const MESH_NAME_ASSUMPTIONS = {
+  // WWZ Assets/SkyBox/Skybox.fbx: no artifact in either Library; legacy fileID 4300000 = the first mesh and the file holds one mesh, 'Skybox' (sky dome of the WWZ map scenes)
+  '576fe7c07509fdc40a5e12d8b3536649:4300000': 'Skybox',
   '4899ee58926c5c64780081d6f46e0326:3382162276442254864': 'HeadBullet_2',
   '4899ee58926c5c64780081d6f46e0326:7265780553078131329': 'HeadBullet_1',
 };

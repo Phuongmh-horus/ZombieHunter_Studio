@@ -20,7 +20,7 @@ export class Assets {
   }
   /** URL usable in <img src> / fetch for any bank path (object URL, cached by the bank) */
   url(path) { return this.bank.url(path); }
-  has(path) { return this.bank.files.has(path); }
+  has(path) { return this.bank.has(path); }
 }
 
 const b64 = (s) => { const bin = atob(s); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
@@ -41,13 +41,19 @@ export async function loadAssets({ onProgress = () => {} } = {}) {
     el.textContent = '';                       // free the big string
     await new Promise((r) => setTimeout(r, 0));
     bank = AssetBank.fromZip(u8);
-  } else if (url) bank = AssetBank.fromUrl(url);
+  } else if (url) {
+    // server mode (tools/studio-server.mjs): the index lists every served file so has()/paths() work before the bytes are fetched
+    const base = url.endsWith('/') ? url : url + '/';
+    let index = null;
+    try { const r = await fetch(base + 'bank-index.json'); if (r.ok) index = await r.json(); } catch (e) { /* plain dev server: no index */ }
+    bank = index ? AssetBank.fromServer(base, index) : AssetBank.fromUrl(base);
+  }
   else throw new Error('No data pack: the page has neither #sc-data nor ?data=<url>');
   onProgress(0.5, 'docs');
-  let ids = [...bank.files.keys()].map((p) => /^levels\/([^/]+)\.json$/.exec(p)).filter(Boolean).map((m) => m[1]).filter((x) => x !== 'index');
+  let ids = bank.paths().map((p) => /^levels\/([^/]+)\.json$/.exec(p)).filter(Boolean).map((m) => m[1]).filter((x) => x !== 'index');
   if (!ids.length) { try { ids = await bank.json('levels/index.json'); } catch (e) { ids = []; } }
   const A = new Assets(bank, ids.sort(numeric));
-  try { A.manifest = await bank.json('pack.manifest.json'); } catch (e) { /* dev bank without a manifest */ }
+  if (!bank.index || bank.has('pack.manifest.json')) try { A.manifest = await bank.json('pack.manifest.json'); } catch (e) { /* dev bank without a manifest */ }
   onProgress(1, 'ready');
   return A;
 }

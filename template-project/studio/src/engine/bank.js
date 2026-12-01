@@ -43,6 +43,8 @@ export class AssetBank {
     this.files = files;
     this.baseUrl = baseUrl;
     this.urlMode = opts.urlMode === 'data' ? 'data' : 'blob';
+    /** server mode: Map<path, size> of the files the base URL serves (not loaded yet); has/list/paths/size see them */
+    this.index = opts.index instanceof Map ? opts.index : null;
     /** when a Set: every path asked for through bytes()/bytesSync()/json()/blob()/url() is added (recording banks for tests / the exporter) */
     this.requested = null;
     /** paths that were asked for and are not in the bank (always collected: a non-empty Set after a run means a packaging bug) */
@@ -58,6 +60,8 @@ export class AssetBank {
     return new AssetBank(m, null, opts);
   }
   static fromBase64Zip(b64, opts) { return AssetBank.fromZip(b64ToBytes(b64), opts); }
+  /** server mode: base URL + { path: size } index of every served file */
+  static fromServer(baseUrl, index, opts = {}) { return AssetBank.fromUrl(baseUrl, { ...opts, index: new Map(Object.entries(index || {})) }); }
   static fromUrl(baseUrl, opts) { return new AssetBank(new Map(), baseUrl.endsWith('/') ? baseUrl : baseUrl + '/', opts); }
   /** from a Map<path, bytes> or a plain object { path: Uint8Array | ArrayBuffer | string } (strings are UTF-8 encoded) */
   static fromFiles(src, opts) {
@@ -67,10 +71,11 @@ export class AssetBank {
     return new AssetBank(m, null, opts);
   }
 
-  has(path) { return this.files.has(path); }
-  list(prefix = '') { return [...this.files.keys()].filter((k) => k.startsWith(prefix)); }
-  paths() { return [...this.files.keys()].sort(); }
-  size(path) { const f = this.files.get(path); return f ? f.length : -1; }
+  has(path) { return this.files.has(path) || !!(this.index && this.index.has(path)); }
+  _keys() { return this.index ? [...new Set([...this.files.keys(), ...this.index.keys()])] : [...this.files.keys()]; }
+  list(prefix = '') { return this._keys().filter((k) => k.startsWith(prefix)); }
+  paths() { return this._keys().sort(); }
+  size(path) { const f = this.files.get(path); return f ? f.length : this.index && this.index.has(path) ? this.index.get(path) : -1; }
   set(path, bytes) {
     this.files.set(path, toU8(bytes)); this._json.delete(path);
     const u = this._urls.get(path);

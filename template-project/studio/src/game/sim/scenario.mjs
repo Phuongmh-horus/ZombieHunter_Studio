@@ -4,7 +4,11 @@ import PLA from '../../../data/gameplay/pla.json' with { type: 'json' };
 import HIT from '../../../data/gameplay/hitboxes.json' with { type: 'json' };
 import WWZ02 from '../../../data/gameplay/maps/wwz02.json' with { type: 'json' };
 
-const MAPS = { wwz02: WWZ02 };   // pipeline/gameplay/map-geometry.mjs
+const MAPS = { wwz02: WWZ02 };   // pipeline/gameplay/map-geometry.mjs; other maps (pipeline/gameplay/wwz-map-geometry.mjs) are registered at run time
+/** Make a `zh-map-gameplay` json (data/gameplay/maps/<id>.json) known to mapGeometry; the studio registers every map of catalog.json at startup. */
+export function registerMap(id, json) { if (id && json && json.paths) MAPS[id] = json; }
+export const mapIds = () => Object.keys(MAPS);
+export const registeredMap = (id) => MAPS[id] || null;
 
 export const STEP = 0.02;
 
@@ -51,12 +55,12 @@ function placeholderMap() {
 }
 
 /** Gameplay geometry of a map (paths, reward points, camera rig); an unknown map falls back to the placeholder lanes. */
-export function mapGeometry(map) {
-  const m = MAPS[map];
+export function mapGeometry(map, inline = null) {
+  const m = (inline && inline.paths ? inline : null) || MAPS[map];   // an exported level carries its map inline (doc.mapGeo): the ad has no registry
   if (!m) return placeholderMap();
   const rp = {};
   for (const [k, lists] of Object.entries(m.rewardPoints)) rp[k] = lists;
-  return { placeholder: false, head: m.head, camOffset: m.camOffset, pitch0: m.camPitch0, forwardYaw: m.camYaw0, eye: [m.head[0] + m.camOffset[0], m.head[1] + m.camOffset[1], m.head[2] + m.camOffset[2]], paths: m.paths, rewardPoints: rp, spawnCount: m.spawnCount, occluders: m.occluders || [] };
+  return { placeholder: false, head: m.head, camOffset: m.camOffset, pitch0: m.camPitch0, forwardYaw: m.camYaw0, eye: [m.head[0] + m.camOffset[0], m.head[1] + m.camOffset[1], m.head[2] + m.camOffset[2]], paths: m.paths, rewardPoints: rp, spawnCount: m.spawnCount, occluders: m.occluders || [], fov: m.fov || null };
 }
 
 function zombieType(key) {
@@ -70,10 +74,23 @@ function zombieType(key) {
     hit: HIT[key]?.volumes?.length ? HIT[key].volumes : null, isBoss: z.isBoss };
 }
 
-function weapon(id) {
+export const REWARD_TUNABLE = ['maxHealth', 'value', 'spin'];   // shared by every pickup of a kind: doc.rewardStats[key] (object inspector)
+export function rewardOf(key, stats) {
+  const R = PLA.rewards[key];
+  if (!R) throw new Error(`unknown reward ${key}`);
+  const out = { key, type: R.rewardType, maxHealth: R.maxHealth, value: R.rewardValue, spin: R.rotationSpeed, hit: HIT[key]?.volumes || null };
+  const o = stats && stats[key];
+  for (const k of REWARD_TUNABLE) if (o && Number.isFinite(o[k]) && o[k] >= 0) out[k] = o[k];
+  return out;
+}
+export const WEAPON_TUNABLE = ['damage', 'mag', 'fireRate', 'reloadTime'];   // per-scenario overrides: doc.weapons[id] (Kịch bản › Nhịp độ › Vũ khí)
+export function weapon(id, over) {
   const w = PLA.weapons[id];
   if (!w) throw new Error(`unknown weapon ${id}`);
-  return { id, damage: w.damage, fireRate: w.FireRate, inaccuracy: w.inaccuracy, recoil: w.recoilAmount, mag: w.bulletCount, reloadTime: w.reloadTime, infinite: !!w.infiniteBullet, waitToShoot: w.WaitToShoot, gatling: !!w.isGatlingGun, maxSpin: w.MaxSpeedRotaBarrel, spinDown: w.TimeMinSpeed || 1 };
+  const base = { id, damage: w.damage, fireRate: w.FireRate, inaccuracy: w.inaccuracy, recoil: w.recoilAmount, mag: w.bulletCount, reloadTime: w.reloadTime, infinite: !!w.infiniteBullet, waitToShoot: w.WaitToShoot, gatling: !!w.isGatlingGun, maxSpin: w.MaxSpeedRotaBarrel, spinDown: w.TimeMinSpeed || 1 };
+  for (const k of WEAPON_TUNABLE) if (over && Number.isFinite(over[k]) && over[k] > 0) base[k] = k === 'mag' ? Math.round(over[k]) : over[k];
+  if (over && typeof over.infinite === 'boolean') base.infinite = over.infinite;
+  return base;
 }
 
 /** Resolve a scenario document (+ optional extracted map data) into the compiled level. Deterministic, never mutates its input. */
@@ -81,16 +98,22 @@ export function compileScenario(doc) {
   const d = doc && doc.format === 'zh-scenario' ? doc : plaBaseScenario();
   const mech = { ...clone(MECHANICS) };
   for (const [k, v] of Object.entries(d.mechanics || {})) if (mech[k]) mech[k] = { ...mech[k], ...v };
-  const geo = mapGeometry(d.map || 'wwz02');
+  const geo = mapGeometry(d.map || 'wwz02', d.mapGeo && (!d.mapGeo.map || d.mapGeo.map === (d.map || 'wwz02')) ? d.mapGeo : null);
   for (const [type, pt] of Object.entries((d.layout && d.layout.rewardPoints) || {})) if (Array.isArray(pt) && pt.length === 3) geo.rewardPoints = { ...geo.rewardPoints, [type]: [[pt.slice()]] };   // scenario layout: a moved pickup point
+  // scenario layout: a moved zombie spawn point, key `<botType>:<route index>` -> the first point of that route
+  for (const [k, pt] of Object.entries((d.layout && d.layout.spawns) || {})) {
+    const [type, i] = k.split(':'), route = geo.paths[type] && geo.paths[type][+i];
+    if (!route || !Array.isArray(pt) || pt.length !== 3) continue;
+    geo.paths = { ...geo.paths, [type]: geo.paths[type].map((r, j) => (j === +i ? { ...r, points: [pt.slice(), ...r.points.slice(1)] } : r)) };
+  }
   const zombies = {}, rewards = {};
   const rounds = (d.rounds || []).map((r) => ({
     bots: (r.bots || []).filter((b) => !b.off).map((b) => { zombies[b.zombie] ||= zombieType(b.zombie); return { zombie: b.zombie, botType: b.botType || PLA.enums.botType[PLA.zombies[b.zombie].botType], quantity: b.quantity | 0, interval: +b.interval || 0, wait: +b.wait || 0, onKill: b.onKill ?? null, notCount: !!b.notCount }; }),
-    rewards: (r.rewards || []).filter((b) => !b.off).map((b) => { const R = PLA.rewards[b.reward]; rewards[b.reward] ||= { key: b.reward, type: R.rewardType, maxHealth: R.maxHealth, value: R.rewardValue, spin: R.rotationSpeed, hit: HIT[b.reward]?.volumes || null }; return { reward: b.reward, quantity: b.quantity | 0, interval: +b.interval || 0, wait: +b.wait || 0, onKill: b.onKill ?? null }; }),
+    rewards: (r.rewards || []).filter((b) => !b.off).map((b) => { const R = PLA.rewards[b.reward]; rewards[b.reward] ||= rewardOf(b.reward, d.rewardStats); return { reward: b.reward, quantity: b.quantity | 0, interval: +b.interval || 0, wait: +b.wait || 0, onKill: b.onKill ?? null }; }),
     lookAt: r.lookAt || null,
   }));
   const p = d.player || {}, v = p.view || {};
-  const weapons = { w50: weapon('w50'), w87: weapon('w87'), w114: weapon('w114'), w26: weapon('w26') };
+  const wo = d.weapons || {}, weapons = { w50: weapon('w50', wo.w50), w87: weapon('w87', wo.w87), w114: weapon('w114', wo.w114), w26: weapon('w26', wo.w26) };
   return {
     id: d.id || 'scenario', name: d.name || d.id, cols: 1, rows: 1, cell: 1, bounds: { minX: -0.5, maxX: 0.5, minY: -1, maxY: 0 },
     map: d.map || 'wwz02', geo,

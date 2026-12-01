@@ -18,6 +18,8 @@ export const SCALE_MODES = ['fit', 'fill', 'width', 'height'];   // per element 
 export const IDLE_ANIMS = ['none', 'pulse', 'float', 'wiggle', 'tap', 'shine'];
 export const IN_ANIMS = ['none', 'pop', 'fade', 'slideDown', 'slideUp', 'zoom'];
 export const ACTIONS = ['none', 'cta', 'retry'];
+export const TEXT_ALIGNS = ['left', 'center', 'right'];
+export const IMAGE_FITS = ['stretch', 'contain', 'cover'];   // `fit` of an image / button fill: stretch to the box (default), keep aspect inside, keep aspect and crop
 // screens the generic host drives: hud (always), start (until the first tap), win / lose (end card). A game may add more and show them itself (ui.show(name)).
 export const SCREENS = ['hud', 'start', 'win', 'lose'];
 export const isColor = (v) => typeof v === 'string' && /^(rgba?\(|#)/.test(v);

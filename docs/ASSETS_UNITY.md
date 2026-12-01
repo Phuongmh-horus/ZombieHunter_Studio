@@ -246,3 +246,51 @@ Ghi chú về scene: YAML có 327 tài liệu `MeshRenderer`. Sau khi bung 26 Pr
 - Chưa render tier original/lite thành ảnh (shots có `--tier`, mới chạy production). Tier original của lightmap cần EXRLoader, chỉ dùng trong viewer.
 - Chưa so khung hình với Unity vì không có ảnh Unity; muốn so cần chụp từ Editor (không được phép trong nhiệm vụ này).
 - `REQUESTS.md` R1: sửa `CONTRACTS.md` mục 2 ("Linear" thành "Gamma" cho PLA).
+
+## 10. Map WWZ: 8 map × khu 1 và 3 (2026-12-01)
+
+```bash
+node pipeline/unity/convert-wwz-maps.mjs [wwz01_s1 ...]      # 16 scene -> data/unity/scenes/wwz0N_sK.json + mesh/texture/lightmap 3 tier (~2 phút)
+node pipeline/gameplay/wwz-map-geometry.mjs                  # -> data/gameplay/maps/<id>.json + catalog.json (~6 phút: A* tránh collider)
+node tools/tests/zh_maps_test.mjs                            # sim trên 17 map + kích thước 3 bản xuất
+```
+Ảnh thu nhỏ `data/gameplay/maps/thumbs/<id>.webp` (320×180, camera người chơi, HUD ẩn) và ảnh trong game được chụp từ chính bản xuất S0 của từng map bằng `scratch/maps/export_all.mjs` + `CHROME_PATH=/usr/bin/google-chrome node scratch/maps/shots.mjs` (scratch, không phải công cụ giao hàng).
+
+- **Nguồn**: `Assets/Map/Map WWZombie{1..8}/Scene/scene_WWZ0N-section{1,3}.unity` (WWZ02 viết hoa `Scene_WWZ02-Section1`, WWZ06 `scene_WWZ06-Section1`; tên được dò không phân biệt hoa thường). Phần render dùng đúng bộ chuyển đổi của wwz02 (`convert-scene.mjs`, thêm `def.skip` để bỏ renderer dưới `MapConfigBehaviour` — gizmo mà `Start()` tắt). Mesh từ `Library/Artifacts` của WWZ, lightmap từ `LightingData.asset` (nhị phân, đọc bằng `typetree.mjs`) + EXR trong thư mục scene: **lightmap có đủ** ở cả 16 khu (1–2 tấm 2048, ghi 1024/512 như wwz02; không kênh nào bị cắt).
+- **Camera**: render.cameras[0] là camera tổng hợp `MainCamera (LocalPlayer FPCamera on turret spawn 0)` = TurretSpawnPoint × `Turret{id}.prefab/GunSpawnPoint` × `LocalPlayer.prefab/head/FPCamera/Anim` (FOV 60, culling mask 638647831); runtime tìm camera tên MainCamera nên không cần đổi.
+- **Súng**: scene WWZ mang `gameplay.weaponRig` (WeaponController + MainCamera của wwz02_section1), `provider.js` đặt súng PLA theo đó.
+- **Skybox**: map có `Skybox/Panoramic` dùng `createUnitySkybox`; mọi map còn có vòm `Skybox_*` dùng `Assets/SkyBox/Skybox.fbx` (không có artifact): thêm giả định `576fe7c07509…:4300000 → mesh 'Skybox'` (FBX chỉ có một mesh) để dựng bằng FBXLoader.
+- **Shader thêm** (`engine/unity-materials.js`, đọc nguồn `.shader` của WWZ): `Horus/Unlit/Transparent`, `Horus/UnlitTransparentWithOpacity`, `Horus/GodRay 3` (falloff hẹp dần theo uv.y), `Horus/Unlit/Texture - No Fog`, `Horus/Terrain/4 Details` / `4 Rotatable Details`; `Unlit/S_Fire*`, `Unlit/S_Bloom`, `PLCustoms/Fresnel`, `Legacy Shaders/Particles/Additive` vẽ cộng sáng [XẤP XỈ, ≤ 1 vật/map]. Sửa: `Mobile/Diffuse` bỏ qua `_Color` (shader không có thuộc tính này; WWZ03 `M_Assets_Z03` để đỏ làm cả map đỏ). Renderer không có lightmap trên map WWZ (cỏ, kính, phông xa) nhận `AmbientLight` = màu sky × intensity [XẤP XỈ SH skybox]; wwz02 không đổi.
+- **Cắt sau lưng turret**: vật có mọi góc hộp bao lệch > 115° so với hướng turret và xa > 8 m bị bỏ khỏi `render.objects` (`counts.culledBehindTurret`; thực tế 0–3 vật/khu: các khu chỉ dựng phía trước).
+- **Gói ad**: `assetManifest` chỉ gói scene của map đã chọn (`unityFilesFor`) và thay scene json bằng bản gọn (`replace`): bỏ `gameplay.colliders`, `gameplay.mapConfig`, `render.lights`, TRS lặp của từng object (wwz08_s1: 885 KB → 242 KB trước khi nén). Level xuất mang `mapGeo` (map gameplay json không kèm `pathSource`/nguồn) qua hook `GameAdapter.exportLevel` (`src/export/game-hooks.js prepareExportLevel`).
+
+Số byte [ĐO, 2026-12-01]. Cột scene = file bank tier `ad` (mesh production + texture/lightmap lite) mà `unityFilesFor` chọn, json là kích thước trên đĩa (ad gói bản gọn, minify, deflate). `bytes.ad` / `bytes.lite` là hai trường của `catalog.json`. Cột cuối = file HTML xuất S0 (`data/levels/2.json`) mạng generic, base85, đủ model/audio/runtime.
+
+| map | tên | scene ad (mesh / texture / lightmap / json) | `bytes.ad` | `bytes.lite` | ad S0 generic b85 |
+|---|---|---|---:|---:|---:|
+| wwz02 | PLA · Ga ngầm (wwz02) | 668 956 / 1 174 132 / 18 938 / 199 414 | 2 061 440 | 1 948 616 | 4 542 551 |
+| wwz01_s1 | Map 1 · Khu 1 | 529 960 / 321 740 / 36 580 / 456 675 | 1 344 955 | 1 299 951 | 3 481 485 |
+| wwz01_s3 | Map 1 · Khu 3 | 417 288 / 321 740 / 44 778 / 422 443 | 1 206 249 | 1 170 585 | 3 404 610 |
+| wwz02_s1 | Map 2 · Khu 1 | 266 576 / 683 598 / 25 224 / 628 984 | 1 604 382 | 1 581 082 | 3 814 495 |
+| wwz02_s3 | Map 2 · Khu 3 | 328 000 / 669 382 / 21 920 / 799 943 | 1 819 245 | 1 796 597 | 3 861 648 |
+| wwz03_s1 | Map 3 · Khu 1 | 540 376 / 203 428 / 34 714 / 477 029 | 1 255 547 | 1 215 971 | 3 385 668 |
+| wwz03_s3 | Map 3 · Khu 3 | 598 872 / 203 428 / 31 268 / 597 715 | 1 431 283 | 1 389 851 | 3 438 626 |
+| wwz04_s1 | Map 4 · Khu 1 | 631 532 / 811 048 / 25 188 / 588 385 | 2 056 153 | 1 974 141 | 4 093 433 |
+| wwz04_s3 | Map 4 · Khu 3 | 645 844 / 816 874 / 18 512 / 660 434 | 2 141 664 | 2 059 596 | 4 104 626 |
+| wwz05_s1 | Map 5 · Khu 1 | 455 296 / 371 508 / 25 930 / 534 816 | 1 387 550 | 1 343 138 | 3 540 531 |
+| wwz05_s3 | Map 5 · Khu 3 | 439 764 / 374 116 / 46 470 / 640 948 | 1 501 298 | 1 456 078 | 3 556 850 |
+| wwz06_s1 | Map 6 · Khu 1 | 623 860 / 763 396 / 41 048 / 493 405 | 1 921 709 | 1 871 269 | 4 147 728 |
+| wwz06_s3 | Map 6 · Khu 3 | 589 732 / 737 614 / 35 498 / 585 068 | 1 947 912 | 1 898 684 | 4 107 996 |
+| wwz07_s1 | Map 7 · Khu 1 | 470 916 / 542 072 / 18 370 / 672 880 | 1 704 238 | 1 682 986 | 3 659 341 |
+| wwz07_s3 | Map 7 · Khu 3 | 427 548 / 540 984 / 19 224 / 659 474 | 1 647 230 | 1 628 498 | 3 645 054 |
+| wwz08_s1 | Map 8 · Khu 1 | 414 256 / 218 996 / 24 402 / 884 768 | 1 542 422 | 1 528 434 | 3 347 676 |
+| wwz08_s3 | Map 8 · Khu 3 | 383 640 / 218 996 / 15 206 / 564 045 | 1 181 887 | 1 167 863 | 3 284 284 |
+
+Mọi map WWZ nhẹ hơn wwz02 (3,28–4,15 MB so với 4,54 MB): texture WWZ là atlas (2–12 texture/khu), mesh 13–41 nghìn tam giác.
+
+**Chưa port / khác Unity**
+1. 6 renderer (5 vật khác nhau) thiếu mesh (không có artifact trong Library WWZ, FBX nhiều mesh nên không đoán được tên theo fileID): `Z05.fbx` `Trans_alpha.005` (wwz05_s3), `Z06_Cirus.fbx` `Asset_Z06_Float_001` + `Asset_Z06_Window` (wwz06_s1, s3). Vòm `Skybox.fbx` đã có ở cả 16 khu.
+2. Light probe, đèn realtime: mọi đèn scene WWZ là Baked và tắt; không dùng probe.
+3. Phông xa (ảnh nhà/rừng dạng tấm `Cutout smoothly/Diffuse`) nằm sau fog end nên gần như toàn màu fog, giống công thức linear fog của Unity; chưa có ảnh Unity để so.
+4. NavMesh (`NavMesh.asset`, Detour nhị phân) chưa giải mã: đường zombie dựng bằng A* trên collider (docs/GAMEPLAY.md mục 6).
+5. Mesh collider (16–20/khu) không dùng làm tường; capsule không có trên đạo cụ.
