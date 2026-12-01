@@ -34,7 +34,7 @@ const settingsMap = (cam, hook) => {
   return camToSettings(stored, hook, editor.settings);
 };
 const nearCam = (a, b) => a.position.every((v, i) => Math.abs(v - b.position[i]) < 2e-3) && a.rotation.every((v, i) => Math.abs(M.wrapDeg(v - b.rotation[i])) < 2e-3);
-const active = (view) => S.link && !!editor.adapter.camera && view.is3D() && !S.iso;
+const active = (view) => S.link && !!editor.adapter.camera && !editor.adapter.camera.readOnly && view.is3D() && !S.iso;
 
 /** write the Cam through the adapter's mapping: one undo step (`patchMany` handles one path too) */
 export function applyViewToCamera(view) {

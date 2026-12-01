@@ -12,7 +12,7 @@ const isScenario = () => editor.adapter.id === 'zombie-hunter' && !!(editor.leve
 export function register() {
   if (editor.adapter.id !== 'zombie-hunter') return;   // Core test builds register the mock game: this module belongs to Zombie Hunter only
   registerPanel({ id: 'scenario', slot: 'inspector', order: 5, group: 'design', roles: ALL, title: 'panel.scenario', icon: 'flame', component: ScenarioPanel, when: isScenario });
-  registerSlot({ id: 'scenario.object', slot: 'properties.section', order: 5, roles: ALL, when: isScenario, component: ObjectInspector });
+  registerSlot({ id: 'scenario.object', slot: 'properties.section', order: 5, roles: ALL, when: isScenario, selected: () => isScenario() && !!selectedEntry(), component: ObjectInspector });
   // picking a gameplay object in the Scene shows its inspector (Unity habit); a pick from the Hierarchy does the same
   let last = null;
   editor.on('selection', () => { const e = isScenario() ? selectedEntry() : null, k = e && `${e.kind}:${e.id}`; if (k && k !== last) editor.setUi({ inspectorOpen: true, inspectorTab: 'properties' }); last = k; });

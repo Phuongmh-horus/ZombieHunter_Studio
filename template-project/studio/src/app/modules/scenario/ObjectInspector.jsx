@@ -122,7 +122,7 @@ function PlayerAttrs() {
   return (
     <>
       <div class="sc-sub">{t('oi.p.view')}</div>
-      <Field label={t('sc.pl.fov')}><Slider value={cam.fov ?? 37} min={25} max={70} step={1} unit="°" onInput={(x) => P('camera.fov', x, 'fov', 'fov')} /></Field>
+      <Field label={t('sc.pl.fov')}><Slider value={cam.fov ?? editor.compiled?.presentation?.camera?.fov ?? 37} min={25} max={70} step={1} unit="°" onInput={(x) => P('camera.fov', x, 'fov', 'fov')} /></Field>
       <Field label={t('sc.pl.sens')}><Slider value={v.sensitivity ?? 1} min={0.3} max={3} step={0.05} onInput={(x) => P('player.view.sensitivity', x, 'sensitivity', 'sens')} /></Field>
       <Field label={t('sc.pl.yaw')}><Slider value={(v.yaw || [-37, 37])[1]} min={10} max={90} step={1} unit="°" onInput={(x) => P('player.view.yaw', [-x, x], 'yaw limit', 'yaw')} /></Field>
       <Field label={t('sc.pl.pitch')}><Slider value={(v.pitch || [-30, 30])[1]} min={5} max={80} step={1} unit="°" onInput={(x) => P('player.view.pitch', [-x, x], 'pitch limit', 'pitch')} /></Field>

@@ -32,5 +32,6 @@ export const AudioBlock = () => <Section id="pr-audio" title={t('pr.au.title')} 
 export const CameraBlock = () => <Section id="pr-camera" title={t('pr.cam.title')} icon="camera"><CameraSection /></Section>;
 
 export function PropertiesPanel() {
+  useTopic('selection', 'level');   // sections that follow the selection (`selected`) re-filter
   return <div class="pr-panel" data-pr="panel"><Slot name="properties.section" fallback={<Empty icon="sliders" title={t('pr.empty')} />} /></div>;
 }

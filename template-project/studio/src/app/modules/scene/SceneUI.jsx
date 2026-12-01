@@ -75,8 +75,10 @@ function TopBar() {
       <Button size="sm" variant="ghost" onClick={gizmos} tip={t('scn.gizmos')} data-sc="gizmos"><Icon name="layers" size={14} />{t('scn.gizmos')}<Icon name="chevDown" size={12} /></Button>
       {hasCam && <>
         <IconButton icon="camera" size="sm" tip={t('scn.align')} onClick={() => editor.run('scene.align')} data-sc="align" />
+        {!editor.adapter.camera.readOnly && <>
         <IconButton icon="frame" size="sm" tip={t('scn.cam.set')} onClick={() => editor.run('scene.setCamera')} disabled={!(S.mode === '3d' && !S.iso)} data-sc="set-camera" />
         <IconButton icon="link" size="sm" on={S.link} tip={t('scn.link.tip')} onClick={() => editor.run('scene.link')} data-sc="link" />
+        </>}
       </>}
       <div class="divider v" />
       <Button size="sm" variant="ghost" onClick={() => setS({ pivot: S.pivot === 'pivot' ? 'center' : 'pivot' })} tip={`${t(S.pivot === 'pivot' ? 'scn.pivot' : 'scn.center')}: ${t(S.pivot === 'pivot' ? 'scn.pivot.tip' : 'scn.center.tip')}`} data-sc="pivot"><Icon name={S.pivot === 'pivot' ? 'pin' : 'target'} size={14} /></Button>

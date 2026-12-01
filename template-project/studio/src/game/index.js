@@ -4,7 +4,7 @@ import { registerGameAdapter } from '../shared/game-adapter.mjs';
 import { compileScenario, plaBaseScenario, MECHANICS, registerMap, registeredMap } from './sim/scenario.mjs';
 import { createZhSim } from './sim/sim.mjs';
 import { createDirector } from './director.mjs';
-import { createZhRenderer, CAMERA_DEFAULT } from './render/view.js';
+import { createZhRenderer } from './render/view.js';
 import { zhUiDoc, hudScope } from './hud.mjs';
 import { registerUnityAssets } from './render/assets.js';
 import { createUnityAssets, unityFilesFor, prefabsFor, vfxFor } from './engine/provider.js';
@@ -122,7 +122,9 @@ export const zhAdapter = {
   levelId: (json) => (json && json.StageId != null ? `stage_${json.StageId}` : String((json && json.id) || 'scenario').replace(/[^\w-]+/g, '-')),
   docPaths: [],
   defaultSettings: () => ({}),
-  camera: { defaults: { projection: 'perspective', position: [0, 1.6, 0], rotation: [0, 0, 0], fov: CAMERA_DEFAULT.fov, orthSize: 4, near: CAMERA_DEFAULT.near, far: CAMERA_DEFAULT.far } },
+  // the camera is the Unity pose of each map (+ the scenario's fov, ObjectInspector 'player'): one project-wide settings.camera cannot fit every map,
+  // so the studio only looks through it (renderer.gameCamera) and never writes it (docs/adr/0002)
+  camera: { readOnly: true },
   ui: { defaultDoc: zhUiDoc, hud: (snap, game) => hudScope(snap, snap && snap.dir, game && game.compiled, game && game.settings), sample: hudScope(null) },
   playtestStats: (snap) => [
     { icon: 'target', label: 'Kills', value: `${snap.kills}/${snap.total}` },

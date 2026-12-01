@@ -60,7 +60,7 @@ export async function createUnityAssets({ bank, map, mode, tier = DEFAULT_TIER }
     const S = ZOMBIE_STATES[key];
     if (!S) return null;
     const h = holder(key);
-    let cur = null, hitT = 0;
+    let cur = null;
     const play = (name, opts) => { if (h.model && h.model.animator && cur !== name) { cur = name; try { h.model.animator.playState(name, opts); } catch { /* missing state */ } } };
     return {
       object: h.object,
@@ -72,8 +72,6 @@ export async function createUnityAssets({ bank, map, mode, tier = DEFAULT_TIER }
         }
         play(want);
         h.model.animator && h.model.animator.update(dt);
-        // BotNetwork health bar is world-space UI; the hit tint stands in for the material flash of the hit effect
-        hitT = s.hitAge < 0.06 ? 0.06 : Math.max(0, hitT - dt);
       },
       dispose() {},
     };
@@ -100,7 +98,7 @@ export async function createUnityAssets({ bank, map, mode, tier = DEFAULT_TIER }
     createUnityModel(A, mid, { shadows: false }).then((m) => {
       m.root.position.set(0, 0, 0); m.root.quaternion.identity();
       mount.add(m.root); model = m; legacy = m.legacy;
-      m.root.traverse((o) => { if (o.isMesh) { o.renderOrder = 1000; o.frustumCulled = false; } });
+      m.root.traverse((o) => { if (o.isMesh) { o.renderOrder = 1000; o.frustumCulled = false; for (const mt of [].concat(o.material)) if (!mt.transparent) { mt.transparent = true; mt.blending = THREE.NoBlending; } } });   // NoBlending: drawn like an opaque gun, but after the depth clear (view.js)
       const names = (W.gunBarrels || []).map((b) => String(b.node || '').split('/').pop());
       barrels = m.nodes.filter((n) => names.includes(n.userData.unityName));
       if (W.muzzle && W.muzzle.pos) { const inv = wpn.clone().invert(), p = new THREE.Vector3(...W.muzzle.pos).applyMatrix4(inv); muzzle.position.copy(p); m.root.add(muzzle); }

@@ -15,6 +15,7 @@ import { PLANE_IDS } from './scene_math.mjs';
 const ROLES = ['ve', 'ua', 'dev'];
 const avail = () => sceneAvailable();
 const hasCam = () => sceneAvailable() && !!editor.adapter.camera;
+const canSetCam = () => hasCam() && !editor.adapter.camera.readOnly;   // readOnly: look through the game camera only
 const flying = () => { const v = sceneView(); return !!(v && v.flying); };
 
 /** "look through the game camera": the 3D view at the game camera (opens the 3D view first when it is not showing) */
@@ -39,8 +40,8 @@ export function register() {
   C({ id: 'scene.help', label: 'scn.help', icon: 'keyboard', when: sceneOn, run: () => editor.emit('scene.help') });
   C({ id: 'scene.hier', label: 'scn.cmd.hier', icon: 'menu', when: avail, run: () => setS({ hierarchy: !S.hierarchy }) });
   C({ id: 'scene.align', label: 'scn.align', icon: 'camera', when: hasCam, run: align });
-  C({ id: 'scene.setCamera', label: 'scn.cam.set', icon: 'frame', when: () => hasCam() && S.mode === '3d' && !S.iso && !!sceneView(), run: () => { applyViewToCamera(sceneView()); } });
-  C({ id: 'scene.link', label: 'scn.cmd.link', icon: 'link', when: hasCam, run: () => setS({ link: !S.link }) });
+  C({ id: 'scene.setCamera', label: 'scn.cam.set', icon: 'frame', when: () => canSetCam() && S.mode === '3d' && !S.iso && !!sceneView(), run: () => { applyViewToCamera(sceneView()); } });
+  C({ id: 'scene.link', label: 'scn.cmd.link', icon: 'link', when: canSetCam, run: () => setS({ link: !S.link }) });
   editor.provide('scene', {
     view: sceneView, state: S, set: setS,
     frame: (items) => { const v = sceneView(); if (v) v.frame(items); },

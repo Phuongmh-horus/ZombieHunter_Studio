@@ -24,7 +24,9 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
   // ---- weapon layer: child of the camera, drawn last after a depth clear (Unity: WeaponCamera depth 1)
   const weaponRoot = new THREE.Group(); weaponRoot.name = 'weapon';
   if (camera) camera.add(weaponRoot);
-  const depthClear = new THREE.Mesh(own(new THREE.BufferGeometry()), own(new THREE.MeshBasicMaterial()));
+  // the clear and the gun live in three's TRANSPARENT pass (drawn after every world object, opaque or not): in the opaque pass the clear
+  // came before the world's transparent objects (shadows, cutout cards, glass, blood), which then drew through walls
+  const depthClear = new THREE.Mesh(own(new THREE.BufferGeometry()), own(new THREE.MeshBasicMaterial({ transparent: true })));
   depthClear.frustumCulled = false; depthClear.renderOrder = 900;
   depthClear.onBeforeRender = (r) => r.clearDepth();
   weaponRoot.add(depthClear);
@@ -82,7 +84,8 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
       for (const s of snap.rewards) {
         let r = rewards.get(s.id);
         if (!r) { r = assets.reward(s.key); root.add(r.object); rewards.set(s.id, r); }
-        r.object.position.copy(toThree(s.pos)); r.object.rotation.y = -s.spin * D2R;   // PowerUpDisplay rotates about Unity Y r.object.visible = !s.collected;
+        r.object.position.copy(toThree(s.pos)); r.object.rotation.y = -s.spin * D2R;   // PowerUpDisplay rotates about Unity Y
+        r.object.visible = !s.collected;
         rs.add(s.id);
       }
       for (const [id, r] of rewards) if (!rs.has(id)) { root.remove(r.object); rewards.delete(id); }
@@ -111,8 +114,7 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
       if (f) flashMat.color.set(f.color);
     },
     resize(w, h) { if (camera) { camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix(); } api.viewport = { w, h }; },
-    gameCamera: () => ({ projection: 'perspective', position: C ? C.geo.eye.slice() : [0, 1.6, 0], rotation: [0, C ? C.geo.forwardYaw : 0, 0], fov: CAMERA_DEFAULT.fov, near: CAMERA_DEFAULT.near, far: CAMERA_DEFAULT.far }),
-    setCamera() { return false; },
+    gameCamera: () => ({ projection: 'perspective', position: C ? C.geo.eye.slice() : [0, 1.6, 0], rotation: [C ? -(C.geo.pitch0 || 0) : 0, C ? C.geo.forwardYaw : 0, 0], fov: (C && C.presentation && C.presentation.camera.fov) || CAMERA_DEFAULT.fov, near: CAMERA_DEFAULT.near, far: CAMERA_DEFAULT.far }),
     dispose() {
       for (const h of effects) h.dispose();
       for (const [, z] of zombies) z.dispose();

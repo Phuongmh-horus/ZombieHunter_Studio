@@ -240,7 +240,7 @@ function Player() {
         <Field label={t('sc.pl.sens')}><Slider value={v.sensitivity ?? 1} min={0.3} max={3} step={0.05} onInput={(x) => P('player.view.sensitivity', x, 'sensitivity', 'sens')} /></Field>
         <Field label={t('sc.pl.yaw')}><Slider value={(v.yaw || [-37, 37])[1]} min={10} max={90} step={1} unit="°" onInput={(x) => P('player.view.yaw', [-x, x], 'yaw limit', 'yaw')} /></Field>
         <Field label={t('sc.pl.pitch')}><Slider value={(v.pitch || [-30, 30])[1]} min={5} max={80} step={1} unit="°" onInput={(x) => P('player.view.pitch', [-x, x], 'pitch limit', 'pitch')} /></Field>
-        <Field label={t('sc.pl.fov')} tip={t('sc.pl.fov.tip')}><Slider value={cam.fov ?? 37} min={25} max={70} step={1} unit="°" onInput={(x) => P('camera.fov', x, 'fov', 'fov')} /></Field>
+        <Field label={t('sc.pl.fov')} tip={t('sc.pl.fov.tip')}><Slider value={cam.fov ?? editor.compiled?.presentation?.camera?.fov ?? 37} min={25} max={70} step={1} unit="°" onInput={(x) => P('camera.fov', x, 'fov', 'fov')} /></Field>
       </Section>
       <Section id="sc-pl-stats" title={t('sc.pl.hp')} icon="heart">
         <Field label={t('sc.pl.hp')}><NumberField value={p.hp ?? 1000} min={1} max={100000} step={50} onChange={(x) => P('player.hp', x, 'max hp')} /></Field>

@@ -53,6 +53,7 @@ scene: {
 - **dropMime / drop**: dragging a library card (`dataTransfer` of that mime type; JSON when it parses) over the view shows a marker on the surface under the pointer (first entry hit, else the ground plane / the 2D view plane); dropping calls `drop(level, data, point, info)`, which adds the entry to the level in place and returns its key; the module records the undo step and selects it.
 
 ## 5. Camera <-> scene (with the Properties module)
+With `adapter.camera.readOnly` (2026-12-01, `docs/adr/0002`) only **Look through the game camera** and the frustum stay; Set and Link are hidden and their commands off.
 The game camera is the Properties module's `Cam` (`properties/camera.mjs`, `adapter.camera`; settings first, else the scene renderer's `gameCamera()`). The Scene draws its frustum (`Gizmos > Game camera frustum`) and offers, when `adapter.camera` exists:
 - **Look through the game camera** (`scene.align`, service `alignGameCamera()`): the 3D view takes its pose and FOV (opens 3D when needed).
 - **Set the game camera from this view** (`scene.setCamera`, service `setGameCamera()`): ONE undo step through `camToSettings` (service `viewAsGameCamera()` returns the `Cam`, `null` outside the 3D perspective view).

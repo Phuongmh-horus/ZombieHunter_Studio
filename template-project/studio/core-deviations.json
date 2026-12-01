@@ -13,5 +13,10 @@
   "src/export/presets.js": "2026-12-01: settings.assetGlobal (global image/audio setting of the Assets panel) is editor-only like assetPrefs: the edited bytes are already in the bank.",
   "src/export/validate.js": "2026-12-01: settings.assetGlobal accepted (object { image?, audio? }).",
   "src/export/exporter.js": "2026-12-01: the level written into the ad goes through game-hooks prepareExportLevel (GameAdapter.exportLevel): Zombie Hunter embeds the chosen map geometry (mapGeo) so the ad needs no map registry.",
-  "src/export/game-hooks.js": "2026-12-01: prepareExportLevel(json, bank) calls the optional GameAdapter.exportLevel hook (no hook = level unchanged)."
+  "src/export/game-hooks.js": "2026-12-01: prepareExportLevel(json, bank) calls the optional GameAdapter.exportLevel hook (no hook = level unchanged).",
+  "src/app/modules/properties/index.js": "2026-12-01: (a) `adapter.camera.readOnly`: the Camera section hides and syncCamera never writes or rebuilds (a game whose camera is per map, not one settings.camera). (b) a properties.section item may declare `selected(editor)`; while one answers true, Stage / Background / Audio / Camera hide (Unity inspector habit). docs/adr/0002.",
+  "src/app/modules/properties/Properties.jsx": "2026-12-01: the panel re-renders on selection / level so sections with `selected` re-filter. docs/adr/0002.",
+  "src/app/modules/scene/index.js": "2026-12-01: with `adapter.camera.readOnly` the commands scene.setCamera / scene.link are off (scene.align stays). docs/adr/0002.",
+  "src/app/modules/scene/SceneUI.jsx": "2026-12-01: with `adapter.camera.readOnly` the Set-camera and Link buttons are hidden. docs/adr/0002.",
+  "src/app/modules/scene/camlink.js": "2026-12-01: Link never writes a readOnly camera. docs/adr/0002."
 }
