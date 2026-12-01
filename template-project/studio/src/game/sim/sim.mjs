@@ -12,6 +12,7 @@ const angleDiff = (a, b) => { let d = (b - a) % 360; if (d > 180) d -= 360; if (
 // Fallback hit volumes (prefab-root space) for a zombie or reward without exported colliders (data/gameplay/hitboxes.json has the real ones).
 const HUMAN_VOLS = [{ k: 'capsule', kind: 'body', a: [0, 0.4, 0], b: [0, 1.45, 0], r: 0.3 }];
 const DOG_VOLS = [{ k: 'box', kind: 'body', c: [0, 0.77, 0], q: [0, 0, 0, 1], h: [0.2, 0.7, 0.75] }];
+const ZERO = [0, 0, 0];
 const REWARD_VOLS = [{ k: 'sphere', kind: 'body', c: [0, 0.4, 0], r: 0.5 }];
 
 export function createZhSim(C, { seed = 1 } = {}) {
@@ -199,6 +200,8 @@ export function createZhSim(C, { seed = 1 } = {}) {
       const vols = r.hit || REWARD_VOLS;
       for (const v of vols) consider(rayVolume(o, d, v, r.pos, r.spin), { reward: r });
     }
+    // static map colliders on the concrete / "tank" layers stop the ray (WeaponController raycast mask)
+    for (const v of G.occluders || []) consider(rayVolume(o, d, v, ZERO, 0), { wall: v.kind });
     return best;
   }
   function shoot() {
@@ -211,7 +214,7 @@ export function createZhSim(C, { seed = 1 } = {}) {
     const l = len(d); d = [d[0] / l, d[1] / l, d[2] / l];
     W.shots++;
     const hit = raycast(camPos(), d);
-    emit('shot', { from: camPos(), dir: d, hit: hit ? (hit.z ? 'zombie' : 'reward') : 'world', dist: hit ? hit.t : 65, weak: !!(hit && hit.weak), electric: P.electric });
+    emit('shot', { from: camPos(), dir: d, hit: hit ? (hit.z ? 'zombie' : hit.reward ? 'reward' : hit.wall) : 'world', dist: hit ? hit.t : 65, weak: !!(hit && hit.weak), electric: P.electric });
     if (hit && hit.z) damageZombie(hit.z, W.w.damage, hit.weak);
     else if (hit && hit.reward) collectHit(hit.reward, W.w.damage);
   }
@@ -222,7 +225,7 @@ export function createZhSim(C, { seed = 1 } = {}) {
   }
   function applyReward(r) {   // PowerUpDisplay.OnSetEventPerRewardType after 0.2 s
     if (r.type === 'RapidFire') { P.rapid = r.value; P.electric = true; emit('booster', { kind: 'rapidFire', fireRate: r.value }); }
-    else if (r.type === 'ChangeMachineGun' && W.id !== 'w87' && P.swapTo == null) { P.swapT = 1; P.swapTo = 'w87'; emit('booster', { kind: 'changeGun', weapon: 'w87' }); }
+    else if (r.type === 'ChangeMachineGun' && W.id !== 'w87' && P.swapTo == null) { P.swapT = C.swap.transitionTime; P.swapTo = 'w87'; /* WeaponEvent: lower the default gun over transitionTime, then switch */ emit('booster', { kind: 'changeGun', weapon: 'w87' }); }
   }
   function startReload() {
     if (W.reloadT >= 0) return;
@@ -361,13 +364,18 @@ export function createZhSim(C, { seed = 1 } = {}) {
     for (const z of Z) {
       if (z.state === 'dead' || z.state === 'gone' || z.hidden || z.batTu) continue;
       const dist = len(sub(z.pos, eye)) - (z.T.behaviour === 'suicide' ? 6 : 0);
+      if (dist >= best || occluded([z.pos[0], z.pos[1] + 1.1, z.pos[2]])) continue;
       if (dist < best) {
         best = dist;
         const wv = b.weak && z.T.hit && z.T.hit.find((v) => v.kind === 'weak');   // aim at the weak point (rest pose), e.g. BigHand's Weakness sphere
         target = wv ? rotY(wv.c || wv.a, z.yaw).map((v, i) => v + z.pos[i]) : [z.pos[0], z.pos[1] + (b.head ? 1.62 : 1.1), z.pos[2]];
       }
     }
-    if (b.rewards !== false) for (const r of R) if (!r.collected && len(sub(r.pos, eye)) < best + 8) { target = r.pos; break; }
+    if (b.rewards !== false) for (const r of R) {   // aim at a visible part of the pickup (wwz02: RapidFire is half hidden behind a crate collider)
+      if (r.collected || len(sub(r.pos, eye)) >= best + 8) continue;
+      const pt = [0.41, 0.8, 1.1].map((dy) => [r.pos[0], r.pos[1] + dy, r.pos[2]]).find((q) => !occluded(q));
+      if (pt) { target = pt; break; }
+    }
     if (!target) { P.fireHeld = false; P.held = false; return; }
     // human-like aim: turn speed and reaction time from skill (bot only; the rules are untouched)
     const skill = b.skill ?? 1, turn = (90 + 270 * skill) * dt, d = sub(target, camPos());
@@ -385,6 +393,13 @@ export function createZhSim(C, { seed = 1 } = {}) {
     if (b._react <= 0 && Math.abs(ty - P.cur[0]) < 2.5 && Math.abs(tp - P.cur[1]) < 2.5) b._engaged = true;   // a player keeps the trigger held while sweeping
     P.fireHeld = !!b._engaged;
     if (b.heal && M.healSupport.enabled && P.hp / P.hpMax < 0.4) useSupport('heal');
+  }
+
+  function occluded(p) {
+    const o = camPos(), d = sub(p, o), l = len(d); if (l < 1e-6) return false;
+    const u = [d[0] / l, d[1] / l, d[2] / l];
+    for (const v of G.occluders || []) { const t = rayVolume(o, u, v, ZERO, 0); if (t != null && t < l - 0.3) return true; }
+    return false;
   }
 
   function useSupport(kind) {
@@ -483,7 +498,7 @@ export function createZhSim(C, { seed = 1 } = {}) {
     hp: P.hp, hpMax: P.hpMax, hpPct: P.hp / P.hpMax, lowHp: P.lowHp, immortal: P.immortalT > 0, respawnsLeft: M.respawn.enabled ? M.respawn.max - P.respawns : 0,
     yaw: P.cur[0], pitch: camPitch(), camYaw: camYaw(), eye: camPos(),
     weapon: W.id, ammo: W.mag, mag: W.w.mag, reserve: W.reserve, infinite: W.w.infinite, reloading: W.reloadT >= 0, reloadPhase: W.reloadPhase, firing: W.shooting && W.canShoot, spin: W.spin, shots: W.shots,
-    swapping: P.swapT > 0, rapid: P.rapid != null, electric: P.electric, healCd: Math.max(0, P.healCd), missileCd: Math.max(0, P.missileCd), timeScale: sim.timeScale,
+    swapping: P.swapT > 0, swapT: P.swapT, rapid: P.rapid != null, electric: P.electric, healCd: Math.max(0, P.healCd), missileCd: Math.max(0, P.missileCd), timeScale: sim.timeScale,
     zombies: Z.filter((z) => z.state !== 'gone').map((z) => ({ id: z.id, key: z.key, state: z.state, pos: z.pos, yaw: z.yaw, hp: z.hp, maxHp: z.maxHp, t: z.t, deadT: z.deadT, reloading: !!z.reloading, weakPct: z.T.weakness ? Math.min(1, z.weakDmg / z.T.weakness.threshold) : 0, hidden: !!z.hidden, frozen: z.frozen, hitAge: sim.time - z.lastHit, rotating: z.rotating })),
     rewards: R.filter((r) => !(r.collected && r.goneT <= 0)).map((r) => ({ id: r.id, key: r.key, type: r.type, pos: r.pos, spin: r.spin, collected: r.collected, hpPct: r.hp / r.maxHp })),
     missiles: sim.missiles.map((m) => ({ at: m.at, t: m.t })),

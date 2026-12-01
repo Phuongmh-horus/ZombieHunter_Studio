@@ -1,6 +1,7 @@
 // Studio-only part of the game registration (imported by src/app/main.jsx, NEVER by the playable runtime).
 import { starterAdapter } from './index.js';
 import { editor } from '../app/core/editor.js';
+import { registerSlot } from '../app/core/registry.js';
 import MESHES from '../../data/gameplay/meshes.json' with { type: 'json' };
 
 const OURS = starterAdapter.id === 'zombie-hunter';   // test builds swap index.js for the mock game but still import this file
@@ -34,3 +35,7 @@ function ensureStore() {
 }
 if (OURS) editor.on('ready', ensureStore);
 if (OURS) editor.on('level', (e) => { if (e && (e.kind === 'load' || e.kind === 'replace')) queueMicrotask(ensureStore); });
+
+// Exports of this game use the base85 pack (Core docs/PUBLISH.md: -6.25 % of the pack, script-safe alphabet; the Core applies it by itself only once a
+// file is over its limit). With the Unity scene a file sits at ~4.7 MB instead of ~4.97 MB of 5 MB, which leaves room for scenario edits.
+if (OURS) registerSlot({ id: 'zh.export.b85', slot: 'publish.export.options', options: () => ({ encoding: 'b85' }) });

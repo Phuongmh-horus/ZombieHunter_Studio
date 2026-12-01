@@ -23,9 +23,20 @@ export const SOUNDS = {
 export const AUDIO_EVENTS = Object.keys(SOUNDS).map((id) => ({ id, label: id }));
 const TIER = { ad: 'ad', production: 'production', lite: 'lite' };   // ad: MP3 mono 64 kbps = luna.json sound rule of the shipped PLA ad
 
-export async function audioFilesFor(bank, tierName = 'ad') {
+/** sound keys a compiled scenario can trigger (null C = every sound: the studio) */
+export function soundsFor(C) {
+  if (!C) return Object.keys(SOUNDS);
+  const z = Object.values(C.zombies), skip = new Set();
+  if (!z.some((q) => q.behaviour === 'suicide')) skip.add('explode');
+  if (!z.some((q) => q.weakness)) skip.add('weakBurst');
+  if (!z.some((q) => /nurse/.test(q.key))) { skip.add('zombieAttack'); skip.add('zombieDeath'); }
+  if (!Object.keys(C.rewards).length) { skip.add('rewardSpawn'); skip.add('rewardCollect'); }
+  if (!(C.mech.missileSupport && C.mech.missileSupport.enabled)) skip.add('missile');
+  return Object.keys(SOUNDS).filter((k) => !skip.has(k));
+}
+export async function audioFilesFor(bank, tierName = 'ad', keys = Object.keys(SOUNDS)) {
   if (!bank.has('unity/audio.json')) return [];
-  const meta = await bank.json('unity/audio.json'), tier = TIER[tierName] || 'ad', want = new Set(Object.values(SOUNDS).flatMap((s) => s.clips));
+  const meta = await bank.json('unity/audio.json'), tier = TIER[tierName] || 'ad', want = new Set(keys.flatMap((k) => SOUNDS[k].clips));
   return ['unity/audio.json', ...meta.clips.filter((c) => want.has(c.id)).map((c) => `unity/${(c.tiers[tier] || c.tiers.production).file}`)].filter((p) => bank.has(p)).sort();
 }
 
@@ -64,7 +75,7 @@ export function createGameAudio({ bank, settings = {}, tier = 'ad' }) {
         if (e.seq <= lastSeq) continue;
         n++;
         switch (e.type) {
-          case 'shot': play('shot'); if (e.hit === 'reward') play('rewardHit', n); break;
+          case 'shot': play('shot'); if (e.hit === 'reward' || e.hit === 'metal') play('rewardHit', n); break;   // PlayRandomAttackSound on reward / tank-layer hits
           case 'spin': play(e.on ? 'spinOn' : 'spinOff'); break;
           case 'reload': if (e.phase === 'in') play('reloadIn'); else if (e.phase === 'out') play('reloadOut'); break;
           case 'rewardSpawn': play('rewardSpawn'); break;

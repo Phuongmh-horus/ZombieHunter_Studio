@@ -1052,6 +1052,11 @@
    "tapToPlay": true,
    "timeDelayShowHUD": 3
   },
+  "weaponEvent": {
+   "posWeaponDefaultEnd": -0.306,
+   "posWeaponChangeEnd": -0.24,
+   "transitionTime": 0.25
+  },
   "inputAxisSensitivity": 0.1
  },
  "sources": {

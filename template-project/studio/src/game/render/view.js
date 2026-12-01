@@ -146,7 +146,7 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
     if (e.hit === 'world' || !e.from) return;
     const d = e.dir, at = [e.from[0] + d[0] * e.dist, e.from[1] + d[1] * e.dist, e.from[2] + d[2] * e.dist];
     const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(-d[0], -d[1], -d[2]));   // Effect faces the shooter (Unity space)
-    fx(e.hit === 'zombie' ? 'BloodEffectZom' : 'MetalImpact', at, [q.x, q.y, q.z, q.w]);
+    fx(e.hit === 'zombie' ? 'BloodEffectZom' : e.hit === 'concrete' ? 'ConcreteImpact' : 'MetalImpact', at, [q.x, q.y, q.z, q.w]);   // BulletAndEffect.EffectBullet[0 | 2 | 1]
   }
 
   function spawnTracer(snap, e) {

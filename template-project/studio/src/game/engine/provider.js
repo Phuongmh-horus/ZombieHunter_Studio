@@ -2,6 +2,7 @@
 // (paths under unity/), so the editor, the playtest and every export draw exactly the same bytes. Tier: settings.quality.assetTier ('ad' default | 'lite' | 'production').
 import * as THREE from 'three';
 import { createVfxLibrary } from './particles.js';
+import PLA from '../../../data/gameplay/pla.json' with { type: 'json' };
 import { UnityAssets, createUnityModel, createUnityScene, createUnityRoot, createUnitySkybox, applyCullingMask } from './unity-model.js';
 
 const ZOMBIE_STATES = {   // sim state -> Animator state of the prefab's controller (data/unity/models/<id>.json animators[0])
@@ -13,7 +14,7 @@ const ZOMBIE_STATES = {   // sim state -> Animator state of the prefab's control
 const WEAPON_MODEL = { w50: 'Weapon50', w87: 'Weapon87', w114: 'Weapon114' };
 // effects the game plays (WeaponController BulletAndEffect.EffectBullet[0..1], BomberExplotion, BotNetwork.vfxGiatDien, Weapon50 muzzle)
 // 'Electric' (BotNetwork.vfxGiatDien) is left out: its Unlit/Electric shader has no texture the player can draw, and chain lightning is off in wwz02
-export const VFX_USED = ['BloodEffectZom', 'MetalImpact', 'BomberExplotion_1', 'Weapon50'];
+export const VFX_USED = ['BloodEffectZom', 'MetalImpact', 'ConcreteImpact', 'BomberExplotion_1', 'Weapon50'];
 export const UNITY_PREFABS = ['bot_zombie_nor_nurse', 'bot_zom_dog_suicide', 'bot_zom_bomber', 'bot_zom_bighand', 'powerup_reward_hitable', 'Powerup_Lazer', 'Weapon50', 'Weapon87'];
 const SCENE_OF_MAP = { wwz02: 'wwz02_section1' };
 
@@ -31,7 +32,8 @@ export async function createUnityAssets({ bank, map, mode, tier = DEFAULT_TIER }
     loadTexture: async (p) => new THREE.TextureLoader().loadAsync(await bank.url(`unity/${p}`)),
   });
   const sceneJson = await A.scene(SCENE_OF_MAP[map] || map);
-  const sc = await createUnityScene(A, SCENE_OF_MAP[map] || map);
+  const mainCam0 = sceneJson.render.cameras.find((c) => /MainCamera/.test(c.node)) || sceneJson.render.cameras[0];
+  const sc = await createUnityScene(A, SCENE_OF_MAP[map] || map, { cullingMask: mainCam0.cullingMask });
   const world = sc.root; world.name = `unity:${map}`;   // already a Unity-space root (scale.z = -1)
   const mainCam = sceneJson.render.cameras.find((c) => /MainCamera/.test(c.node)) || sceneJson.render.cameras[0];
   applyCullingMask(sc.objects, mainCam.cullingMask);   // MainCamera 4087 skips layer 3 (weapon layer objects of the scene)
@@ -102,6 +104,13 @@ export async function createUnityAssets({ bank, map, mode, tier = DEFAULT_TIER }
       barrels = m.nodes.filter((n) => names.includes(n.userData.unityName));
       if (W.muzzle && W.muzzle.pos) { const inv = wpn.clone().invert(), p = new THREE.Vector3(...W.muzzle.pos).applyMatrix4(inv); muzzle.position.copy(p); m.root.add(muzzle); }
     });
+    // WeaponEvent.OnChangeWeapon (scene values): the default gun slides back to local z PosWeaponDefaultEnd, then Weapon87 rises from its scene y to
+    // PosWeaponChangeEnd, each over transitionTime (parent gunSpring is unrotated, so the local deltas are world / camera-rig deltas along y and z)
+    const ev = PLA.scene.weaponEvent || { posWeaponDefaultEnd: -0.306, posWeaponChangeEnd: -0.24, transitionTime: 0.25 };
+    const base = mount.position.clone(), riseY = id === 'w87' ? ev.posWeaponChangeEnd - W.local.pos[1] : 0, backZ = ev.posWeaponDefaultEnd - W.local.pos[2];
+    const camQ = new THREE.Quaternion(...camPose.rot).invert();
+    const toCam = (v) => new THREE.Vector3(...v).applyQuaternion(camQ);
+    let riseT = 0;
     let spinA = 0;
     const play = (name) => { if (legacy && cur !== name) { cur = name; try { legacy.playLegacy(name); } catch { /* clip absent */ } } };
     return {
@@ -111,7 +120,10 @@ export async function createUnityAssets({ bank, map, mode, tier = DEFAULT_TIER }
         play(s.reloading ? (s.reloadPhase === 0 ? 'ReloadIn' : s.reloadPhase === 1 ? 'ReloadOn' : 'ReloadOut') : s.firing ? 'Fire' : 'Idle');
         legacy && legacy.update(dt * (cur === 'Fire' ? 2 : 1));   // WeaponController.Shoot: _animation["Fire"].speed = 2
         spinA += (s.spin || 0) * dt; for (const b of barrels) b.rotation.z = spinA * Math.PI / 180;   // RotateGunbarrels: local Z, deg/s
-        mount.position.y = rel.elements[13] + (s.swapping ? -0.6 : 0);
+        riseT = Math.min(ev.transitionTime, riseT + dt);
+        const up = id === 'w87' ? toCam([0, riseY * (riseT / ev.transitionTime), 0]) : new THREE.Vector3();
+        const back = s.swapping && id !== 'w87' ? toCam([0, 0, backZ * (1 - s.swapT / ev.transitionTime)]) : new THREE.Vector3();
+        mount.position.copy(base).add(up).add(back);
       },
       fxParent: () => (model ? model.root : null),
       muzzleWorld(camera) { const v = new THREE.Vector3(); (model ? muzzle : outer).getWorldPosition(v); return v; },
@@ -132,20 +144,27 @@ export function prefabsFor(C) {
   if (C.mech.softLose && C.mech.softLose.enabled) w.add(C.mech.softLose.gift);
   return [...Object.keys(C.zombies), ...Object.keys(C.rewards), ...[...w].map((x) => WEAPON_PREFAB[x])].filter((id) => UNITY_PREFABS.includes(id));
 }
-/** prefabs = the subset to ship (default every playable prefab: the studio offers them all) */
-export async function unityFilesFor(bank, map, tierName = DEFAULT_TIER, prefabs = UNITY_PREFABS) {
+/** effects a compiled scenario can play: suicide explosions only with dogs / bombers, pickup impacts only with pickups or metal walls */
+export function vfxFor(C) {
+  const out = new Set(['BloodEffectZom', 'Weapon50', 'ConcreteImpact', 'MetalImpact']);
+  if (!Object.values(C.zombies).some((z) => z.behaviour === 'suicide')) out.delete('BomberExplotion_1'); else out.add('BomberExplotion_1');
+  return VFX_USED.filter((id) => out.has(id));
+}
+/** prefabs = the subset to ship (default every playable prefab: the studio offers them all); vfx likewise */
+export async function unityFilesFor(bank, map, tierName = DEFAULT_TIER, prefabs = UNITY_PREFABS, vfx = VFX_USED) {
   const [tier, texTier] = TIERS[tierName] || TIERS[DEFAULT_TIER];
   const out = new Set(), sceneId = SCENE_OF_MAP[map] || map;
   const add = (p) => { if (bank.has(p)) out.add(p); };
   const kindTier = (v) => (/^[a-z]+\/(textures|lightmaps)\//.test(v) ? texTier : tier);
   const walk = (v) => { if (typeof v === 'string') { if (/^(original|production|lite)\//.test(v) && v.startsWith(`${kindTier(v)}/`)) add(`unity/${v}`); } else if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') Object.values(v).forEach(walk); };
-  const docs = [`unity/scenes/${sceneId}.json`, ...prefabs.map((id) => `unity/models/${id}.json`), ...VFX_USED.map((id) => `unity/vfx/${id}.json`)];
+  const docs = [`unity/scenes/${sceneId}.json`, ...prefabs.map((id) => `unity/models/${id}.json`), ...vfx.map((id) => `unity/vfx/${id}.json`)];
   for (const d of docs) {
     if (!bank.has(d)) continue;
     out.add(d);
     const j = await bank.json(d);
     const { clips, ...rest } = j;
     if (d.startsWith('unity/vfx/')) { for (const t of vfxTextures(j)) walk(t.tiers); continue; }   // only the textures of systems that render
+    if (d.startsWith('unity/scenes/')) { sceneFiles(j, walk, add, tier); continue; }                 // only what the MainCamera draws
     walk(rest);
     for (const id of Object.keys(j.meshes || {})) add(`unity/${tier}/meshes/${id}.zmesh`);
     const used = clipsUsed(d, j);
@@ -175,4 +194,17 @@ function vfxTextures(j) {
     if (t && j.textures[t.tex]) out.add(j.textures[t.tex]);
   }
   return [...out];
+}
+
+/** scene files the MainCamera can draw: meshes + material textures of objects in its culling mask, lightmaps, skybox */
+function sceneFiles(j, walk, add, tier) {
+  const r = j.render, cam = r.cameras.find((c) => /MainCamera/.test(c.node)) || r.cameras[0], mask = cam ? cam.cullingMask : -1;
+  const mats = new Set([r.skyboxMaterialId].filter(Boolean));
+  for (const o of r.objects) {
+    if (!o.id || ((mask >>> (o.layer || 0)) & 1) !== 1) continue;
+    add(`unity/${tier}/meshes/${o.id}.zmesh`);
+    for (const m of o.mats || []) mats.add(m);
+  }
+  for (const m of mats) { const d = r.materials[m]; if (d) for (const t of Object.values(d.textures || {})) if (r.textures[t.tex]) walk(r.textures[t.tex].tiers); }
+  walk(r.lightmaps || []);
 }

@@ -24,11 +24,13 @@ for (const r of gp.rewardPoints) rewardPoints[r.rewardTypeName] = r.spawnPoints.
 const spawnCount = {};
 for (const s of gp.spawns) if (s.botType) spawnCount[s.botTypeName || s.botType] = (spawnCount[s.botTypeName || s.botType] || 0) + 1;
 const pl = gp.player, head = pl.head.pos, cam = pl.cameraTrans;
+const prev = (() => { try { return JSON.parse(fs.readFileSync(path.join(STUDIO, 'data/gameplay/maps/wwz02.json'), 'utf8')); } catch { return {}; } })();
 const map = {
   format: 'zh-map-gameplay', version: 1, map: 'wwz02', source: scene.source,
   head: r4(head), camOffset: r4(qrot([-head[0] * 0, 0, 0, 1].map((v, i) => (i === 3 ? 1 : 0)), [cam.pos[0] - head[0], cam.pos[1] - head[1], cam.pos[2] - head[2]])),
   camPitch0: r4(-(cam.euler[0] > 180 ? cam.euler[0] - 360 : cam.euler[0])), camYaw0: r4(cam.euler[1] > 180 ? cam.euler[1] - 360 : cam.euler[1]),
   paths, rewardPoints, spawnCount, gasTanks: gp.gasTanks || [],
+  occluders: prev.occluders || [],   // written by pipeline/gameplay/scene-colliders.mjs
 };
 fs.mkdirSync(path.join(STUDIO, 'data/gameplay/maps'), { recursive: true });
 fs.writeFileSync(path.join(STUDIO, 'data/gameplay/maps/wwz02.json'), JSON.stringify(map) + '\n');

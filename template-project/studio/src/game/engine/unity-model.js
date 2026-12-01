@@ -267,7 +267,7 @@ export class UnityAnimator {
  * Static scene: returns { root (unity root with all objects), objects, cameras, fog }.
  * opts.lightmaps: true to apply baked lightmaps (production/lite 8-bit, original EXR via opts.exrLoader).
  */
-export async function createUnityScene(assets, id, { lightmaps = true, exrLoader = null } = {}) {
+export async function createUnityScene(assets, id, { lightmaps = true, exrLoader = null, cullingMask = null } = {}) {
   const json = typeof id === 'string' ? await assets.scene(id) : id;
   const r = json.render;
   const root = createUnityRoot();
@@ -297,6 +297,7 @@ export async function createUnityScene(assets, id, { lightmaps = true, exrLoader
   const objects = [];
   for (const o of r.objects) {
     if (!o.id) continue;
+    if (cullingMask != null && ((cullingMask >>> (o.layer || 0)) & 1) !== 1) continue;   // never drawn by that camera: not built (and not shipped)
     let geometry = await assets.geometry(o.id);
     const lmi = o.lightmap && lm[o.lightmap.index];
     if (lmi && geometry.attributes.uv1) {

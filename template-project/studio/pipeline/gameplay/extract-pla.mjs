@@ -123,7 +123,7 @@ for (const f of fs.readdirSync(abs(cfgDir)).filter((n) => n.endsWith('.asset')))
 // ---------- the shipped scene
 const sdocs = readDocs(abs(src(SCENE)));
 const one = (cls) => comps(sdocs, cls)[0];
-const gpm = one('GamePlayManager'), hp = one('PlayerHP'), view = one('PlayerView'), ui = one('UIManager');
+const gpm = one('GamePlayManager'), hp = one('PlayerHP'), view = one('PlayerView'), ui = one('UIManager'), wev = one('WeaponEvent');
 const wcs = comps(sdocs, 'WeaponController');
 const resultRel = ref(gpm.gameResultData);
 const result = readSO(abs(src(resultRel)));
@@ -137,6 +137,7 @@ const scene = {
   view: { sensitivity: view._sensitivity, slerpFactor: view._slerpFactor, horizontal: v2(view._viewHorizontalThreshold), vertical: v2(view._viewVerticalThreshold), initRotate: v2(view._initRotate), weaponView: !!view.WeaponView, isLimitRotate: !!view.IsLimitRotate, crossHairPos: view.CrossHairPos },
   weaponControllers: wcs.map((w) => ({ weaponInfo: path.basename(ref(w.weaponInfo) || '', '.asset'), shootBasedOnGunDirection: !!w.shootBasedOnGunDirection, isDoubleMuzzle: !!w.isDoubleMuzzle, volume: w.volume, shakeCam: [w.shakeCamMin, w.shakeCamMax], distance: w.distance })),
   ui: { timeEndConfig: ui?.timeEndConfig, tapToPlay: ui?.tapToPlay != null ? !!ui.tapToPlay : null, timeDelayShowHUD: ui?._timeDelayShowHUD },
+  weaponEvent: wev ? { posWeaponDefaultEnd: wev.PosWeaponDefaultEnd, posWeaponChangeEnd: wev.PosWeaponChangeEnd, transitionTime: wev.transitionTime } : null,   // WeaponEvent.OnChangeWeapon lerps
   inputAxisSensitivity: 0.1,   // ProjectSettings/InputManager.asset "Mouse X"/"Mouse Y" sensitivity (read once, see docs/GAMEPLAY.md)
 };
 

@@ -21,7 +21,7 @@ const levelFiles = fs.readdirSync(path.join(STUDIO, 'data/levels')).filter((f) =
 const size = {}, logs = [];
 for (const net of nets) for (const f of levelFiles) {
   const n = parseInt(f), dir = path.join(OUT, 'exports', net, `stage_${n}`);
-  const ex = spawnSync(process.execPath, ['build/export-cli.mjs', '--level', `data/levels/${f}`, '--network', net, '--out', dir + '/', '--name', `zombie_hunter_s${n}`, '--store', STORE, '--android', STORE, '--ios', STORE, '--quiet'], { cwd: STUDIO, encoding: 'utf8' });
+  const ex = spawnSync(process.execPath, ['build/export-cli.mjs', '--level', `data/levels/${f}`, '--network', net, '--out', dir + '/', '--name', `zombie_hunter_s${n}`, '--store', STORE, '--android', STORE, '--ios', STORE, '--encoding', 'b85', '--quiet'], { cwd: STUDIO, encoding: 'utf8' });
   const files = fs.existsSync(dir) ? fs.readdirSync(dir) : [];
   const main = files.find((x) => /\.(html|zip)$/.test(x));
   size[`${net}|${n}`] = main ? { bytes: fs.statSync(path.join(dir, main)).size, ok: ex.status === 0, file: path.relative(OUT, path.join(dir, main)) } : { bytes: 0, ok: false };
