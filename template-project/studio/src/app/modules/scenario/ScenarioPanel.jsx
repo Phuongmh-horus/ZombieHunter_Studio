@@ -26,8 +26,8 @@ const PATHS = Object.entries(MAP.paths).map(([k, v]) => ({ value: k, label: `${k
 const WEAPONS = ['w50', 'w87', 'w114', 'w26'].map((w) => ({ value: w, label: `${WEAPON_NAMES[w]} · ${PLA.weapons[w].damage} dmg · ${PLA.weapons[w].bulletCount} viên` }));
 export const EVENTS = ['roundStart', 'roundClear', 'spawn', 'kill', 'multiKill', 'lastZombie', 'hit', 'booster', 'rewardSpawn', 'playerHit', 'hpLow', 'undying', 'playerDown', 'respawn', 'softLose', 'explode', 'fewLeft', 'slowMo', 'support', 'missileBlast', 'reload', 'aimMove', 'shot', 'win', 'lose'];
 const EV = EVENTS.map((e) => ({ value: e, label: e }));
-const FX_KINDS = ['banner', 'shake', 'flash', 'zoom'];
-const FX_PARAMS = { banner: { text: 'NICE!', dur: 1.5 }, shake: { amp: 0.1, dur: 0.4 }, flash: { color: '#ffffff', dur: 0.25, alpha: 0.4 }, zoom: { fov: -8, dur: 1 } };
+const FX_KINDS = ['banner'];   // ADR 0005: screen effects are PLA's own (renderer), a rule only shows text
+const FX_PARAMS = { banner: { text: 'NICE!', dur: 1.5 } };
 const ORIGIN = (o) => (/^PLA/.test(o) ? 'PLA' : /^WWZ/.test(o) ? 'WWZ' : /^sample/.test(o) ? 'sample' : 'studio');
 
 const P = (path, value, label, coalesce) => editor.patch('level', path, value, { label: label || path, coalesce });
@@ -320,10 +320,9 @@ function Mechanics() {
 
 // ------------------------------------------------------------------------------------------------ events: tutorial + fx rules
 const TEMPLATES = {
-  multi: { on: 'multiKill', do: [{ kind: 'banner', text: 'MULTI KILL x{n}!', dur: 1.2 }, { kind: 'flash', color: '#fff2a8', dur: 0.15, alpha: 0.25 }] },
+  multi: { on: 'multiKill', do: [{ kind: 'banner', text: 'MULTI KILL x{n}!', dur: 1.2 }] },
   head: { on: 'hit', match: { weak: true }, every: 1, do: [{ kind: 'banner', text: 'WEAK POINT!', dur: 0.8 }] },
-  last: { on: 'lastZombie', do: [{ kind: 'zoom', fov: -10, dur: 1.5 }, { kind: 'banner', text: 'CLEARED!', dur: 2 }] },
-  hit: { on: 'playerHit', do: [{ kind: 'flash', color: '#b00000', dur: 0.35, alpha: 0.35 }, { kind: 'shake', amp: 0.06, dur: 0.25 }] },
+  last: { on: 'lastZombie', do: [{ kind: 'banner', text: 'CLEARED!', dur: 2 }] },
 };
 function Events() {
   const tut = L().tutorial || { enabled: true, steps: [{ id: 'swipe', text: 'SWIPE TO KILL ZOMBIES', until: 'aimMove' }, { id: 'tap', text: 'TAP TO SHOOT', until: 'shot' }] };
@@ -412,7 +411,7 @@ export function loadCatalog() {
 /** one undo step: switch the map, take its camera FOV, drop pickup / spawn points moved on the old map */
 export function applyMap(m) {
   const cur = L(), next = { ...cur, map: m.id };
-  if (next.layout) { next.layout = { ...next.layout }; delete next.layout.rewardPoints; delete next.layout.spawns; if (!Object.keys(next.layout).length) delete next.layout; }   // points moved on the old map mean nothing on the new one
+  if (next.layout) { next.layout = { ...next.layout }; delete next.layout.rewardPoints; delete next.layout.spawns; delete next.layout.routesAdd; delete next.layout.routesOff; if (!Object.keys(next.layout).length) delete next.layout; }   // points moved / routes added or removed on the old map mean nothing on the new one
   if (m.camera && m.camera.fov) next.camera = { ...(cur.camera || {}), fov: m.camera.fov };
   editor.replaceLevel(next, `Bản đồ: ${m.name || m.id}`);
   setTimeout(() => { const sc = editor.service('scene'); if (sc && sc.frame) sc.frame(); }, 400);   // the new map is somewhere else: show it whole

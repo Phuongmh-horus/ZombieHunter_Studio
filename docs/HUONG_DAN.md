@@ -68,7 +68,7 @@ Công tắc của các cơ chế có thật. Nhãn cho biết nguồn: **PLA**, 
 
 ### 3.5 Sự kiện
 - **Hướng dẫn**: bật/tắt, sửa chữ từng bước, chọn khi nào bước xong (vuốt, phát bắn đầu, chạm nút bắn, kill đầu).
-- **Chuỗi sự kiện & hiệu ứng**: "Khi <sự kiện> thì <hiệu ứng>". Sự kiện: đợt bắt đầu, kill, multi kill, kill cuối, trúng điểm yếu, nhặt booster, máu thấp, hồi sinh, phát nổ, còn ít zombie… Hiệu ứng: **chữ lớn**, **rung camera**, **loé màn hình**, **zoom camera**. Có "Mẫu nhanh". Hiệu ứng không bao giờ đổi luật chơi.
+- **Chuỗi sự kiện & hiệu ứng**: "Khi <sự kiện> thì <hiệu ứng>". Sự kiện: đợt bắt đầu, kill, multi kill, kill cuối, trúng điểm yếu, nhặt booster, máu thấp, hồi sinh, phát nổ, còn ít zombie… Hành động: **chữ lớn** (banner). Có "Mẫu nhanh". Rung camera, vết máu, kính vỡ… không còn là luật: game tự phát đúng như PLA cho từng sự kiện (rung nhẹ mỗi phát bắn, rung khi tên lửa nổ, vết cào đỏ khi bị đánh, kính vỡ khi thua; ADR 0005). Banner không bao giờ đổi luật chơi.
 
 ### 3.6 Kết thúc
 - **Hiện màn kết thúc sau … giây chơi** (0 = khi thắng/thua).

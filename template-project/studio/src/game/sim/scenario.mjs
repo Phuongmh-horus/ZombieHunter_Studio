@@ -60,7 +60,7 @@ export function mapGeometry(map, inline = null) {
   if (!m) return placeholderMap();
   const rp = {};
   for (const [k, lists] of Object.entries(m.rewardPoints)) rp[k] = lists;
-  return { placeholder: false, head: m.head, camOffset: m.camOffset, pitch0: m.camPitch0, forwardYaw: m.camYaw0, eye: [m.head[0] + m.camOffset[0], m.head[1] + m.camOffset[1], m.head[2] + m.camOffset[2]], paths: m.paths, rewardPoints: rp, spawnCount: m.spawnCount, occluders: m.occluders || [], fov: m.fov || null };
+  return { placeholder: false, head: m.head, camOffset: m.camOffset, pitch0: m.camPitch0, forwardYaw: m.camYaw0, eye: [m.head[0] + m.camOffset[0], m.head[1] + m.camOffset[1], m.head[2] + m.camOffset[2]], paths: m.paths, rewardPoints: rp, spawnCount: m.spawnCount, occluders: m.occluders || [], fov: m.fov || null, near: m.near || (m.camera && m.camera.near) || null };
 }
 
 function zombieType(key) {

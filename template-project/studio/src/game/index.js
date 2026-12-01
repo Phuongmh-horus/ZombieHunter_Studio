@@ -32,7 +32,7 @@ export function createSim(C, { seed = 1 } = {}) {
   const step = sim.step, input = sim.input, snapshot = sim.snapshot;
   sim.step = (dt) => { step(dt); dir.update(sim, dt); };
   sim.input = (e) => input(e && e.type !== 'ui' ? { ...e, aspect: viewport.w / Math.max(1, viewport.h) } : e);
-  sim.snapshot = () => { const s = snapshot(); s.events = sim.eventsSince(Math.max(0, s.evSeq - 60)); s.dir = { tut: dir.tut, banner: dir.banner, objective: dir.objective, texts: dir.texts, camera: dir.camera(), flash: dir.flash() }; return s; };
+  sim.snapshot = () => { const s = snapshot(); s.events = sim.eventsSince(Math.max(0, s.evSeq - 60)); s.dir = { tut: dir.tut, banner: dir.banner, objective: dir.objective, texts: dir.texts }; return s; };
   sim.director = dir;
   return sim;
 }
@@ -70,7 +70,7 @@ export async function exportLevel(json, { bank } = {}) {
   if (!id || id === 'wwz02') { if (json) delete json.mapGeo; return json; }
   let m = registeredMap(id);
   if (!m && bank && bank.has && bank.has(`gameplay/maps/${id}.json`)) { m = await bank.json(`gameplay/maps/${id}.json`); registerMap(id, m); }   // CLI exports: no studio registry
-  if (m) { const { pathSource, occluderSource, rewardPointsSource, camera, source, ...geo } = m; json.mapGeo = geo; }   // provenance stays in the studio
+  if (m) { const { pathSource, occluderSource, rewardPointsSource, camera, source, ...geo } = m; json.mapGeo = camera && camera.near ? { ...geo, near: camera.near } : geo; }   // near: LocalPlayer FPCamera (0.1 on WWZ maps)   // provenance stays in the studio
   return json;
 }
 

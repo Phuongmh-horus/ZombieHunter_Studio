@@ -150,6 +150,7 @@ export async function createUnityModel(assets, id, { shadows = true } = {}) {
     }
     mesh.name = `${json.nodes[part.node].n}#mesh`;
     mesh.visible = part.enabled !== false;
+    mesh.renderOrder = queueOrder(mesh.material);
     host.add(mesh);
     const entry = { part, mesh, shadow: null };
     const shadowMat = mats.find((m) => m.shadow)?.shadow;
@@ -314,11 +315,29 @@ export async function createUnityScene(assets, id, { lightmaps = true, exrLoader
     mesh.userData.layer = o.layer;
     mesh.matrixAutoUpdate = false;
     mesh.matrix.fromArray(o.matrix);
+    mesh.renderOrder = queueOrder(mesh.material);
     root.add(mesh);
     objects.push(mesh);
   }
-  const fog = r.fog?.enabled ? new THREE.Fog(new THREE.Color(r.fog.color[0], r.fog.color[1], r.fog.color[2]), r.fog.start, r.fog.end) : null;
-  return { json, root, objects, cameras: r.cameras, fog };
+  return { json, root, objects, cameras: r.cameras, fog: unityFog(r.fog) };
+}
+
+// Unity fog is Linear clamp((d - start) / (end - start)), Exponential 1 - exp(-density d), ExponentialSquared 1 - exp(-(density d)^2). three draws its linear fog
+// as a smoothstep and has no plain exponential, so the one chunk is patched (every three material and the Unity shader materials include it):
+// a FogExp2 with a NEGATIVE density stands for Exponential.
+THREE.ShaderChunk.fog_fragment = THREE.ShaderChunk.fog_fragment
+  .replace('float fogFactor = 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );', 'float fogFactor = fogDensity < 0.0 ? 1.0 - exp( fogDensity * vFogDepth ) : 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );')
+  .replace('float fogFactor = smoothstep( fogNear, fogFar, vFogDepth );', 'float fogFactor = clamp( ( vFogDepth - fogNear ) / max( fogFar - fogNear, 1e-4 ), 0.0, 1.0 );');
+if (!/fogDensity < 0\.0/.test(THREE.ShaderChunk.fog_fragment)) console.warn('unity fog: three fog_fragment changed, Unity fog modes not applied');
+
+/** Unity render queue -> three renderOrder (transparent objects sort by it first): queue 2550 draws before the Transparent queue 3000 */
+const queueOrder = (mat) => { const q = [].concat(mat).reduce((a, m) => Math.min(a, (m && m.userData.queue) || 3000), 3000); return (q - 3000) / 1000; };
+
+/** RenderSettings fog (mode 1 Linear, 2 Exponential, 3 ExponentialSquared) -> three fog for the patched chunk; null when off */
+export function unityFog(f) {
+  if (!f || !f.enabled) return null;
+  const c = new THREE.Color(f.color[0], f.color[1], f.color[2]);
+  return f.mode === 2 ? new THREE.FogExp2(c, -f.density) : f.mode === 3 ? new THREE.FogExp2(c, f.density) : new THREE.Fog(c, f.start, f.end);
 }
 
 /** Hide objects whose Unity layer is not in a camera's culling mask (MainCamera 4087 excludes the weapon layer 3). */

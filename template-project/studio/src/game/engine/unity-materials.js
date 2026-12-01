@@ -94,6 +94,7 @@ export function createUnityMaterial(desc, tex, opts = {}) {
     case 'Horus/Transparent/Cutout smoothly/Diffuse':
       material = opts.lightMap ? new THREE.MeshBasicMaterial({ map, color: new THREE.Color(color[0], color[1], color[2]), opacity: color[3], ...lm }) : new THREE.MeshLambertMaterial({ map, color: new THREE.Color(color[0], color[1], color[2]), opacity: color[3] });
       Object.assign(material, { transparent: true, depthWrite: false, side: CULL[Number(desc.floats._Cull ?? 0)] ?? THREE.DoubleSide });
+      material.userData.queue = 2550;   // CutoutSmooth-Diffuse.shader "Queue"="AlphaTest+100": before every Transparent (3000) object
       break;
     case 'Horus/Unlit/Transparent Modify Opacity': {
       const o = Number(desc.floats._Opacity ?? 1);

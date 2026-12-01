@@ -1,14 +1,14 @@
 # SCENARIOS — năm kịch bản đi kèm studio
 
-Cập nhật 2026-12-01. Sinh bằng `node pipeline/scenarios/build.mjs` (hàm thuần trên bản gốc PLA) → `data/levels/2..6.json`; `data/levels/1.json` là bản gốc PLA (`BotConfigGameZombie 1`, 18 zombie). Trong studio: panel **Kịch bản › Thư viện › Áp dụng**. Mọi kịch bản chỉ dùng cơ chế có thật (xem `docs/GAMEPLAY.md`), một link store chung.
+Cập nhật 2026-12-01 (ADR 0005: luật chỉ còn banner; rung/loé/zoom tự đặt đã bỏ, hiệu ứng màn hình là của PLA). Sinh bằng `node pipeline/scenarios/build.mjs` (hàm thuần trên bản gốc PLA) → `data/levels/2..6.json`; `data/levels/1.json` là bản gốc PLA (`BotConfigGameZombie 1`, 18 zombie). Trong studio: panel **Kịch bản › Thư viện › Áp dụng**. Mọi kịch bản chỉ dùng cơ chế có thật (xem `docs/GAMEPLAY.md`), một link store chung.
 
 | # | Tên | Ý tưởng | Cơ chế dùng | Trình bày (không đổi luật) |
 |---|---|---|---|---|
-| S0 | Ga ngầm — Vũ khí quà | Nhịp của playable mẫu trên game thật: 5 đợt ngắn, đợt cuối dồn | điều khiển kiểu mẫu (vuốt + nút bắn), đạn dự trữ 480, thua mềm → quà Weapon87, cảnh báo máu thấp, RapidFire ở đợt 3 | hướng dẫn vuốt → bắn, banner WAVE n, zoom khi nhận súng quà, multi-kill |
-| S1 | Giữ vững — Suýt thua | Bắt đầu ở 35 % máu, chó + bomber + 20 nurse dồn tới | máu khởi đầu 35 %, cảnh báo máu thấp, nút hồi máu, Undying, chậm dần kill cuối | banner "LOW HP — TAP + TO HEAL!", "SECOND WIND!", zoom + "YOU SURVIVED!" |
-| S2 | Phục kích — Bất ngờ | Mở đầu yên tĩnh; kill thứ 4 kích hoạt bomber + chó (BotConfig `BotkillSpawn`) | onKill spawn, nút tên lửa, Respawn, báo còn ít zombie, RapidFire ở kill 3, đổi súng đợt 2 | "AMBUSH! BOMBERS INCOMING" + rung + loé cam, rung khi tên lửa nổ |
-| S3 | Mưa đạn — Sảng khoái | Ngắn, đã tay: booster ngay từ đầu, bầy 24 nurse | RapidFire 0,5 s, đổi súng 4 s, giật điện lan (cờ PLA), chậm dần kill cuối | FOV 40, multi-kill với loé xanh + rung, "CLEARED!" |
-| S4 | Trùm Big Hand | Khởi động 6 nurse, rồi trùm Big Hand (cấu hình Map 6 của PLA) bước vào | BigHand: điểm yếu ×1,5, vỡ ở 600 sát thương thì chết ngay; RapidFire giữa trận; cảnh báo máu thấp | "BOSS: BIG HAND!" + rung + zoom, "WEAK POINT!" mỗi 2 phát trúng điểm yếu, "WEAK POINT DESTROYED!", "BOSS DOWN!" |
+| S0 | Ga ngầm — Vũ khí quà | Nhịp của playable mẫu trên game thật: 5 đợt ngắn, đợt cuối dồn | điều khiển kiểu mẫu (vuốt + nút bắn), đạn dự trữ 480, thua mềm → quà Weapon87, cảnh báo máu thấp, RapidFire ở đợt 3 | hướng dẫn vuốt → bắn, banner WAVE n, "NEW WEAPON!" khi nhận súng quà, multi-kill |
+| S1 | Giữ vững — Suýt thua | Bắt đầu ở 35 % máu, chó + bomber + 20 nurse dồn tới | máu khởi đầu 35 %, cảnh báo máu thấp, nút hồi máu, Undying, chậm dần kill cuối | banner "LOW HP — TAP + TO HEAL!", "SECOND WIND!", "YOU SURVIVED!" |
+| S2 | Phục kích — Bất ngờ | Mở đầu yên tĩnh; kill thứ 4 kích hoạt bomber + chó (BotConfig `BotkillSpawn`) | onKill spawn, nút tên lửa, Respawn, báo còn ít zombie, RapidFire ở kill 3, đổi súng đợt 2 | "AMBUSH! BOMBERS INCOMING"; tên lửa nổ rung camera như PLA (RocketController) |
+| S3 | Mưa đạn — Sảng khoái | Ngắn, đã tay: booster ngay từ đầu, bầy 24 nurse | RapidFire 0,5 s, đổi súng 4 s, giật điện lan (cờ PLA), chậm dần kill cuối | FOV 40, multi-kill, "CLEARED!" |
+| S4 | Trùm Big Hand | Khởi động 6 nurse, rồi trùm Big Hand (cấu hình Map 6 của PLA) bước vào | BigHand: điểm yếu ×1,5, vỡ ở 600 sát thương thì chết ngay; RapidFire giữa trận; cảnh báo máu thấp | "BOSS: BIG HAND!", "WEAK POINT!" mỗi 2 phát trúng điểm yếu, "WEAK POINT DESTROYED!", "BOSS DOWN!" |
 
 ## Kết quả bot (sim tất định, 3 seed mỗi dòng; `docs/analysis/data/scenario_check.txt`)
 

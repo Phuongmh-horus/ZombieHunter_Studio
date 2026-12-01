@@ -175,37 +175,6 @@
       "kind": "banner",
       "text": "{kind}",
       "dur": 1.8
-     },
-     {
-      "kind": "flash",
-      "color": "#fff2a8",
-      "dur": 0.25
-     }
-    ]
-   },
-   {
-    "on": "playerHit",
-    "do": [
-     {
-      "kind": "flash",
-      "color": "#b00000",
-      "dur": 0.35,
-      "alpha": 0.35
-     },
-     {
-      "kind": "shake",
-      "amp": 0.06,
-      "dur": 0.25
-     }
-    ]
-   },
-   {
-    "on": "explode",
-    "do": [
-     {
-      "kind": "shake",
-      "amp": 0.18,
-      "dur": 0.5
      }
     ]
    },
@@ -216,28 +185,12 @@
       "kind": "banner",
       "text": "MULTI KILL x{n}!",
       "dur": 1
-     },
-     {
-      "kind": "flash",
-      "color": "#8fd8ff",
-      "dur": 0.15,
-      "alpha": 0.3
-     },
-     {
-      "kind": "shake",
-      "amp": 0.05,
-      "dur": 0.15
      }
     ]
    },
    {
     "on": "lastZombie",
     "do": [
-     {
-      "kind": "zoom",
-      "fov": -12,
-      "dur": 1.5
-     },
      {
       "kind": "banner",
       "text": "CLEARED!",

@@ -27,6 +27,8 @@ function make(id, n, name, fn) {
   const d = plaBaseScenario();
   d.id = id; d.name = name;
   fn(d);
+  // ADR 0005: a rule only shows text; screen effects (shake, blood sprites, glass) are what PLA plays, in the renderer. Rules left without an action go.
+  if (d.fx && d.fx.rules) d.fx.rules = d.fx.rules.map((r) => ({ ...r, do: (r.do || []).filter((a) => a.kind === 'banner') })).filter((r) => r.do.length);
   return { n, doc: { StageId: n, DraftName: name, Grid: CORE_FRAME[n] || CORE_FRAME[1], ...d } };
 }
 

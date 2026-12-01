@@ -9,16 +9,21 @@ export const SOUNDS = {
   reloadIn: { clips: [C('Clip_in_reload_w_50_user-93c690')], vol: 0.8, src: 'WeaponInfo.AudioReloadIn' },
   reloadOut: { clips: [C('Close_reload_w_50_user-c6d6b9')], vol: 0.8, src: 'WeaponInfo.AudioReloadOut' },
   rewardHit: { clips: [C('Vehicle-Hit-1-6ee388'), C('Vehicle-Hit-2-3a87f2'), C('Vehicle-Hit-3-7a2610'), C('Vehicle-Hit-4-7e2172')], vol: 0.5, src: 'AudioManager.AttackSounds' },
-  rewardSpawn: { clips: [C('AirDrop_1-f41055')], vol: 0.7, src: 'PowerUpDisplay.audioClips[0]' },
-  rewardCollect: { clips: [C('KilledOccultBoss-5e4b2f')], vol: 0.8, src: 'PowerUpDisplay.audioClips[1]' },
+  rewardSpawn: { clips: [C('KilledOccultBoss-5e4b2f')], vol: 0.7, src: 'PowerUpDisplay.Start: audioClips[0] (every pickup prefab: KilledOccultBoss)' },
+  rewardCollect: { clips: [C('AirDrop_1-f41055')], vol: 0.8, src: 'PowerUpDisplay collect coroutine, 0.2 s after the hit: audioClips[1] (AirDrop 1; Powerup_Lazer: SFX_PopupPowerUP)' },
   zombieAttack: { clips: [C('zom_attack-d003c0'), C('zom_dead_woman2-24212d')], vol: 0.7, src: 'botZomNorsuitAttackState.listSoundAttack' },
   zombieDeath: { clips: [C('zom_dead_woman1-ffe4cc'), C('zom_dead_woman2-24212d')], vol: 0.3, src: 'botZomNorsuitDeadState.listSounDead (volume 0.2-0.3)' },
   explode: { clips: [C('Tanker_WeaknessExplode-79077c')], vol: 0.9, src: 'BomberExplotion AudioSource' },
   weakBurst: { clips: [C('Tanker_WeaknessExplode-79077c')], vol: 0.9, src: 'WeaknessExplosionController.explosionSound (bighand)' },
   missile: { clips: [C('At4_Explosion-4a4be0')], vol: 0.9, src: 'BigExplosion_Rocket AudioSource' },
-  multiKill: { clips: [C('multikill-3d0dfc'), C('megakill-73e851'), C('unstoppable-bdf965'), C('Godlike_1-c3ec84')], vol: 0.9, src: 'MedalsUI._medalAudioClips' },
-  win: { clips: [C('Victory-c60c91'), C('1_2.End_Win-c84e2a')], vol: 0.8, music: true, src: 'ScreenImpactEffect + AudioEndGame.endGameClip' },
-  lose: { clips: [C('Game_Over_s-9a6838'), C('1_3.End_Loss-2fa016')], vol: 0.8, music: true, src: 'ScreenImpactEffect + AudioEndGame.gameOverClip' },
+  missileBoom: { clips: [C('M320_Explosion_1-a7d626')], vol: 1, src: 'Rocket.Explosion -> RocketController.PlayAudioExplosion (explosionAudio, Map6_Zombie)' },
+  bighandDeath: { clips: [C('zom_dead_man1-5414d0')], vol: 0.1, src: 'BotBigHandDeadExplosion: listSounDead[0], volume 0.1 (weak point broken); the plain dead state plays nothing' },
+  multiKill: { clips: [C('multikill-3d0dfc'), C('megakill-73e851'), C('Monsters_kill-974dcf')], vol: 0.9, src: 'MedalsUI._medalAudioClips (scene_wwz02_section1: 3 clips; medals 3 / 4 throw in Unity and play nothing)' },
+  win: { clips: [C('Victory-c60c91')], vol: 1, src: 'ScreenImpactEffect.audioClips[2] on isWinGame (AudioSource volume 1)' },
+  lose: { clips: [C('Glass_break-c61cba')], vol: 1, src: 'ScreenImpactEffect.ImpactEffect: audioClips[0] at once' },
+  gameOver: { clips: [C('Game_Over_s-9a6838')], vol: 1, src: 'ScreenImpactEffect.ImpactEffect: audioClips[1] after 5 x 0.02 s + delayTime 0.75 s' },
+  endWin: { clips: [C('1_2.End_Win-c84e2a')], loop: true, vol: 0.75, music: true, src: 'AudioEndGame.endGameClip on the music AudioSource (volume 0.75, loop)' },
+  endLose: { clips: [C('1_3.End_Loss-2fa016')], loop: true, vol: 0.75, music: true, src: 'AudioEndGame.gameOverClip on the music AudioSource (volume 0.75, loop)' },
 };
 export const AUDIO_EVENTS = Object.keys(SOUNDS).map((id) => ({ id, label: id }));
 const TIER = { ad: 'ad', production: 'production', lite: 'lite' };   // ad: MP3 mono 64 kbps = luna.json sound rule of the shipped PLA ad
@@ -28,10 +33,10 @@ export function soundsFor(C) {
   if (!C) return Object.keys(SOUNDS);
   const z = Object.values(C.zombies), skip = new Set();
   if (!z.some((q) => q.behaviour === 'suicide')) skip.add('explode');
-  if (!z.some((q) => q.weakness)) skip.add('weakBurst');
+  if (!z.some((q) => q.weakness)) { skip.add('weakBurst'); skip.add('bighandDeath'); }
   if (!z.some((q) => /nurse/.test(q.key))) { skip.add('zombieAttack'); skip.add('zombieDeath'); }
   if (!Object.keys(C.rewards).length) { skip.add('rewardSpawn'); skip.add('rewardCollect'); }
-  if (!(C.mech.missileSupport && C.mech.missileSupport.enabled)) skip.add('missile');
+  if (!(C.mech.missileSupport && C.mech.missileSupport.enabled)) { skip.add('missile'); skip.add('missileBoom'); }
   return Object.keys(SOUNDS).filter((k) => !skip.has(k));
 }
 export async function audioFilesFor(bank, tierName = 'ad', keys = Object.keys(SOUNDS)) {
@@ -42,10 +47,11 @@ export async function audioFilesFor(bank, tierName = 'ad', keys = Object.keys(SO
 
 export function createGameAudio({ bank, settings = {}, tier = 'ad' }) {
   const S = settings.audio || {}, master = S.masterVolume ?? 1, musicOn = S.bgm !== false;
-  let ctx = null, ready = false, bgmNode = null, lastSeq = 0, n = 0;
+  let ctx = null, ready = false, bgmNode = null, lastSeq = 0, n = 0, gun = null, gameOverT = null;
+  const burst = new Set();   // ids whose weak point broke: their death is BotBigHandDeadExplosion
   const buffers = new Map();
   const Ctx = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
-  if (!Ctx || !bank || !bank.has('unity/audio.json')) return { update() {}, dispose() {} };
+  if (!Ctx || !bank || !bank.has('unity/audio.json')) return { update() {}, reset() {}, dispose() {} };
   ctx = new Ctx();
   const unlock = () => { if (ctx.state !== 'running') ctx.resume(); };
   window.addEventListener('pointerdown', unlock, true); window.addEventListener('touchend', unlock, true); window.addEventListener('keydown', unlock, true);
@@ -59,13 +65,17 @@ export function createGameAudio({ bank, settings = {}, tier = 'ad' }) {
     ready = true;
   })();
   const vol = (key) => { const s = SOUNDS[key]; return master * s.vol * (s.music ? (S.bgmVolume ?? 1) : (S.sfxVolume ?? 1)) * ((S.sfx && S.sfx[key]) ?? 1); };
-  function play(key, pick = 0, loop = false) {
+  function play(key, pick = 0, loop = !!(SOUNDS[key] && SOUNDS[key].loop)) {
     const s = SOUNDS[key]; if (!ready || !s || (s.music && !musicOn)) return null;
     const b = buffers.get(s.clips[pick % s.clips.length]); if (!b) return null;
     const src = ctx.createBufferSource(), g = ctx.createGain();
     src.buffer = b; src.loop = loop; g.gain.value = vol(key); src.connect(g).connect(ctx.destination); src.start();
     return src;
   }
+  /** WeaponController: ONE AudioSource takes shot / barrel start / barrel end (`clip = ...; Play()`), so each one cuts the one before */
+  function weapon(key) { const node = play(key); if (node) { if (gun) try { gun.stop(); } catch { /* ended */ } gun = node; } }
+  /** AudioEndGame swaps the clip of the music AudioSource (theme -> end clip, still looping) */
+  function music(key) { if (bgmNode) { bgmNode.stop(); bgmNode = null; } bgmNode = play(key); }
   return {
     /** snap.events = recent sim events (with seq); phase = host phase */
     update(snap) {
@@ -75,25 +85,31 @@ export function createGameAudio({ bank, settings = {}, tier = 'ad' }) {
         if (e.seq <= lastSeq) continue;
         n++;
         switch (e.type) {
-          case 'shot': play('shot'); if (e.hit === 'reward' || e.hit === 'metal') play('rewardHit', n); break;   // PlayRandomAttackSound on reward / tank-layer hits
-          case 'spin': play(e.on ? 'spinOn' : 'spinOff'); break;
+          case 'shot': weapon('shot'); if (e.hit === 'reward' || e.hit === 'metal') play('rewardHit', n); break;   // PlayRandomAttackSound on reward / tank-layer hits
+          case 'spin': weapon(e.on ? 'spinOn' : 'spinOff'); break;
           case 'reload': if (e.phase === 'in') play('reloadIn'); else if (e.phase === 'out') play('reloadOut'); break;
           case 'rewardSpawn': play('rewardSpawn'); break;
           case 'rewardCollect': play('rewardCollect'); break;
           case 'zombieAttack': if (n % 2 === 0) play('zombieAttack', n >> 1); break;   // AttackState: 50 % chance of a voice
-          case 'death': if (/nurse/.test(e.zombie)) play('zombieDeath', n); break;
-          case 'weakBurst': play('weakBurst'); break;   // BotBomberDeadState plays no voice
+          case 'death': if (/nurse/.test(e.zombie)) play('zombieDeath', n); else if (burst.has(e.id)) play('bighandDeath'); break;
+          case 'weakBurst': burst.add(e.id); play('weakBurst'); break;   // BotBomberDeadState plays no voice
           case 'explode': play('explode'); break;
-          case 'missileBlast': play('missile'); break;
-          case 'multiKill': play('multiKill', Math.min(3, e.n - 3)); break;
-          case 'win': if (bgmNode) { bgmNode.stop(); bgmNode = null; } play('win', 0); play('win', 1); break;
-          case 'lose': case 'softLose': if (bgmNode) { bgmNode.stop(); bgmNode = null; } play('lose', 0); break;
+          case 'missileBlast': play('missile'); play('missileBoom'); break;   // the explosion prefab and RocketController both sound
+          case 'multiKill': if (e.n <= 5) play('multiKill', e.n - 3); break;   // medals 0..2; 3 / 4 index past the scene's 3 clips (Unity throws, no sound)
+          case 'win': music('endWin'); play('win'); break;
+          case 'lose': case 'softLose': music('endLose'); play('lose'); gameOverT = setTimeout(() => play('gameOver'), 850); break;
           default:
         }
       }
       const evs = snap.events || []; if (evs.length) lastSeq = Math.max(lastSeq, evs[evs.length - 1].seq);
     },
+    /** a new run (retry): the end music stops (the theme starts again on play, AudioEndGame OnGameLost(false)), event numbering restarts */
+    reset() {
+      clearTimeout(gameOverT); lastSeq = 0; burst.clear();
+      if (bgmNode) { try { bgmNode.stop(); } catch { /* ended */ } bgmNode = null; }
+    },
     dispose() {
+      clearTimeout(gameOverT);
       window.removeEventListener('pointerdown', unlock, true); window.removeEventListener('touchend', unlock, true); window.removeEventListener('keydown', unlock, true);
       try { if (bgmNode) bgmNode.stop(); ctx.close(); } catch { /* closed */ }
     },

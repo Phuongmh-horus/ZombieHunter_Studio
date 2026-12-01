@@ -14,7 +14,7 @@ const ZOMBIE_STATES = {   // sim state -> Animator state of the prefab's control
 const WEAPON_MODEL = { w50: 'Weapon50', w87: 'Weapon87', w114: 'Weapon114' };
 // effects the game plays (WeaponController BulletAndEffect.EffectBullet[0..1], BomberExplotion, BotNetwork.vfxGiatDien, Weapon50 muzzle)
 // 'Electric' (BotNetwork.vfxGiatDien) is left out: its Unlit/Electric shader has no texture the player can draw, and chain lightning is off in wwz02
-export const VFX_USED = ['BloodEffectZom', 'MetalImpact', 'ConcreteImpact', 'BomberExplotion_1', 'Weapon50'];
+export const VFX_USED = ['BloodEffectZom', 'MetalImpact', 'ConcreteImpact', 'BomberExplotion_1', 'Weapon50', 'Electric', 'BloodExplotionHead'];
 export const UNITY_PREFABS = ['bot_zombie_nor_nurse', 'bot_zom_dog_suicide', 'bot_zom_bomber', 'bot_zom_bighand', 'powerup_reward_hitable', 'Powerup_Lazer', 'Weapon50', 'Weapon87'];
 const SCENE_OF_MAP = { wwz02: 'wwz02_section1' };   // rule for every other map: map id = scene id (wwz0N_sK, pipeline/unity/convert-wwz-maps.mjs, data/gameplay/maps/catalog.json)
 
@@ -43,8 +43,7 @@ export async function createUnityAssets({ bank, map, mode, tier = DEFAULT_TIER }
   gammaHook.frustumCulled = false;
   gammaHook.onBeforeRender = (r) => { if (r.outputColorSpace !== THREE.LinearSRGBColorSpace) r.outputColorSpace = THREE.LinearSRGBColorSpace; THREE.ColorManagement.enabled = false; };
   world.add(gammaHook);
-  const f = sceneJson.render.fog;
-  const fog = f && f.enabled ? new THREE.Fog(new THREE.Color(f.color[0], f.color[1], f.color[2]), f.start, f.end) : null;
+  const fog = sc.fog;
   const rig = sceneJson.gameplay.weaponRig;   // WWZ maps: the PLA gun rig (weapons + the MainCamera they hang under) copied from wwz02_section1
   const camPose = rig ? rig.camera : mainCam, weapons = rig ? rig.weapons : sceneJson.gameplay.weapons;
   await Promise.all(UNITY_PREFABS.map((id) => A.model(id).catch(() => null)));   // warm the json cache (geometry and textures load on first instance)
@@ -125,7 +124,6 @@ export async function createUnityAssets({ bank, map, mode, tier = DEFAULT_TIER }
         mount.position.copy(base).add(up).add(back);
       },
       fxParent: () => (model ? model.root : null),
-      muzzleWorld(camera) { const v = new THREE.Vector3(); (model ? muzzle : outer).getWorldPosition(v); return v; },
     };
   }
 
@@ -151,6 +149,8 @@ export function prefabsFor(C) {
 export function vfxFor(C) {
   const out = new Set(['BloodEffectZom', 'Weapon50', 'ConcreteImpact', 'MetalImpact']);
   if (!Object.values(C.zombies).some((z) => z.behaviour === 'suicide')) out.delete('BomberExplotion_1'); else out.add('BomberExplotion_1');
+  if (C.mech.chainLightning && C.mech.chainLightning.enabled) out.add('Electric');   // canPlayEffectGiatDien: the chain hit effect
+  if (Object.values(C.zombies).some((z) => z.weakness)) out.add('BloodExplotionHead');   // bighand WeaknessExplosionController.explosionVFX
   return VFX_USED.filter((id) => out.has(id));
 }
 /** prefabs = the subset to ship (default every playable prefab: the studio offers them all); vfx likewise */
@@ -173,6 +173,8 @@ export async function unityFilesFor(bank, map, tierName = DEFAULT_TIER, prefabs 
     const used = clipsUsed(d, j);
     for (const [id, c] of Object.entries(clips || {})) if (!used || used.has(id)) { walk(c); add(`unity/${tier}/clips/${id}.json`); }
   }
+  // PLA screen effects (EffectUI hit sprites, ScreenImpactEffect glass; render/screenfx.js): one size for every tier
+  if (bank.has('unity/fxui.json')) { out.add('unity/fxui.json'); for (const f of Object.values((await bank.json('unity/fxui.json')).files)) add(`unity/${f.file}`); }
   return [...out].sort();
 }
 

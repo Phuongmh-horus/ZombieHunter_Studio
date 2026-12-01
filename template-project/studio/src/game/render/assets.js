@@ -91,7 +91,6 @@ export async function loadGameAssets({ THREE, bank, map, mode, settings }) {
         o.position.z = -0.75 + kick + (s.reloading ? 0.05 : 0); o.rotation.x = s.reloading ? -0.35 : 0;
         o.position.y = s.swapping ? -0.6 : -0.24;
       },
-      muzzleWorld(camera) { const v = new (camera.position.constructor)(); muzzle.getWorldPosition(v); return v; },
     };
   }
 
