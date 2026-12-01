@@ -1,6 +1,7 @@
 // Bridge from the game renderer (src/game/render/assets.js) to the Unity conversions of pipeline/unity, read through the studio / ad AssetBank
 // (paths under unity/), so the editor, the playtest and every export draw exactly the same bytes. Tier: settings.quality.assetTier ('ad' default | 'lite' | 'production').
 import * as THREE from 'three';
+import { createVfxLibrary } from './particles.js';
 import { UnityAssets, createUnityModel, createUnityScene, createUnityRoot, createUnitySkybox, applyCullingMask } from './unity-model.js';
 
 const ZOMBIE_STATES = {   // sim state -> Animator state of the prefab's controller (data/unity/models/<id>.json animators[0])
@@ -9,6 +10,9 @@ const ZOMBIE_STATES = {   // sim state -> Animator state of the prefab's control
   bot_zom_bomber: { move: 'walk', attack: 'deadExplose', dead: 'dead', start: 'walk', frozen: 'walk' },
 };
 const WEAPON_MODEL = { w50: 'Weapon50', w87: 'Weapon87', w114: 'Weapon114' };
+// effects the game plays (WeaponController BulletAndEffect.EffectBullet[0..1], BomberExplotion, BotNetwork.vfxGiatDien, Weapon50 muzzle)
+// 'Electric' (BotNetwork.vfxGiatDien) is left out: its Unlit/Electric shader has no texture the player can draw, and chain lightning is off in wwz02
+export const VFX_USED = ['BloodEffectZom', 'MetalImpact', 'BomberExplotion_1', 'Weapon50'];
 export const UNITY_PREFABS = ['bot_zombie_nor_nurse', 'bot_zom_dog_suicide', 'bot_zom_bomber', 'powerup_reward_hitable', 'Powerup_Lazer', 'Weapon50', 'Weapon87'];
 const SCENE_OF_MAP = { wwz02: 'wwz02_section1' };
 
@@ -109,11 +113,14 @@ export async function createUnityAssets({ bank, map, mode, tier = DEFAULT_TIER }
         spinA += (s.spin || 0) * dt; for (const b of barrels) b.rotation.z = spinA * Math.PI / 180;   // RotateGunbarrels: local Z, deg/s
         mount.position.y = rel.elements[13] + (s.swapping ? -0.6 : 0);
       },
+      fxParent: () => (model ? model.root : null),
       muzzleWorld(camera) { const v = new THREE.Vector3(); (model ? muzzle : outer).getWorldPosition(v); return v; },
     };
   }
 
-  return { world, fog, lights: sky ? [sky] : [], zombie, reward, weaponView, dispose() {} };
+  const vfx = createVfxLibrary({ bank, assets: A });
+  for (const id of VFX_USED) vfx.load(id);   // warm: the first hit should not wait for a fetch
+  return { world, fog, lights: sky ? [sky] : [], zombie, reward, weaponView, vfx, dispose() {} };
 }
 
 /** Every bank file a map + the playable prefabs need at one tier (scene / model JSON + the tier files they reference). */
@@ -123,12 +130,13 @@ export async function unityFilesFor(bank, map, tierName = DEFAULT_TIER) {
   const add = (p) => { if (bank.has(p)) out.add(p); };
   const kindTier = (v) => (/^[a-z]+\/(textures|lightmaps)\//.test(v) ? texTier : tier);
   const walk = (v) => { if (typeof v === 'string') { if (/^(original|production|lite)\//.test(v) && v.startsWith(`${kindTier(v)}/`)) add(`unity/${v}`); } else if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') Object.values(v).forEach(walk); };
-  const docs = [`unity/scenes/${sceneId}.json`, ...UNITY_PREFABS.map((id) => `unity/models/${id}.json`)];
+  const docs = [`unity/scenes/${sceneId}.json`, ...UNITY_PREFABS.map((id) => `unity/models/${id}.json`), ...VFX_USED.map((id) => `unity/vfx/${id}.json`)];
   for (const d of docs) {
     if (!bank.has(d)) continue;
     out.add(d);
     const j = await bank.json(d);
     const { clips, ...rest } = j;
+    if (d.startsWith('unity/vfx/')) { for (const t of vfxTextures(j)) walk(t.tiers); continue; }   // only the textures of systems that render
     walk(rest);
     for (const id of Object.keys(j.meshes || {})) add(`unity/${tier}/meshes/${id}.zmesh`);
     const used = clipsUsed(d, j);
@@ -146,4 +154,16 @@ function clipsUsed(docPath, j) {
   const walk = (v) => { if (typeof v === 'string') { if (j.clips[v]) used.add(v); } else if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') Object.entries(v).forEach(([k, x]) => { if (k !== 'transitions') walk(x); }); };
   for (const st of states) if (want.has(st.name)) walk(st);
   return used;
+}
+
+/** textures of the systems engine/particles.js draws (enabled renderer, node not off, not a Mesh renderer) */
+function vfxTextures(j) {
+  const off = []; j.nodes.forEach((n, i) => { off[i] = !!n.off || (n.p >= 0 && off[n.p]); });
+  const out = new Set();
+  for (const s of j.systems) {
+    if (off[s.node] || !s.renderer || !s.renderer.enabled || s.renderer.renderModeName === 'Mesh') continue;
+    const m = j.materials[(s.renderer.materials || [])[0]], t = m && m.textures && m.textures._MainTex;
+    if (t && j.textures[t.tex]) out.add(j.textures[t.tex]);
+  }
+  return [...out];
 }

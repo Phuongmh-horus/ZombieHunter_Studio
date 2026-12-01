@@ -1,7 +1,7 @@
 // Audio closure of the shipped PLA scene -> data/unity/{original,production,lite}/audio + data/unity/audio.json.
 // Closure: follow GUID references from the scene through .prefab/.asset/.controller/.mat/.anim/.unity (like the
 // phase-1 analysis). Usage: for every clip, every (file, script, field) that references it.
-// original = byte copy; production = MP3 mono 96 kbps (source rate); lite = MP3 mono 48 kbps 22.05 kHz (ffmpeg).
+// original = byte copy; production = MP3 mono 96 kbps (source rate); ad = MP3 mono 64 kbps (Luna rule of the shipped PLA ad); lite = MP3 mono 48 kbps 22.05 kHz (ffmpeg).
 // Usage: node pipeline/unity/convert-audio.mjs
 import fs from 'fs';
 import path from 'path';
@@ -60,7 +60,8 @@ for (const [src, uses] of [...audio].sort((a, b) => a[0].localeCompare(b[0]))) {
   fs.copyFileSync(src, orig);
   manifest.add(orig, { tier: 'original', kind: 'audio', id, source: Manifest.source(c, src) });
   tiers.original = { file: path.relative(OUT, orig), bytes: fs.statSync(orig).size };
-  for (const [tier, args] of [['production', ['-ac', '1', '-b:a', '96k']], ['lite', ['-ac', '1', '-ar', '22050', '-b:a', '48k']]]) {
+  // ad = the rule Luna used for the shipped PLA ad (luna.json assets.rules.sound.default: mono, 64 kbps), source sample rate
+  for (const [tier, args] of [['production', ['-ac', '1', '-b:a', '96k']], ['ad', ['-ac', '1', '-b:a', '64k']], ['lite', ['-ac', '1', '-ar', '22050', '-b:a', '48k']]]) {
     const f = path.join(OUT, tier, 'audio', `${id}.mp3`);
     fs.mkdirSync(path.dirname(f), { recursive: true });
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', src, ...args, '-codec:a', 'libmp3lame', '-map_metadata', '-1', f]);

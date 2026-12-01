@@ -20,12 +20,12 @@ export const SOUNDS = {
   lose: { clips: [C('Game_Over_s-9a6838'), C('1_3.End_Loss-2fa016')], vol: 0.8, music: true, src: 'ScreenImpactEffect + AudioEndGame.gameOverClip' },
 };
 export const AUDIO_EVENTS = Object.keys(SOUNDS).map((id) => ({ id, label: id }));
-const TIER = { ad: 'production', production: 'production', lite: 'lite' };
+const TIER = { ad: 'ad', production: 'production', lite: 'lite' };   // ad: MP3 mono 64 kbps = luna.json sound rule of the shipped PLA ad
 
 export async function audioFilesFor(bank, tierName = 'ad') {
   if (!bank.has('unity/audio.json')) return [];
-  const meta = await bank.json('unity/audio.json'), tier = TIER[tierName] || 'production', want = new Set(Object.values(SOUNDS).flatMap((s) => s.clips));
-  return ['unity/audio.json', ...meta.clips.filter((c) => want.has(c.id)).map((c) => `unity/${c.tiers[tier].file}`)].filter((p) => bank.has(p)).sort();
+  const meta = await bank.json('unity/audio.json'), tier = TIER[tierName] || 'ad', want = new Set(Object.values(SOUNDS).flatMap((s) => s.clips));
+  return ['unity/audio.json', ...meta.clips.filter((c) => want.has(c.id)).map((c) => `unity/${(c.tiers[tier] || c.tiers.production).file}`)].filter((p) => bank.has(p)).sort();
 }
 
 export function createGameAudio({ bank, settings = {}, tier = 'ad' }) {
@@ -40,7 +40,7 @@ export function createGameAudio({ bank, settings = {}, tier = 'ad' }) {
   (async () => {
     const meta = await bank.json('unity/audio.json'), t = TIER[tier] || 'production';
     await Promise.all(Object.values(SOUNDS).flatMap((s) => s.clips).map(async (id) => {
-      const c = meta.clips.find((x) => x.id === id), p = c && `unity/${c.tiers[t].file}`;
+      const c = meta.clips.find((x) => x.id === id), p = c && `unity/${(c.tiers[t] || c.tiers.production).file}`;
       if (!p || !bank.has(p) || buffers.has(id)) return;
       try { const u = await bank.bytes(p); buffers.set(id, await ctx.decodeAudioData(u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength))); } catch { /* undecodable clip: silent */ }
     }));

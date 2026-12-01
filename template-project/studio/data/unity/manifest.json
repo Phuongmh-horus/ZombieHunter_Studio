@@ -6912,9 +6912,583 @@
   ],
   "audio": [
    {
+    "file": "ad/audio/1_2.End_Win-c84e2a.mp3",
+    "bytes": 97581,
+    "sha256": "af68e8e8206013587eebea7a0349cfe926ce7052188bac47015e2cbfb38df0ea",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "1_2.End_Win-c84e2a",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/AudioClip/1_2.End_Win.ogg",
+     "guid": "c84e2a108dba64b45b8620aa79f87b8b",
+     "sha256": "f1eafdd6edd6f36c30739a24c927f3e89d17eb0520fe2f4328f419eab7364e24"
+    }
+   },
+   {
+    "file": "ad/audio/1_3.End_Loss-2fa016.mp3",
+    "bytes": 64557,
+    "sha256": "1d93449e09709edcc1d3bafc265918da505ca215b9d701716852018df0053533",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "1_3.End_Loss-2fa016",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/AudioClip/1_3.End_Loss.ogg",
+     "guid": "2fa01678ab3d3fa45acb770ed72238f2",
+     "sha256": "f2267285a9348de73e043c409967f1144df1c4c63370a7ff9f8b8b3ec5fa095d"
+    }
+   },
+   {
+    "file": "ad/audio/AirDrop_1-f41055.mp3",
+    "bytes": 10493,
+    "sha256": "9eec48c48cacf2efeee3ef577d3274a58ef44e1d7097d5f90217bca676421f93",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "AirDrop_1-f41055",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/AudioClip/AirDrop 1.ogg",
+     "guid": "f410550480207f1459b8e0f112c5a7f0",
+     "sha256": "176a557a138f6acdb4b5b166fb29e3ff923a0ebffa646b03e4a5d0b18941813d"
+    }
+   },
+   {
+    "file": "ad/audio/At4_Explosion-4a4be0.mp3",
+    "bytes": 14254,
+    "sha256": "ef4e445a2632d473732dcdede71694887bbb5e986131f59dad57d8768e01b328",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "At4_Explosion-4a4be0",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/AudioClip/At4 Explosion.mp3",
+     "guid": "4a4be0d16f5519c40987f76f2bafb8e3",
+     "sha256": "944b0aa79a492f779d4495d154a8b559374564381c9665f366f4ef850d88ea49"
+    }
+   },
+   {
+    "file": "ad/audio/Background_BH1-064124.mp3",
+    "bytes": 178605,
+    "sha256": "68df63b55fe056a7cc43328d189dadd9103259565e9288a5fae9010fac09b810",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "Background_BH1-064124",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/AudioClip/Background_BH1.ogg",
+     "guid": "0641242813b361b4ea3df12a33bb84c8",
+     "sha256": "8a385559b1de4e5f6f542ca4972159db60664703e5d1fcc73545fbe19c5fe65a"
+    }
+   },
+   {
+    "file": "ad/audio/Bullet_Impact_Road_Concrete-dbeb17.mp3",
+    "bytes": 7149,
+    "sha256": "9dc81939374f68d20ff6f5025ff66245255a62ec3adbdf2541c1cd031682583b",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "Bullet_Impact_Road_Concrete-dbeb17",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/AudioClip/BulletImpact/Bullet_Impact_Road_Concrete.mp3",
+     "guid": "dbeb17e310f97d64f9c0d54b6f29a21c",
+     "sha256": "dc6b4ee601af1bb6ea1b93ed27f9a6c6fd4827ee6d8896512ce00b771ebcf1d1"
+    }
+   },
+   {
+    "file": "ad/audio/Clip_in_reload_w_50_user-93c690.mp3",
+    "bytes": 5268,
+    "sha256": "acd4d56a6f92efefbaaf011e41520f0da9cc80f1b0e287dd2f08ef58ad700750",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "Clip_in_reload_w_50_user-93c690",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/AudioClip/Clip in reload w 50  user.mp3",
+     "guid": "93c690f4aa7dab94c8cd9d33ed11534f",
+     "sha256": "744b6e1debbf8a8184f332057196b29ad3cead53c038c8db437444b2d6a57d6c"
+    }
+   },
+   {
+    "file": "ad/audio/Close_reload_w_50_user-c6d6b9.mp3",
+    "bytes": 3387,
+    "sha256": "c081868d702ae6272b900af3799d3246fbc11eb2489aa5ab9662da2a832cdf7a",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "Close_reload_w_50_user-c6d6b9",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/AudioClip/Close reload w 50  user.mp3",
+     "guid": "c6d6b9fb4ec883f4d9bfaa939030c573",
+     "sha256": "7469223c8095f4d1d3158fc91dcdfeceff345a2fb3b8c2bfa392db6d69fbee2e"
+    }
+   },
+   {
+    "file": "ad/audio/CollectAllItems-b765e5.mp3",
+    "bytes": 5059,
+    "sha256": "a8a004b6559400744c8289225b3d8f0106bd8f6990958943b4fc69ef879e8390",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "CollectAllItems-b765e5",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/ManhGV/Import/MuktikillZombie/_Game/Audio/AudioClips/UI/KillBoss/CollectAllItems.mp3",
+     "guid": "b765e50b2783a40438c02fcdfef2f2e7",
+     "sha256": "648bed2672c44c66d62afe7a3e96cd23eb7aec6889e52c5a984b37abb13f87b9"
+    }
+   },
+   {
+    "file": "ad/audio/Firing_loop_w50_Userper-669afa.mp3",
+    "bytes": 7917,
+    "sha256": "f8d94f73f26877149263b59a05229e6e6357c031993291a018807eba2f97d346",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "Firing_loop_w50_Userper-669afa",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/AudioClip/Firing loop w50 Userper.ogg",
+     "guid": "669afacf3194dcf428f278ceab30c874",
+     "sha256": "3765bb5be2581deac92b0a9918e55b3786020a6fde1e5ceb0fdd1b14ab553a10"
+    }
+   },
+   {
+    "file": "ad/audio/Game_Over_s-9a6838.mp3",
+    "bytes": 13418,
+    "sha256": "75d2a662dc83f2deecdabb932858a830d7ceec08c17c56c20b8075b6ebd8abaa",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "Game_Over_s-9a6838",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/AudioClip/Game Over's.mp3",
+     "guid": "9a6838bb2ef693d43a6a7c1b7a4c3e90",
+     "sha256": "bba0a1684057fb76c9a0b627886027602bb5c028af43f643fcd057a547fc85ae"
+    }
+   },
+   {
+    "file": "ad/audio/Glass_break-c61cba.mp3",
+    "bytes": 7358,
+    "sha256": "fc7f48dda5027e40bc36d4dc8e8ea048b536ed8821e19954f898bc5e97254a27",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "Glass_break-c61cba",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/AudioClip/Glass break.mp3",
+     "guid": "c61cba90a7303764db1fec2e84c8bb1c",
+     "sha256": "243a596cd2f19889f56425648e04a66e93e22f5bc4dc5aae767f4979403c1aff"
+    }
+   },
+   {
+    "file": "ad/audio/Godlike_1-c3ec84.mp3",
+    "bytes": 15981,
+    "sha256": "49573790287514220e6676611250524285254c302a0830e69a0e9c1c9c69c824",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "Godlike_1-c3ec84",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/ManhGV/Import/MuktikillZombie/_Game/Audio/AudioClips/UI/Killmark/Godlike 1.mp3",
+     "guid": "c3ec848a5a16d014ba78a41935b7cbc8",
+     "sha256": "77888ecb85bc7bd88f0a81968335d89ef406e6d3bc400871cb65a83fe2796a44"
+    }
+   },
+   {
+    "file": "ad/audio/KilledOccultBoss-5e4b2f.mp3",
+    "bytes": 19061,
+    "sha256": "308d6a584726831a714b7562c016b8bcfb2c3d89c2ca16f175425832f9ec6231",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "KilledOccultBoss-5e4b2f",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/AudioClip/KilledOccultBoss.ogg",
+     "guid": "5e4b2f7361b7813429d02d8f6f6a71b7",
+     "sha256": "a982914e4fe7e1fcc59ab39610888bac62849c6b88735d2292fa7eb84e7ce3ed"
+    }
+   },
+   {
+    "file": "ad/audio/KilledSpecialBoss-74c435.mp3",
+    "bytes": 25330,
+    "sha256": "7cf580600e69b3d379f7fc81c9bdf02cbc15d264c659d872f6d14ae2936270e2",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "KilledSpecialBoss-74c435",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/ManhGV/Import/MuktikillZombie/_Game/Audio/AudioClips/UI/KillBoss/KilledSpecialBoss.mp3",
+     "guid": "74c435c925df0214eb08eca6385b750f",
+     "sha256": "0c4cf1206e07a3b31118627bb1dcb0262ff00aa231bb5c4fd64c673d23a86126"
+    }
+   },
+   {
+    "file": "ad/audio/Laser_charge-616fe0.mp3",
+    "bytes": 6573,
+    "sha256": "f08f3959d072277a3dd48cac74773d8e81ffeaf7328e859e0b9412bc9be59b83",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "Laser_charge-616fe0",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/Sound/Battle/PowerUp/Laser_charge.mp3",
+     "guid": "616fe0dc4e05e704e8e8cb501c3b6b44",
+     "sha256": "b1018f56d652135b5391a6b45da9ecdf9586702497c66894afc5e64897f257fc"
+    }
+   },
+   {
+    "file": "ad/audio/Laser_fire_new-02ba32.mp3",
+    "bytes": 12429,
+    "sha256": "17662db4b333aa7c39c10666e787bab8cad533db0d66bbae47799607fede9a77",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "Laser_fire_new-02ba32",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/Sound/Battle/PowerUp/Laser_fire_new.mp3",
+     "guid": "02ba32c4d9c8f224eb201c4b3033366a",
+     "sha256": "fdcc3122a8186d754f2f42e375bfb858949afce3d03b4723a647ecc137c19c75"
+    }
+   },
+   {
+    "file": "ad/audio/Laser_loop_new-6c13c2.mp3",
+    "bytes": 17037,
+    "sha256": "1532e2eadd92e1c3f2384bc888dda2559449a22ce08a21c17dcc1fc78d124b7b",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "Laser_loop_new-6c13c2",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/Sound/Battle/PowerUp/Laser_loop_new.ogg",
+     "guid": "6c13c2406fada2e46a95fabe52622fbc",
+     "sha256": "a7f30ca0ad26b67884f6070e87eecadf91942c342979de7d6a5389a58923d8ea"
+    }
+   },
+   {
+    "file": "ad/audio/M320_Explosion_1-a7d626.mp3",
+    "bytes": 14254,
+    "sha256": "ef4e445a2632d473732dcdede71694887bbb5e986131f59dad57d8768e01b328",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "M320_Explosion_1-a7d626",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/ManhGV/Weapon38/_Game/Audio/AudioClips/Weapon/FP/Explosion/M320 Explosion 1.mp3",
+     "guid": "a7d626fef83f8234b95f19a65cb8747d",
+     "sha256": "944b0aa79a492f779d4495d154a8b559374564381c9665f366f4ef850d88ea49"
+    }
+   },
+   {
+    "file": "ad/audio/megakill-73e851.mp3",
+    "bytes": 22701,
+    "sha256": "296b59218d436dce1956cd0353cd6dc8001387016ae159ff818dbf76314dde13",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "megakill-73e851",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/ManhGV/Import/MuktikillZombie/_Game/Audio/AudioClips/UI/Killmark/megakill.mp3",
+     "guid": "73e8518e402fcd0438a39c7a0baa7d07",
+     "sha256": "b8a759666a2f59caf35c1b00d771a6883d168509a524e023dd5ba3eb611e5d53"
+    }
+   },
+   {
+    "file": "ad/audio/MinigunEnd-140e68.mp3",
+    "bytes": 9030,
+    "sha256": "5ad984401b057b75bbe4fe197b8a1924e4f3bc46dca5bfd2117f2a279655b9eb",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "MinigunEnd-140e68",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/AudioClip/MinigunEnd.ogg",
+     "guid": "140e686bf7edcd54a81f40b874aa7734",
+     "sha256": "0940fdb143311bee23a396b7d6e7e7bdc97717b6aacda9dd40badda041f88949"
+    }
+   },
+   {
+    "file": "ad/audio/MiniGunStart-06e4ee.mp3",
+    "bytes": 9030,
+    "sha256": "a7f6fd27d3f61c59a1d1f8160e5762ad615ccfa3c3dbdef28dd5ad37a04994d6",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "MiniGunStart-06e4ee",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/AudioClip/MiniGunStart.ogg",
+     "guid": "06e4ee0bf6c5209438079f6ba4846d4c",
+     "sha256": "0e50af2eb43f8792604216d5971ed03cac0f22369e78d11cb52dba1acf085526"
+    }
+   },
+   {
+    "file": "ad/audio/Monsters_kill-974dcf.mp3",
+    "bytes": 26925,
+    "sha256": "4cf38f3e2a9cb8c7e2fe4a5e88db934d1ed15ad11596a220d9ff271055ee0f94",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "Monsters_kill-974dcf",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/ManhGV/Import/MuktikillZombie/_Game/Audio/AudioClips/UI/Killmark/Monsters kill.mp3",
+     "guid": "974dcf4b15814624b805e8d3c060459f",
+     "sha256": "0169885eaa3fe66e6372180ed0091900365a79da91ea287b44fa9e290c546db4"
+    }
+   },
+   {
+    "file": "ad/audio/multikill-3d0dfc.mp3",
+    "bytes": 18016,
+    "sha256": "56b021efb1e7a696aa57c25a9aad7f6c14a988f5609436ace89bdee6eda640e1",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "multikill-3d0dfc",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/ManhGV/Import/MuktikillZombie/_Game/Audio/AudioClips/UI/Killmark/multikill.mp3",
+     "guid": "3d0dfc62500884d4cb02cf44191c1238",
+     "sha256": "f650f317a3999ca86fce33c408347ef161b6a8a76deeb85aef431e47f7ddab41"
+    }
+   },
+   {
+    "file": "ad/audio/S_SW_Rocket__fly-c34267.mp3",
+    "bytes": 13418,
+    "sha256": "fa6151154af1e5c3f4d0c50b9eb66a1443cf7a46f8d5b288ff2d5f4a35e51219",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "S_SW_Rocket__fly-c34267",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/Rocket_Offline for Bot/AudioClips/S_SW_Rocket _fly.ogg",
+     "guid": "c3426759ba51ac742a48a03a24e5bc89",
+     "sha256": "41782f410a21557419f3ee1c90fcfa8e89953ba7faa18de9e543848cf23d31cf"
+    }
+   },
+   {
+    "file": "ad/audio/Sewerblast_sfx-214be8.mp3",
+    "bytes": 18016,
+    "sha256": "7ebe6ed62ecd7cd150bed943c084c3ec6598b9a4b7cfad037d5b8e417034ac91",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "Sewerblast_sfx-214be8",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/Sound/Environment/Sewerblast_sfx.mp3",
+     "guid": "214be8da56dc9cb43984525198a3dce7",
+     "sha256": "d0402efda754f94b3263a39a9c84a560670f21a1a4c5c41c00a577eafe69ea23"
+    }
+   },
+   {
+    "file": "ad/audio/SFX_PopupPowerUP-89be2c.mp3",
+    "bytes": 12791,
+    "sha256": "9a6790ad4e74914774ca58dd8f5f7d004d2daffc018381bea3fc5c0150989171",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "SFX_PopupPowerUP-89be2c",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/AudioClip/SFX_PopupPowerUP.mp3",
+     "guid": "89be2c209e8dc6248806eb9bce724886",
+     "sha256": "47a0709106119f621f1f04d6657e9f2c02178a0b6e6be98fb72b5272f7bbc7c3"
+    }
+   },
+   {
+    "file": "ad/audio/Tanker_rock_light-05da8a.mp3",
+    "bytes": 14045,
+    "sha256": "f27c92a45a599b0261abef6d4d90d6c6f4dbfd035cb5814dbbdc4c1b7d1ef7de",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "Tanker_rock_light-05da8a",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/ManhKD/Zom_Crasher/CrasherSoundFinal/Tanker_rock_light.mp3",
+     "guid": "05da8af6adfcee047badf5213bf3da5d",
+     "sha256": "236f101b4ccf95a81f43087f83c101350b8ce296479457caf23eba18168810b1"
+    }
+   },
+   {
+    "file": "ad/audio/Tanker_WeaknessExplode-79077c.mp3",
+    "bytes": 14637,
+    "sha256": "1f51c73f8a9d1b59c46e6a3885db0a8e94debc812f92823a9010af2ea56a63d3",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "Tanker_WeaknessExplode-79077c",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/ManhKD/Zom_Crasher/CrasherSoundFinal/Tanker_WeaknessExplode.mp3",
+     "guid": "79077cf625e14ef4caab6964e53ccd38",
+     "sha256": "d6fb0884f62a6cf39f7b6ab90777cb6d82bec22775f3bb562414561a0918d5f3"
+    }
+   },
+   {
+    "file": "ad/audio/Top2Killed-ce86fa.mp3",
+    "bytes": 19061,
+    "sha256": "37bdb2fd87463b37c8f35af4df0cab2f6a70ef4437600efbdfd7a0deaac5cd5a",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "Top2Killed-ce86fa",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/ManhGV/EffectCanvas/Audio/AudioClips/UI/Killmark/Top2Killed.mp3",
+     "guid": "ce86facd38966864a90e043d749e911f",
+     "sha256": "5a6c8effcac896dc2de3880c5be188d5c796c141c9801338754e83f352822b06"
+    }
+   },
+   {
+    "file": "ad/audio/unstoppable-bdf965.mp3",
+    "bytes": 16749,
+    "sha256": "ec7bf3c61a88772c87746a5e16f1cd8607584f60e08f41593efc6afc6e5c53a3",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "unstoppable-bdf965",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/ManhGV/Import/MuktikillZombie/_Game/Audio/AudioClips/UI/Killmark/unstoppable.mp3",
+     "guid": "bdf965d2094e3204da5eb9f683255898",
+     "sha256": "b7816eb6a2f053919118ec83885882263df62b172fbf2504882b0422ccb9ee82"
+    }
+   },
+   {
+    "file": "ad/audio/Vehicle-Hit-1-6ee388.mp3",
+    "bytes": 5613,
+    "sha256": "64a22f8b5c48dbdca51a29da74bb0f888c1b1a35167459ffec2c2ce1ae1daf2c",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "Vehicle-Hit-1-6ee388",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/AudioClip/Vehicle-Hit-1.ogg",
+     "guid": "6ee388033b5fd184790411d5e6297ee5",
+     "sha256": "88418332698fff83d5ed00e2cbc5b52f0d1d9f372e4178d18d77c6aa468478f6"
+    }
+   },
+   {
+    "file": "ad/audio/Vehicle-Hit-2-3a87f2.mp3",
+    "bytes": 6189,
+    "sha256": "ac8d900415b1218076b04116457fd9e44b60553e6c5213df16b3820ee81ecec4",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "Vehicle-Hit-2-3a87f2",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/AudioClip/Vehicle-Hit-2.ogg",
+     "guid": "3a87f2f475530814d8e079da01e7a9ef",
+     "sha256": "b82a5aec1fcafd14fb55c8d3597aeed069763b51448ee34281171ff37f925a21"
+    }
+   },
+   {
+    "file": "ad/audio/Vehicle-Hit-3-7a2610.mp3",
+    "bytes": 5805,
+    "sha256": "3a4c4fafa2b9a18598f67812cae3090b088d7a4ccf866221f338e15651bedecd",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "Vehicle-Hit-3-7a2610",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/AudioClip/Vehicle-Hit-3.ogg",
+     "guid": "7a261042e3e61ab468594aa23ad9a355",
+     "sha256": "ca0732a2dcc22a50364f09f85d32a6d985733b7588410fc7df8dd6dcb96c8821"
+    }
+   },
+   {
+    "file": "ad/audio/Vehicle-Hit-4-7e2172.mp3",
+    "bytes": 5613,
+    "sha256": "9b25e8477d9feb364ed6e39593c2496fdaf3df9e6cbf664c157324c027d5b444",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "Vehicle-Hit-4-7e2172",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/AudioClip/Vehicle-Hit-4.ogg",
+     "guid": "7e2172f2cc993b84f92b50310afe4f69",
+     "sha256": "ffbffc53ca420b92c3d694da8feb72c8e8af626973737d5e27e7c8a7c4113768"
+    }
+   },
+   {
+    "file": "ad/audio/Victory-c60c91.mp3",
+    "bytes": 10075,
+    "sha256": "508f31f6a1cf47ef7f4b9158af99ed935a728fc8344444745924266b2122625d",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "Victory-c60c91",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/AudioClip/Victory.mp3",
+     "guid": "c60c912d8f10faa4aba10df8b15f50e0",
+     "sha256": "44a129c849fb9dd2be40ae2ae8bf18f8c0aff5c580c18c8b1a0250fcc7e9b047"
+    }
+   },
+   {
+    "file": "ad/audio/zom_attack-d003c0.mp3",
+    "bytes": 3805,
+    "sha256": "d9baef104705010bda913ea9a9bc53205fddfa7b63b08574da7363885cf63a47",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "zom_attack-d003c0",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/ManhGV/Map/bot_nor/BotZom_2_3/Sound/Zombie/zom_attack.mp3",
+     "guid": "d003c050a95f6de459e8bbd0d9db3646",
+     "sha256": "b7a86098b28084256359b8a379d34aa3a217ac9265180932eb23dac195011ff4"
+    }
+   },
+   {
+    "file": "ad/audio/zom_dead_man1-5414d0.mp3",
+    "bytes": 7776,
+    "sha256": "132b05d37cb923e0debbaffc6188412ee16fa11da49f1628cb4c2d5731c215ed",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "zom_dead_man1-5414d0",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/ManhGV/Map/bot_nor/BotZom_2_3/Sound/Zombie/zom_dead_man1.mp3",
+     "guid": "5414d0ca1ac1ef743a30b72261907914",
+     "sha256": "aa6992313c38b41666fcf5f4f3426e419840a150fe395cfb03f1521f87a29310"
+    }
+   },
+   {
+    "file": "ad/audio/zom_dead_man2-07fa8e.mp3",
+    "bytes": 9261,
+    "sha256": "cfe2390565ab11c7bb1a27c2efb0140be5f86eaab8e79da266edb9c4e9ca696a",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "zom_dead_man2-07fa8e",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/ManhGV/Map/bot_nor/BotZom_2_3/Sound/Zombie/zom_dead_man2.mp3",
+     "guid": "07fa8e4e4f6be0a46a623de46a83bc8c",
+     "sha256": "acfe45d7a3fd22126ef6c36333972fd8051060cbcb7c9bfc67916e2f543030c3"
+    }
+   },
+   {
+    "file": "ad/audio/zom_dead_woman1-ffe4cc.mp3",
+    "bytes": 12333,
+    "sha256": "dfd68963fcfe4fe1f01ae37a21b63c45f924785a747d8db9fe6d4666dab274a2",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "zom_dead_woman1-ffe4cc",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/ManhGV/Map/bot_nor/BotZom_2_3/Sound/Zombie/zom_dead_woman1.mp3",
+     "guid": "ffe4cc86ff834d84fb1e34f62021b83b",
+     "sha256": "371f4cce065295fbfb98ebea7749a740c973f4f366df0675110ae8bca528e660"
+    }
+   },
+   {
+    "file": "ad/audio/zom_dead_woman2-24212d.mp3",
+    "bytes": 5477,
+    "sha256": "1c668d9caba6d6e6e24f9660133a70d350b9249e504404f0439497e15c6c42e0",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "zom_dead_woman2-24212d",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/ManhGV/Map/bot_nor/BotZom_2_3/Sound/Zombie/zom_dead_woman2.mp3",
+     "guid": "24212d5877799cd41809f3d631350774",
+     "sha256": "352b04ae852eff025d0a5a3d025d25aa8f2b8848eee8f2ea7e72fdc2d2784fa7"
+    }
+   },
+   {
     "file": "audio.json",
-    "bytes": 36661,
-    "sha256": "e22fe2270d4866e985bd5b652f405b937af97616f8d00efa3523a61ba44dcd68",
+    "bytes": 40334,
+    "sha256": "2fabddd2db342c7e5555cad5e91b4bfc59be4b319b261003531368353109cb5b",
     "tier": "data",
     "kind": "audio-index"
    },
@@ -12803,6 +13377,7 @@
   "lite": 5720226,
   "original": 139170359,
   "production": 11682145,
-  "data": 868272
+  "data": 871945,
+  "ad": 792077
  }
 }

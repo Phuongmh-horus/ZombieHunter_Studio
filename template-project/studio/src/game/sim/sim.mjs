@@ -207,7 +207,7 @@ export function createZhSim(C, { seed = 1 } = {}) {
     const l = len(d); d = [d[0] / l, d[1] / l, d[2] / l];
     W.shots++;
     const hit = raycast(camPos(), d);
-    emit('shot', { dir: d, hit: hit ? (hit.z ? 'zombie' : 'reward') : 'world', dist: hit ? hit.t : 65, electric: P.electric });
+    emit('shot', { from: camPos(), dir: d, hit: hit ? (hit.z ? 'zombie' : 'reward') : 'world', dist: hit ? hit.t : 65, weak: !!(hit && hit.weak), electric: P.electric });
     if (hit && hit.z) damageZombie(hit.z, W.w.damage, hit.weak);
     else if (hit && hit.reward) collectHit(hit.reward, W.w.damage);
   }

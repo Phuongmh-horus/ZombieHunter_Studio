@@ -95,8 +95,11 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
       const evs = snap.events || [];
       for (const e of evs) {
         if (e.seq <= lastSeq) continue;
-        if (e.type === 'shot') spawnTracer(snap, e);
+        if (e.type === 'shot') { spawnTracer(snap, e); playShotFx(e); }
+        else if (e.type === 'explode') fx('BomberExplotion_1', e.pos);
+        else if (e.type === 'hit' && e.chain) { const z = snap.zombies.find((q) => q.id === e.id); if (z) fx('Electric', [z.pos[0], z.pos[1] + 1, z.pos[2]]); }
       }
+      for (let i = effects.length - 1; i >= 0; i--) if (!effects[i].update(dt)) effects.splice(i, 1);
       if (evs.length) lastSeq = Math.max(lastSeq, evs[evs.length - 1].seq);
       for (let i = tracers.length - 1; i >= 0; i--) { const t = tracers[i]; t.life -= dt; if (t.life <= 0) { root.remove(t.line); t.line.geometry.dispose(); tracers.splice(i, 1); } }
       for (let i = impacts.length - 1; i >= 0; i--) { const m = impacts[i]; m.life -= dt; m.mesh.scale.setScalar(1 + (0.18 - m.life) * 6); if (m.life <= 0) { root.remove(m.mesh); impacts.splice(i, 1); } }
@@ -111,6 +114,7 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
     gameCamera: () => ({ projection: 'perspective', position: C ? C.geo.eye.slice() : [0, 1.6, 0], rotation: [0, C ? C.geo.forwardYaw : 0, 0], fov: CAMERA_DEFAULT.fov, near: CAMERA_DEFAULT.near, far: CAMERA_DEFAULT.far }),
     setCamera() { return false; },
     dispose() {
+      for (const h of effects) h.dispose();
       for (const [, z] of zombies) z.dispose();
       scene.remove(root); if (camera) scene.remove(camera);
       for (const d of disposables) d.dispose && d.dispose();
@@ -129,6 +133,22 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
     if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
   }
 
+  // Unity VFX (engine/particles.js): world effects under a z-mirrored root, the muzzle flash under the weapon model (weapon layer)
+  const fxRoot = new THREE.Group(); fxRoot.scale.z = -1; root.add(fxRoot);
+  const effects = [];
+  const MAX_FX = 40;
+  function fx(id, pos, quat, parent = fxRoot, order = 0) {
+    if (!assets || !assets.vfx || effects.length >= MAX_FX) return;
+    assets.vfx.spawn(id, parent, pos, quat).then((h) => { if (!h) return; if (order) h.group.traverse((o) => { o.renderOrder = order; }); effects.push(h); });
+  }
+  function playShotFx(e) {
+    if (api._weapon && api._weapon.fxParent) { const p = api._weapon.fxParent(); if (p) fx('Weapon50', [0, 0, 0], [0, 0, 0, 1], p, 1001); }
+    if (e.hit === 'world' || !e.from) return;
+    const d = e.dir, at = [e.from[0] + d[0] * e.dist, e.from[1] + d[1] * e.dist, e.from[2] + d[2] * e.dist];
+    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(-d[0], -d[1], -d[2]));   // Effect faces the shooter (Unity space)
+    fx(e.hit === 'zombie' ? 'BloodEffectZom' : 'MetalImpact', at, [q.x, q.y, q.z, q.w]);
+  }
+
   function spawnTracer(snap, e) {
     const from = api._weapon ? api._weapon.muzzleWorld(camera) : camera.position.clone();
     const d = e.dir, eye = snap.eye, dist = e.dist || 65;
@@ -136,7 +156,7 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
     const g = new THREE.BufferGeometry().setFromPoints([from, to]);
     const line = new THREE.Line(g, e.electric ? tracerElec : tracerMat);
     root.add(line); tracers.push({ line, life: 0.05 });
-    if (e.hit !== 'world' || dist < 65) {
+    if ((e.hit !== 'world' || dist < 65) && !(assets && assets.vfx)) {
       const m = new THREE.Mesh(impactGeo, impactMats[e.hit] || impactMats.world); m.position.copy(to);
       root.add(m); impacts.push({ mesh: m, life: 0.18 });
     }

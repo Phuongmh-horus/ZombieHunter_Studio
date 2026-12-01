@@ -33,6 +33,10 @@
      "file": "production/audio/Tanker_rock_light-05da8a.mp3",
      "bytes": 21047
     },
+    "ad": {
+     "file": "ad/audio/Tanker_rock_light-05da8a.mp3",
+     "bytes": 14045
+    },
     "lite": {
      "file": "lite/audio/Tanker_rock_light-05da8a.mp3",
      "bytes": 10728
@@ -78,6 +82,10 @@
      "file": "production/audio/Tanker_WeaknessExplode-79077c.mp3",
      "bytes": 21933
     },
+    "ad": {
+     "file": "ad/audio/Tanker_WeaknessExplode-79077c.mp3",
+     "bytes": 14637
+    },
     "lite": {
      "file": "lite/audio/Tanker_WeaknessExplode-79077c.mp3",
      "bytes": 11198
@@ -112,6 +120,10 @@
     "production": {
      "file": "production/audio/Laser_charge-616fe0.mp3",
      "bytes": 9837
+    },
+    "ad": {
+     "file": "ad/audio/Laser_charge-616fe0.mp3",
+     "bytes": 6573
     },
     "lite": {
      "file": "lite/audio/Laser_charge-616fe0.mp3",
@@ -148,6 +160,10 @@
      "file": "production/audio/Laser_fire_new-02ba32.mp3",
      "bytes": 18621
     },
+    "ad": {
+     "file": "ad/audio/Laser_fire_new-02ba32.mp3",
+     "bytes": 12429
+    },
     "lite": {
      "file": "lite/audio/Laser_fire_new-02ba32.mp3",
      "bytes": 9474
@@ -183,6 +199,10 @@
      "file": "production/audio/Laser_loop_new-6c13c2.mp3",
      "bytes": 25533
     },
+    "ad": {
+     "file": "ad/audio/Laser_loop_new-6c13c2.mp3",
+     "bytes": 17037
+    },
     "lite": {
      "file": "lite/audio/Laser_loop_new-6c13c2.mp3",
      "bytes": 12609
@@ -217,6 +237,10 @@
     "production": {
      "file": "production/audio/Sewerblast_sfx-214be8.mp3",
      "bytes": 27003
+    },
+    "ad": {
+     "file": "ad/audio/Sewerblast_sfx-214be8.mp3",
+     "bytes": 18016
     },
     "lite": {
      "file": "lite/audio/Sewerblast_sfx-214be8.mp3",
@@ -258,6 +282,10 @@
      "file": "production/audio/1_2.End_Win-c84e2a.mp3",
      "bytes": 97773
     },
+    "ad": {
+     "file": "ad/audio/1_2.End_Win-c84e2a.mp3",
+     "bytes": 97581
+    },
     "lite": {
      "file": "lite/audio/1_2.End_Win-c84e2a.mp3",
      "bytes": 72638
@@ -298,6 +326,10 @@
      "file": "production/audio/1_3.End_Loss-2fa016.mp3",
      "bytes": 96813
     },
+    "ad": {
+     "file": "ad/audio/1_3.End_Loss-2fa016.mp3",
+     "bytes": 64557
+    },
     "lite": {
      "file": "lite/audio/1_3.End_Loss-2fa016.mp3",
      "bytes": 48501
@@ -333,6 +365,10 @@
      "file": "production/audio/AirDrop_1-f41055.mp3",
      "bytes": 15718
     },
+    "ad": {
+     "file": "ad/audio/AirDrop_1-f41055.mp3",
+     "bytes": 10493
+    },
     "lite": {
      "file": "lite/audio/AirDrop_1-f41055.mp3",
      "bytes": 8063
@@ -367,6 +403,10 @@
     "production": {
      "file": "production/audio/At4_Explosion-4a4be0.mp3",
      "bytes": 14463
+    },
+    "ad": {
+     "file": "ad/audio/At4_Explosion-4a4be0.mp3",
+     "bytes": 14254
     },
     "lite": {
      "file": "lite/audio/At4_Explosion-4a4be0.mp3",
@@ -408,6 +448,10 @@
      "file": "production/audio/Background_BH1-064124.mp3",
      "bytes": 178893
     },
+    "ad": {
+     "file": "ad/audio/Background_BH1-064124.mp3",
+     "bytes": 178605
+    },
     "lite": {
      "file": "lite/audio/Background_BH1-064124.mp3",
      "bytes": 132981
@@ -442,6 +486,10 @@
     "production": {
      "file": "production/audio/Bullet_Impact_Road_Concrete-dbeb17.mp3",
      "bytes": 10703
+    },
+    "ad": {
+     "file": "ad/audio/Bullet_Impact_Road_Concrete-dbeb17.mp3",
+     "bytes": 7149
     },
     "lite": {
      "file": "lite/audio/Bullet_Impact_Road_Concrete-dbeb17.mp3",
@@ -478,6 +526,10 @@
      "file": "production/audio/Clip_in_reload_w_50_user-93c690.mp3",
      "bytes": 7881
     },
+    "ad": {
+     "file": "ad/audio/Clip_in_reload_w_50_user-93c690.mp3",
+     "bytes": 5268
+    },
     "lite": {
      "file": "lite/audio/Clip_in_reload_w_50_user-93c690.mp3",
      "bytes": 4145
@@ -512,6 +564,10 @@
     "production": {
      "file": "production/audio/Close_reload_w_50_user-c6d6b9.mp3",
      "bytes": 5060
+    },
+    "ad": {
+     "file": "ad/audio/Close_reload_w_50_user-c6d6b9.mp3",
+     "bytes": 3387
     },
     "lite": {
      "file": "lite/audio/Close_reload_w_50_user-c6d6b9.mp3",
@@ -553,6 +609,10 @@
      "file": "production/audio/Firing_loop_w50_Userper-669afa.mp3",
      "bytes": 11853
     },
+    "ad": {
+     "file": "ad/audio/Firing_loop_w50_Userper-669afa.mp3",
+     "bytes": 7917
+    },
     "lite": {
      "file": "lite/audio/Firing_loop_w50_Userper-669afa.mp3",
      "bytes": 6183
@@ -593,6 +653,10 @@
      "file": "production/audio/Game_Over_s-9a6838.mp3",
      "bytes": 20107
     },
+    "ad": {
+     "file": "ad/audio/Game_Over_s-9a6838.mp3",
+     "bytes": 13418
+    },
     "lite": {
      "file": "lite/audio/Game_Over_s-9a6838.mp3",
      "bytes": 10258
@@ -627,6 +691,10 @@
     "production": {
      "file": "production/audio/Glass_break-c61cba.mp3",
      "bytes": 11016
+    },
+    "ad": {
+     "file": "ad/audio/Glass_break-c61cba.mp3",
+     "bytes": 7358
     },
     "lite": {
      "file": "lite/audio/Glass_break-c61cba.mp3",
@@ -673,6 +741,10 @@
      "file": "production/audio/KilledOccultBoss-5e4b2f.mp3",
      "bytes": 28570
     },
+    "ad": {
+     "file": "ad/audio/KilledOccultBoss-5e4b2f.mp3",
+     "bytes": 19061
+    },
     "lite": {
      "file": "lite/audio/KilledOccultBoss-5e4b2f.mp3",
      "bytes": 14490
@@ -712,6 +784,10 @@
     "production": {
      "file": "production/audio/MinigunEnd-140e68.mp3",
      "bytes": 13524
+    },
+    "ad": {
+     "file": "ad/audio/MinigunEnd-140e68.mp3",
+     "bytes": 9030
     },
     "lite": {
      "file": "lite/audio/MinigunEnd-140e68.mp3",
@@ -753,6 +829,10 @@
      "file": "production/audio/MiniGunStart-06e4ee.mp3",
      "bytes": 13524
     },
+    "ad": {
+     "file": "ad/audio/MiniGunStart-06e4ee.mp3",
+     "bytes": 9030
+    },
     "lite": {
      "file": "lite/audio/MiniGunStart-06e4ee.mp3",
      "bytes": 6966
@@ -787,6 +867,10 @@
     "production": {
      "file": "production/audio/SFX_PopupPowerUP-89be2c.mp3",
      "bytes": 19166
+    },
+    "ad": {
+     "file": "ad/audio/SFX_PopupPowerUP-89be2c.mp3",
+     "bytes": 12791
     },
     "lite": {
      "file": "lite/audio/SFX_PopupPowerUP-89be2c.mp3",
@@ -823,6 +907,10 @@
      "file": "production/audio/Vehicle-Hit-1-6ee388.mp3",
      "bytes": 8397
     },
+    "ad": {
+     "file": "ad/audio/Vehicle-Hit-1-6ee388.mp3",
+     "bytes": 5613
+    },
     "lite": {
      "file": "lite/audio/Vehicle-Hit-1-6ee388.mp3",
      "bytes": 4459
@@ -857,6 +945,10 @@
     "production": {
      "file": "production/audio/Vehicle-Hit-2-3a87f2.mp3",
      "bytes": 9261
+    },
+    "ad": {
+     "file": "ad/audio/Vehicle-Hit-2-3a87f2.mp3",
+     "bytes": 6189
     },
     "lite": {
      "file": "lite/audio/Vehicle-Hit-2-3a87f2.mp3",
@@ -893,6 +985,10 @@
      "file": "production/audio/Vehicle-Hit-3-7a2610.mp3",
      "bytes": 8685
     },
+    "ad": {
+     "file": "ad/audio/Vehicle-Hit-3-7a2610.mp3",
+     "bytes": 5805
+    },
     "lite": {
      "file": "lite/audio/Vehicle-Hit-3-7a2610.mp3",
      "bytes": 4615
@@ -927,6 +1023,10 @@
     "production": {
      "file": "production/audio/Vehicle-Hit-4-7e2172.mp3",
      "bytes": 8397
+    },
+    "ad": {
+     "file": "ad/audio/Vehicle-Hit-4-7e2172.mp3",
+     "bytes": 5613
     },
     "lite": {
      "file": "lite/audio/Vehicle-Hit-4-7e2172.mp3",
@@ -963,6 +1063,10 @@
      "file": "production/audio/Victory-c60c91.mp3",
      "bytes": 15091
     },
+    "ad": {
+     "file": "ad/audio/Victory-c60c91.mp3",
+     "bytes": 10075
+    },
     "lite": {
      "file": "lite/audio/Victory-c60c91.mp3",
      "bytes": 7750
@@ -997,6 +1101,10 @@
     "production": {
      "file": "production/audio/Top2Killed-ce86fa.mp3",
      "bytes": 28570
+    },
+    "ad": {
+     "file": "ad/audio/Top2Killed-ce86fa.mp3",
+     "bytes": 19061
     },
     "lite": {
      "file": "lite/audio/Top2Killed-ce86fa.mp3",
@@ -1033,6 +1141,10 @@
      "file": "production/audio/CollectAllItems-b765e5.mp3",
      "bytes": 7568
     },
+    "ad": {
+     "file": "ad/audio/CollectAllItems-b765e5.mp3",
+     "bytes": 5059
+    },
     "lite": {
      "file": "lite/audio/CollectAllItems-b765e5.mp3",
      "bytes": 3988
@@ -1067,6 +1179,10 @@
     "production": {
      "file": "production/audio/KilledSpecialBoss-74c435.mp3",
      "bytes": 37974
+    },
+    "ad": {
+     "file": "ad/audio/KilledSpecialBoss-74c435.mp3",
+     "bytes": 25330
     },
     "lite": {
      "file": "lite/audio/KilledSpecialBoss-74c435.mp3",
@@ -1103,6 +1219,10 @@
      "file": "production/audio/Godlike_1-c3ec84.mp3",
      "bytes": 23949
     },
+    "ad": {
+     "file": "ad/audio/Godlike_1-c3ec84.mp3",
+     "bytes": 15981
+    },
     "lite": {
      "file": "lite/audio/Godlike_1-c3ec84.mp3",
      "bytes": 12295
@@ -1137,6 +1257,10 @@
     "production": {
      "file": "production/audio/megakill-73e851.mp3",
      "bytes": 34029
+    },
+    "ad": {
+     "file": "ad/audio/megakill-73e851.mp3",
+     "bytes": 22701
     },
     "lite": {
      "file": "lite/audio/megakill-73e851.mp3",
@@ -1173,6 +1297,10 @@
      "file": "production/audio/Monsters_kill-974dcf.mp3",
      "bytes": 40365
     },
+    "ad": {
+     "file": "ad/audio/Monsters_kill-974dcf.mp3",
+     "bytes": 26925
+    },
     "lite": {
      "file": "lite/audio/Monsters_kill-974dcf.mp3",
      "bytes": 20446
@@ -1207,6 +1335,10 @@
     "production": {
      "file": "production/audio/multikill-3d0dfc.mp3",
      "bytes": 27003
+    },
+    "ad": {
+     "file": "ad/audio/multikill-3d0dfc.mp3",
+     "bytes": 18016
     },
     "lite": {
      "file": "lite/audio/multikill-3d0dfc.mp3",
@@ -1243,6 +1375,10 @@
      "file": "production/audio/unstoppable-bdf965.mp3",
      "bytes": 25101
     },
+    "ad": {
+     "file": "ad/audio/unstoppable-bdf965.mp3",
+     "bytes": 16749
+    },
     "lite": {
      "file": "lite/audio/unstoppable-bdf965.mp3",
      "bytes": 12922
@@ -1277,6 +1413,10 @@
     "production": {
      "file": "production/audio/zom_attack-d003c0.mp3",
      "bytes": 5687
+    },
+    "ad": {
+     "file": "ad/audio/zom_attack-d003c0.mp3",
+     "bytes": 3805
     },
     "lite": {
      "file": "lite/audio/zom_attack-d003c0.mp3",
@@ -1323,6 +1463,10 @@
      "file": "production/audio/zom_dead_man1-5414d0.mp3",
      "bytes": 11643
     },
+    "ad": {
+     "file": "ad/audio/zom_dead_man1-5414d0.mp3",
+     "bytes": 7776
+    },
     "lite": {
      "file": "lite/audio/zom_dead_man1-5414d0.mp3",
      "bytes": 6026
@@ -1363,6 +1507,10 @@
      "file": "production/audio/zom_dead_man2-07fa8e.mp3",
      "bytes": 13869
     },
+    "ad": {
+     "file": "ad/audio/zom_dead_man2-07fa8e.mp3",
+     "bytes": 9261
+    },
     "lite": {
      "file": "lite/audio/zom_dead_man2-07fa8e.mp3",
      "bytes": 7123
@@ -1402,6 +1550,10 @@
     "production": {
      "file": "production/audio/zom_dead_woman1-ffe4cc.mp3",
      "bytes": 18477
+    },
+    "ad": {
+     "file": "ad/audio/zom_dead_woman1-ffe4cc.mp3",
+     "bytes": 12333
     },
     "lite": {
      "file": "lite/audio/zom_dead_woman1-ffe4cc.mp3",
@@ -1448,6 +1600,10 @@
      "file": "production/audio/zom_dead_woman2-24212d.mp3",
      "bytes": 8195
     },
+    "ad": {
+     "file": "ad/audio/zom_dead_woman2-24212d.mp3",
+     "bytes": 5477
+    },
     "lite": {
      "file": "lite/audio/zom_dead_woman2-24212d.mp3",
      "bytes": 4302
@@ -1483,6 +1639,10 @@
      "file": "production/audio/M320_Explosion_1-a7d626.mp3",
      "bytes": 14463
     },
+    "ad": {
+     "file": "ad/audio/M320_Explosion_1-a7d626.mp3",
+     "bytes": 14254
+    },
     "lite": {
      "file": "lite/audio/M320_Explosion_1-a7d626.mp3",
      "bytes": 10258
@@ -1517,6 +1677,10 @@
     "production": {
      "file": "production/audio/S_SW_Rocket__fly-c34267.mp3",
      "bytes": 20107
+    },
+    "ad": {
+     "file": "ad/audio/S_SW_Rocket__fly-c34267.mp3",
+     "bytes": 13418
     },
     "lite": {
      "file": "lite/audio/S_SW_Rocket__fly-c34267.mp3",
