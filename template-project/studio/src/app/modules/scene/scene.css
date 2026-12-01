@@ -44,3 +44,8 @@
 .sc-h-eye { all: unset; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 4px; color: var(--tx-3); cursor: pointer; flex: none; }
 .sc-h-eye:hover { background: var(--bg-4); color: var(--tx); }
 .sc-wrap { display: inline-flex; }
+
+/* game camera preview (SceneView._camPreview draws into this box; 9:16 like the default frame) */
+.sc-campv { position: absolute; right: 12px; bottom: 44px; width: min(170px, 22%); aspect-ratio: 9 / 16; max-height: 45%; z-index: 4; padding: 0; background: transparent; border: 1px solid rgba(255,255,255,.55); border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.5); cursor: pointer; display: flex; align-items: flex-end; }
+.sc-campv:hover { border-color: var(--acc, #4cc9f0); }
+.sc-campv span { width: 100%; padding: 3px 6px; font-size: 11.5px; font-weight: 600; color: #fff; background: rgba(5,7,11,.7); border-radius: 0 0 5px 5px; text-align: left; }

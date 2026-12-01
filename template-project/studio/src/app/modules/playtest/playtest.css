@@ -27,3 +27,11 @@
 .pt-log-filter button { padding: 0 7px; font-size: 11px; }
 .pt-log-row.win b { color: var(--ok); } .pt-log-row.lose b { color: var(--err); } .pt-log-row.cta b { color: var(--warm); }
 .pt-log.pt-tab-log { display: flex; width: auto; height: 34%; min-height: 120px; flex: none; border-left: 0; border-top: 1px solid var(--line); }
+
+/* device mode (devices.mjs): cutout and safe area over the running ad; pointer events pass through to the game */
+.pt-stage.scroll { overflow: auto; align-items: flex-start; justify-content: flex-start; padding: 12px; }
+.pt-dev-over { position: absolute; inset: 10px; pointer-events: none; z-index: 3; overflow: hidden; }
+.pt-safe { position: absolute; outline: 1px dashed rgba(76, 230, 160, .9); box-shadow: 0 0 0 9999px rgba(255, 60, 60, .14); }
+.pt-cut { position: absolute; background: #000; }
+.pt-cut.notch { border-radius: 0 0 18px 18px; }
+.pt-cut.island, .pt-cut.punch { border-radius: 999px; }

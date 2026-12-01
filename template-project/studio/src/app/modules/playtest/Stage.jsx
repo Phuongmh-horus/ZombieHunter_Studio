@@ -6,6 +6,7 @@ import { PlayableHost } from './host.js';
 import { ViewerHost } from './viewer.js';
 import { isCopy } from './insts.js';
 import { Slot } from '../../shell/Slot.jsx';
+import { screenScale } from './devices.mjs';
 
 /** a host for this component's life: mounted on `box`, destroyed on unmount; `opts` = { kind, muted?, track?, watch? } */
 export function usePlayable(opts) {
@@ -22,21 +23,33 @@ export function usePlayable(opts) {
 }
 
 /** the device frame (aspect `ar`) that fits the stage minus `pad`; `frame` is the id of FRAMES (data-frame, for tests) */
-export function DeviceStage({ host, box, kind, ar, frame, pad = 48, loading, inst }) {
+export function DeviceStage({ host, box, kind, ar, frame, pad = 48, loading, inst, device }) {
   const stage = useRef(null), [size, setSize] = useState({ w: 270, h: 480 });
+  // device = { view (devices.mjs deviceView), scale ('fit' | number), cut, safe }: the screen is the device's CSS size x scale; the HUD lays out by aspect, so a
+  // scaled screen shows what the device shows (the ad runtime measures its container, so no CSS transform)
+  const dv = device && device.view, dkey = dv ? `${dv.w}x${dv.h}:${device.scale}` : '';
   useEffect(() => {
     const el = stage.current; if (!el) return undefined;
-    const fit = () => { const W = el.clientWidth - pad, H = el.clientHeight - pad; let w = ar ? Math.min(W, H * ar) : W - 20, h = ar ? w / ar : H - 20; if (ar && h > H) { h = H; w = h * ar; } setSize({ w: Math.max(80, Math.floor(w)), h: Math.max(80, Math.floor(h)) }); };
+    const fit = () => {
+      const W = el.clientWidth - pad, H = el.clientHeight - pad;
+      if (dv) { const s = screenScale(dv, device.scale, W - 20, H - 20); setSize({ w: Math.max(40, Math.round(dv.w * s)), h: Math.max(40, Math.round(dv.h * s)), s }); return; }
+      let w = ar ? Math.min(W, H * ar) : W - 20, h = ar ? w / ar : H - 20; if (ar && h > H) { h = H; w = h * ar; } setSize({ w: Math.max(80, Math.floor(w)), h: Math.max(80, Math.floor(h)) });
+    };
     fit();
     const ro = new ResizeObserver(fit); ro.observe(el);
     return () => ro.disconnect();
-  }, [ar]);
+  }, [ar, dkey]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { host.resize(); }, [size.w, size.h]);        // eslint-disable-line react-hooks/exhaustive-deps
-  const screen = { ref: box, class: 'pt-screen', 'data-pt': `${kind}-screen`, ...(kind === 'tab' ? { 'data-fs': 'playtest-screen', 'data-inst': inst || 'playtest' } : {}) };   // data-fs: the stable hook other modules select the frame by
+  const s = size.s || 1, px = (v) => v * s + 'px';
+  const screen = { ref: box, class: 'pt-screen', 'data-pt': `${kind}-screen`, ...(kind === 'tab' ? { 'data-fs': 'playtest-screen', 'data-inst': inst || 'playtest' } : {}), ...(dv ? { style: { borderRadius: px(dv.radius) } } : {}) };   // data-fs: the stable hook other modules select the frame by
   return (
-    <div class="pt-stage" ref={stage} data-pt="stage">
-      <div class={'pt-device' + ((ar || size.w / size.h) > 1 ? ' land' : '')} data-frame={frame} style={{ width: size.w + 20 + 'px', height: size.h + 20 + 'px' }}>
+    <div class={'pt-stage' + (dv && device.scale !== 'fit' ? ' scroll' : '')} ref={stage} data-pt="stage">
+      <div class={'pt-device' + ((ar || size.w / size.h) > 1 ? ' land' : '') + (dv ? ' dev' : '')} data-frame={frame} style={{ width: size.w + 20 + 'px', height: size.h + 20 + 'px', ...(dv ? { borderRadius: px(dv.radius + 10) } : {}) }}>
         <div {...screen} />
+        {dv && <div class="pt-dev-over" data-pt="device-over" style={{ borderRadius: px(dv.radius) }}>
+          {device.safe && <div class="pt-safe" data-pt="safe" style={{ top: px(dv.safe[0]), right: px(dv.safe[1]), bottom: px(dv.safe[2]), left: px(dv.safe[3]) }} />}
+          {device.cut && dv.cut && <div class={'pt-cut ' + dv.cut.kind} data-pt="cutout" style={{ left: px(dv.cut.x), top: px(dv.cut.y), width: px(dv.cut.w), height: px(dv.cut.h) }} />}
+        </div>}
         {kind === 'tab' && <Slot name="playtest.frame" ctx={{ box }} />}
         {loading && <div class="pt-loading"><Spinner />{t('pt.loading')}</div>}
       </div>

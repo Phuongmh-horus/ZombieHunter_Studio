@@ -57,7 +57,7 @@ function TopBar() {
   const shading = (e) => showMenu(e.currentTarget, [{ header: t('scn.shading') }, ...['shaded', 'wire', 'both'].map((m) => check(t('scn.shade.' + m), S.shading === m, () => setS({ shading: m })))], { minWidth: 220 });
   const gizmos = (e) => showMenu(e.currentTarget, [{ header: t('scn.gizmos') },
     check(t('scn.gz.grid'), gizmoOn('grid', true), flip('grid', true)),
-    ...(hasCam ? [check(t('scn.gz.frustum'), gizmoOn('frustum', true), flip('frustum', true))] : []),
+    ...(hasCam ? [check(t('scn.gz.frustum'), gizmoOn('frustum', true), flip('frustum', true)), check(t('scn.campv'), S.camPreview, () => setS({ camPreview: !S.camPreview }))] : []),
     ...(A && A.hierarchy && A.hierarchy.issues ? [check(t('scn.gz.issues'), gizmoOn('issues', true), flip('issues', true))] : []),
     ...(sceneryOn ? [check(t('scn.gz.scenery'), gizmoOn('scenery', true), flip('scenery', true))] : []),
     ...((A && A.gizmos) || []).map((d) => check(d.label, gizmoOn(d.id, d.default), flip(d.id, d.default)))], { minWidth: 260 });
@@ -145,6 +145,8 @@ function SceneRoot() {
       <div class="sc-stage">
         <div class="sc-host" ref={host} />
         {on && <><TopBar /><ToolRail /><StatusLine /></>}
+        {on && S.camPreview && !!editor.adapter.camera && <button type="button" class="sc-campv" data-sc="cam-preview" title={t('scn.campv.tip')}
+          onClick={() => { editor.run('layout.panel.playtest'); editor.emit('playtest.device', {}); }}><span>{t('scn.campv')}</span></button>}
         {help && on && <Help close={() => setHelp(false)} />}
       </div>
     </div>

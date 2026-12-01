@@ -566,7 +566,32 @@ export class SceneView {
       catch (e) { console.error('scene update', e); this.playback.dispose(); }
     }
     this.gl.render(this.scene, cam);
+    this._camPreview();
     this._overlay();
+  }
+  /** Unity "Camera Preview": the world through the game camera in the box of the `[data-sc=cam-preview]` button (SceneUI decides its size by CSS), same GL context */
+  _camPreview() {
+    const box = S.camPreview && this.host.parentElement && this.host.parentElement.querySelector('[data-sc="cam-preview"]');
+    if (!box || !editor.adapter.camera) return;
+    const C = gameCam(this);
+    if (!C || C.projection === 'orthographic') return;
+    const r = box.getBoundingClientRect(), h0 = this.cv.getBoundingClientRect();
+    const x = r.left - h0.left, y = h0.bottom - r.bottom, w = r.width, h = r.height;
+    if (w < 8 || h < 8) return;
+    const pc = this.pvCam || (this.pvCam = new THREE.PerspectiveCamera());
+    pc.fov = C.fov; pc.aspect = w / h; pc.near = C.near; pc.far = C.far; pc.updateProjectionMatrix();
+    pc.position.set(...M.u2t(C.position)); pc.quaternion.set(...M.qu2t(M.eulerToQuat(C.rotation))); pc.updateMatrixWorld(true);
+    // only the world group (the game's objects): gizmos, grid and the transform handles re-show themselves during a scene render, so they are not toggled
+    const near = [];   // + entry markers at the camera itself and helpers a scene renderer marks userData.editorOnly (route lines ...)
+    this.world.traverse((o) => { if (o.visible && o.userData && (o.userData.editorOnly || (o.userData.sceneKey && o.getWorldPosition(new THREE.Vector3()).distanceTo(pc.position) < 1))) { near.push(o); o.visible = false; } });
+    const w0 = this.world, fog = w0.fog, bg = w0.background;
+    w0.fog = this.scene.fog; w0.background = this.scene.background;
+    const gl = this.gl;
+    gl.setScissorTest(true); gl.setScissor(x, y, w, h); gl.setViewport(x, y, w, h);
+    gl.clear(true, true, false); gl.render(w0, pc);
+    gl.setScissorTest(false); gl.setViewport(0, 0, this.size.w, this.size.h);
+    w0.fog = fog; w0.background = bg;
+    for (const o of near) o.visible = true;
   }
   _overlay() {
     const g = this.g, { w, h } = this.size;

@@ -86,6 +86,11 @@ Bấm một vật trong cảnh 3D hoặc trong danh sách bên trái (vật ph�
 - Không chọn gì: mục **Thêm đối tượng** thêm một điểm ra zombie cho loại đang dùng, hoặc một vật phẩm chưa dùng (thả một lần ở đợt 1).
 - Danh sách đối tượng bên trái kéo mép phải để đổi độ rộng (nháy đúp = mặc định).
 
+### 3.8 Xem trước camera và chế độ thiết bị
+- Góc phải dưới khung Scene có ô **Xem trước camera game**: cảnh nhìn qua camera người chơi (bật/tắt trong menu Gizmo). Bấm vào ô: tab **PlayTest** mở ở chế độ thiết bị.
+- Tab PlayTest › danh sách khung có nhóm **Thiết bị** (iPhone SE/13/15 Pro/15 Pro Max, Pixel 7, Galaxy S23, Galaxy A 16:9, iPad). Khi chọn một máy: nút **xoay** ngang/dọc, **tỉ lệ** (Vừa khung, 50–150 %; 100 % = đúng cỡ CSS của máy), **Tai thỏ** (vẽ tai thỏ/Dynamic Island/lỗ camera đè lên game), **Vùng an toàn** (viền xanh; phần tô đỏ có thể bị che).
+- Dùng để kiểm HUD và vị trí đối tượng trên nhiều máy. Lưu ý: tai thỏ và vùng an toàn chỉ được **vẽ** để kiểm; bản quảng cáo chưa tự né vùng an toàn (xem kế hoạch UI Editor).
+
 ## 4. Giao diện (HUD)
 Nút **Giao diện** mở trình sửa UI: kéo thả, đổi chữ/màu/cỡ cho thanh máu, khung nhiệm vụ, khung đạn, tâm ngắm, nút bắn, nút R, các màn thắng/thua và nút CTA. Bố cục mặc định đo theo ảnh tham chiếu (khung 412×915).
 

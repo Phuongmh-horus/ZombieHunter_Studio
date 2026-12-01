@@ -192,7 +192,7 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
   function drawEditOverlay() {
     // spawn paths (PathManager) used by the scenario's rounds and the player's eye, read from the compiled scene
     if (pathGroup) root.remove(pathGroup);
-    const g = pathGroup = new THREE.Group(); g.name = 'paths';
+    const g = pathGroup = new THREE.Group(); g.name = 'paths'; g.userData.editorOnly = true;   // Scene camera preview leaves it out
     const colors = [0xff5a5a, 0x5ad1ff, 0xffd34d, 0x8cff6b, 0xd18cff];
     let k = 0;
     for (const [type, list] of Object.entries(C.geo.paths)) {
