@@ -8,12 +8,13 @@ const ZOMBIE_STATES = {   // sim state -> Animator state of the prefab's control
   bot_zombie_nor_nurse: { move: 'Move', attack: 'Shoot', reload: 'Reload', dead: 'Dead', start: 'idle', frozen: 'idle' },
   bot_zom_dog_suicide: { move: 'Run', attack: 'ExplosionDie', dead: 'GunDie', start: 'bot_zom_dog_idle', frozen: 'bot_zom_dog_idle' },
   bot_zom_bomber: { move: 'walk', attack: 'deadExplose', dead: 'dead', start: 'walk', frozen: 'walk' },
+  bot_zom_bighand: { move: 'MoveStyle', attack: 'Shoot', reload: 'Reload', dead: 'DeathBlendTree', start: 'zom_nhayxuong', frozen: 'Reload' },
 };
 const WEAPON_MODEL = { w50: 'Weapon50', w87: 'Weapon87', w114: 'Weapon114' };
 // effects the game plays (WeaponController BulletAndEffect.EffectBullet[0..1], BomberExplotion, BotNetwork.vfxGiatDien, Weapon50 muzzle)
 // 'Electric' (BotNetwork.vfxGiatDien) is left out: its Unlit/Electric shader has no texture the player can draw, and chain lightning is off in wwz02
 export const VFX_USED = ['BloodEffectZom', 'MetalImpact', 'BomberExplotion_1', 'Weapon50'];
-export const UNITY_PREFABS = ['bot_zombie_nor_nurse', 'bot_zom_dog_suicide', 'bot_zom_bomber', 'powerup_reward_hitable', 'Powerup_Lazer', 'Weapon50', 'Weapon87'];
+export const UNITY_PREFABS = ['bot_zombie_nor_nurse', 'bot_zom_dog_suicide', 'bot_zom_bomber', 'bot_zom_bighand', 'powerup_reward_hitable', 'Powerup_Lazer', 'Weapon50', 'Weapon87'];
 const SCENE_OF_MAP = { wwz02: 'wwz02_section1' };
 
 // asset tiers of an export / preview: geometry + clips tier and texture tier
@@ -64,8 +65,7 @@ export async function createUnityAssets({ bank, map, mode, tier = DEFAULT_TIER }
         if (!h.model) return;
         let want = s.frozen ? S.frozen : s.state === 'start' ? S.start : s.state === 'move' ? S.move : s.state === 'dead' ? S.dead : S.move;
         if (s.state === 'attack') {
-          if (key === 'bot_zombie_nor_nurse') { const T = 2 + 3, ph = s.t % T; want = ph < 2 ? S.attack : S.reload; }   // AttackRoutine: 1 s + damage + 1 s, then isReload for timeReload (3 s)
-          else want = S.attack;
+          want = s.reloading && S.reload ? S.reload : S.attack;   // AttackRoutine sets isReload for timeReload after each hit
         }
         play(want);
         h.model.animator && h.model.animator.update(dt);
@@ -124,13 +124,22 @@ export async function createUnityAssets({ bank, map, mode, tier = DEFAULT_TIER }
 }
 
 /** Every bank file a map + the playable prefabs need at one tier (scene / model JSON + the tier files they reference). */
-export async function unityFilesFor(bank, map, tierName = DEFAULT_TIER) {
+const WEAPON_PREFAB = { w50: 'Weapon50', w87: 'Weapon87', w114: 'Weapon114' };
+/** prefabs a compiled scenario needs: its zombies and pickups, the start weapon, Weapon87 when a pickup or the soft-lose gift can switch to it */
+export function prefabsFor(C) {
+  const w = new Set([C.player.weapon]);
+  if (Object.values(C.rewards).some((r) => r.type === 'ChangeMachineGun')) w.add('w87');
+  if (C.mech.softLose && C.mech.softLose.enabled) w.add(C.mech.softLose.gift);
+  return [...Object.keys(C.zombies), ...Object.keys(C.rewards), ...[...w].map((x) => WEAPON_PREFAB[x])].filter((id) => UNITY_PREFABS.includes(id));
+}
+/** prefabs = the subset to ship (default every playable prefab: the studio offers them all) */
+export async function unityFilesFor(bank, map, tierName = DEFAULT_TIER, prefabs = UNITY_PREFABS) {
   const [tier, texTier] = TIERS[tierName] || TIERS[DEFAULT_TIER];
   const out = new Set(), sceneId = SCENE_OF_MAP[map] || map;
   const add = (p) => { if (bank.has(p)) out.add(p); };
   const kindTier = (v) => (/^[a-z]+\/(textures|lightmaps)\//.test(v) ? texTier : tier);
   const walk = (v) => { if (typeof v === 'string') { if (/^(original|production|lite)\//.test(v) && v.startsWith(`${kindTier(v)}/`)) add(`unity/${v}`); } else if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') Object.values(v).forEach(walk); };
-  const docs = [`unity/scenes/${sceneId}.json`, ...UNITY_PREFABS.map((id) => `unity/models/${id}.json`), ...VFX_USED.map((id) => `unity/vfx/${id}.json`)];
+  const docs = [`unity/scenes/${sceneId}.json`, ...prefabs.map((id) => `unity/models/${id}.json`), ...VFX_USED.map((id) => `unity/vfx/${id}.json`)];
   for (const d of docs) {
     if (!bank.has(d)) continue;
     out.add(d);

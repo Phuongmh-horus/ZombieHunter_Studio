@@ -71,7 +71,7 @@ export function createZhSim(C, { seed = 1 } = {}) {
     const pos = pts[0].slice();
     const toP = sub(eye, pos);
     const z = { id: nextId++, key: T.key, T, botType: cfg.botType, pathIdx: i, pathShared: !!shared, pts, pos, yaw: Math.atan2(toP[0], toP[2]) * R2D,
-      hp: T.health, maxHp: T.health, state: T.haveStart ? 'start' : 'move', t: 0, moveIndex: T.behaviour === 'walker' ? T.moveStart : 0, initT: T.behaviour === 'walker' ? 0.1 : 0,
+      hp: T.health, maxHp: T.health, state: T.haveStart ? 'start' : 'move', t: 0, moveIndex: T.behaviour !== 'suicide' ? T.moveStart : 0, initT: T.behaviour !== 'suicide' ? 0.1 : 0, weakDmg: 0, atkWait: -1, atkPh: 0,
       rotating: false, atk: 0, exploded: false, deadT: 0, counted: !cfg.notCount, batTu: T.haveStart && T.start ? T.start.batTuKhiStart : false, immortal: false, frozen: false, lastHit: -9, hitBy: null };
     Z.push(z);
     emit('spawn', { id: z.id, zombie: z.key });
@@ -128,6 +128,10 @@ export function createZhSim(C, { seed = 1 } = {}) {
     if (z.immortal && z.T.canImmortal) return;
     if (weak) d = Math.ceil(dmg * scale);
     z.hp -= d; z.lastHit = sim.time;
+    if (weak && z.T.weakness && !z.weakBroken) {   // WeaknessExplosionController: weak-point damage adds up; at the threshold the point bursts and kills
+      z.weakDmg += d;
+      if (z.weakDmg >= z.T.weakness.threshold) { z.weakBroken = true; emit('weakBurst', { id: z.id, pos: z.pos.slice() }); if (z.T.weakness.instantKill) z.hp -= 99999; }   // KillBotInstantly: 99999 normal damage
+    }
     z.immortal = z.hp <= z.T.health * (z.T.healthThreshold / 100);
     emit('hit', { id: z.id, dmg: d, weak, chain });
     if (!chain && M.chainLightning.enabled) {
@@ -292,10 +296,15 @@ export function createZhSim(C, { seed = 1 } = {}) {
         }
         if (z.t >= T.hideAfter) z.state = 'gone';
       } else {
-        // botZomNorsuitAttackState.AttackRoutine: wait 1 -> damage -> wait 1 -> reload timeReload -> repeat
-        const cycle = 2 + T.timeReload, ph = z.t % cycle, prev = (z.t - dt) % cycle;
-        if (z.t - dt < 0 || ph < prev) emit('zombieAttack', { id: z.id });
-        if (prev < 1 && ph >= 1) hurtPlayer(T.damage, z.key);
+        // AttackRoutine (botZomNorsuit / BotBigHand): wait <delay> -> damage -> wait 1 -> reload timeReload -> repeat;
+        // delay = 1 s for walkers, Random.Range(minDelay, maxDelay) for BigHand (seeded rng, one draw per cycle)
+        if (z.atkWait < 0) { z.atkPh = 0; z.atkWait = T.attackDelay ? rand(T.attackDelay[0], T.attackDelay[1]) : 1; emit('zombieAttack', { id: z.id }); }
+        z.atkWait -= dt;
+        if (z.atkWait <= 1e-9) {
+          if (z.atkPh === 0) { hurtPlayer(T.damage, z.key); z.atkPh = 1; z.atkWait += 1; }
+          else if (z.atkPh === 1) { z.atkPh = 2; z.atkWait += T.timeReload; z.reloading = true; }
+          else { z.reloading = false; z.atkWait = -1; }
+        }
       }
     }
   }
@@ -352,7 +361,11 @@ export function createZhSim(C, { seed = 1 } = {}) {
     for (const z of Z) {
       if (z.state === 'dead' || z.state === 'gone' || z.hidden || z.batTu) continue;
       const dist = len(sub(z.pos, eye)) - (z.T.behaviour === 'suicide' ? 6 : 0);
-      if (dist < best) { best = dist; target = [z.pos[0], z.pos[1] + (b.head ? 1.62 : 1.1), z.pos[2]]; }
+      if (dist < best) {
+        best = dist;
+        const wv = b.weak && z.T.hit && z.T.hit.find((v) => v.kind === 'weak');   // aim at the weak point (rest pose), e.g. BigHand's Weakness sphere
+        target = wv ? rotY(wv.c || wv.a, z.yaw).map((v, i) => v + z.pos[i]) : [z.pos[0], z.pos[1] + (b.head ? 1.62 : 1.1), z.pos[2]];
+      }
     }
     if (b.rewards !== false) for (const r of R) if (!r.collected && len(sub(r.pos, eye)) < best + 8) { target = r.pos; break; }
     if (!target) { P.fireHeld = false; P.held = false; return; }
@@ -361,7 +374,9 @@ export function createZhSim(C, { seed = 1 } = {}) {
     const wantYaw = clamp(Math.atan2(d[0], d[2]) * R2D - G.forwardYaw, V.yaw[0], V.yaw[1]);
     const wantPitch = clamp(Math.atan2(d[1], Math.hypot(d[0], d[2])) * R2D - G.pitch0, V.pitch[0], V.pitch[1]);
     const key = target.join(',');
-    if (b._key !== key) { b._key = key; b._react = 0.12 + 0.5 * (1 - skill); b._jx = rand(-1, 1) * (1 - skill) * 3; b._jy = rand(-1, 1) * (1 - skill) * 2; }
+    if (b._key !== key) { b._key = key; b._react = 0.12 + 0.5 * (1 - skill); b._jt = 0; }
+    b._jt -= dt;
+    if (b._jt <= 0) { b._jt = 0.6; b._jx = rand(-1, 1) * (1 - skill) * 3; b._jy = rand(-1, 1) * (1 - skill) * 2; }   // a player re-aims: the aim error is drawn again every 0.6 s
     if (b._react > 0) b._react -= dt;
     const ty = wantYaw + b._jx, tp = wantPitch + b._jy;
     P.total[0] += clamp(ty - P.total[0], -turn, turn);
@@ -469,7 +484,7 @@ export function createZhSim(C, { seed = 1 } = {}) {
     yaw: P.cur[0], pitch: camPitch(), camYaw: camYaw(), eye: camPos(),
     weapon: W.id, ammo: W.mag, mag: W.w.mag, reserve: W.reserve, infinite: W.w.infinite, reloading: W.reloadT >= 0, reloadPhase: W.reloadPhase, firing: W.shooting && W.canShoot, spin: W.spin, shots: W.shots,
     swapping: P.swapT > 0, rapid: P.rapid != null, electric: P.electric, healCd: Math.max(0, P.healCd), missileCd: Math.max(0, P.missileCd), timeScale: sim.timeScale,
-    zombies: Z.filter((z) => z.state !== 'gone').map((z) => ({ id: z.id, key: z.key, state: z.state, pos: z.pos, yaw: z.yaw, hp: z.hp, maxHp: z.maxHp, t: z.t, deadT: z.deadT, hidden: !!z.hidden, frozen: z.frozen, hitAge: sim.time - z.lastHit, rotating: z.rotating })),
+    zombies: Z.filter((z) => z.state !== 'gone').map((z) => ({ id: z.id, key: z.key, state: z.state, pos: z.pos, yaw: z.yaw, hp: z.hp, maxHp: z.maxHp, t: z.t, deadT: z.deadT, reloading: !!z.reloading, weakPct: z.T.weakness ? Math.min(1, z.weakDmg / z.T.weakness.threshold) : 0, hidden: !!z.hidden, frozen: z.frozen, hitAge: sim.time - z.lastHit, rotating: z.rotating })),
     rewards: R.filter((r) => !(r.collected && r.goneT <= 0)).map((r) => ({ id: r.id, key: r.key, type: r.type, pos: r.pos, spin: r.spin, collected: r.collected, hpPct: r.hp / r.maxHp })),
     missiles: sim.missiles.map((m) => ({ at: m.at, t: m.t })),
   });

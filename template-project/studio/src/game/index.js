@@ -7,7 +7,7 @@ import { createDirector } from './director.mjs';
 import { createZhRenderer, CAMERA_DEFAULT } from './render/view.js';
 import { zhUiDoc, hudScope } from './hud.mjs';
 import { registerUnityAssets } from './render/assets.js';
-import { createUnityAssets, unityFilesFor } from './engine/provider.js';
+import { createUnityAssets, unityFilesFor, prefabsFor } from './engine/provider.js';
 import { audioFilesFor, AUDIO_EVENTS } from './engine/audio.js';
 import { zmeshCodec } from './engine/zmesh-modelopt.js';
 
@@ -48,7 +48,7 @@ export async function assetManifest(C, settings = {}, { bank } = {}) {
   if (!bank) return { files: [], reasons: {} };
   const tier = (settings.quality && settings.quality.assetTier) || 'ad';
   const music = !(settings.audio && settings.audio.bgm === false);
-  const files = [...await unityFilesFor(bank, C.map, tier), ...(await audioFilesFor(bank, tier)).filter((p) => music || !/Background_BH1/.test(p))].sort();
+  const files = [...await unityFilesFor(bank, C.map, tier, prefabsFor(C)), ...(await audioFilesFor(bank, tier)).filter((p) => music || !/Background_BH1/.test(p))].sort();
   return { files, reasons: Object.fromEntries(files.map((p) => [p, `Unity ${tier}: map ${C.map} + playable prefabs`])) };
 }
 

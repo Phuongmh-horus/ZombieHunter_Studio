@@ -69,7 +69,13 @@ function zombie(prefabRel) {
     z.rotationSpeed = mv.rotationSpeed; z.rotationThreshold = mv.rotationThreshold; z.moveIndexStart = mv.moveIndex;
     z.attack = { hideAfter: at.delay, lookRotationSpeed: at.rotationSpeed };
   } else if (comps(docs, 'BotBigHandState').length) {
+    const sm = comps(docs, 'BotBigHandState')[0], mv = comps(docs, 'BotBigHandMoveState')[0], at = comps(docs, 'BotBigHandAttackState')[0], st = comps(docs, 'BotBigHandStart')[0], wk = comps(docs, 'WeaknessExplosionController')[0];
     z.behaviour = 'bighand';
+    z.haveStart = !!sm.haveStart;
+    z.moveIndexList = int32s(mv.moveIndexList);
+    if (st) z.start = { timeDelay: st.timeDelay, batTuKhiStart: !!st.batTuKhiStart };
+    z.attackDelay = [at.minDelay, at.maxDelay];   // BotBigHandAttackState: Random.Range(minDelay, maxDelay) before each hit
+    if (wk) z.weakness = { threshold: wk.explosionThreshold, instantKill: !!wk.instantKillOnExplosion, maxScale: wk.maxScale };
   } else z.behaviour = 'unknown';
   zombies[key] = z;
   return key;

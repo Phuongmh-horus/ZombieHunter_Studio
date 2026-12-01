@@ -9,7 +9,7 @@ import { plaBaseScenario, compileScenario, STEP } from '../../src/game/sim/scena
 import { createZhSim } from '../../src/game/sim/sim.mjs';
 
 const STUDIO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const NURSE = 'bot_zombie_nor_nurse', DOG = 'bot_zom_dog_suicide', BOMBER = 'bot_zom_bomber';
+const NURSE = 'bot_zombie_nor_nurse', DOG = 'bot_zom_dog_suicide', BOMBER = 'bot_zom_bomber', BIGHAND = 'bot_zom_bighand';
 const bot = (zombie, botType, quantity, wait, interval, extra = {}) => ({ zombie, botType, quantity, wait, interval, onKill: null, notCount: false, off: false, ...extra });
 const reward = (key, wait, extra = {}) => ({ reward: key, quantity: 1, interval: 0, wait, onKill: null, off: false, ...extra });
 const RAPID = 'powerup_reward_hitable', GUN = 'Powerup_Lazer';
@@ -21,7 +21,7 @@ const BASE_FX = [
 ];
 
 // Core frame metadata (the game ignores it; the Core shell and its mock-game suites read Grid): the starter's sizes
-const CORE_FRAME = { 1: { Columns: 11, Rows: 23, CellSize: 1 }, 2: { Columns: 9, Rows: 17, CellSize: 1 }, 3: { Columns: 13, Rows: 29, CellSize: 1 }, 4: { Columns: 11, Rows: 23, CellSize: 1 }, 5: { Columns: 9, Rows: 17, CellSize: 1 } };
+const CORE_FRAME = { 1: { Columns: 11, Rows: 23, CellSize: 1 }, 2: { Columns: 9, Rows: 17, CellSize: 1 }, 3: { Columns: 13, Rows: 29, CellSize: 1 }, 4: { Columns: 11, Rows: 23, CellSize: 1 }, 5: { Columns: 9, Rows: 17, CellSize: 1 }, 6: { Columns: 13, Rows: 29, CellSize: 1 } };
 
 function make(id, n, name, fn) {
   const d = plaBaseScenario();
@@ -87,11 +87,26 @@ export const SCENARIOS = [
       { on: 'lastZombie', do: [{ kind: 'zoom', fov: -12, dur: 1.5 }, { kind: 'banner', text: 'CLEARED!', dur: 2 }] }] };
     d.endcard = { afterSeconds: 20 };
   }),
+  // S4: boss: a warm-up wave, then BigHand (Map 6 config of PLA) walks in; its Weakness sphere bursts at 600 weak damage (WeaknessExplosionController)
+  make('s4-bighand-boss', 6, 'S4 · Trùm Big Hand', (d) => {
+    d.rounds = [
+      { bots: [bot(NURSE, 'zombieNornurse', 6, 0.5, 0.6)], rewards: [] },
+      { bots: [bot(BIGHAND, 'zombieNorsuit', 1, 0.5, 0), bot(NURSE, 'zombieNornurse', 4, 3, 1.2)], rewards: [reward(RAPID, 2)] },
+    ];
+    d.mechanics.lowHp.enabled = true;
+    d.objective = 'KILL THE BIG HAND';
+    d.fx = { rules: [...BASE_FX, MULTI,
+      { on: 'spawn', match: { zombie: BIGHAND }, once: true, do: [{ kind: 'banner', text: 'BOSS: BIG HAND!', dur: 2 }, { kind: 'shake', amp: 0.15, dur: 0.8 }, { kind: 'zoom', fov: -6, dur: 1.2 }] },
+      { on: 'hit', match: { weak: true }, every: 2, do: [{ kind: 'banner', text: 'WEAK POINT!', dur: 0.6 }] },
+      { on: 'weakBurst', do: [{ kind: 'banner', text: 'WEAK POINT DESTROYED!', dur: 1.8 }, { kind: 'flash', color: '#ffffff', dur: 0.3, alpha: 0.5 }, { kind: 'shake', amp: 0.2, dur: 0.5 }] },
+      { on: 'lastZombie', do: [{ kind: 'zoom', fov: -10, dur: 1.5 }, { kind: 'banner', text: 'BOSS DOWN!', dur: 2 }] }] };
+    d.endcard = { afterSeconds: 0 };
+  }),
 ];
 
 function check(doc) {
   const rows = [];
-  for (const who of [{ label: 'bot 1.0', b: { skill: 1, heal: true } }, { label: 'bot 0.6', b: { skill: 0.6, heal: true } }, { label: 'bot 0.3', b: { skill: 0.3 } }, { label: 'idle', b: null }]) {
+  for (const who of [{ label: 'bot 1.0', b: { skill: 1, heal: true } }, { label: 'bot 0.6', b: { skill: 0.6, heal: true } }, { label: 'bot 0.3', b: { skill: 0.3 } }, { label: 'bot weak', b: { skill: 0.8, weak: true } }, { label: 'idle', b: null }]) {
     const res = [];
     for (const seed of [1, 2, 3]) {
       const s = createZhSim(compileScenario(doc), { seed });

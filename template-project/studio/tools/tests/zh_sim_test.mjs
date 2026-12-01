@@ -6,8 +6,9 @@ import { createZhSim } from '../../src/game/sim/sim.mjs';
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL', m); } };
 
-function run(doc, { seed = 7, bot = null, maxT = 180, onStep } = {}) {
+function run(doc, { seed = 7, bot = null, maxT = 180, onStep, patch } = {}) {
   const C = compileScenario(doc);
+  if (patch) patch(C);
   const sim = createZhSim(C, { seed });
   if (bot) sim.setBot(bot);
   const log = [];
@@ -82,6 +83,24 @@ ok(idle.log.some((e) => e.type === 'explode'), 'a suicide zombie exploded on the
   const doc = plaBaseScenario(); doc.mechanics.lowHp.enabled = true;
   const r = run(doc, { maxT: 400 });
   ok(r.log.some((e) => e.type === 'hpLow'), 'hpLow event at <= 30 %');
+}
+
+// 9. BigHand (BotBigHandAttackState + WeaknessExplosionController)
+{
+  const doc = plaBaseScenario(); doc.rounds = [{ bots: [{ zombie: 'bot_zom_bighand', botType: 'zombieNorsuit', quantity: 1, wait: 0, interval: 0 }], rewards: [] }];
+  const idle = run(doc, { maxT: 200 });
+  const hits = idle.log.filter((e) => e.type === 'playerHit').map((e) => e.t);
+  ok(hits.length >= 3 && idle.log.filter((e) => e.type === 'playerHit').every((e) => e.dmg === 25), `BigHand hits for 25 (${hits.length} hits)`);
+  const gaps = hits.slice(1).map((t, i) => t - hits[i]);
+  ok(gaps.every((g) => g >= 1 + 1 + 3 - 0.05 && g <= 4 + 1 + 3 + 0.05), `BigHand cycle = Random(1,4) + 1 + reload 3 s (gaps ${gaps.map((g) => g.toFixed(2)).join(',')})`);
+  ok(new Set(gaps.map((g) => g.toFixed(2))).size > 1, 'the delay is random per cycle (seeded)');
+  // test-only: every hit lands on the weak point (one big weak sphere) so the 600-damage threshold is reached before the 800 HP run out
+  const weak = run(doc, { bot: { skill: 1, weak: true }, maxT: 120, patch: (C) => { C.zombies.bot_zom_bighand.hit = [{ k: 'sphere', kind: 'weak', c: [0, 1, 0], r: 1.2 }]; } });
+  const burst = weak.log.find((e) => e.type === 'weakBurst');
+  const weakHits = weak.log.filter((e) => e.type === 'hit' && e.weak);
+  ok(burst && weak.sim.result === 'won', `weak point bursts and kills (bursts: ${!!burst}, weak hits ${weakHits.length}, result ${weak.sim.result})`);
+  ok(weakHits.every((e) => e.dmg === 150), 'weak hits = ceil(100 x 1.5) = 150');
+  ok(weakHits.length === 4, `600 / 150 = 4 weak hits to burst (got ${weakHits.length})`);
 }
 
 console.log(`zh_sim_test ${pass}/${pass + fail}`);

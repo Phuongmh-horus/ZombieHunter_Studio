@@ -14,6 +14,7 @@ export const SOUNDS = {
   zombieAttack: { clips: [C('zom_attack-d003c0'), C('zom_dead_woman2-24212d')], vol: 0.7, src: 'botZomNorsuitAttackState.listSoundAttack' },
   zombieDeath: { clips: [C('zom_dead_woman1-ffe4cc'), C('zom_dead_woman2-24212d')], vol: 0.3, src: 'botZomNorsuitDeadState.listSounDead (volume 0.2-0.3)' },
   explode: { clips: [C('Tanker_WeaknessExplode-79077c')], vol: 0.9, src: 'BomberExplotion AudioSource' },
+  weakBurst: { clips: [C('Tanker_WeaknessExplode-79077c')], vol: 0.9, src: 'WeaknessExplosionController.explosionSound (bighand)' },
   missile: { clips: [C('At4_Explosion-4a4be0')], vol: 0.9, src: 'BigExplosion_Rocket AudioSource' },
   multiKill: { clips: [C('multikill-3d0dfc'), C('megakill-73e851'), C('unstoppable-bdf965'), C('Godlike_1-c3ec84')], vol: 0.9, src: 'MedalsUI._medalAudioClips' },
   win: { clips: [C('Victory-c60c91'), C('1_2.End_Win-c84e2a')], vol: 0.8, music: true, src: 'ScreenImpactEffect + AudioEndGame.endGameClip' },
@@ -69,7 +70,8 @@ export function createGameAudio({ bank, settings = {}, tier = 'ad' }) {
           case 'rewardSpawn': play('rewardSpawn'); break;
           case 'rewardCollect': play('rewardCollect'); break;
           case 'zombieAttack': if (n % 2 === 0) play('zombieAttack', n >> 1); break;   // AttackState: 50 % chance of a voice
-          case 'death': if (/nurse/.test(e.zombie)) play('zombieDeath', n); break;   // BotBomberDeadState plays no voice
+          case 'death': if (/nurse/.test(e.zombie)) play('zombieDeath', n); break;
+          case 'weakBurst': play('weakBurst'); break;   // BotBomberDeadState plays no voice
           case 'explode': play('explode'); break;
           case 'missileBlast': play('missile'); break;
           case 'multiKill': play('multiKill', Math.min(3, e.n - 3)); break;

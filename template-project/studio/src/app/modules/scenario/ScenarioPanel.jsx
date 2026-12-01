@@ -18,6 +18,7 @@ export const ZOMBIES = [
   { value: 'bot_zombie_nor_nurse', label: 'Nurse (đi bộ, 100 HP)' },
   { value: 'bot_zom_dog_suicide', label: 'Chó tự sát (800 HP, nhanh)' },
   { value: 'bot_zom_bomber', label: 'Bomber (3000 HP, nổ)' },
+  { value: 'bot_zom_bighand', label: 'Big Hand (800 HP, điểm yếu ×1,5, vỡ ở 600)' },
 ];
 export const REWARDS = [{ value: 'powerup_reward_hitable', label: 'Bắn nhanh (RapidFire)' }, { value: 'Powerup_Lazer', label: 'Đổi súng Twin Gun' }];
 const PATHS = Object.entries(MAP.paths).map(([k, v]) => ({ value: k, label: `${k} · ${v.length}` }));
@@ -205,7 +206,7 @@ function Round({ r, i, n, rounds, setRounds }) {
     </Section>
   );
 }
-const ZCOL = { bot_zombie_nor_nurse: '#9fb08a', bot_zom_dog_suicide: '#d08a5a', bot_zom_bomber: '#e05a4a' };
+const ZCOL = { bot_zombie_nor_nurse: '#9fb08a', bot_zom_dog_suicide: '#d08a5a', bot_zom_bomber: '#e05a4a', bot_zom_bighand: '#c18cff' };
 function Timeline({ bots, rewards, maxT }) {
   const W = 300, rowH = 12, rows = bots.length + rewards.length, H = Math.max(1, rows) * rowH + 16, x = (s) => 4 + (s / maxT) * (W - 8);
   return (

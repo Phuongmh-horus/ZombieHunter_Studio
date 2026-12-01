@@ -66,6 +66,7 @@ function zombieType(key) {
     healthThreshold: z.HealthThreshold, canImmortal: !!z.isCanImmortal, moveStart: z.moveIndexList ? z.moveIndexList[1] : (z.moveIndexStart || 0), haveStart: !!z.haveStart, start: z.start || null,
     rotationSpeed: z.rotationSpeed ?? 10, rotationThreshold: z.rotationThreshold ?? 5, hideAfter: z.attack?.hideAfter ?? 2, lookRotationSpeed: z.attack?.lookRotationSpeed ?? 5,
     explodeAt: HIT[key]?.events?.TakeDamageToPlayer?.[0]?.time ?? 1.0,   // AnimEventBomber.TakeDamageToPlayer clip event (bomber 0.783 s, dog 0 s)
+    attackDelay: z.attackDelay || null, weakness: z.weakness || null,
     hit: HIT[key]?.volumes?.length ? HIT[key].volumes : null, isBoss: z.isBoss };
 }
 

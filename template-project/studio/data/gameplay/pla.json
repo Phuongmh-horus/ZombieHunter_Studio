@@ -240,7 +240,25 @@
     "normal": 1,
     "weakness": 1.5
    },
-   "behaviour": "bighand"
+   "behaviour": "bighand",
+   "haveStart": true,
+   "moveIndexList": [
+    2,
+    1
+   ],
+   "start": {
+    "timeDelay": 0.5,
+    "batTuKhiStart": false
+   },
+   "attackDelay": [
+    1,
+    4
+   ],
+   "weakness": {
+    "threshold": 600,
+    "instantKill": true,
+    "maxScale": 1.5
+   }
   },
   "bot_zombie_nor_crawl_bikini": {
    "prefab": "Assets/NAMHP/Prefab/bot/bot_zombie_nor_crawl_bikini.prefab",
@@ -1037,7 +1055,7 @@
   "inputAxisSensitivity": 0.1
  },
  "sources": {
-  "Assets/GameplayScenes/scene_wwz02_section1.unity": "30706e28297186441d19a9ad6a48b4872f7969d7762b47ffe5599911d7e38fac",
+  "Assets/GameplayScenes/scene_wwz02_section1.unity": "2facce373814ab3725027474f3e911049a19741fad537694097d9a51adc7afe2",
   "Assets/MINHDEV/ScriptableObject/BotConfig/BotConfigGameAirCraftShooting.asset": "d96b4f8c0c16cc32f6d30c4deda39541ec2488676a5365398f4b1b5f4aadb002",
   "Assets/MINHDEV/ScriptableObject/BotConfig/BotConfigGameEZMODE.asset": "4bae5960747eb77d87a6aac20e95f6c031518c184e4174d3296ad29e947e11ee",
   "Assets/MINHDEV/ScriptableObject/BotConfig/BotConfigGameHARDMODE.asset": "2eb009a8ab1b20ed32c7253f452379ca94661d0a560e359969d7c7979a75de36",
