@@ -14,7 +14,7 @@ Nguyên tắc: **luật = PLA_ZombieHunter** (playable Luna đang đóng gói, s
 | Điều khiển | PLA: giữ ngón = vừa ngắm vừa bắn. Mẫu (công tắc): vuốt để ngắm, giữ nút tròn để bắn, nút R nạp đạn | `WeaponController.OnShooting` (`Input.GetMouseButton(0)`), playable mẫu |
 | Bắn | tia từ vị trí camera theo hướng camera + giật ngẫu nhiên ±0,008 mỗi trục + lệch `insideUnitCircle × 0,01°`; aim assist TẮT | `WeaponController.Shoot/FireFromMuzzle`, scene `shootBasedOnGunDirection 1` |
 | Minigun (Weapon50) | quay nòng 0,5 s rồi mới bắn; 0,1 s/phát; 100 sát thương; băng 80; hết đạn → tự nạp khi bóp cò tiếp; nạp 2 s chia 3 pha | `Weapon50.asset`, `WeaponController` |
-| Trúng | va chạm hộp/cầu/viên nang thật của prefab (tư thế nghỉ); trigger cũng trúng | `hitboxes.json`; `DynamicsManager.asset` `m_QueriesHitTriggers: 1` |
+| Trúng | va chạm hộp/cầu/viên nang thật của prefab (tư thế nghỉ); trigger cũng trúng; **tường chặn đạn**: 95 collider tĩnh của layer concrete (9) và "tank" (8) trong scene | `hitboxes.json`, `maps/wwz02.json.occluders`; `DynamicsManager.asset` `m_QueriesHitTriggers: 1`; `WeaponController` raycast mask |
 | Sát thương zombie | trừ máu; điểm yếu (layer 10) × hệ số `damageScales` làm tròn lên; ngưỡng bất tử theo `HealthThreshold` | `BotNetwork.TakeDamage/CacularHealth` |
 | Nurse (walker) | đứng 0,1 s rồi đi theo waypoint từ điểm 1, 2,7 m/s; tới cuối → vòng: chờ 1 s, trừ 15 máu, chờ 1 s, nạp 3 s | `botZomNorsuitMoveState`, `HumanMoveBase.SetBotMove`, `botZomNorsuitAttackState` |
 | Chó / Bomber (suicide) | xoay tại chỗ nếu lệch > 5° rồi đi; tới cuối → quay về người chơi, nổ ở sự kiện anim `TakeDamageToPlayer` (bomber 0,783 s, chó 0 s), trừ máu một lần, tính 1 kill | `BotBomberMoveState`, `BotBomberAttackState`, `AnimEventBomber`, clip events |
@@ -23,7 +23,8 @@ Nguyên tắc: **luật = PLA_ZombieHunter** (playable Luna đang đóng gói, s
 | Đường đi | chọn ngẫu nhiên một đường chưa dùng của loại bot, hết thì dùng chung; chết thì trả đường | `PathManager.GetWayPoint`, dead states |
 | Vật phẩm | bắn đủ máu (150 / 200) để nhặt; 0,2 s sau áp hiệu ứng | `RewardNetwork`, `PowerUpDisplay` |
 | RapidFire | mọi súng `FireRate = 0,05`, đạn điện, **vĩnh viễn** | `WeaponEvent.OnUpgradeFireRate`, prefab `powerup_reward_hitable` |
-| Powerup_Lazer | đổi sang Weapon87 (60 dmg, vô hạn đạn, 2 nòng) sau 1 s hạ súng | `WeaponEvent.OnChangeWeapon`; `OnLazerGun` không có ai nghe |
+| Powerup_Lazer | đổi sang Weapon87 (60 dmg, vô hạn đạn, 2 nòng): súng cũ lùi về z −0,306 trong 0,25 s, Weapon87 nâng lên y −0,24 trong 0,25 s | `WeaponEvent.OnChangeWeapon` (giá trị scene: `transitionTime 0.25`); `OnLazerGun` không có ai nghe |
+| BigHand | bắt đầu sau 0,5 s, đi như nurse (2 m/s); mỗi vòng tấn công chờ ngẫu nhiên 1–4 s, trừ 25 máu, chờ 1 s, nạp 3 s; trúng điểm yếu ×1,5 cộng dồn, đủ 600 thì vỡ điểm yếu và chết ngay (99999 sát thương) | `BotBigHand*State.cs`, `WeaknessExplosionController.cs`, prefab `bot_zom_bighand` |
 | Thua | HP = 0 → thua | `UIManager.OnPlayerDead` |
 
 ## 2. Công tắc (mặc định tắt)
@@ -47,6 +48,7 @@ Nguyên tắc: **luật = PLA_ZombieHunter** (playable Luna đang đóng gói, s
 2. Đạn súng **không** làm zombie khựng 1,5 s; chỉ tên lửa (`Rocket.cs`) phát sự kiện đó.
 3. Giật điện lan **tắt** trong wwz02.
 4. Nurse bắt đầu đi từ waypoint 1 (`moveIndexList = [2, 1]`).
+5. Đổi súng mất 0,25 s mỗi pha (giá trị scene), không phải 1 s (mặc định của script).
 
 ## 4. Chỗ khác Unity (đã biết)
 
@@ -55,10 +57,11 @@ Nguyên tắc: **luật = PLA_ZombieHunter** (playable Luna đang đóng gói, s
 | G1 | Hitbox ở tư thế nghỉ, không theo xương khi chạy anim | tay/đầu lệch vài cm khi zombie vung tay | lấy pose của xương mỗi bước từ clip |
 | G2 | Slerp của Unity chạy theo `deltaTime` thay đổi; sim dùng 0,02 s cố định | góc camera khác vài phần trăm độ khi FPS thấp | không cần |
 | G3 | Delta vuốt: Unity tính theo pixel thiết bị; studio quy đổi theo chiều rộng 1080 px | cảm giác vuốt tương đương máy 1080 px | chỉnh "độ nhạy" trong kịch bản |
-| G4 | Bigand / Ogre / Chainsaw / nắp cống chưa có hành vi riêng | không được chọn trong trình sửa | port state machine riêng |
-| G5 | Không có vật cản tường: tia chỉ thử zombie và vật phẩm | bắn xuyên tường được nếu zombie đứng sau tường | thêm collider tĩnh của map |
-| G6 | Bot kiểm tra ngắm với tốc độ quay và thời gian phản xạ giả lập | chỉ ước lượng người chơi, không đo người thật | — |
+| G4 | Ogre / Chainsaw / nắp cống chưa có hành vi riêng (BigHand đã có) | không được chọn trong trình sửa | port state machine riêng |
+| G5 | Collider tĩnh chỉ hộp/cầu (map wwz02 không có mesh/capsule collider trên hai layer này) | — | thêm khi map khác có |
+| G6 | Bot kiểm tra ngắm với tốc độ quay, thời gian phản xạ, ngắm lại mỗi 0,6 s và chỉ bắn mục tiêu nhìn thấy | chỉ ước lượng người chơi, không đo người thật | — |
+| G7 | Weapon87 dùng hiệu ứng đầu nòng của Weapon50 (hiệu ứng riêng của Weapon87 chưa trích) | khác nhẹ chớp đầu nòng khi cầm Twin Gun | trích `fireEffects` của Weapon87 |
 
 ## 5. Kiểm tra
 
-`node tools/tests/zh_sim_test.mjs` (20 kiểm tra), `node tools/tests/adapter_test.mjs` (115), `node pipeline/gameplay/extract-pla.mjs` (oracle 87/87 so với bản trích giai đoạn 1), `node pipeline/scenarios/build.mjs --check` (bảng bot).
+`node tools/tests/zh_sim_test.mjs` (26 kiểm tra), `node tools/tests/adapter_test.mjs` (129), `node pipeline/gameplay/extract-pla.mjs` (oracle 87/87 so với bản trích giai đoạn 1), `node pipeline/scenarios/build.mjs --check` (bảng bot).

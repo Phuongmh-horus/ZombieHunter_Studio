@@ -24,7 +24,7 @@ Dành cho người làm quảng cáo (UA), dựng video (VE) và lập trình (D
 ## 3. Panel Kịch bản
 
 ### 3.1 Thư viện
-Năm kịch bản có sẵn: bản gốc PLA và S0–S3 (`docs/SCENARIOS.md`). **Áp dụng** thay nội dung kịch bản đang mở bằng một bước hoàn tác (Ctrl+Z để quay lại). Dòng trên cùng cho biết kịch bản đang mở khác bản gốc PLA ở phần nào, và nút **Về bản gốc PLA**.
+Sáu kịch bản có sẵn: bản gốc PLA và S0–S4 (`docs/SCENARIOS.md`). **Áp dụng** thay nội dung kịch bản đang mở bằng một bước hoàn tác (Ctrl+Z để quay lại). Dòng trên cùng cho biết kịch bản đang mở khác bản gốc PLA ở phần nào, và nút **Về bản gốc PLA**.
 
 - **Lưu thành preset**: đặt tên rồi lưu; preset nằm trong trình duyệt này, dùng lại được ở dự án khác.
 - **Tải file .json** / **Nhập file preset**: chia sẻ preset cho đồng nghiệp hoặc sao lưu.
@@ -33,12 +33,14 @@ Năm kịch bản có sẵn: bản gốc PLA và S0–S3 (`docs/SCENARIOS.md`). 
 
 ### 3.2 Nhịp độ
 Mỗi **đợt** (round) gồm các nhóm zombie và vật phẩm:
-- **Loại**: Nurse (100 HP, đi bộ), Chó tự sát (800 HP, chạy nhanh, nổ khi tới), Bomber (3000 HP, nổ khi tới).
+- **Loại**: Nurse (100 HP, đi bộ), Chó tự sát (800 HP, chạy nhanh, nổ khi tới), Bomber (3000 HP, nổ khi tới), Big Hand (800 HP, trùm: bắn trúng điểm yếu ×1,5, đủ 600 sát thương vào điểm yếu thì chết ngay).
 - **Đường đi**: nhóm đường đi trong scene Unity (số sau tên = số đường).
 - **Số lượng**, **Chờ (s)** (bắt đầu sau bao lâu), **Giãn cách (s)** (giữa hai con).
 - **Ra khi đủ kill**: 0 = theo thời gian; N = xuất hiện khi số kill trong đợt đạt đúng N (dùng cho bất ngờ, phục kích).
 - **Tính để thắng**: bỏ chọn = zombie "trang trí", không cần giết để qua đợt.
 - **Vật phẩm**: Bắn nhanh (RapidFire) hoặc Đổi súng; người chơi bắn trúng để nhặt.
+
+Bản xuất chỉ chứa model, hiệu ứng và âm thanh mà kịch bản dùng: thêm Big Hand hay chó/bomber sẽ làm file nặng hơn (xem số đo ở Xuất bản).
 
 Dải chấm phía trên mỗi đợt là **dòng thời gian xuất hiện**. Nút **Chạy bot kiểm tra** mô phỏng 3 mức kỹ năng × 3 lần + một người đứng yên và cho bảng thắng/thua, thời gian, máu thấp nhất (chỉ là ước lượng).
 
@@ -82,8 +84,8 @@ Nút **Giao diện** mở trình sửa UI: kéo thả, đổi chữ/màu/cỡ ch
 
 | Mạng | Dạng | Giới hạn | Ghi chú |
 |---|---|---|---|
-| generic, mraid, applovin, unity, ironsource, mintegral, liftoff, moloco, inmobi | 1 file HTML | 5 MB | ~4,7 MB với asset Quảng cáo |
-| mintegral_zip, vungle, facebook, google, tiktok | zip | 5 MB | ~3,5 MB |
+| generic, mraid, applovin, unity, ironsource, mintegral, liftoff, moloco, inmobi | 1 file HTML | 5 MB | 4,13–4,70 MB tùy kịch bản |
+| mintegral_zip, vungle, facebook, google, tiktok | zip | 5 MB | 2,97–3,43 MB |
 | facebook_html | 1 file HTML | **2 MB** | **không đạt** (xem `docs/VERIFICATION.md`) |
 
 Tất cả chỉ mới kiểm bằng SDK giả lập (mock) của studio; mạng thật chưa duyệt.

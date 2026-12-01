@@ -11,10 +11,11 @@ Mục tiêu: Zombie Hunter Playable Ads Studio (Three.js + Preact, một file HT
 ## Quyết định (Human Gate 1, người dùng xác nhận 2026-11-30)
 1. Gameplay = FPS đứng yên, vuốt ngắm (PLA + mẫu); cơ chế WWZ là công tắc với số liệu thật. 2. Asset = WWZ/PLA. 3. Một link store `com.horus.zombie.war`. 4. Không commit bản sao `OtherProject/`.
 
-## Trạng thái (2026-11-30): giao được, xem `docs/VERIFICATION.md`
-- Studio: `release/ZombieHunter.html` (8,32 MB), trang xem trước `release/index.html`, bản xuất `release/exports/<mạng>/stage_<n>/` (S1 = bản gốc PLA, S2..S5 = kịch bản S0..S3), `SIZES.md`, kiểm mock mạng `NETWORK_MOCK_CHECK_stage{2,3}.json`. `release/` không commit: `node tools/zh_release.mjs` dựng lại (~2 phút).
+## Trạng thái (2026-12-01): giao được, xem `docs/VERIFICATION.md`
+- 2026-12-01: trình phát VFX Unity, tường chặn đạn (95 collider), BigHand + kịch bản S4, tier âm thanh `ad` (64 kbps mono theo luna.json), bản xuất theo kịch bản + base85 (4,13–4,70 MB), sửa đổi súng (0,25 s, Weapon87 nâng lên).
+- Studio: `release/ZombieHunter.html` (8,64 MB), trang xem trước `release/index.html`, bản xuất `release/exports/<mạng>/stage_<n>/` (S1 = bản gốc PLA, S2..S6 = kịch bản S0..S4), `SIZES.md`, kiểm mock mạng `NETWORK_MOCK_CHECK_stage{2,3,6}.json`. `release/` không commit: `node tools/zh_release.mjs` dựng lại (~2 phút).
 - Test: 57/60 suite (3 suite đỏ gắn với game khởi đầu / lựa chọn mở khung 3D, giải thích ở VERIFICATION mục 3).
-- Chưa: facebook_html 2 MB (vượt), mạng thật chưa duyệt, trình phát VFX, hành vi bighand/ogre, hitbox theo xương.
+- Chưa: facebook_html 2 MB (vượt), mạng thật chưa duyệt, hành vi Ogre/Chainsaw, hitbox theo xương.
 - Thay đổi ngoài ý tôi trong cây làm việc (không phải tôi làm, chưa commit): `Input/` → `input/`, `_Docs/` bị xoá. Hỏi người dùng trước khi commit các thay đổi đó.
 
 ## Bố cục
