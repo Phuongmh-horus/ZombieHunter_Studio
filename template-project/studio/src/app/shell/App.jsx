@@ -11,6 +11,7 @@ import { useUiMode } from '../core/uimode.js';
 import { useRole } from '../core/role.js';
 import { askRoleOnce } from './RoleSwitch.jsx';
 import { layout } from './layout/store.js';
+import { registry } from '../core/registry.js';
 
 const BOTTOM_HEAD = 36;                              // the bottom zone keeps its header bar when shut
 
@@ -25,6 +26,8 @@ export function App() {
   const ui = useUiMode(), role = useRole();
   useEffect(() => { askRoleOnce(); }, []);
   const vars = {};
+  const tools = registry.list('tools').length > 0;
+  if (!tools) vars['--tool-w'] = '0px';   // a game without viewport tools (gridless) gets no empty rail; the cell stays for drag.js edge strips
   if (L) {
     for (const z of ['left', 'right', 'top', 'bottom']) {
       const shown = L.zones[z].open && layout.tabsOf(z).length > 0;
@@ -35,7 +38,7 @@ export function App() {
   return (
     <div class="app" style={vars} data-uimode={ui} data-role={role}>
       <div class="area top" key={'t' + lang}><TopBar /></div>
-      <div class="area tool" key={'r' + lang}><ToolRail /></div>
+      <div class="area tool" key={'r' + lang} data-tour={tools ? undefined : 'toolrail'}>{tools && <ToolRail />}</div>
       <ZoneView zone="left" />
       <div class="area centre">
         <ZoneView zone="top" />

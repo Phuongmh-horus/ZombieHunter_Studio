@@ -59,6 +59,12 @@ Mọi thứ người dùng chỉnh nằm trong một tài liệu JSON; playtest,
 
 Sự kiện sim (tên cố định, hàng đợi): `waveStart, waveClear, spawn, shot, hit, headshot, kill, multiKill, reload, boosterPick, supportUse, hpLow, playerHit, playerDown, respawn, npcHit, npcDown, lastZombie, giftDrop, win, lose, ctaShown`. Luật FX và tutorial chỉ phản ứng với các sự kiện này; **không** có đường nào để FX thay đổi trạng thái sim.
 
+Bố cục kịch bản `layout` (studio, 2026-12-01, ADR 0003; vắng mặt = map nguyên gốc, biên dịch y như cũ):
+- `spawns{"botType:i": [x,y,z]}` điểm đầu đã kéo của đường i, `rewardPoints{type:[x,y,z]}` điểm vật phẩm đã kéo;
+- `routesAdd{botType:[{from, start:[x,y,z]}]}` đường thêm = bản sao đường `from` bắt đầu ở `start` (khoá "botType:a<n>");
+- `routesOff["botType:src"]` đường bỏ khỏi kịch bản (luôn giữ ít nhất một đường mỗi loại);
+- `presetSource{id,name}` chỉ cho studio (preset gốc của kịch bản), bị bỏ khi xuất.
+
 Biến thể `{ $base, $patch }`: tài liệu gốc `id:"base"`; sửa gốc thì mọi biến thể nhận theo, trừ các đường dẫn đã bị vá. `resolveScenario(doc, store)` trả về tài liệu đã gộp, thuần và tất định.
 
 ## 4. Dữ liệu gameplay trích từ Unity (T2b) `[chờ T2b]`

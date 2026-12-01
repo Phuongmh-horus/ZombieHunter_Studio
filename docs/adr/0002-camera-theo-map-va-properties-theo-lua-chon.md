@@ -17,5 +17,5 @@ Chỉnh camera người chơi: chọn **Camera người chơi** trong Hierarchy 
 
 ## Hệ quả
 
-- Lệch lõi ghi ở `template-project/studio/core-deviations.json` (properties, scene). Game không có `readOnly` thì hành vi cũ giữ nguyên.
+- Module `properties` và `scene` không nằm trong 89 tệp lõi của `core-baseline.json`, nên ADR này là nơi ghi thay đổi (test `core_drift` cấm ghi tệp ngoài baseline vào `core-deviations.json`). Game không có `readOnly` thì hành vi cũ giữ nguyên.
 - Tài liệu: `template-project/studio/docs/PROPERTIES.md`, `SCENE.md` mục 5.

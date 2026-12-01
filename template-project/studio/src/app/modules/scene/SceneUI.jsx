@@ -141,7 +141,7 @@ function SceneRoot() {
   }, [help]);
   return (
     <div class={'sc-root' + (on ? '' : ' off')} data-sc="root">
-      {S.hierarchy && on && <aside class="sc-hier"><HierarchyPanel /></aside>}
+      {S.hierarchy && on && <aside class="sc-hier" style={{ flexBasis: clampHierW(S.hierW) + 'px' }}><HierarchyPanel /><div class="sc-hsplit" data-sc="hier-split" onPointerDown={dragHierW} onDblClick={() => setS({ hierW: 248 })} /></aside>}
       <div class="sc-stage">
         <div class="sc-host" ref={host} />
         {on && <><TopBar /><ToolRail /><StatusLine /></>}
@@ -152,6 +152,16 @@ function SceneRoot() {
 }
 
 /** registered as a viewport HUD (anchor 'tr'): the mode switch in the flat view + the portal of the scene over the whole viewport */
+const clampHierW = (w) => Math.max(160, Math.min(560, +w || 248));
+/** drag the Hierarchy's right edge: the width follows the pointer live, saved once on release (double-click = default) */
+function dragHierW(e) {
+  const aside = e.currentTarget.parentElement, x0 = e.clientX, w0 = aside.getBoundingClientRect().width;
+  e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId);
+  const move = (m) => { aside.style.flexBasis = clampHierW(w0 + m.clientX - x0) + 'px'; };
+  const up = (u) => { e.target.removeEventListener('pointermove', move); e.target.removeEventListener('pointerup', up); setS({ hierW: clampHierW(w0 + u.clientX - x0) }); };
+  e.target.addEventListener('pointermove', move); e.target.addEventListener('pointerup', up);
+}
+
 export function SceneMount() {
   useTopic('scene', 'level');
   const ref = useRef(null), [vp, setVp] = useState(null);

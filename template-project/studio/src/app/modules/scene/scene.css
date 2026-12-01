@@ -1,6 +1,6 @@
 .sc-root { position: absolute; inset: 0; z-index: 7; display: flex; background: #1b1f28; }
 .sc-root.off { display: none; }
-.sc-hier { flex: 0 0 248px; min-width: 0; border-right: 1px solid var(--line-2); background: var(--bg-1); display: flex; flex-direction: column; }
+.sc-hier { position: relative; flex: 0 0 248px; min-width: 0; border-right: 1px solid var(--line-2); background: var(--bg-1); display: flex; flex-direction: column; }
 .sc-stage { position: relative; flex: 1 1 auto; min-width: 0; overflow: hidden; }
 .sc-host { position: absolute; inset: 0; }
 .sc-gl, .sc-2d { position: absolute; left: 0; top: 0; display: block; }
@@ -23,6 +23,8 @@
 .sc-modehud { padding: 3px; display: flex; gap: 4px; align-items: center; }
 .sc-modesw.compact button { padding: 0 8px; }
 
+.sc-hsplit { position: absolute; top: 0; bottom: 0; right: -3px; width: 6px; z-index: 5; cursor: col-resize; background: transparent; transition: background .12s; }
+.sc-hsplit:hover, .sc-hsplit:active { background: var(--acc-line); }
 .sc-hier-panel { display: flex; flex-direction: column; min-height: 0; height: 100%; }
 .sc-hier-head { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--line); }
 .sc-hier-list { flex: 1 1 auto; overflow: auto; padding: 4px 0 10px; }

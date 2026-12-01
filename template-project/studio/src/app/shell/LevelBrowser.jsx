@@ -3,9 +3,9 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { editor } from '../core/editor.js';
 import { t } from '../core/i18n.js';
 import { Icon } from '../ui/icons.jsx';
-import { Tabs, cx, Spinner } from '../ui/kit.jsx';
-import { openModal, confirmDialog } from '../ui/overlay.jsx';
-import { listProjects, loadProject, deleteProject, openFile, pickFile } from '../core/persist.js';
+import { Tabs, cx, Spinner, TextField, Button } from '../ui/kit.jsx';
+import { openModal, confirmDialog, showMenu } from '../ui/overlay.jsx';
+import { listProjects, loadProject, deleteProject, renameProject, duplicateProject, openFile, pickFile } from '../core/persist.js';
 
 const thumbCache = new Map();
 /** stage thumbnail drawn lazily (IntersectionObserver) by GameAdapter.thumbnail -> src/shared/level/thumb.mjs drawStageThumb */
@@ -37,6 +37,15 @@ function Body({ close }) {
   const openTpl = async (id) => { await editor.openTemplate(id); close(true); editor.toast(t('proj.opened', { name: t('lv.stageN', { n: id }) }), { kind: 'success' }); };
   const openProj = async (id) => { await loadProject(id); close(true); };
   const delProj = async (p) => { if (await confirmDialog({ title: t('lv.delete'), message: t('lv.deleteAsk', { name: p.name }), danger: true, confirm: t('common.delete') })) { await deleteProject(p.id); refresh(); } };
+  const renameProj = async (p) => { const n = await askText(t('lv.rename'), p.name); if (n && n !== p.name) { await renameProject(p.id, n); refresh(); } };
+  const dupProj = async (p) => { if (await duplicateProject(p.id, t('lv.copyName', { name: p.name }))) refresh(); };
+  const projMenu = (e, p) => { e.stopPropagation(); showMenu(e.currentTarget, [
+    { label: t('lv.open'), icon: 'folder', onClick: () => openProj(p.id) },
+    { label: t('lv.rename'), onClick: () => renameProj(p) },
+    { label: t('lv.duplicate'), icon: 'copy', onClick: () => dupProj(p) },
+    { divider: true },
+    { label: t('lv.delete'), icon: 'trash', danger: true, onClick: () => delProj(p) },
+  ], { align: 'right' }); };
   const fromFile = async () => {
     const f = await pickFile(); if (!f) return;
     try { await openFile(f); close(true); editor.toast(t('proj.opened', { name: f.name }), { kind: 'success' }); } catch (e) { editor.toast(t('proj.openFail', { msg: e.message }), { kind: 'error' }); }
@@ -75,7 +84,7 @@ function Body({ close }) {
             : <div class="lb-grid">{projects.map((p) => (
               <div class="lb-card card hover" key={p.id} onClick={() => openProj(p.id)} role="button" tabIndex={0}>
                 <div class="lb-meta">
-                  <div class="row"><b class="grow ellipsis">{p.name}</b><button type="button" class="iconbtn sm danger" data-tip={t('lv.delete')} onClick={(e) => { e.stopPropagation(); delProj(p); }}><Icon name="trash" size={14} /></button></div>
+                  <div class="row"><b class="grow ellipsis">{p.name}</b><button type="button" class="iconbtn sm" data-tip={t('lv.more')} data-lb="proj-more" onClick={(e) => projMenu(e, p)}><Icon name="dots" size={14} /></button><button type="button" class="iconbtn sm danger" data-tip={t('lv.delete')} onClick={(e) => { e.stopPropagation(); delProj(p); }}><Icon name="trash" size={14} /></button></div>
                   <div class="hint">{t('lv.savedAt', { t: new Date(p.savedAt).toLocaleString() })}</div>
                 </div>
               </div>))}</div>
@@ -87,3 +96,17 @@ let browserImpl = null;
 /** a module (workspace, feature 017) may replace the browser by a richer one: setLevelBrowserImpl(() => modalPromise) */
 export function setLevelBrowserImpl(fn) { browserImpl = fn; }
 export const openLevelBrowser = () => (browserImpl ? browserImpl() : openModal(Body, {}, { title: t('lv.title'), subtitle: t('lv.sub'), size: 'lg' }));
+
+/** a one-field text dialog -> the trimmed text, or null */
+function askText(title, value) {
+  const Body = ({ close }) => {
+    const [v, setV] = useState(value);
+    return (
+      <div style="padding:16px 18px;display:flex;flex-direction:column;gap:12px">
+        <TextField value={v} onChange={setV} commit="input" autoFocus onEnter={(x) => close(String(x).trim() || null)} />
+        <div class="row" style="justify-content:flex-end;gap:8px"><Button onClick={() => close(null)}>{t('common.cancel')}</Button><Button variant="primary" onClick={() => close(v.trim() || null)}>{t('common.ok')}</Button></div>
+      </div>
+    );
+  };
+  return openModal(Body, {}, { title, size: 'sm' });
+}

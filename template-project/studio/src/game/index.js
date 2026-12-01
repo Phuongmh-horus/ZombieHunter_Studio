@@ -2,6 +2,7 @@
 // A level of this studio is a scenario document `zh-scenario/1` (docs/CONTRACTS.md section 3); there is no grid: the Core's frame falls back to its default.
 import { registerGameAdapter } from '../shared/game-adapter.mjs';
 import { compileScenario, plaBaseScenario, MECHANICS, registerMap, registeredMap } from './sim/scenario.mjs';
+import PLA from '../../data/gameplay/pla.json' with { type: 'json' };
 import { createZhSim } from './sim/sim.mjs';
 import { createDirector } from './director.mjs';
 import { createZhRenderer } from './render/view.js';
@@ -64,6 +65,7 @@ function slimScene(j) {
 
 /** export: a level on a map other than the built-in wwz02 carries that map's gameplay json (`mapGeo`), so the ad needs no map registry */
 export async function exportLevel(json, { bank } = {}) {
+  if (json) delete json.presetSource;   // studio bookkeeping (Library › preset it came from), never shipped
   const id = json && json.map;
   if (!id || id === 'wwz02') { if (json) delete json.mapGeo; return json; }
   let m = registeredMap(id);
@@ -89,14 +91,16 @@ export function validateLevel(json) {
 // Scene view seam (docs/SCENE.md): the player camera and the pickup spawn points; moving a pickup writes level.layout.rewardPoints (one undo step).
 const BOT_LABEL = { zombieNorsuit: 'Zombie vest', zombieNornurse: 'Nurse', zombieNornursemix: 'Nurse mix', zombieNorwormanmixClim: 'Zombie leo', zombieNorCrawl: 'Zombie bò', ZombieSuicide: 'Tự sát/chó', BossChainsaw: 'Boss cưa', BossOgre: 'Boss Ogre' };
 const REWARD_LABEL = { RapidFire: 'Vật phẩm: Bắn nhanh', ChangeMachineGun: 'Vật phẩm: Đổi súng', ChangeRocket: 'Vật phẩm: Tên lửa' };
+const rewardTypeOf = (key) => PLA.rewards[key] && PLA.rewards[key].rewardType;
+const usedRewardTypes = (level) => new Set((level.rounds || []).flatMap((r) => (r.rewards || []).filter((b) => !b.off).map((b) => rewardTypeOf(b.reward))));
 const sceneSeam = {
   entries(level) {
-    const C = compileScenario(level), out = [];
-    Object.entries(C.geo.rewardPoints).forEach(([type, lists], i) => out.push({ kind: 'reward', id: i + 1, type, label: REWARD_LABEL[type] || type, group: 'Vật phẩm', pos: lists[0][0].slice(), rot: [0, 0, 0], scale: [1, 1, 1], size: [0.8, 0.8, 0.8], offset: [0, 0.4, 0], scalable: false, color: '#ffd34d' }));
-    // zombie spawn points: the first point of each route of the bot types this scenario sends (moving one writes level.layout.spawns)
+    const C = compileScenario(level), out = [], usedR = usedRewardTypes(level);
+    Object.entries(C.geo.rewardPoints).forEach(([type, lists], i) => { if (usedR.has(type)) out.push({ kind: 'reward', id: i + 1, type, label: REWARD_LABEL[type] || type, group: 'Vật phẩm', pos: lists[0][0].slice(), rot: [0, 0, 0], scale: [1, 1, 1], size: [0.8, 0.8, 0.8], offset: [0, 0.4, 0], scalable: false, color: '#ffd34d' }); });
+    // zombie spawn points: the first point of each route of the bot types this scenario sends (moving one writes level.layout.spawns / routesAdd)
     const used = [...new Set((level.rounds || []).flatMap((r) => (r.bots || []).filter((b) => !b.off).map((b) => b.botType)))].filter((ty) => C.geo.paths[ty]);
     let n = 0;
-    for (const ty of used) C.geo.paths[ty].forEach((route, i) => { n++; out.push({ kind: 'spawn', id: n, type: ty, route: i, label: `${BOT_LABEL[ty] || ty} · đường ${i + 1}`, group: 'Điểm ra zombie', pos: route.points[0].slice(), rot: [0, 0, 0], scale: [1, 1, 1], size: [0.6, 1.8, 0.6], offset: [0, 0.9, 0], scalable: false, color: '#ff5a4a' }); });
+    for (const ty of used) C.geo.paths[ty].forEach((route, i) => { n++; const src = route.src ?? i; out.push({ kind: 'spawn', id: n, type: ty, route: src, label: `${BOT_LABEL[ty] || ty} · đường ${typeof src === 'string' ? `+${+src.slice(1) + 1}` : src + 1}`, group: 'Điểm ra zombie', pos: route.points[0].slice(), rot: [0, 0, 0], scale: [1, 1, 1], size: [0.6, 1.8, 0.6], offset: [0, 0.9, 0], scalable: false, color: '#ff5a4a', removable: C.geo.paths[ty].length > 1 }); });
     out.push({ kind: 'player', id: 0, label: 'Camera người chơi (cố định theo scene Unity)', group: 'Người chơi', pos: C.geo.eye.slice(), rot: [-C.geo.pitch0, C.geo.forwardYaw, 0], scale: [1, 1, 1], size: [0.4, 0.4, 0.6], offset: [0, 0, 0], scalable: false, color: '#4ade80' });
     return out;
   },
@@ -104,13 +108,61 @@ const sceneSeam = {
     const [kind, id] = key.split(':');
     if (kind === 'spawn' && patch.pos) {
       const e = sceneSeam.entries(level).find((x) => x.kind === 'spawn' && x.id === +id);
-      if (e) { level.layout = level.layout || {}; level.layout.spawns = { ...(level.layout.spawns || {}), [`${e.type}:${e.route}`]: patch.pos.slice() }; }
+      if (!e) return;
+      level.layout = level.layout || {};
+      if (typeof e.route === 'string') { const add = level.layout.routesAdd[e.type].map((r) => ({ ...r })); add[+e.route.slice(1)].start = patch.pos.slice(); level.layout.routesAdd = { ...level.layout.routesAdd, [e.type]: add }; }
+      else level.layout.spawns = { ...(level.layout.spawns || {}), [`${e.type}:${e.route}`]: patch.pos.slice() };
       return;
     }
     if (kind !== 'reward' || !patch.pos) return;
     const type = Object.keys(compileScenario(level).geo.rewardPoints)[+id - 1];
     if (!type) return;
     level.layout = level.layout || {}; level.layout.rewardPoints = { ...(level.layout.rewardPoints || {}), [type]: patch.pos.slice() };
+  },
+  // ---- game-side edit operations (Scene seam leaves add / delete to the game, docs/SCENE.md section 8); all edit `level` IN PLACE, the caller records one undo step
+  /** a spawn: removes its route from this scenario (never the last one of a type); a pickup: this scenario stops spawning that pickup type. true = changed */
+  remove(level, key) {
+    const e = sceneSeam.entries(level).find((x) => `${x.kind}:${x.id}` === key);
+    if (!e) return false;
+    if (e.kind === 'spawn') {
+      if (!e.removable) return false;
+      level.layout = level.layout || {};
+      level.layout.routesOff = [...new Set([...(level.layout.routesOff || []), `${e.type}:${e.route}`])];
+      return true;
+    }
+    if (e.kind === 'reward') {
+      for (const r of level.rounds || []) for (const b of r.rewards || []) if (rewardTypeOf(b.reward) === e.type) b.off = true;
+      return true;
+    }
+    return false;
+  },
+  /** a spawn: a new route that copies this one and starts 1.5 m to its side; returns the new entry key or null */
+  duplicate(level, key) {
+    const e = sceneSeam.entries(level).find((x) => `${x.kind}:${x.id}` === key);
+    if (!e || e.kind !== 'spawn') return null;
+    level.layout = level.layout || {};
+    const add = { ...(level.layout.routesAdd || {}) }, list = [...(add[e.type] || [])];
+    const from = typeof e.route === 'string' ? list[+e.route.slice(1)].from : e.route;
+    list.push({ from, start: [e.pos[0] + 1.5, e.pos[1], e.pos[2]] });
+    add[e.type] = list; level.layout.routesAdd = add;
+    const ne = sceneSeam.entries(level).find((x) => x.kind === 'spawn' && x.type === e.type && x.route === `a${list.length - 1}`);
+    return ne ? `spawn:${ne.id}` : null;
+  },
+  /** pickup types a scenario can add (not spawned yet) -> [{ key, type, label }] */
+  addableRewards(level) {
+    const used = usedRewardTypes(level);
+    const keys = Object.keys(PLA.rewards).filter((k) => !used.has(rewardTypeOf(k))), shared = (k) => keys.filter((x) => rewardTypeOf(x) === rewardTypeOf(k)).length > 1;
+    return keys.map((k) => ({ key: k, type: rewardTypeOf(k), label: (REWARD_LABEL[rewardTypeOf(k)] || k) + (shared(k) ? ` (${k})` : '') }));   // two PLA pickups share ChangeMachineGun
+  },
+  /** spawn pickup `rewardKey` once in round 1 (an `off` entry of it is switched back on); returns its entry key */
+  addReward(level, rewardKey) {
+    const r0 = (level.rounds || [])[0];
+    if (!r0 || !PLA.rewards[rewardKey]) return null;
+    r0.rewards = r0.rewards || [];
+    const old = (level.rounds || []).flatMap((r) => r.rewards || []).find((b) => b.reward === rewardKey);
+    if (old) old.off = false; else r0.rewards.push({ reward: rewardKey, quantity: 1, interval: 0, wait: 1, onKill: null, off: false });
+    const e = sceneSeam.entries(level).find((x) => x.kind === 'reward' && x.type === rewardTypeOf(rewardKey));
+    return e ? `reward:${e.id}` : null;
   },
   groundY: 0,
 };

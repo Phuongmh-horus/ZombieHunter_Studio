@@ -17,6 +17,7 @@ const DEFAULTS = {
   snapMove: 0.5, snapRot: 15, snapAlways: false,
   gizmos: { grid: true, frustum: true },   // built-ins; the ids of the adapter's gizmos are added as they are toggled
   hierarchy: true,         // the Hierarchy beside the view
+  hierW: 248,              // its width in px (drag its right edge)
   realtime: false,         // isolated Scene gameplay preview
   link: false,             // the game camera follows the 3D view and the other way round (docs/SCENE.md)
 };

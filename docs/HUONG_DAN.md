@@ -34,6 +34,10 @@ Sáu kịch bản có sẵn: bản gốc PLA và S0–S4 (`docs/SCENARIOS.md`). 
 
 - **Lưu thành preset**: đặt tên rồi lưu; preset nằm trong trình duyệt này, dùng lại được ở dự án khác.
 - **Tải file .json** / **Nhập file preset**: chia sẻ preset cho đồng nghiệp hoặc sao lưu.
+- Nút **⋯** trên thẻ preset của tôi: Áp dụng, **Lưu thay đổi vào preset** (đưa chỉnh sửa của kịch bản đang mở về preset gốc), Đổi tên, Nhân bản, Tải file .json, Xoá (có hỏi lại). Lưu trùng tên cũng hỏi trước khi ghi đè.
+- Nút **⋯** trên kịch bản có sẵn: Áp dụng, **Nhân bản vào Preset của tôi** (để sửa mà không mất bản có sẵn).
+- Khi kịch bản đang mở lấy từ một preset, dòng trên cùng ghi tên preset và "đã sửa / chưa sửa", kèm **Lưu thay đổi vào preset** và **Bỏ thay đổi**.
+- Dự án đã lưu (nút **Mở màn / dự án** › Dự án): nút **⋯** có Mở, Đổi tên, Nhân bản, Xoá.
 
 ![Thư viện kịch bản](img/studio_library.png)
 
@@ -77,6 +81,10 @@ Bấm một vật trong cảnh 3D hoặc trong danh sách bên trái (vật ph�
 - **Vị trí** X/Y/Z (kéo trên chữ hoặc gõ số; mỗi lần đổi là một bước hoàn tác) và **Về vị trí của map**. Camera người chơi gắn với ụ súng của bản đồ nên chỉ xem.
 - **Chung cho mọi … loại này**: vật phẩm: máu (bắn bao nhiêu để nhặt), nhịp bắn khi tăng tốc, tốc độ xoay; điểm ra zombie: số đường và các nhóm zombie dùng loại đường này; camera: FOV, độ nhạy, giới hạn xoay.
 - **Riêng đối tượng này**: đợt nào thả vật phẩm này; số điểm trên đường và khoảng cách tới người chơi. Nút **Sửa ở Nhịp độ** mở đúng thẻ.
+- **Nhân bản** (Ctrl+D, điểm ra zombie): thêm một đường ra giống đường này, bắt đầu cạnh nó 1,5 m; kéo để đặt lại. **Xoá** (Delete): điểm ra zombie = bỏ đường đó khỏi kịch bản (không xoá được đường cuối cùng của một loại zombie); vật phẩm = kịch bản không thả vật phẩm đó nữa. Mọi thao tác là một bước hoàn tác.
+- Khi đang chọn một đối tượng, thẻ Thuộc tính chỉ hiện đối tượng đó (giống Inspector của Unity); bỏ chọn thì Nền, Âm thanh hiện lại. Camera người chơi theo từng bản đồ Unity nên không có mục Camera chung (ADR 0002).
+- Không chọn gì: mục **Thêm đối tượng** thêm một điểm ra zombie cho loại đang dùng, hoặc một vật phẩm chưa dùng (thả một lần ở đợt 1).
+- Danh sách đối tượng bên trái kéo mép phải để đổi độ rộng (nháy đúp = mặc định).
 
 ## 4. Giao diện (HUD)
 Nút **Giao diện** mở trình sửa UI: kéo thả, đổi chữ/màu/cỡ cho thanh máu, khung nhiệm vụ, khung đạn, tâm ngắm, nút bắn, nút R, các màn thắng/thua và nút CTA. Bố cục mặc định đo theo ảnh tham chiếu (khung 412×915).

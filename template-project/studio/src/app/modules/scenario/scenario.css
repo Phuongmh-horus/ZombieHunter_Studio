@@ -39,3 +39,4 @@
 .oi-ax-x>span{color:#ff6b6b}.oi-ax-y>span{color:#7ddc6a}.oi-ax-z>span{color:#5aa9ff}.oi-ax .input,.oi-ax>div{flex:1;min-width:0}
 .oi-use{font-size:12px;color:var(--tx-2);padding:2px 0 2px 8px;border-left:2px solid var(--line);margin:2px 0}
 .oi-kv{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:12px;color:var(--tx-2);margin:4px 0 8px}
+.sc-card.cur { border-color: var(--acc, #4cc9f0); box-shadow: 0 0 0 1px var(--acc-line, rgba(76,201,240,.4)); }

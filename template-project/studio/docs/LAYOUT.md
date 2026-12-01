@@ -4,7 +4,7 @@ Ported from the Endless Kicker Studio (Research_ToolPLA `_GoldenReference/Projec
 
 ## 1. Zones and the model
 
-The shell is `top bar | tool rail | left zone | centre (top zone, viewport, bottom zone) | right zone | status bar`, plus floating windows, one maximised panel and a drop overlay (`src/app/shell/App.jsx`, `layout/layout.css`).
+The shell is `top bar | tool rail (0 px when no viewport tool is registered) | left zone | centre (top zone, viewport, bottom zone) | right zone | status bar`, plus floating windows, one maximised panel and a drop overlay (`src/app/shell/App.jsx`, `layout/layout.css`).
 
 | Part | File |
 |---|---|

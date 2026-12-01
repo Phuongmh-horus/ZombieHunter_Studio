@@ -4,7 +4,7 @@ import { editor } from '../../core/editor.js';
 import './strings.js';
 import './scenario.css';
 import { ScenarioPanel } from './ScenarioPanel.jsx';
-import { ObjectInspector, selectedEntry } from './ObjectInspector.jsx';
+import { ObjectInspector, AddObjects, selectedEntry, removeEntry, duplicateEntry, canRemove } from './ObjectInspector.jsx';
 
 const ALL = ['ve', 'ua', 'dev'];
 const isScenario = () => editor.adapter.id === 'zombie-hunter' && !!(editor.level && editor.level.format === 'zh-scenario');   // mock-game test builds also load these levels
@@ -13,6 +13,10 @@ export function register() {
   if (editor.adapter.id !== 'zombie-hunter') return;   // Core test builds register the mock game: this module belongs to Zombie Hunter only
   registerPanel({ id: 'scenario', slot: 'inspector', order: 5, group: 'design', roles: ALL, title: 'panel.scenario', icon: 'flame', component: ScenarioPanel, when: isScenario });
   registerSlot({ id: 'scenario.object', slot: 'properties.section', order: 5, roles: ALL, when: isScenario, selected: () => isScenario() && !!selectedEntry(), component: ObjectInspector });
+  registerSlot({ id: 'scenario.add', slot: 'properties.section', order: 6, roles: ALL, when: () => isScenario() && !selectedEntry(), component: AddObjects });
+  // Unity keys on the picked object (the Scene seam leaves delete / duplicate to the game, docs/SCENE.md section 8)
+  registerCommand({ id: 'scenario.object.delete', roles: ALL, label: 'oi.del', icon: 'trash', group: 'edit', shortcut: 'delete', when: () => isScenario() && canRemove(selectedEntry()), run: () => removeEntry(selectedEntry()) });
+  registerCommand({ id: 'scenario.object.duplicate', roles: ALL, label: 'oi.dup', icon: 'copy', group: 'edit', shortcut: 'ctrl+d', when: () => isScenario() && (selectedEntry() || {}).kind === 'spawn', run: () => duplicateEntry(selectedEntry()) });
   // picking a gameplay object in the Scene shows its inspector (Unity habit); a pick from the Hierarchy does the same
   let last = null;
   editor.on('selection', () => { const e = isScenario() ? selectedEntry() : null, k = e && `${e.kind}:${e.id}`; if (k && k !== last) editor.setUi({ inspectorOpen: true, inspectorTab: 'properties' }); last = k; });

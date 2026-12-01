@@ -11,7 +11,8 @@ import { createZhSim } from '../../../game/sim/sim.mjs';
 import { WEAPON_NAMES } from '../../../game/hud.mjs';
 import PLA from '../../../../data/gameplay/pla.json' with { type: 'json' };
 import MAP from '../../../../data/gameplay/maps/wwz02.json' with { type: 'json' };
-import { loadPresets, savePreset, deletePreset, downloadJson, readJsonFile } from './presets.js';
+import { loadPresets, savePreset, deletePreset, renamePreset, updatePreset, duplicatePreset, freeName, downloadJson, readJsonFile } from './presets.js';
+import { showMenu, openModal, confirmDialog } from '../../ui/overlay.jsx';
 
 // zombies and pickups with a converted Unity model (data/unity/models); the others exist in PLA data but would render as placeholders
 export const ZOMBIES = [
@@ -62,10 +63,11 @@ export function ScenarioPanel() {
 // ------------------------------------------------------------------------------------------------ library
 const SCENARIO_KEYS = ['map', 'weapons', 'rewardStats', 'player', 'rounds', 'mechanics', 'tutorial', 'fx', 'objective', 'camera', 'endcard'];
 function contentOf(doc) { const o = {}; for (const k of SCENARIO_KEYS) if (doc[k] !== undefined) o[k] = clone(doc[k]); return o; }
-export function applyScenario(doc, name) {
+export function applyScenario(doc, name, source = null) {
   const cur = L(), next = { ...cur };
   for (const k of SCENARIO_KEYS) delete next[k];
   Object.assign(next, contentOf(doc));
+  if (source) next.presetSource = source; else delete next.presetSource;   // { id, name } of "my preset" it came from: Library offers to save changes back (stripped on export)
   next.id = doc.id || cur.id;
   editor.replaceLevel(next, `Áp dụng kịch bản: ${name}`);
   if (doc.endcard && typeof doc.endcard.afterSeconds === 'number') editor.patch('ad', 'endCardAfterSeconds', doc.endcard.afterSeconds, { label: 'end card timer' });
@@ -86,33 +88,58 @@ function Library() {
       .then((l) => { if (live) setBuiltins(l.filter((x) => x && isScenario(x.doc))); });
     return () => { live = false; };
   }, []);
+  const refresh = () => setMine(loadPresets());
   const diff = diffFromBase(L());
+  const src = L().presetSource, srcP = src && mine.find((p) => p.id === src.id);
+  const srcDirty = srcP && JSON.stringify(contentOf(L())) !== JSON.stringify(contentOf(srcP.doc));
+  const saveNew = async () => {
+    const n = name.trim() || L().DraftName || 'preset', old = mine.find((p) => p.name === n);
+    if (old && !await confirmDialog({ title: t('sc.lib.overwrite.t'), message: t('sc.lib.overwrite', { name: n }), confirm: t('sc.lib.overwrite.ok'), danger: true })) return;
+    savePreset(n, contentOf(L())); refresh(); setName(''); editor.toast(t('sc.lib.saved', { name: n }), { kind: 'ok' });
+  };
+  const applyBack = (p) => { updatePreset(p.id, contentOf(L())); refresh(); editor.toast(t('sc.lib.updated', { name: p.name }), { kind: 'ok' }); };
+  const myMenu = (e, p) => showMenu(e.currentTarget, [
+    { label: t('sc.lib.apply'), icon: 'check', onClick: () => applyScenario(p.doc, p.name, { id: p.id, name: p.name }) },
+    { label: t('sc.lib.update'), icon: 'save', onClick: () => applyBack(p) },
+    { divider: true },
+    { label: t('sc.lib.rename'), onClick: async () => { const n = await askName(t('sc.lib.rename'), p.name); if (n && n !== p.name) { renamePreset(p.id, freeName(n)); refresh(); } } },
+    { label: t('sc.lib.duplicate'), icon: 'copy', onClick: () => { const c = duplicatePreset(p.id); refresh(); if (c) editor.toast(t('sc.lib.saved', { name: c.name }), { kind: 'ok' }); } },
+    { label: t('sc.lib.export'), icon: 'download', onClick: () => downloadJson(`${p.name}.zhpreset.json`, { format: 'zh-scenario', version: 1, name: p.name, ...p.doc }) },
+    { divider: true },
+    { label: t('sc.lib.delete'), icon: 'trash', danger: true, onClick: async () => { if (await confirmDialog({ title: t('sc.lib.delete'), message: t('sc.lib.delete.q', { name: p.name }), confirm: t('sc.lib.delete'), danger: true })) { deletePreset(p.id); refresh(); } } },
+  ], { align: 'right' });
+  const builtinMenu = (e, doc) => showMenu(e.currentTarget, [
+    { label: t('sc.lib.apply'), icon: 'check', onClick: () => applyScenario(doc, doc.DraftName || doc.name) },
+    { label: t('sc.lib.toMine'), icon: 'copy', onClick: () => { const c = duplicatePreset(null, contentOf(doc), doc.DraftName || doc.name || 'preset'); refresh(); if (c) editor.toast(t('sc.lib.saved', { name: c.name }), { kind: 'ok' }); } },
+  ], { align: 'right' });
+  const more = (fn) => <IconButton icon="dots" size="sm" tip={t('sc.lib.more')} onClick={fn} data-sc="preset-more" />;
   return (
     <div>
       <div class="sc-diff">{diff.length ? <>{t('sc.lib.diff')}: {diff.map((k) => <Chip key={k} on>{k}</Chip>)} <Button size="sm" onClick={() => applyScenario(plaBaseScenario(), 'PLA')}>{t('sc.lib.reset')}</Button></> : <Badge kind="ok">{t('sc.lib.same')}</Badge>}</div>
+      {srcP && <div class="sc-diff" data-sc="preset-source">{t('sc.lib.from', { name: srcP.name })}{srcDirty
+        ? <><Badge kind="warn">{t('sc.lib.changed')}</Badge><Button size="sm" variant="primary" icon="save" onClick={() => applyBack(srcP)}>{t('sc.lib.update')}</Button><Button size="sm" onClick={() => applyScenario(srcP.doc, srcP.name, src)}>{t('sc.lib.revert')}</Button></>
+        : <Badge kind="ok">{t('sc.lib.unchanged')}</Badge>}</div>}
       <Section id="sc-lib-builtin" title={t('sc.lib.builtin')} icon="star">
         <div class="hint">{t('sc.lib.builtin.hint')}</div>
         <div class="sc-cards">
-          {(builtins || []).map(({ id, doc }) => <PresetCard key={id} doc={doc} onApply={() => applyScenario(doc, doc.DraftName || doc.name)} />)}
+          {(builtins || []).map(({ id, doc }) => <PresetCard key={id} doc={doc} onApply={() => applyScenario(doc, doc.DraftName || doc.name)} extra={more((e) => builtinMenu(e, doc))} />)}
         </div>
       </Section>
       <Section id="sc-lib-mine" title={t('sc.lib.mine')} icon="save">
         <div class="sc-row">
           <TextField value={name} onChange={setName} placeholder={t('sc.lib.saveName')} commit="input" />
-          <Button variant="primary" icon="save" onClick={() => { const n = name.trim() || L().DraftName || 'preset'; savePreset(n, contentOf(L())); setMine(loadPresets()); setName(''); editor.toast(t('sc.lib.saved', { name: n }), { kind: 'ok' }); }}>{t('sc.lib.save')}</Button>
+          <Button variant="primary" icon="save" onClick={saveNew}>{t('sc.lib.save')}</Button>
         </div>
         {!mine.length && <div class="hint">{t('sc.lib.mine.empty')}</div>}
         <div class="sc-cards">
-          {mine.map((p) => <PresetCard key={p.id} doc={{ ...p.doc, name: p.name }} onApply={() => applyScenario(p.doc, p.name)}
-            extra={<><IconButton icon="download" tip={t('sc.lib.export')} onClick={() => downloadJson(`${p.name}.zhpreset.json`, { format: 'zh-scenario', version: 1, name: p.name, ...p.doc })} />
-              <IconButton icon="trash" danger tip={t('sc.lib.delete')} onClick={() => { deletePreset(p.id); setMine(loadPresets()); }} /></>} />)}
+          {mine.map((p) => <PresetCard key={p.id} doc={{ ...p.doc, name: p.name }} current={src && src.id === p.id} onApply={() => applyScenario(p.doc, p.name, { id: p.id, name: p.name })} extra={more((e) => myMenu(e, p))} />)}
         </div>
         <div class="sc-row">
           <label class="btn sm"><input type="file" accept=".json,application/json" style="display:none" onChange={async (e) => {
             const f = e.currentTarget.files[0]; if (!f) return;
             const doc = await readJsonFile(f);
             if (!isScenario(doc)) { editor.toast(t('sc.lib.importBad'), { kind: 'error' }); return; }
-            savePreset(doc.name || f.name, contentOf(doc)); setMine(loadPresets());
+            savePreset(freeName(doc.name || f.name), contentOf(doc)); refresh();
           }} />{t('sc.lib.import')}</label>
           <Button size="sm" icon="download" onClick={() => downloadJson(`${L().DraftName || 'scenario'}.zhpreset.json`, { format: 'zh-scenario', version: 1, name: L().DraftName, ...contentOf(L()) })}>{t('sc.lib.export')}</Button>
         </div>
@@ -121,11 +148,24 @@ function Library() {
     </div>
   );
 }
-function PresetCard({ doc, onApply, extra }) {
+/** a one-field name dialog -> the trimmed name, or null */
+function askName(title, value) {
+  const Body = ({ close }) => {
+    const [v, setV] = useState(value);
+    return (
+      <div style="padding:16px 18px;display:flex;flex-direction:column;gap:12px">
+        <TextField value={v} onChange={setV} commit="input" autoFocus onEnter={(x) => close(String(x).trim() || null)} />
+        <div class="row" style="justify-content:flex-end;gap:8px"><Button onClick={() => close(null)}>{t('common.cancel')}</Button><Button variant="primary" onClick={() => close(v.trim() || null)}>{t('common.ok')}</Button></div>
+      </div>
+    );
+  };
+  return openModal(Body, {}, { title, size: 'sm' });
+}
+function PresetCard({ doc, onApply, extra, current }) {
   const rounds = doc.rounds || [], n = rounds.reduce((s, r) => s + (r.bots || []).filter((b) => !b.off).reduce((a, b) => a + (b.quantity | 0), 0), 0);
   const on = Object.entries(doc.mechanics || {}).filter(([, v]) => v && v.enabled).map(([k]) => t(`sc.m.${k}`));
   return (
-    <div class="sc-card" data-sc="preset">
+    <div class={'sc-card' + (current ? ' cur' : '')} data-sc="preset">
       <div class="sc-card-h"><b>{doc.DraftName || doc.name}</b><span class="tx3">{rounds.length} đợt · {n} zombie</span></div>
       <div class="sc-card-tags">{on.map((x) => <Chip key={x}>{x}</Chip>)}</div>
       <div class="sc-row end">{extra}<Button size="sm" variant="primary" onClick={onApply}>{t('sc.lib.apply')}</Button></div>

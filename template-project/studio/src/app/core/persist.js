@@ -100,6 +100,26 @@ export function applyProject(p, id) {
   editor.loadLevel(p.levelText || p.level, { source: p.source || '', settings: p.settings || null, ad: p.ad || null, network: p.network, projectId: id || p.id });
   editor.project.savedAt = p.savedAt || 0;
 }
+/** rename a saved project: its list name and the stage's DraftName (what levelName shows); the open project is renamed in the editor too (one undo step) */
+export async function renameProject(id, name) {
+  const p = await kv.get('project:' + id);
+  if (!p || !ownsProject(p) || !name) return false;
+  p.name = name; p.level.DraftName = name;
+  if (p.levelText !== undefined) p.levelText = stageText(p.level);   // loading prefers the text: keep it in step
+  await kv.set('project:' + id, p);
+  if (editor.project.id === id && editor.level) editor.patch('level', 'DraftName', name, { label: 'rename project' });
+  return true;
+}
+/** a copy of a saved project under a new id (" (copy)" name); returns the new id */
+export async function duplicateProject(id, name) {
+  const p = await kv.get('project:' + id);
+  if (!p || !ownsProject(p)) return null;
+  const c = deepClone(p), nid = uid('p');
+  c.id = nid; c.savedAt = Date.now(); c.name = name || `${p.name} (copy)`; c.level.DraftName = c.name;
+  if (c.levelText !== undefined) c.levelText = stageText(c.level);
+  await kv.set('project:' + nid, c);
+  return nid;
+}
 export async function deleteProject(id) { await kv.del('project:' + id); if ((await kv.get('current')) === id) await kv.del('current'); }
 /** restore the last open project; false when there is none */
 export async function restoreCurrent() {

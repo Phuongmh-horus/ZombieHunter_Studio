@@ -12,7 +12,7 @@ Ngày 2026-12-01 (cập nhật). Chỉ ghi con số từ lệnh đã chạy. "mo
 | Mesh .zmesh: round-trip codec Model Lab | 52/52 mesh, sai khác tối đa 0; giảm 50 %: 4795 → 2357 tam giác (105/105) | `node tools/tests/zmesh_modelopt_test.mjs` |
 | Mesh khớp Unity | 19 mesh có bản import Unity (`Library/Artifacts`): sai lệch bao hộp lớn nhất 4,8e-5 m (bản production) | `data/unity/oracle.json`, `docs/ASSETS_UNITY.md` |
 | Animation | 43 clip generic, thời lượng khớp file `.anim` | `data/unity/oracle.json` |
-| Bộ test của Studio Core + game | 56/60 trong lần chạy đủ; `window-ui` đỏ do tải máy, chạy riêng 13/13 → 57/60 (xem mục 3 về 3 suite đỏ) | `CHROME_PATH=/usr/bin/google-chrome node tools/test_all.mjs --jobs 3` |
+| Bộ test của Studio Core + game | 2026-12-01 (sau ADR 0002/0003): 59/62, đỏ đúng 3 suite ở mục 3 (`autotest-ui` 30/34); `zh_layout_ops` 23/23 mới. Trước đó: 56/60 trong lần chạy đủ; `window-ui` đỏ do tải máy, chạy riêng 13/13 → 57/60 (xem mục 3 về 3 suite đỏ) | `CHROME_PATH=/usr/bin/google-chrome node tools/test_all.mjs --jobs 3` |
 | Quy trình trong studio | sửa → hoàn tác → làm lại → bật cơ chế → tự lưu → tải lại trang còn nguyên → PlayTest chạy → Model Lab → Xuất từ Publish (4,85 MB); 0 lỗi console | script e2e (Chrome headless), ảnh `docs/img/studio_*.png` |
 | Xuất 6 kịch bản × 15 mạng | 84/90 đạt giới hạn; 6 bản `facebook_html` vượt 2 MB. HTML 4,13–4,70 MB, zip 2,97–3,43 MB (gói base85, chỉ asset kịch bản dùng, bỏ vật thể MainCamera không vẽ) | `node tools/zh_release.mjs` → `release/exports/SIZES.md` |
 | Chạy bản xuất từ `file://` | 0 lỗi console, 0 request ra ngoài; bot thắng; ảnh đã xem | `node tools/zh_play_shot.mjs`, ảnh `docs/img/ad_*.png` |

@@ -93,6 +93,25 @@ export function weapon(id, over) {
   return base;
 }
 
+/** scenario layout: added spawn routes `routesAdd{type:[{from, start}]}` (a copy of route `from` that starts at `start`) and removed ones `routesOff["type:src"]`.
+ *  Every route keeps `src` (its map index, or "a<n>" for an added one) so layout keys stay valid after a removal. Without either key the paths are returned
+ *  untouched (an old scenario compiles byte for byte as before); a type never loses its last route (the sim needs one). */
+export function editRoutes(paths, layout) {
+  const add = (layout && layout.routesAdd) || {}, off = new Set((layout && layout.routesOff) || []);
+  if (!Object.keys(add).length && !off.size) return paths;
+  const out = {};
+  for (const [type, list] of Object.entries(paths)) {
+    const all = list.map((r, i) => ({ ...r, src: r.src ?? i }));
+    (Array.isArray(add[type]) ? add[type] : []).forEach((e, j) => {
+      const base = e && all[e.from | 0];
+      if (base && Array.isArray(e.start) && e.start.length === 3) all.push({ ...base, points: [e.start.slice(), ...base.points.slice(1)], src: `a${j}` });
+    });
+    const kept = all.filter((r) => !off.has(`${type}:${r.src}`));
+    out[type] = kept.length ? kept : all;
+  }
+  return out;
+}
+
 /** Resolve a scenario document (+ optional extracted map data) into the compiled level. Deterministic, never mutates its input. */
 export function compileScenario(doc) {
   const d = doc && doc.format === 'zh-scenario' ? doc : plaBaseScenario();
@@ -106,6 +125,7 @@ export function compileScenario(doc) {
     if (!route || !Array.isArray(pt) || pt.length !== 3) continue;
     geo.paths = { ...geo.paths, [type]: geo.paths[type].map((r, j) => (j === +i ? { ...r, points: [pt.slice(), ...r.points.slice(1)] } : r)) };
   }
+  geo.paths = editRoutes(geo.paths, d.layout);
   const zombies = {}, rewards = {};
   const rounds = (d.rounds || []).map((r) => ({
     bots: (r.bots || []).filter((b) => !b.off).map((b) => { zombies[b.zombie] ||= zombieType(b.zombie); return { zombie: b.zombie, botType: b.botType || PLA.enums.botType[PLA.zombies[b.zombie].botType], quantity: b.quantity | 0, interval: +b.interval || 0, wait: +b.wait || 0, onKill: b.onKill ?? null, notCount: !!b.notCount }; }),

@@ -7,7 +7,7 @@ A second view of the level over the Core viewport: a **2D** view (the three plan
 - **2D planes** (Front: X right / Y up, Top: X right / Z up, Side: Z right / Y up) are orthographic views locked to that plane; the move gizmo shows the two axes of the plane.
 - **3D** perspective or Iso (click the label under the view cube).
 - **Toolbar**: shading (shaded / wire / both), Gizmos menu, the camera buttons (look through the game camera, set the game camera from this view, Link), pivot / center, global / local, snap (move step, rotate step, "always"), Hierarchy toggle, shortcuts, **PlayTest** (opens the PlayTest tab of the Playtest module, left dock; shown when the command `playtest.tab` exists).
-- **Hierarchy** (left of the view, `data-sc=hierarchy`): the entries grouped by `group`, search, click / Ctrl / Shift selection, double-click frames, the eye hides an entry in the view only (never saved), a red dot for an issue the game flags. There is no separate dock tab: it exists where the Scene exists.
+- **Hierarchy** (left of the view, `data-sc=hierarchy`; drag its right edge to resize, 160 to 560 px, double-click resets 248 px, saved as `hierW`): the entries grouped by `group`, search, click / Ctrl / Shift selection, double-click frames, the eye hides an entry in the view only (never saved), a red dot for an issue the game flags. There is no separate dock tab: it exists where the Scene exists.
 
 ## 2. Navigation and keys
 The shortcuts of this section (and every other editor shortcut except `Esc` / `F5`) are paused after a click inside a PlayTest frame, so the game gets W A S D; click anywhere else to get them back (`docs/PLAYTEST.md`).
