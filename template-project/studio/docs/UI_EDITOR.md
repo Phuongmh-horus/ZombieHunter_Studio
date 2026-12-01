@@ -43,6 +43,7 @@ Actions: `cta` -> `cta('button')` (`'endcard'` on win / lose), `retry` -> `resta
 ## Editor
 
 Command `uiedit.open` (Ctrl+Shift+U), top-bar button "UI", `uiedit.background`; hidden without `GameAdapter.ui`. Tabs: UI (aspect presets, screen picker, layers, add / import, stage, inspector), Background.
+Stage toolbar (2026-12-01, U1 of `docs/UI_EDITOR_PLAN.md`): zoom out / in, the zoom as a multiple of the fitted size, **Fit**; Ctrl + wheel zooms around the cursor, middle button or Space + drag scrolls the stage; **Game shot** puts one frame of the running PlayTest tab behind the stage (view only, never saved). Layers: search, a type icon, eye, lock, double-click a name to rename, the column is resizable (drag its right edge, 200 to 520 px, saved in `localStorage`). With nothing selected the inspector shows the screen, its element count and the shortcuts.
 Stage: click selects, drag moves (Shift locks the axis), 8 handles resize (Shift keeps the ratio), knob rotates (Shift 15 deg); one undo step per drag. Keys: arrows (Shift x10), Delete, Ctrl+D, Esc, Ctrl+Z / Ctrl+Shift+Z.
 Layers: top-most first, drag a row onto another (onto an empty group = into it), eye, up / down. In Landscape / Square, layout edits go to `responsive.<aspect>` ("Clear override").
 Uploads become WebP data URLs (`> 300 KB` warns, `> 3 MB` refused).

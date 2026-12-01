@@ -35,3 +35,17 @@
 .ue-anch button.on { background: var(--acc, #3cd6ff); }
 .ue-color { width: 30px; height: 24px; padding: 0; border: 1px solid var(--line-3, #444); background: none; border-radius: 4px; flex: none; }
 .ue-flip svg { transform: rotate(180deg); }
+
+/* U1 (docs/UI_EDITOR_PLAN.md): stage toolbar, zoom / pan, resizable layer column, layer search / rename / type icons, empty inspector */
+.ue-side { position: relative; }
+.ue-sidesplit { position: absolute; top: 0; bottom: 0; right: -3px; width: 6px; cursor: col-resize; z-index: 5; }
+.ue-sidesplit:hover, .ue-sidesplit:active { background: var(--acc-line, rgba(90,169,255,.5)); }
+.ue-stagecol { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.ue-stagebar { display: flex; align-items: center; gap: 4px; padding: 4px 8px; border-bottom: 1px solid var(--line); flex: none; }
+.ue-zoomv { min-width: 46px; text-align: center; font-size: 12px; }
+.ue-stagecol .ue-stagewrap { flex: 1 1 auto; overflow: auto; }
+.ue-stagewrap.zoomed { align-items: safe center; justify-content: safe center; }
+.ue-ty { width: 16px; display: inline-flex; justify-content: center; font-weight: 700; font-size: 11px; color: var(--tx-3, #8a93a6); flex: none; }
+.ue-ren { flex: 1 1 auto; min-width: 0; font: inherit; padding: 1px 4px; background: var(--bg-0); color: var(--tx); border: 1px solid #5aa9ff; border-radius: 4px; }
+.ue-keys { font-size: 12px; line-height: 1.7; color: var(--tx-2); }
+.ue-layer .iconbtn { --s: 22px; width: 22px; height: 22px; flex: none; }

@@ -48,6 +48,7 @@ async function imageSize(src) {
 }
 /** the element with this id in the game's own default UI (what "reset" goes back to), or null for an element the user added */
 function defaultOf(id) { try { const d = editor.adapter.ui && editor.adapter.ui.defaultDoc; const hit = d && findElement(typeof d === 'function' ? d() : d, id); return hit ? hit.el : null; } catch (e) { return null; } }
+const SIDE_KEY = 'templateproject.uiedit.side.v1';   // layer column width: a studio preference
 const TRANSFORM_KEYS = ['anchor', 'pivot', 'x', 'y', 'w', 'h', 'rot', 'scale', 'scaleX', 'scaleY', 'scaleMode'];
 
 /** first 9-slice borders of an image asset (bank path or data URL): a quarter of its smaller side in every direction, 8 px when it cannot be decoded */
@@ -61,8 +62,8 @@ async function defaultSlice(src) {
   } catch (e) { return [8, 8, 8, 8]; }
 }
 
-function Stage({ doc, screen, aspect, sel, onSelect, onEdit, onEnd }) {
-  const box = useRef(null), ui = useRef(null), drag = useRef(null), [tick, setTick] = useState(0);
+function Stage({ doc, screen, aspect, sel, onSelect, onEdit, onEnd, zoom = 1, setZoom, shot }) {
+  const box = useRef(null), wrap = useRef(null), ui = useRef(null), drag = useRef(null), [tick, setTick] = useState(0), space = useRef(false);
   const bg = useBgStyle(), role = useRole();
   useEffect(() => {
     ui.current = createUi({ container: box.current, doc: previewUiDoc(doc), bank: previewBank(), editable: true });
@@ -114,9 +115,32 @@ function Stage({ doc, screen, aspect, sel, onSelect, onEdit, onEnd }) {
     if (r.width || r.height) frame = { cx: r.left + r.width / 2 - b.left, cy: r.top + r.height / 2 - b.top, w: v.w * ssx * u, h: v.h * ssy * u, rot: v.rot || 0, locked: !!hit.el.locked };
   }
   const [aw, ah] = ASPECTS[aspect];
+  // zoom = a multiple of the fitted size (Ctrl + wheel around the cursor, the toolbar); pan = middle drag or Space + drag (the wrapper scrolls)
+  useEffect(() => {
+    const k = (e) => { if (e.code === 'Space' && !isTypingIn(e.target)) { space.current = e.type === 'keydown'; if (e.type === 'keydown') e.preventDefault(); } };
+    addEventListener('keydown', k, true); addEventListener('keyup', k, true);
+    return () => { removeEventListener('keydown', k, true); removeEventListener('keyup', k, true); };
+  }, []);
+  const wheel = (e) => {
+    if (!(e.ctrlKey || e.metaKey) || !setZoom) return;
+    e.preventDefault();
+    const w = wrap.current, r = w.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+    const z1 = Math.min(8, Math.max(0.25, zoom * (e.deltaY < 0 ? 1.2 : 1 / 1.2))), f = z1 / zoom;
+    setZoom(z1);
+    requestAnimationFrame(() => { w.scrollLeft = (w.scrollLeft + mx) * f - mx; w.scrollTop = (w.scrollTop + my) * f - my; });   // the point under the cursor stays put
+  };
+  const pan = (e) => {
+    if (!(e.button === 1 || (e.button === 0 && space.current))) return;
+    e.preventDefault(); e.stopPropagation();
+    const w = wrap.current, x0 = e.clientX, y0 = e.clientY, sl = w.scrollLeft, st = w.scrollTop;
+    const mv = (m) => { w.scrollLeft = sl - (m.clientX - x0); w.scrollTop = st - (m.clientY - y0); };
+    const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); };
+    addEventListener('pointermove', mv); addEventListener('pointerup', up);
+  };
+  const back = shot ? `background:url(${shot}) center / cover no-repeat;` : bg;
   return (
-    <div class="ue-stagewrap">
-      <div class="ue-stage" ref={box} onPointerDown={down} style={`aspect-ratio:${aw}/${ah};width:min(100cqw - 32px, (100cqh - 32px) * ${aw / ah});${bg}`} data-ue="stage">
+    <div class={'ue-stagewrap' + (zoom > 1 ? ' zoomed' : '')} ref={wrap} onWheel={wheel} onPointerDownCapture={pan} onAuxClick={(e) => e.preventDefault()} data-ue="stagewrap">
+      <div class="ue-stage" ref={box} onPointerDown={down} style={`aspect-ratio:${aw}/${ah};width:calc(min(100cqw - 32px, (100cqh - 32px) * ${aw / ah}) * ${zoom});${back}`} data-ue="stage">
         {frame && (
           <div class={'ue-frame' + (frame.locked ? ' locked' : '')} data-ue="frame" style={`left:${frame.cx - frame.w / 2}px;top:${frame.cy - frame.h / 2}px;width:${frame.w}px;height:${frame.h}px;transform:rotate(${frame.rot}deg)`}>
             {!frame.locked && HANDLES.map(([k, sx, sy]) => <i class="ue-h" data-h={k} style={`left:${(sx + 1) * 50}%;top:${(sy + 1) * 50}%;cursor:${k.length === 2 ? (k === 'nw' || k === 'se' ? 'nwse' : 'nesw') : sx ? 'ew' : 'ns'}-resize`} onPointerDown={(ev) => begin(ev, sel, 'resize', [sx, sy])} />)}
@@ -245,21 +269,31 @@ function ElementProps({ doc, id, aspect, set, setSel }) {
 }
 
 /** layer list: top-most first (later in the document = drawn on top); drag a row onto another to put it right above that one (onto a group: into it) */
-function Layers({ doc, screen, sel, setSel }) {
-  const dragId = useRef(null), [over, setOver] = useState(null);
+const TYPE_ICON = { image: 'image', button: 'cursor', progress: 'activity', group: 'folder' };
+function Layers({ doc, screen, sel, setSel, q = '' }) {
+  const dragId = useRef(null), [over, setOver] = useState(null), [ren, setRen] = useState(null);
+  const rename = (e, name) => { setRen(null); const n = String(name).trim(); if (n && n !== (e.name || e.id)) saveUi(U.patchElement(doc, e.id, { name: n }), t('ue.renameLayer')); };
   const rows = [];
   const rec = (list, depth) => { for (const e of [...list].reverse()) { rows.push({ e, depth, top: e === list[list.length - 1], bottom: e === list[0] }); if (e.children) rec(e.children, depth + 1); } };
   rec(doc.screens[screen] || [], 0);
+  const needle = q.trim().toLowerCase(), shown = needle ? rows.filter(({ e }) => `${e.name || ''} ${e.id} ${e.type}`.toLowerCase().includes(needle)) : rows;
   const drop = (id, target) => saveUi(target.type === 'group' && !(target.children || []).length ? U.moveIntoGroup(doc, id, target.id) : U.moveElementTo(doc, id, target.id), t('ue.reorder'));
   return (
     <div class="ue-layers" data-ue="layers">
-      {rows.map(({ e, depth, top, bottom }) => (
+      {needle && !shown.length && <div class="hint">{t('ue.find.none')}</div>}
+      {shown.map(({ e, depth, top, bottom }) => (
         <div class={'ue-layer' + (e.id === sel ? ' on' : '') + (over === e.id ? ' over' : '') + (e.visible === false ? ' off' : '')} data-id={e.id} style={`padding-left:${8 + depth * 14}px`} draggable
           onClick={() => setSel(e.id)} onDragStart={(ev) => { dragId.current = e.id; ev.dataTransfer.effectAllowed = 'move'; ev.dataTransfer.setData('text/plain', e.id); }}
           onDragOver={(ev) => { ev.preventDefault(); setOver(e.id); }} onDragLeave={() => setOver(null)}
           onDrop={(ev) => { ev.preventDefault(); setOver(null); const id = dragId.current || ev.dataTransfer.getData('text/plain'); dragId.current = null; if (id && id !== e.id) drop(id, e); }}>
-          <span class="ue-grip">⋮⋮</span><span class="grow">{e.name || e.id}</span>{e.locked && <Icon name="lock" size={12} />}<span class="muted mono">{e.type}</span>
+          <span class="ue-grip">⋮⋮</span>
+          <span class="ue-ty" title={e.type}>{TYPE_ICON[e.type] ? <Icon name={TYPE_ICON[e.type]} size={12} /> : 'T'}</span>
+          {ren === e.id
+            ? <input class="ue-ren" value={e.name || e.id} ref={(el) => el && el !== document.activeElement && (el.focus(), el.select())} onClick={(ev) => ev.stopPropagation()}
+              onKeyDown={(ev) => { ev.stopPropagation(); if (ev.key === 'Enter') rename(e, ev.currentTarget.value); else if (ev.key === 'Escape') setRen(null); }} onBlur={(ev) => rename(e, ev.currentTarget.value)} data-ue="rename" />
+            : <span class="grow" title={`${e.name || e.id} · ${e.type}`} onDblClick={(ev) => { ev.stopPropagation(); setRen(e.id); }}>{e.name || e.id}</span>}
           <IconButton size="xs" icon={e.visible === false ? 'eyeOff' : 'eye'} tip={t('ue.visible')} onClick={(ev) => { ev.stopPropagation(); saveUi(U.patchElement(doc, e.id, { visible: e.visible === false }), t('ue.visible')); }} />
+          <IconButton size="xs" icon={e.locked ? 'lock' : 'unlock'} on={!!e.locked} tip={t('ue.lock')} onClick={(ev) => { ev.stopPropagation(); saveUi(U.patchElement(doc, e.id, { locked: !e.locked || undefined }), t('ue.lock')); }} data-ue="lock" />
           <IconButton size="xs" icon="chevDown" class="ue-flip" tip={t('ue.order.forward')} disabled={top} onClick={(ev) => { ev.stopPropagation(); saveUi(U.reorderElement(doc, e.id, 1), t('ue.reorder')); }} />
           <IconButton size="xs" icon="chevDown" tip={t('ue.order.backward')} disabled={bottom} onClick={(ev) => { ev.stopPropagation(); saveUi(U.reorderElement(doc, e.id, -1), t('ue.reorder')); }} />
         </div>
@@ -273,6 +307,7 @@ function UiTab() {
   const base = currentDoc(), [live, setLive] = useState(null), [aspect, setAspect] = useState('portrait'), [sel, setSel] = useState(null);
   const doc = live || base, screens = Object.keys(doc.screens);
   const [screen, setScreen] = useState('hud');
+  const [q, setQ] = useState(''), [zoom, setZoom] = useState(1), [shot, setShot] = useState(null), [sideW, setSideW] = useState(() => { try { return +localStorage.getItem(SIDE_KEY) || 300; } catch (e) { return 300; } });
   const set = (patch, co) => sel && saveUi(U.patchElement(doc, sel, patch, aspect), t('ue.edit'), co);
   const S = useRef(null); S.current = { doc, sel, aspect };
   const dragRef = useRef(null);   // { start, cur, label } of the stage drag in progress: previewed locally, saved once on release
@@ -304,22 +339,53 @@ function UiTab() {
     saveUi(U.patchElement(add.doc, add.id, { img: key, fill: undefined, name: r.name, w: Math.round(r.w * k), h: Math.round(r.h * k) }), t('ue.importImg')); setSel(add.id);
   };
   const v = validateDoc(doc);
+  const sideDrag = (e) => {
+    const x0 = e.clientX, w0 = sideW; e.preventDefault();
+    const mv = (m) => setSideW(Math.max(200, Math.min(520, w0 + m.clientX - x0)));
+    const up = (u) => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); try { localStorage.setItem(SIDE_KEY, String(Math.max(200, Math.min(520, w0 + u.clientX - x0)))); } catch (err) { /* private mode */ } };
+    addEventListener('pointermove', mv); addEventListener('pointerup', up);
+  };
+  /** the running PlayTest as the stage backdrop: one extra frame drawn and read in the same task (no preserveDrawingBuffer needed) */
+  const takeShot = () => {
+    if (shot) { setShot(null); return; }
+    const game = editor.service('playtest')?.runtime?.();
+    if (!game || !game.gl) { editor.toast(t('ue.shot.none'), { kind: 'warn' }); editor.run('layout.panel.playtest'); return; }
+    try { game.gl.render(game.scene, game.camera); setShot(game.gl.domElement.toDataURL('image/jpeg', 0.85)); } catch (err) { editor.toast(t('ue.shot.fail'), { kind: 'error' }); }
+  };
+  const nEl = (() => { let n = 0; const rec = (l) => { for (const e of l) { n++; if (e.children) rec(e.children); } }; rec(doc.screens[screen] || []); return n; })();
   return (
-    <div class="ue-ui">
+    <div class="ue-ui" style={{ gridTemplateColumns: `${sideW}px 1fr 320px` }}>
       <div class="ue-side">
+        <div class="ue-sidesplit" onPointerDown={sideDrag} onDblClick={() => { setSideW(300); try { localStorage.removeItem(SIDE_KEY); } catch (err) { /* */ } }} data-ue="side-split" />
         <Segmented block value={aspect} onChange={setAspect} options={Object.keys(ASPECTS).map((a) => ({ value: a, label: t('ue.' + a) }))} />
         <Select value={screen} options={screens.map((s) => ({ value: s, label: tOr('ue.screen.' + s, s) }))} onChange={(s) => { setScreen(s); setSel(null); }} />
-        <Layers doc={doc} screen={screen} sel={sel} setSel={setSel} />
+        <TextField value={q} onChange={setQ} placeholder={t('ue.find')} commit="input" data-ue="find" />
+        <Layers doc={doc} screen={screen} sel={sel} setSel={setSel} q={q} />
         <div class="ue-row" style="flex-wrap:wrap">
           {['text', 'button', 'image', 'progress', 'group'].map((ty) => <Button size="sm" icon="plus" onClick={() => { const r = U.addElement(doc, screen, ty); saveUi(r.doc, t('ue.add')); setSel(r.id); }} data-ue={'add-' + ty}>{t('ue.add.' + ty)}</Button>)}
           <Button size="sm" icon="upload" onClick={importImg} data-ue="import">{t('ue.importImg')}</Button>
         </div>
-        <div class="hint">{t('ue.keys')}</div>
         {[...v.errors, ...v.warnings].map((x) => <div class="hint">⚠ {x.message}</div>)}
         <Button size="sm" variant="ghost" icon="restart" onClick={() => { if (confirm(t('ue.resetAll.confirm'))) { editor.patch('settings', 'uiDoc', undefined, { label: t('ue.resetAll') }); setSel(null); } }} data-ue="reset-all">{t('ue.resetAll')}</Button>
       </div>
-      <Stage doc={doc} screen={screen} aspect={aspect} sel={sel} onSelect={setSel} onEdit={onEdit} onEnd={onEnd} />
-      {sel && findElement(doc, sel) ? <ElementProps doc={doc} id={sel} aspect={aspect} set={set} setSel={setSel} /> : <div class="ue-props"><div class="hint" style="padding:16px">{t('ue.pick')}</div></div>}
+      <div class="ue-stagecol">
+        <div class="ue-stagebar" data-ue="stagebar">
+          <IconButton size="sm" icon="zoomOut" tip={t('ue.zoomOut')} onClick={() => setZoom(Math.max(0.25, zoom / 1.25))} data-ue="zoom-out" />
+          <span class="mono ue-zoomv" data-ue="zoom">{Math.round(zoom * 100)}%</span>
+          <IconButton size="sm" icon="zoomIn" tip={t('ue.zoomIn')} onClick={() => setZoom(Math.min(8, zoom * 1.25))} data-ue="zoom-in" />
+          <Button size="sm" variant="ghost" onClick={() => setZoom(1)} data-ue="zoom-fit">{t('ue.zoomFit')}</Button>
+          <div class="grow" />
+          <Button size="sm" variant="ghost" icon="camera" on={!!shot} onClick={takeShot} tip={t('ue.shot.tip')} data-ue="shot">{t('ue.shot')}</Button>
+        </div>
+        <Stage doc={doc} screen={screen} aspect={aspect} sel={sel} onSelect={setSel} onEdit={onEdit} onEnd={onEnd} zoom={zoom} setZoom={setZoom} shot={shot} />
+      </div>
+      {sel && findElement(doc, sel) ? <ElementProps doc={doc} id={sel} aspect={aspect} set={set} setSel={setSel} /> : (
+        <div class="ue-props" data-ue="props-empty"><div style="padding:14px 16px">
+          <b>{tOr('ue.screen.' + screen, screen)}</b> <span class="muted">· {t('ue.count', { n: nEl })} · {t('ue.' + aspect)}</span>
+          <div class="hint" style="margin:8px 0">{t('ue.pick')}</div>
+          <div class="ue-keys">{t('ue.keys.full').split('\n').map((l) => <div>{l}</div>)}</div>
+        </div></div>
+      )}
     </div>
   );
 }
