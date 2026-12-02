@@ -43,7 +43,8 @@ suites.push(
   node('modellab-ui', ['tools/modellab_ui_test.mjs', 'scratch/logs/modellab'], { timeout: 150, browser: true }),     // Model Lab module (mock game: MSH1 codec)
   node('properties-ui', ['tools/properties_ui_test.mjs', 'scratch/logs/properties'], { timeout: 240, browser: true }),   // Properties module (mock game: camera + audioEvents hooks)
   node('assets-ui', ['tools/assets_ui_test.mjs', 'scratch/logs/assets'], { timeout: 240, browser: true }),               // Assets module (mock game): image / audio quality, settings.assetPrefs in the bank
-  node('uiedit-ui', ['tools/uiedit_ui_test.mjs', 'scratch/logs/uiedit'], { timeout: 240, browser: true }),         // UI editor module (mock game + GameAdapter.ui)
+  node('uiedit-ui', ['tools/uiedit_ui_test.mjs', 'scratch/logs/uiedit'], { timeout: 240, browser: true }),
+  node('uiedit-u2', ['tools/uiedit_u2_test.mjs', 'dist/dev.html'], { timeout: 240, browser: true }),   // UI editor U2 on the real game (multi-select, align, snap, paste)         // UI editor module (mock game + GameAdapter.ui)
   node('playtest-ui', ['tools/playtest_ui_test.mjs', 'scratch/logs/playtest'], { timeout: 240, browser: true }),     // Playtest module: popup, tab, tracking preview (mock game)
   node('scene-ui', ['tools/scene_ui_test.mjs', 'scratch/logs/scene_ui'], { timeout: 300, browser: true }),                // Scene Editor module (mock game: adapter.scene, renderer mode 'scene'): gizmos, hierarchy, camera link, keys
   node('ve-ui', ['tools/ve_ui_test.mjs', 'scratch/logs/ve_ui'], { timeout: 240, browser: true }),                          // Video editor module (mock game, faked capture): Hide UI, hand, local camera, Record, roles

@@ -45,7 +45,7 @@ export function zhUiDoc() {
     // banners (events -> director): booster, few left, round, low HP
     el('banner', 'text', { name: 'Thông báo', anchor: 'mc', x: 0, y: -px(170), w: 1000, h: px(46), text: '{banner}', font: 'main', size: px(26), color: '#ffe066', stroke: 4, strokeColor: '#000000', when: 'banner', anim: { in: 'pop' } }),
     el('roundText', 'text', { name: 'Đợt', anchor: 'tc', pivot: [0.5, 0], x: 0, y: px(86), w: 700, h: px(26), text: '{roundText}', font: 'main', size: px(16), color: '#ffffff', when: 'showRound' }),
-    el('lowHp', 'image', { name: 'Viền đỏ máu thấp', anchor: 'mc', x: 0, y: 0, w: 4000, h: 6000, fill: 'rgba(160,0,0,0.22)', when: 'lowHp', anim: { idle: 'pulse' } }),
+    el('lowHp', 'image', { name: 'Viền đỏ máu thấp', anchor: 'mc', x: 0, y: 0, w: 4000, h: 6000, fill: 'rgba(160,0,0,0.22)', when: 'lowHp', anim: { idle: 'pulse' }, locked: true }),   // full screen: locked so a drag over it selects an area in the UI editor
   ];
   const start = [el('tapHint', 'text', { name: 'Chạm để chơi', anchor: 'mc', x: 0, y: px(120), w: 900, h: 120, text: '{texts.tap}', font: 'main', size: px(26), color: '#ffffff', stroke: 4, strokeColor: '#000000', anim: { idle: 'pulse' } })];
   return { ...base, fonts: { main: { family: 'Oswald, Impact, "Arial Narrow", system-ui', fallback: 'Arial, sans-serif' } }, screens: { ...base.screens, hud, start } };
