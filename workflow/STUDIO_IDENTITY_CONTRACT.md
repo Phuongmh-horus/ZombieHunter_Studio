@@ -1,11 +1,11 @@
 # Contract danh tính Studio v1
 
 Contract chuẩn và schema nằm tại
-[`template-project/studio/docs/STUDIO_IDENTITY.md`](../template-project/studio/docs/STUDIO_IDENTITY.md).
+[`studio/docs/STUDIO_IDENTITY.md`](../studio/docs/STUDIO_IDENTITY.md).
 Validator được kế thừa nguyên bản từ Core; không thay token branding trong
 `tools/studio-identity.mjs` hoặc schema của contract.
 
-`template-project/studio/studio.config.json` là nguồn danh tính chính. Metadata
+`studio/studio.config.json` là nguồn danh tính chính. Metadata
 pipeline `project.config.json.projectId` và tên package Studio là projection được
 kiểm tra, không phải các ID tự chỉnh độc lập. Với sản phẩm phái sinh:
 
@@ -49,7 +49,7 @@ Studio builder cũng kiểm tra trực tiếp để không bỏ qua guard khi bu
 
 ```powershell
 node --test template-project/tests/studio-identity.test.mjs
-node template-project/studio/tools/tests/studio_identity_test.mjs
+node studio/tools/tests/studio_identity_test.mjs
 ```
 
 Các repository đã tồn tại không tự đổi cấu hình khi contract này được cập nhật.

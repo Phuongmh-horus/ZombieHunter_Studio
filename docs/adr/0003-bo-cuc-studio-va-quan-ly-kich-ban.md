@@ -20,5 +20,5 @@ Không làm: thêm loại zombie mới vào Scene (thuộc tab Nhịp độ), xo
 
 ## Hệ quả
 
-- Tệp lõi trong baseline (`App.jsx`, `persist.js`, `LevelBrowser.jsx`, `shell/strings.js`) ghi ở `template-project/studio/core-deviations.json`; module `scene` ngoài baseline, ghi ở ADR này.
-- Tài liệu: `docs/HUONG_DAN.md` §3.1, §3.7; `docs/CONTRACTS.md` §3; `template-project/studio/docs/SCENE.md`, `LAYOUT.md`.
+- Tệp lõi trong baseline (`App.jsx`, `persist.js`, `LevelBrowser.jsx`, `shell/strings.js`) ghi ở `studio/core-deviations.json`; module `scene` ngoài baseline, ghi ở ADR này.
+- Tài liệu: `docs/HUONG_DAN.md` §3.1, §3.7; `docs/CONTRACTS.md` §3; `studio/docs/SCENE.md`, `LAYOUT.md`.

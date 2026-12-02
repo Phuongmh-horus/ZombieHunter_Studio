@@ -1,6 +1,6 @@
 # GAMEPLAY — luật chơi trong studio và nguồn của từng luật
 
-Cập nhật 2026-11-30. Mã: `template-project/studio/src/game/sim/` (`scenario.mjs`, `sim.mjs`). Dữ liệu: `data/gameplay/pla.json` (trích bằng `pipeline/gameplay/extract-pla.mjs`), `data/gameplay/maps/wwz02.json` và `data/gameplay/hitboxes.json` (sinh bằng `pipeline/gameplay/map-geometry.mjs` từ bản chuyển đổi Unity của `pipeline/unity`).
+Cập nhật 2026-11-30. Mã: `studio/src/game/sim/` (`scenario.mjs`, `sim.mjs`). Dữ liệu: `data/gameplay/pla.json` (trích bằng `pipeline/gameplay/extract-pla.mjs`), `data/gameplay/maps/wwz02.json` và `data/gameplay/hitboxes.json` (sinh bằng `pipeline/gameplay/map-geometry.mjs` từ bản chuyển đổi Unity của `pipeline/unity`).
 
 Nguyên tắc: **luật = PLA_ZombieHunter** (playable Luna đang đóng gói, scene `scene_wwz02_section1`). Các cơ chế của game gốc WorldWarZ và của playable mẫu là **công tắc**, mặc định tắt và không ảnh hưởng gì khi tắt (test `zh_sim_test` mục 4). Không cơ chế nào do studio tự nghĩ ra; chỗ nào studio phải tự đặt số thì ghi "giá trị studio".
 

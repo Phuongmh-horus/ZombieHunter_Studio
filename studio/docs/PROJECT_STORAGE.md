@@ -13,7 +13,7 @@ display name and adapter changes do not change the product's storage identity.
 
 Give each derived Studio a **unique, stable** kebab-case `studio.config.json.id`
 before its first build (for TemplateProject consumers the file is
-`template-project/studio/studio.config.json`). `tools/new_game.mjs` sets this ID.
+`studio/studio.config.json`). `tools/new_game.mjs` sets this ID.
 When cloning a template manually, changing titles or `project.config.json` alone
 is insufficient. Copies of the same product intentionally share its ID. Changing
 the ID later opens a different store; it does not migrate the previous one.

@@ -13,7 +13,7 @@ Khi cập nhật, ghi lại trạng thái từng dòng, ngày, lệnh hoặc b�
 
 ## Studio và runtime
 
-Các module trong bảng có mã đăng ký trong `template-project/studio/src/app/modules/`. Có mã không đảm bảo module hiển thị với mọi role, level hoặc adapter.
+Các module trong bảng có mã đăng ký trong `studio/src/app/modules/`. Có mã không đảm bảo module hiển thị với mọi role, level hoặc adapter.
 
 | ID | Chức năng | Tiến độ và giới hạn | Nguồn / bằng chứng | Việc còn lại |
 |---|---|---|---|---|
@@ -35,7 +35,7 @@ Các module trong bảng có mã đăng ký trong `template-project/studio/src/a
 | ST-16 | Build Studio HTML | Build thành công lượt trước, ra `Output/TemplateProject.html`, 2.085.660 byte; chưa chứng minh UI hoạt động. | `template-project/project.config.json`, `template-project/src/scripts/build.mjs` | Chạy browser smoke trên bản build hiện hành. Build trực tiếp trong `studio/` có mặc định riêng `studio/dist/`. |
 | ST-17 | Network profiles | Có mã và tài liệu; chưa có bằng chứng acceptance chính thức. | `studio/docs/NETWORKS.md`, `studio/src/export/`, `studio/pipeline/networks/` | Kiểm tra bằng công cụ preview chính thức theo từng mạng. |
 
-Trong bảng Studio, tiền tố `studio/` là viết tắt của `template-project/studio/`.
+Trong bảng Studio, `studio/` là thư mục `studio/` ở gốc repo (trước 2026-12-02 nằm ở `template-project/studio/`).
 
 ## Pipeline, công cụ và hợp đồng
 
@@ -45,8 +45,8 @@ Trong bảng Studio, tiền tố `studio/` là viết tắt của `template-proj
 | PL-02 | Runner: dependency, retry, resume, state và evidence | Có mã và test; pipeline suite 34/35 pass, CLI tích hợp bị chặn bởi PL-08. | `pipeline/src/runner.mjs`, `state-manager.mjs`, `manifest-loader.mjs` | Giải quyết PL-08 và chạy lại suite. |
 | PL-03 | Stage 7–9 TemplateProject: validate, build, export | Có handler và manifest riêng; integration hiện dừng tại Stage 7 bởi PL-08. Không đồng nhất với pipeline production 12 stage. | `template-project/src/pipeline/template-project-manifest.mjs`, `run-template-project.mjs` | Sau PL-08, chạy lại integration và xác nhận artifact, hash, đường dẫn Output. |
 | PL-04 | Unity asset extraction | Có mã và test trong pipeline suite; chưa chứng minh bao phủ mọi Unity project. | `pipeline/src/asset-extractor.mjs`, `cli-asset-extractor.mjs`, `pipeline/tests/asset-extractor.test.mjs` | Thử dự án thực, kiểm tra dependency động và thủ công. |
-| PL-05 | Nén WebP, metadata, asset preflight | Có mã; các test liên quan pass trong suite TemplateProject. | `template-project/studio/tools/convert-webp.mjs`, `template-project/src/asset-pipeline.mjs`, `preflight.mjs` | Đánh giá asset thực, chất lượng và ngân sách playable cuối. |
-| PL-06 | Gameplay verification headless | Có mã và test các kịch bản; test liên quan pass. | `template-project/studio/tools/verify-gameplay.mjs`, `template-project/tests/gameplay-verification.test.mjs` | Cung cấp adapter/kịch bản thật; headless không thay Human Gate 2. |
+| PL-05 | Nén WebP, metadata, asset preflight | Có mã; các test liên quan pass trong suite TemplateProject. | `studio/tools/convert-webp.mjs`, `template-project/src/asset-pipeline.mjs`, `preflight.mjs` | Đánh giá asset thực, chất lượng và ngân sách playable cuối. |
+| PL-06 | Gameplay verification headless | Có mã và test các kịch bản; test liên quan pass. | `studio/tools/verify-gameplay.mjs`, `template-project/tests/gameplay-verification.test.mjs` | Cung cấp adapter/kịch bản thật; headless không thay Human Gate 2. |
 | PL-07 | Self-correction, diff boundary và KPI | Có mã; test tương ứng pass trong pipeline suite. | `pipeline/src/self-correction.mjs`, `measure-kpi.mjs`, `pipeline/tests/` | Kiểm tra trên tác vụ thực trong ranh giới cho phép. |
 | PL-08 | Toàn vẹn inventory / skill | **Đang chặn**: hash `playable-studio-test-suite` thực tế khác hash đã pin; Stage 7 dừng. | `template-project/src/project-context.mjs`, `template-project/template-project.inventory.json` | Đối chiếu phiên bản skill và quyết định đồng bộ hợp lệ; không sửa hash/test chỉ để có kết quả xanh. |
 | PL-09 | CLI pipeline | Có mã; test CLI end-to-end fail do PL-08. | `pipeline/src/cli.mjs`, `pipeline/tests/cli.test.mjs` | Xử lý PL-08 rồi chạy lại và đối chiếu các tùy chọn CLI. |
@@ -56,7 +56,7 @@ Trong bảng Studio, tiền tố `studio/` là viết tắt của `template-proj
 
 - `node --test template-project/tests/*.test.mjs`: **42/46 pass**. Inventory và ba integration test fail do `DELIVERY_INVENTORY_MISMATCH` của `playable-studio-test-suite`: expected `61aa487bbfd5601bf9b4686eaf5fb44fc4a289bb4d8ffab0b166c91403fd5ecd`, actual `c67cb8f14c0aadcab53a131fd83850aaf7dcd98c0e01bef64ab5a8ad78c81e2a`.
 - `npm --prefix pipeline test`: **34/35 pass**; test CLI tích hợp dừng vì cùng mismatch. Các bước sau Stage 7 chưa được xác nhận bởi lần chạy này.
-- Từ `template-project/studio`: `node --test tools/tests/adapter_test.mjs tools/tests/autotest_test.mjs tools/tests/scene_math_test.mjs tools/tests/ui_doc_test.mjs tools/tests/publish_test.mjs tools/tests/ve_test.mjs tools/tests/profiler_test.mjs tools/tests/registry_test.mjs`: **8/8 file test pass**. Đây là kiểm tra chọn lọc, không phải toàn bộ test Studio hay UI smoke.
+- Từ `studio`: `node --test tools/tests/adapter_test.mjs tools/tests/autotest_test.mjs tools/tests/scene_math_test.mjs tools/tests/ui_doc_test.mjs tools/tests/publish_test.mjs tools/tests/ve_test.mjs tools/tests/profiler_test.mjs tools/tests/registry_test.mjs`: **8/8 file test pass**. Đây là kiểm tra chọn lọc, không phải toàn bộ test Studio hay UI smoke.
 - `node workflow/validate-stage-manifest.mjs` hợp lệ; `node workflow/tests/run-tests.mjs`: **12/12 pass**.
 - Lượt trước cùng ngày: build Studio thành công, inheritance và build/export tests chọn lọc **6/6**. `npm run smoke:browser` không chạy được do thiếu Playwright Chromium. Không có bằng chứng smoke tương tác hoặc network acceptance mới.
 
@@ -76,7 +76,7 @@ Trong bảng Studio, tiền tố `studio/` là viết tắt của `template-proj
 - Bộ Studio Template có 54 suites: lượt tổng đầu đạt 50/54, bốn lỗi đều do khóa ngôn ngữ UI nêu trên. Sau sửa, chạy lại `properties-ui,assets-ui,uiedit-ui` đạt 3/3 và `scene-ui` đạt 1/1; các suite còn lại của lượt tổng PASS. Không ghi nhận đây là một lần chạy tổng 54/54 duy nhất.
 - Core `test_all --fast`: 52/53 suites PASS; `release` FAIL vì thư mục `.claude` có sẵn nằm ngoài layout. Test namespace thư mục mới chạy riêng PASS. Release check trên Template PASS 73/73.
 - Output được rebuild; smoke chính file `Output/TemplateProject.html` PASS: UI prefs tiếng Anh đúng, PlayTest chỉ có trong popup vẫn quay được, hủy picker chuyển sang download, MP4 240x426 đọc được. Evidence cục bộ: `D:/Horus/Projects/StudioCore_source/scratch/generic4-output-smoke.json` và ảnh cùng prefix.
-- Picker/handle trong test được giả lập; chưa xác nhận thao tác chọn thư mục thật, quyền truy cập OS, human playtest hay network acceptance. Output có thay đổi từ trước task nên được backup tại `template-project/studio/scratch/generic4-before/` và giữ ngoài commit source.
+- Picker/handle trong test được giả lập; chưa xác nhận thao tác chọn thư mục thật, quyền truy cập OS, human playtest hay network acceptance. Output có thay đổi từ trước task nên được backup tại `studio/scratch/generic4-before/` và giữ ngoài commit source.
 
 ## Contract danh tính Studio v1 — 13/11/2026
 
@@ -85,5 +85,5 @@ Trong bảng Studio, tiền tố `studio/` là viết tắt của `template-proj
 - Contract chi tiết: [workflow/STUDIO_IDENTITY_CONTRACT.md](workflow/STUDIO_IDENTITY_CONTRACT.md). Cấu hình cũ thiếu version/kind cần tiếp nhận contract rõ ràng; bản clone tự giữ `kind: template` vẫn khai báo mình là Template, không thể suy ra ý định tạo sản phẩm từ cấu hình giống hệt. Không có registry kiểm tra mọi repository toàn cục.
 - Kiểm tra: contract Core 7/7, build support 9/9; Template 52/52, pipeline 35/35, workflow 12/12 PASS. Studio focused suites `studio_identity,build,persist,recorder_outdir,strings` 5/5 PASS; validator và schema giữ nguyên byte của submodule.
 - Proof bằng Studio sinh thật: build product hợp lệ PASS; ID mẫu, lệch pipeline ID và lệch package name đều bị từ chối, không thay HTML đang có. Evidence cục bộ `D:/Horus/Projects/StudioCore_source/scratch/identity-build-proof.json`.
-- Output đã rebuild; browser boot và lưu project vào đúng namespace Template PASS, không lỗi console. Backup trước task: `template-project/studio/scratch/identity-contract-before/`. Không chạy lại toàn bộ browser suites vì thay đổi ở contract/Node build/setup; các kiểm tra liên quan được nêu riêng.
+- Output đã rebuild; browser boot và lưu project vào đúng namespace Template PASS, không lỗi console. Backup trước task: `studio/scratch/identity-contract-before/`. Không chạy lại toàn bộ browser suites vì thay đổi ở contract/Node build/setup; các kiểm tra liên quan được nêu riêng.
 - Chưa sửa ID hoặc di chuyển dữ liệu của các game phái sinh hiện có. Nhận contract/rebuild và migration dữ liệu cũ là task riêng; initializer không tự nhận/xóa dữ liệu trình duyệt. Các contract gameplay/asset đã freeze và ngưỡng budget không thay đổi.

@@ -41,7 +41,7 @@ cd ToolPLA_TemplateProject_v1
 ### 2.3. Cài Đặt Dependencies
 ```powershell
 # Cài đặt Studio workspace
-cd template-project/studio
+cd studio
 npm install
 
 # Cài đặt Pipeline Runner
@@ -96,11 +96,11 @@ derived clone, run `npm --prefix template-project run init:studio -- --id fair-s
 before authoring. See [the contract and migration rules](workflow/STUDIO_IDENTITY_CONTRACT.md).
 The canonical template declares `kind: template`; derived games declare `kind: product`.
 
-Set a unique, stable `template-project/studio/studio.config.json.id` for each
+Set a unique, stable `studio/studio.config.json.id` for each
 new derived Studio before building. Cloning the template while keeping its ID
 shares the template product's Saved Projects namespace. Display titles and
 `project.config.json.projectId` do not set this browser storage identity.
 
-See [storage isolation and recovery of existing projects](template-project/studio/docs/PROJECT_STORAGE.md).
+See [storage isolation and recovery of existing projects](studio/docs/PROJECT_STORAGE.md).
 Old shared databases are preserved and require explicit, verified file import;
 they are not automatically adopted by the updated Studio.

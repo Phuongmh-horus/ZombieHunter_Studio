@@ -1,6 +1,7 @@
 import { stat, readdir, readFile, writeFile, mkdir, unlink } from 'node:fs/promises';
 import { resolve, join, extname, basename, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { realpathSync } from 'node:fs';
 
 // Dynamic loader for sharp to support various execution environments
 let sharpInstance = null;
@@ -227,7 +228,7 @@ function parseArgs(args) {
   return options;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {
+if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(fileURLToPath(import.meta.url))) {   // real paths: a symlinked checkout (template-project/studio -> studio) still runs main
   const options = parseArgs(process.argv.slice(2));
   if (!options.inDir || !options.outDir) {
     console.error('Usage: node convert-webp.mjs --in <source-dir> --out <dest-dir> [--max-size 1024] [--quality 82] [--budget-kb 5120] [--dry-run] [--keep-original]');

@@ -18,4 +18,4 @@ The user wants a Playable Ads Studio for a first-person stand-still zombie shoot
 Changing the core rules of the game; reverse export to Unity; claiming network acceptance; reproducing the sample's own 3D assets (they are not in the Unity projects).
 
 ## Decisions
-D1 Gameplay base is the stand-still first-person shooter of the sample and PLA, with WWZ supports and pre-lose states as toggles. D2 Assets come from WWZ and PLA. D3 Default store URL `com.horus.zombie.war`, one field, user confirms. D4 Scenario-project model without grid, via placeholder grid plus scene/camera/ui hooks, validated by the T1 spike. D5 Base is template-project/studio (7/7 pinned hashes).
+D1 Gameplay base is the stand-still first-person shooter of the sample and PLA, with WWZ supports and pre-lose states as toggles. D2 Assets come from WWZ and PLA. D3 Default store URL `com.horus.zombie.war`, one field, user confirms. D4 Scenario-project model without grid, via placeholder grid plus scene/camera/ui hooks, validated by the T1 spike. D5 Base is studio (7/7 pinned hashes).

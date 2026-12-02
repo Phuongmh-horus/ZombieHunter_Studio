@@ -61,7 +61,7 @@ Khi thực hiện bất kỳ nhiệm vụ nào trong repository này, AI **BẮT
 
 - **TUYỆT ĐỐI KHÔNG** sửa đổi mã nguồn trực tiếp trong `OtherProject/StudioCore_source` tại repository này.
 - Thư mục này là **Git Submodule** trỏ về upstream repository: `https://github.com/QuangVuHR/StudioCore_source.git`.
-- Các file kế thừa trong `template-project/studio/` (như `src/app/core/editor.js`, `src/playable/entry.js`, `src/export/exporter.js`, `build/runtime.mjs`) phải giữ tính chất **byte-identical** với Source-of-Truth.
+- Các file kế thừa trong `studio/` (như `src/app/core/editor.js`, `src/playable/entry.js`, `src/export/exporter.js`, `build/runtime.mjs`) phải giữ tính chất **byte-identical** với Source-of-Truth.
 - **Xử lý Generic Bug:** Nếu phát hiện lỗi lõi của engine Three.js, Level Editor hoặc Exporter mạng quảng cáo, AI phải báo cáo và hướng dẫn sửa tại upstream repo `StudioCore_source`, sau đó đồng bộ bằng:
   ```powershell
   git submodule update --remote OtherProject/StudioCore_source
@@ -71,8 +71,8 @@ Khi thực hiện bất kỳ nhiệm vụ nào trong repository này, AI **BẮT
 
 - **KHÔNG GIAN LẬN KIỂM THỬ:** Khi gặp lỗi test hoặc build fail, AI **không được phép** sửa file test, xóa assertion, hạ ngưỡng KPI, hoặc chỉnh sửa schema để làm test chuyển sang màu xanh (Green).
 - **Ranh giới sửa mã (Editable Boundaries):** AI chỉ được phép sửa lỗi gameplay hoặc logic dự án bên trong:
-  - `template-project/studio/src/game/*` (Logic game riêng của playable ad).
-  - `template-project/studio/src/shared/GameAdapterTemplate.mjs` (Adapter cầu nối).
+  - `studio/src/game/*` (Logic game riêng của playable ad).
+  - `studio/src/shared/GameAdapterTemplate.mjs` (Adapter cầu nối).
   - Payload cấu hình `project.config.json` và assets tương ứng.
 - **Chính sách dung lượng (hiệu lực từ 2026-10-28):** Ràng buộc dung lượng duy nhất của template là **bản build playable cuối cùng < 5 MB** (5,000,000 byte, thập phân). Mọi đề xuất liên quan đến dung lượng (texture lớn hơn, model chi tiết hơn, audio chất lượng cao hơn, thêm thư viện) đều được chấp nhận miễn tổng bản build cuối nằm dưới 5 MB. Ưu tiên trải nghiệm người dùng và hiệu năng. Các ngưỡng theo từng asset (512 KB), theo gói asset (1 MB) và tổng 2 MB đã bỏ; giá trị 5120 KB trong `convert-webp` và `measure-kpi` chỉ là mặc định không chặn asset. Giới hạn riêng của từng mạng quảng cáo (ví dụ profile `facebook_html` 2 MB) vẫn là ràng buộc bên ngoài: chọn profile khác hoặc hỏi Human.
 - **Chính sách leo thang (Escalation):** Các lỗi thuộc phân loại `BUDGET` (bản build cuối vượt 5 MB) hoặc `POLICY` (vi phạm chính sách mạng quảng cáo) phải được báo cáo rõ ràng cho người dùng (Human Review), không được tự ý xóa bớt logic bắt buộc để lách.
@@ -163,15 +163,15 @@ Khi cần giải quyết các bài toán kỹ thuật chuyên biệt, AI hãy th
 
 1. **Bộ nén ảnh WebP tự động:**
    ```powershell
-   node template-project/studio/tools/convert-webp.mjs --target <duong_dan_thu_muc> --quality 80
+   node studio/tools/convert-webp.mjs --target <duong_dan_thu_muc> --quality 80
    ```
 2. **Trình mô phỏng & thẩm định Gameplay headless:**
    ```powershell
-   node template-project/studio/tools/verify-gameplay.mjs --adapter template-project/studio/src/shared/GameAdapterTemplate.mjs --analysis workflow/game-analysis-pack.sample.json --outDir template-project/build/verify-out
+   node studio/tools/verify-gameplay.mjs --adapter studio/src/shared/GameAdapterTemplate.mjs --analysis workflow/game-analysis-pack.sample.json --outDir template-project/build/verify-out
    ```
 3. **Trình đo đạc Benchmark 3D Model:**
    ```powershell
-   node template-project/studio/tools/benchmark-3d-assets.mjs
+   node studio/tools/benchmark-3d-assets.mjs
    ```
 
 ---

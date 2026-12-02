@@ -39,7 +39,7 @@ node dist/v1/workflow/tests/run-tests.mjs
 npm --prefix dist/v1/pipeline test
 node --test dist/v1/template-project/tests/GameAdapterTemplate.contract.test.mjs
 node --test dist/v1/template-project/tests/gameplay-verification.test.mjs
-node dist/v1/template-project/studio/tools/verify-gameplay.mjs --adapter dist/v1/template-project/studio/src/shared/GameAdapterTemplate.mjs --analysis dist/v1/workflow/game-analysis-pack.sample.json --outDir dist/v1/template-project/build/pipeline-runs/runs/sample-gameplay/stages/07-validate/attempts/0
+node dist/v1/studio/tools/verify-gameplay.mjs --adapter dist/v1/studio/src/shared/GameAdapterTemplate.mjs --analysis dist/v1/workflow/game-analysis-pack.sample.json --outDir dist/v1/template-project/build/pipeline-runs/runs/sample-gameplay/stages/07-validate/attempts/0
 git diff --check -- dist/v1/workflow
 ```
 

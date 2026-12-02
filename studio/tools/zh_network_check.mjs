@@ -7,7 +7,7 @@ import path from 'node:path';
 import { unzipSync } from 'fflate';
 import { launch, listNetworks, getNetwork, resolveAdapterId, mockFor, openPlayable, waitStatus, calls, tempDir } from '../pipeline/export/harness.mjs';
 
-const dir = path.resolve(process.argv[2] || '../../release/exports');
+const dir = path.resolve(process.argv[2] || '../release/exports');
 const stage = (() => { const i = process.argv.indexOf('--stage'); return i > 0 ? process.argv[i + 1] : '2'; })();
 const STORE = 'https://play.google.com/store/apps/details?id=com.horus.zombie.war';
 const STORE_APIS = ['window.open', 'mraid.open', 'dapi.openStoreUrl', 'install', 'message', 'FbPlayableAd.onCTAClick', 'ExitApi.exit', 'openAppStore', 'Liftoff.open'];   // the store call of each adapter (mocks record these names)

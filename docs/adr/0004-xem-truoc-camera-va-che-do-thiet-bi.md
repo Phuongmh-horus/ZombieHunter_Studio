@@ -16,5 +16,5 @@ A4 yêu cầu một ô xem cảnh qua camera trong game; bấm vào thì sang ch
 ## Hệ quả
 
 - `scene`, `playtest` là module ngoài 89 tệp baseline: thay đổi ghi ở ADR này.
-- Tài liệu: `template-project/studio/docs/PLAYTEST.md`, `SCENE.md`, `EDITOR_CONTRACT.md` (topic `playtest.device`), `docs/HUONG_DAN.md` §3.8.
+- Tài liệu: `studio/docs/PLAYTEST.md`, `SCENE.md`, `EDITOR_CONTRACT.md` (topic `playtest.device`), `docs/HUONG_DAN.md` §3.8.
 - Số liệu vùng an toàn là giá trị công bố cho từng dòng máy, quy tắc ngang đơn giản hoá (ghi `shortcut:` trong mã); máy thật vẫn là chuẩn cuối.

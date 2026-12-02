@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Zombie Hunter Studio (server mode). Needs Node.js 20+. First run installs packages and builds the page.
 set -e
-cd "$(dirname "$0")/template-project/studio"
+cd "$(dirname "$0")/studio"
 [ -d node_modules ] || npm ci
 [ -f dist/ZombieHunter.server.html ] || npm run build:server
 PORT="${PORT:-5191}"

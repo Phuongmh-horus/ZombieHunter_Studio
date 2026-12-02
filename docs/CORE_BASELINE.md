@@ -14,13 +14,13 @@ Hệ quả đã đo (chạy `node --test template-project/tests/*.test.mjs`):
 Bảy test fail đều do thiếu thư mục `OtherProject/*` (ENOENT hoặc `DELIVERY_INVENTORY_MISMATCH`), không do thay đổi của ta:
 `inventory matches the pinned hashes`, `validates, builds, and exports through real Pipeline v1 handlers`, `invalid opaque payload fails closed`, `asset preflight missing asset fails closed`, `project persistence is inherited unchanged`, `generic validator and schema retain canonical Core rules`, `derived product keeps StudioCore implementation files byte-identical`.
 
-Ba test trong số đó chạy cả Pipeline v1 (Stage 0–11) nên **lệnh `npm run pipeline` của template không chạy trọn được** ở checkout này (dừng ở Stage 7). Quy trình build/xuất thật của ta dùng trực tiếp `template-project/studio/build/*` (đã chạy được, xem mục 3), và các cổng Human Gate vẫn tuân thủ bằng tay.
+Ba test trong số đó chạy cả Pipeline v1 (Stage 0–11) nên **lệnh `npm run pipeline` của template không chạy trọn được** ở checkout này (dừng ở Stage 7). Quy trình build/xuất thật của ta dùng trực tiếp `studio/build/*` (đã chạy được, xem mục 3), và các cổng Human Gate vẫn tuân thủ bằng tay.
 
 Ta **không sửa, không bỏ, không hạ ngưỡng** bất kỳ test nào của template (quy tắc chống gian lận của `AGENTS.md`). Bảy test đó vẫn đỏ cho đến khi có upstream.
 
 ## 2. Bằng chứng thay thế đã có
 
-Tệp `template-project/template-project.inventory.json` ghim sha256 của 7 tệp lõi upstream. Đối chiếu với `template-project/studio/` của ta:
+Tệp `template-project/template-project.inventory.json` ghim sha256 của 7 tệp lõi upstream. Đối chiếu với `studio/` của ta:
 
 | Tệp | Kết quả |
 |---|---|
@@ -38,8 +38,8 @@ Skill: bộ skill thật đang cài tại `~/.claude/skills/` (không phải sub
 
 ## 3. Công cụ chống lệch lõi của dự án (thay cho test kế thừa không chạy được)
 
-- `template-project/studio/core-baseline.json`: sha256 của **89 tệp lõi** (`build/`, `src/app/{core,shell,ui,viewport}`, `src/export`, `src/playable`, `src/engine`, `src/shared`), ghi **sau** `init:studio`.
-- `template-project/studio/core-deviations.json`: mỗi tệp lõi bị sửa phải có lý do (≥10 ký tự). Hiện có **2 mục** (ngày 2026-11-30), cả hai chỉ để tên studio hiện đúng là "Zombie Hunter":
+- `studio/core-baseline.json`: sha256 của **89 tệp lõi** (`build/`, `src/app/{core,shell,ui,viewport}`, `src/export`, `src/playable`, `src/engine`, `src/shared`), ghi **sau** `init:studio`.
+- `studio/core-deviations.json`: mỗi tệp lõi bị sửa phải có lý do (≥10 ký tự). Hiện có **2 mục** (ngày 2026-11-30), cả hai chỉ để tên studio hiện đúng là "Zombie Hunter":
   - `build/build.mjs`: `<title>` và `<noscript>` lấy tên hiển thị từ `studio.config.json` (trước đó cứng `Template Project`).
   - `src/export/matrix.js`: dòng đầu `README.txt` của gói xuất-tất-cả ghi "Zombie Hunter" thay cho chữ cứng "Template Project".
   Cả hai nằm **ngoài** 7 tệp mà template ghim hash (mục 2), nên 7 tệp đó vẫn giống từng byte (đã chạy lại sau khi sửa). Hai tệp này thì khác upstream; vì không có upstream nên không thể báo cáo upstream, chỉ ghi ở đây.
@@ -51,8 +51,8 @@ Quy tắc sửa: chỉ sửa trong `src/game/*`, adapter, module mới trong `sr
 ## 4. Thay đổi cấu hình đã làm khi bootstrap
 
 - Tên studio là **"Zombie Hunter"** (id `zombie-hunter`, `flat` `zombie_hunter` giữ nguyên, `pascal` `ZombieHunter`). File build: `dist/ZombieHunter.html`.
-- `template-project/studio/package.json`: `build` và `test:shell` dùng `dist/ZombieHunter.html` (mặc định cứng `TemplateProject.html` trong `build/build.mjs` giữ nguyên, truyền qua `--out`); sửa `description`.
-- `template-project/studio/tools/release.mjs`: thêm `core-baseline.json`, `core-deviations.json` vào `SHIP_FILES` (danh sách cho phép ở gốc studio). `REQUIRED` của release gate vẫn ghi tên `TemplateProject.html`: sẽ đổi ở T13 khi đóng gói.
+- `studio/package.json`: `build` và `test:shell` dùng `dist/ZombieHunter.html` (mặc định cứng `TemplateProject.html` trong `build/build.mjs` giữ nguyên, truyền qua `--out`); sửa `description`.
+- `studio/tools/release.mjs`: thêm `core-baseline.json`, `core-deviations.json` vào `SHIP_FILES` (danh sách cho phép ở gốc studio). `REQUIRED` của release gate vẫn ghi tên `TemplateProject.html`: sẽ đổi ở T13 khi đóng gói.
 - Không `git submodule add` (không có upstream để trỏ). `OtherProject/` được tạo bằng **bản sao** từ thư mục người dùng chỉ định (mục 6).
 
 ## 5. Hai suite lỗi của bộ `test_all --fast` là lỗi kế thừa từ template (đã chạy cùng lệnh trên bản template sạch trong `/tmp`)
@@ -78,11 +78,11 @@ Người dùng báo `StudioCore_source` và skill nằm ở `/mnt/DULIEU/Threejs
 | 4 skill ghim hash | khớp 1/4 (`threejs-procedural-character-anim`); `unity-to-playable-studio`, `playable-studio-test-suite`, `playable-ad-network-export` khác hash |
 | Skill có trong thư mục | **16 skill**, trong đó có mấy skill chưa dùng ở giai đoạn 1 (`unity-asset-extract`, `web-asset-normalize`, `playable-studio-pipeline`, `studio-ui-editor`, `studio-scene-game-windows`, `playable-studio-fx-lab`, `playable-studio-audio-lab`, `playable-studio-optimize-lab`); đang được phân tích ở `docs/analysis/06_SKILLS_REFERENCES.md` |
 
-Nghĩa là thư mục này là một **phiên bản khác** của Core/skill so với bản mà template ghim (và so với `template-project/studio`, vốn khớp bản ghim). Kết quả chạy lại `node --test template-project/tests/*.test.mjs` sau khi chép vào `OtherProject/`: **44/52 pass, 8 fail** (trước đó 45/52, 7 fail):
+Nghĩa là thư mục này là một **phiên bản khác** của Core/skill so với bản mà template ghim (và so với `studio`, vốn khớp bản ghim). Kết quả chạy lại `node --test template-project/tests/*.test.mjs` sau khi chép vào `OtherProject/`: **44/52 pass, 8 fail** (trước đó 45/52, 7 fail):
 
-- Test kế thừa nay đọc được upstream nhưng fail ở nội dung: `src/app/viewport/core.js` khác byte với bản trong `template-project/studio`.
+- Test kế thừa nay đọc được upstream nhưng fail ở nội dung: `src/app/viewport/core.js` khác byte với bản trong `studio`.
 - Test hash của inventory vẫn fail (3/4 skill + 6/7 lõi khác hash).
 - Test pipeline Stage 7 vẫn dừng vì kiểm kê giao hàng không khớp.
 - Test mới đỏ: `outer TemplateProject builds the inherited StudioCore editor` mong `<title>` có "Template Project", trong khi studio nay dùng tên hiển thị "Zombie Hunter" (đổi tên theo yêu cầu người dùng, ghi ở `core-deviations.json`). Test này không được sửa; cần người dùng biết đây là hệ quả của việc đổi tên.
 
-Câu hỏi còn mở cho người dùng: có bản `StudioCore_source` mới hơn (khớp hash đã ghim) không, hay chấp nhận rằng `template-project/studio` là nền và `OtherProject/StudioCore_source` chỉ là tham chiếu cũ? Cho đến khi có câu trả lời, nền là `template-project/studio` (khớp hash ghim) và công cụ chống lệch ở mục 3 là cơ chế kiểm soát.
+Câu hỏi còn mở cho người dùng: có bản `StudioCore_source` mới hơn (khớp hash đã ghim) không, hay chấp nhận rằng `studio` là nền và `OtherProject/StudioCore_source` chỉ là tham chiếu cũ? Cho đến khi có câu trả lời, nền là `studio` (khớp hash ghim) và công cụ chống lệch ở mục 3 là cơ chế kiểm soát.

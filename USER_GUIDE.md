@@ -14,7 +14,7 @@ git clone --recurse-submodules <URL_TEMPLATE_REPO> HTML_ToolPLA
 cd HTML_ToolPLA
 
 # 2. Cài đặt các gói phụ thuộc (chỉ cần chạy lần đầu)
-npm --prefix template-project/studio install
+npm --prefix studio install
 npm --prefix pipeline install
 ```
 
@@ -47,35 +47,35 @@ Dự án vận hành theo mô hình **Human-in-the-loop**: Tự động hóa 83.
 ### BƯỚC 2: Trích Xuất & Nén Asset Tự Động (Stage 2 & 3)
 * **Người dùng:** Không cần copy cả project Unity hàng chục GB. Bạn chỉ cần:
   * **Cách A (Nếu có project Unity):** Chỉ copy thư mục `Assets/` (hoặc các Prefab cần thiết kèm file `.meta`).
-  * **Cách B (Nếu đã có asset thô):** Ném file `.glb`, `.png`, `.mp3` trực tiếp vào `template-project/studio/assets/`.
+  * **Cách B (Nếu đã có asset thô):** Ném file `.glb`, `.png`, `.mp3` trực tiếp vào `studio/assets/`.
 
 > **Ví dụ Prompt cho AI:**
 > ```text
 > "Hãy kiểm tra thư mục Input/unity_project/Assets. Chạy công cụ pipeline/src/cli-asset-extractor.mjs 
-> để bóc tách Prefab chính cùng toàn bộ Texture, 3D Mesh, Audio liên quan sang template-project/studio/assets/. 
-> Sau đó chạy tool template-project/studio/tools/convert-webp.mjs để nén toàn bộ texture sang WebP (không cần giới hạn từng file; bản build cuối phải dưới 5 MB)."
+> để bóc tách Prefab chính cùng toàn bộ Texture, 3D Mesh, Audio liên quan sang studio/assets/. 
+> Sau đó chạy tool studio/tools/convert-webp.mjs để nén toàn bộ texture sang WebP (không cần giới hạn từng file; bản build cuối phải dưới 5 MB)."
 > ```
 
 * **Lệnh thực thi trực tiếp (nếu tự chạy CLI):**
   ```powershell
   # Bóc tách asset từ Unity Prefab/Scene
-  node pipeline/src/cli-asset-extractor.mjs --project Input/unity_project --out template-project/studio/assets
+  node pipeline/src/cli-asset-extractor.mjs --project Input/unity_project --out studio/assets
 
   # Nén WebP tự động
-  node template-project/studio/tools/convert-webp.mjs --input template-project/studio/assets/textures --output template-project/studio/public/textures
+  node studio/tools/convert-webp.mjs --input studio/assets/textures --output studio/public/textures
   ```
 
 ---
 
 ### BƯỚC 3: Điền Code Logic Vào GameAdapter (Stage 4 & 5)
-* File đích cần can thiệp: `template-project/studio/src/shared/GameAdapterTemplate.mjs` (hoặc `template-project/studio/src/game/index.js`).
+* File đích cần can thiệp: `studio/src/shared/GameAdapterTemplate.mjs` (hoặc `studio/src/game/index.js`).
 * Toàn bộ phần Core Engine Three.js và Exporter đã được đóng băng. Bạn chỉ cần AI viết vào các khối được đánh dấu `AI_EDITABLE`.
 
 > **Ví dụ Prompt cho AI:**
 > ```text
 > "Hãy đọc file workflow/game-analysis-pack.json vừa duyệt. 
 > Hãy hiện thực hóa logic điều khiển (touch/drag), vòng lặp game loop, kiểm tra va chạm và điều kiện thắng/thua 
-> vào đúng các vùng // >>> AI_EDITABLE_START trong template-project/studio/src/shared/GameAdapterTemplate.mjs. 
+> vào đúng các vùng // >>> AI_EDITABLE_START trong studio/src/shared/GameAdapterTemplate.mjs. 
 > Tuyệt đối không sửa đổi mã nguồn nằm ngoài ranh giới rào chắn."
 > ```
 
@@ -85,8 +85,8 @@ Dự án vận hành theo mô hình **Human-in-the-loop**: Tự động hóa 83.
 Chạy bộ kiểm thử mô phỏng không giao diện (Headless Gameplay Verification Runner):
 
 ```powershell
-node template-project/studio/tools/verify-gameplay.mjs `
-  --adapter template-project/studio/src/shared/GameAdapterTemplate.mjs `
+node studio/tools/verify-gameplay.mjs `
+  --adapter studio/src/shared/GameAdapterTemplate.mjs `
   --analysis workflow/game-analysis-pack.json
 ```
 

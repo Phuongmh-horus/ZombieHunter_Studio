@@ -1,6 +1,7 @@
 import { writeFile, mkdir } from 'node:fs/promises';
 import { resolve, join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { realpathSync } from 'node:fs';
 
 /**
  * Representative 3D Asset Benchmark Dataset
@@ -301,7 +302,7 @@ export async function runBenchmarkExport(evidenceDir, docsReportPath) {
   return { report, evidenceOut, markdownOut };
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {
+if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(fileURLToPath(import.meta.url))) {   // real paths: a symlinked checkout (template-project/studio -> studio) still runs main
   try {
     const res = await runBenchmarkExport();
     console.log(`[benchmark-3d] Completed 3D Asset & Procedural Animation Benchmark.`);

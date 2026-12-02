@@ -7,7 +7,7 @@
 1. Dự án Unity (`WorldWarZ`, `PLA_ZombieHunter`) **chỉ đọc**: không ghi vào chúng, chỉ `git --no-optional-locks`, không đọc keystore/`google-services.json`/`.env`. Đường dẫn Unity đi qua biến môi trường `ZH_WWZ_ROOT`, `ZH_PLA_ROOT` (mặc định theo `NOTES.md`), không cứng trong mã.
 2. Mọi chuyển đổi có **oracle**: một thứ Unity đã lưu để so từng bit hoặc trong sai số ghi rõ. Không tuyên bố "giống" khi chưa có số liệu + ảnh/video; luôn nêu **bản nào** (PLA hay WWZ) đã đối chiếu.
 3. Tất định: cùng đầu vào cho cùng kết quả mô phỏng và cùng byte xuất. RNG chỉ qua `src/shared/rng.mjs` có seed. Không `Math.random` trong sim/sinh dữ liệu.
-4. Tệp lõi (89 tệp trong `template-project/studio/core-baseline.json`) không sửa; nếu bắt buộc, ghi lý do vào `core-deviations.json`.
+4. Tệp lõi (89 tệp trong `studio/core-baseline.json`) không sửa; nếu bắt buộc, ghi lý do vào `core-deviations.json`.
 5. Gói xuất: một tệp HTML hoặc zip theo profile, **không** CDN, **không** mã editor, **không** dữ liệu chỉ-studio (ghi chú, storyboard). Chỉ SDK chính thức của mạng được tải ngoài.
 6. Mọi tính năng runtime là **công tắc**, mặc định **tắt và trơ**: tắt thì vật thể + UI biến mất ở sân khấu **và** gói xuất, và digest của kịch bản cũ không đổi (có test).
 
@@ -84,15 +84,15 @@ Mỗi asset: `{ id, role, source:{project,path,guid,sha256}, importer:{...từ .
 
 ## 6. Hợp đồng với Core (GameAdapter)
 
-`src/game/index.js` đăng ký adapter qua `registerGameAdapter` (`src/shared/game-adapter.mjs`): bắt buộc `compileLevel`, `createSim`, `createRenderer`, `assetManifest`. Game FPS không có lưới: `compileLevel` trả khung giả `{id, cols:1, rows:1, cell:1, bounds}` và dùng các hook `scene`, `adapter.camera`, `ui`; kết quả spike ở `docs/analysis/07_SPIKE_NOGRID.md` quyết định giữ hay sửa. Chi tiết hook: `template-project/studio/docs/{EDITOR_CONTRACT,SCENE,UI_EDITOR}.md`.
+`src/game/index.js` đăng ký adapter qua `registerGameAdapter` (`src/shared/game-adapter.mjs`): bắt buộc `compileLevel`, `createSim`, `createRenderer`, `assetManifest`. Game FPS không có lưới: `compileLevel` trả khung giả `{id, cols:1, rows:1, cell:1, bounds}` và dùng các hook `scene`, `adapter.camera`, `ui`; kết quả spike ở `docs/analysis/07_SPIKE_NOGRID.md` quyết định giữ hay sửa. Chi tiết hook: `studio/docs/{EDITOR_CONTRACT,SCENE,UI_EDITOR}.md`.
 
 ## 7. Sở hữu thư mục
 
 | Thư mục | Chủ | Ghi chú |
 |---|---|---|
-| `template-project/studio/src/game/**` | game của ta | adapter, sim, runtime, dữ liệu kịch bản |
-| `template-project/studio/src/app/modules/<mới>/**` | module của ta | tiền tố CSS riêng mỗi module |
-| `template-project/studio/data/**` | dữ liệu | sinh bởi `pipeline/` |
+| `studio/src/game/**` | game của ta | adapter, sim, runtime, dữ liệu kịch bản |
+| `studio/src/app/modules/<mới>/**` | module của ta | tiền tố CSS riêng mỗi module |
+| `studio/data/**` | dữ liệu | sinh bởi `pipeline/` |
 | `pipeline/zh/**` (mới) | trích xuất + chuyển đổi | script lặp lại được; vào: biến môi trường Unity; ra: `data/` |
 | Tệp lõi (xem baseline) | không ai sửa | xem quy tắc 4 |
 | `OtherProject/**`, `References/**` | chỉ đọc | |

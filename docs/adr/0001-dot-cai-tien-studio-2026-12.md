@@ -16,7 +16,7 @@ Khảo sát mã (2026-12-01) cho thấy bốn xung đột với tài liệu hi�
 
 | # | Vấn đề | Quyết định |
 |---|---|---|
-| D1 | Sửa tệp lõi | **Được sửa lõi tại repo này**, mỗi thay đổi ghi lý do vào `template-project/studio/core-deviations.json` (CONTRACTS.md quy tắc 4) để sau gửi lên `StudioCore_source`. Phần nào làm được qua seam của game thì làm ở game |
+| D1 | Sửa tệp lõi | **Được sửa lõi tại repo này**, mỗi thay đổi ghi lý do vào `studio/core-deviations.json` (CONTRACTS.md quy tắc 4) để sau gửi lên `StudioCore_source`. Phần nào làm được qua seam của game thì làm ở game |
 | D2 | Nguồn SFX/VFX | **PLA là chuẩn.** Bỏ hiệu ứng studio tự đặt, thay bằng tương đương Unity (rung mỗi phát bắn `ShakeCamera`, sprite máu `EffectUI`...). Luật FX của kịch bản chỉ được gọi hiệu ứng có nguồn Unity |
 | D3 | Chuỗi playable mới | **5 bản quảng cáo, mỗi bản một map** (chọn trong 17 khu). Chuỗi mới thay S0–S4 làm bộ kịch bản đi kèm; S0–S4 giữ lại làm preset |
 | D4 | Thay đổi chưa commit | Commit làm mốc (`b642706`), **trừ** việc đổi `Input/` → `input/` và xoá `_Docs/` (để người dùng tự quyết) |

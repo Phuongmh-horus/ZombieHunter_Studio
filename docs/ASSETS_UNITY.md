@@ -1,6 +1,6 @@
 # ASSETS_UNITY — Chuyển asset Unity (PLA/WWZ) sang dữ liệu Three.js, có bằng chứng
 
-Ngày: 2026-11-30. Người làm: agent EXTRACTION. Mã: `template-project/studio/pipeline/unity/`, runtime: `template-project/studio/src/game/engine/`, dữ liệu: `template-project/studio/data/unity/`, công cụ xem và chụp: `template-project/studio/tools/assets/`.
+Ngày: 2026-11-30. Người làm: agent EXTRACTION. Mã: `studio/pipeline/unity/`, runtime: `studio/src/game/engine/`, dữ liệu: `studio/data/unity/`, công cụ xem và chụp: `studio/tools/assets/`.
 
 Quy ước: **[ĐO]** = số liệu do script tạo trong phiên này (tái tạo được bằng lệnh ở mục 1); **[GIẢ ĐỊNH]** = chưa có bằng chứng; **[XẤP XỈ]** = cố ý không trùng khớp hoàn toàn với Unity. Mỗi số liệu đều ghi rõ lấy từ bản PLA hay WWZ.
 
@@ -11,7 +11,7 @@ Quy ước: **[ĐO]** = số liệu do script tạo trong phiên này (tái tạ
 - **Mặc định Unity mới hiển thị đúng; PLA đặt màu theo Gamma**: `ProjectSettings m_ActiveColorSpace: 0`. Runtime vì thế chạy ở chế độ gamma: không encode sRGB khi xuất và không chuyển màu texture (`setupUnityRenderer`). Điều này sửa lại giả định "Linear" trong `CONTRACTS.md` mục 2 (xem REQUESTS R1).
 - **Không có ảnh chụp từ Unity** trong cả hai dự án hay trong `docs/analysis/img`; Unity Editor 2022.3.62f3 có cài trên máy nhưng nhiệm vụ cấm chạy nó. Vì vậy việc so hình chỉ dựa trên ảnh render của chính chúng ta. Mọi khẳng định khớp đều dựa trên số liệu ở mục 5, không có cặp ảnh Unity/three để đặt cạnh nhau.
 
-## 1. Chạy lại (trong `template-project/studio`)
+## 1. Chạy lại (trong `studio`)
 
 ```bash
 node pipeline/unity/convert-scene.mjs            # scenes/wwz02_section1.json (+ mesh/texture/lightmap 3 tier); --only gameplay để chỉ lấy dữ liệu sim

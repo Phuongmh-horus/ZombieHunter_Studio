@@ -45,7 +45,7 @@ Chưa trích được: HP/sát thương zombie của mẫu C (HP đọc từ run
 
 ## 4. Nền tảng studio và kiến trúc đề xuất (từ báo cáo 05)
 
-- **Nền**: `template-project/studio` của template (Core mới hơn zip Downloads; có Playtest, Properties, UI Editor, Scene, Video Editor/Recorder, Auto Test, Model Lab, Profiler, Tour, CTA tracking, Publish 15 mạng). Giữ `workflow/`, `pipeline/`, `Input/`, 12 stage và 2 Human Gate.
+- **Nền**: `studio` của template (Core mới hơn zip Downloads; có Playtest, Properties, UI Editor, Scene, Video Editor/Recorder, Auto Test, Model Lab, Profiler, Tour, CTA tracking, Publish 15 mạng). Giữ `workflow/`, `pipeline/`, `Input/`, 12 stage và 2 Human Gate.
 - **Port từ MobAttack/AgeEvolution** (template không có): schema kịch bản (`events[]`, effects, tutorial, hud, cta, endCard), timeline sự kiện, storyboard, mẫu/preset, wizard, biến thể A/B, HUD&CTA lab, Model/Texture/Audio Lab, vai trò Dev/UA/VE, bản single-HTML.
 - **Đã chạy thử trong scratch** [theo báo cáo 05]: `npm ci` OK, build template ra 2.146.247 B, shell test trên Chrome 22/22, 0 lỗi; Node v26.13.1, Chrome có, có mạng npm.
 - **Điểm lệch kiến trúc**: Core giả định màn chơi dạng lưới; game này là FPS đứng yên. Đề xuất: mô hình **dự án kịch bản** (không lưới) như MobAttack, viewport 3D là runtime thật. Chưa xác minh viewport chạy được khi bỏ lưới.

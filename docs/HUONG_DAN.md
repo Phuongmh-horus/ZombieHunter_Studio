@@ -6,7 +6,7 @@ Dành cho người làm quảng cáo (UA), dựng video (VE) và lập trình (D
 
 - Từ 2026-12-01 studio chạy bằng **máy chủ cục bộ** (17 bản đồ nằm trên đĩa, studio chỉ tải phần đang xem hoặc đang xuất). Cần Node.js 20+.
   - Windows: nháy đúp `ZombieHunterStudio.cmd` ở thư mục gốc repo. Linux/macOS: `./ZombieHunterStudio.sh`. Lần đầu tự cài thư viện và dựng trang.
-  - Hoặc trong `template-project/studio`: `npm run build:server` rồi `npm run studio`, mở `http://127.0.0.1:5191/` bằng **Google Chrome**.
+  - Hoặc trong `studio`: `npm run build:server` rồi `npm run studio`, mở `http://127.0.0.1:5191/` bằng **Google Chrome**.
   - Không cần mạng. Đóng cửa sổ máy chủ (Ctrl+C) là tắt studio. Đổi cổng: biến `PORT` (dự án đã lưu gắn với địa chỉ trang, nên giữ cổng cố định).
 - Lần đầu mở: studio nạp kịch bản "PLA wwz02 (bản gốc)" và chuyển sang khung nhìn **3D**.
 - Studio tự lưu (khoảng 2 giây sau mỗi thay đổi) vào bộ nhớ của trình duyệt. Dự án lưu khi mở bản một-file cũ (`file://`) **không tự sang** bản máy chủ: dùng menu dự án › tải file dự án rồi mở lại ở bản mới.

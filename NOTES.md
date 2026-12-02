@@ -26,11 +26,11 @@ Mục tiêu: Zombie Hunter Playable Ads Studio (Three.js + Preact, một file HT
 
 ## Bố cục
 - `docs/`: `HUONG_DAN.md` (hướng dẫn), `GAMEPLAY.md` (luật + nguồn C#), `SCENARIOS.md`, `ASSETS_UNITY.md` (agent trích xuất), `VERIFICATION.md`, `CONTRACTS.md`, `PHASE1_TONG_HOP.md`, `analysis/`, `img/`.
-- `template-project/studio/`: game `src/game/` (sim, render, engine Unity, HUD, director), module `src/app/modules/scenario/`, `pipeline/{gameplay,unity,scenarios,pack}`, `data/{levels,gameplay,unity}`, `tools/zh_*.mjs`.
-- Lệch lõi Studio Core có lý do: `template-project/studio/core-deviations.json`. Test duy nhất bị sửa: `adapter_test` thêm thư mục `unity` vào danh sách cho phép.
+- `studio/`: game `src/game/` (sim, render, engine Unity, HUD, director), module `src/app/modules/scenario/`, `pipeline/{gameplay,unity,scenarios,pack}`, `data/{levels,gameplay,unity}`, `tools/zh_*.mjs`.
+- Lệch lõi Studio Core có lý do: `studio/core-deviations.json`. Test duy nhất bị sửa: `adapter_test` thêm thư mục `unity` vào danh sách cho phép.
 - `data/unity/original/` (139 MB, lossless) không commit; `pipeline/unity` sinh lại từ Unity.
 
-## Lệnh (trong `template-project/studio`)
+## Lệnh (trong `studio`)
 - **Chế độ máy chủ (mặc định từ 2026-12-01)**: `npm run build:server` (→ `dist/ZombieHunter.server.html`, ~4 MB, không nhúng data) rồi `npm run studio` (`tools/studio-server.mjs`, 127.0.0.1:5191, phục vụ `data/` trừ `unity/original/` + `/data/bank-index.json`). Launcher: `ZombieHunterStudio.{cmd,sh}` ở gốc repo. Bản một-file cũ vẫn build được nhưng chỉ có map wwz02.
 - Build studio: `node pipeline/pack/studio-pack.mjs && node build/build.mjs` (tất định: 2 lần cùng sha256).
 - Test: `CHROME_PATH=/usr/bin/google-chrome node tools/test_all.mjs --jobs 3` (máy này không có trình duyệt của Playwright).
