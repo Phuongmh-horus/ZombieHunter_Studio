@@ -202,9 +202,11 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
   const ringTexture = (key) => {
     if (ringTex[key]) return ringTex[key];
     const t = ringTex[key] = own(new THREE.Texture()); t.colorSpace = THREE.SRGBColorSpace;
-    const file = `unity/ui/production/p2_target_${key}_red.webp`;
-    if (bank && bank.has && bank.has(file)) bank.url(file).then((u) => new THREE.TextureLoader().loadAsync(u)).then((l) => { t.image = l.image; t.needsUpdate = true; }).catch(() => {});
-    else { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d'); g.strokeStyle = '#ff2020'; g.lineWidth = key === 'outer' ? 7 : 6; g.beginPath(); g.arc(64, 64, key === 'outer' ? 58 : 38, 0, Math.PI * 2); g.stroke(); t.image = cv; t.needsUpdate = true; }
+    const doc = C && C.presentation && C.presentation.targetRing;
+    const drawn = () => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d'); g.strokeStyle = '#ff2020'; g.lineWidth = key === 'outer' ? 7 : 6; g.beginPath(); g.arc(64, 64, key === 'outer' ? 58 : 38, 0, Math.PI * 2); g.stroke(); t.image = cv; t.needsUpdate = true; };
+    if (typeof doc === 'string' && bank && bank.has && bank.has(doc)) {
+      bank.json(doc).then((j) => bank.url(`unity/${j.files[key].file}`)).then((u) => new THREE.TextureLoader().loadAsync(u)).then((l) => { t.image = l.image; t.needsUpdate = true; }).catch(drawn);
+    } else drawn();
     return t;
   };
   function ringSprite() {   // two sprites that turn against each other

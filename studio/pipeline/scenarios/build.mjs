@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { plaBaseScenario, compileScenario, registerMap, STEP } from '../../src/game/sim/scenario.mjs';
 import { createZhSim } from '../../src/game/sim/sim.mjs';
+import { p2Elements, HUD2_ASSETS, HUD2_NINE } from '../../src/game/hud2.mjs';
 
 const STUDIO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 // every converted map is known to the sim here (the studio registers them at startup, src/game/studio.js)
@@ -70,7 +71,8 @@ export const KICHBAN2_MAP = { n: 3, map: 'wwz01_s1', name: 'Map 1' };
 export function kichban2(map) {
   return (d) => {
     d.map = map;
-    d.hud = 'p2';   // HUD style: top kill bar + medals, left HP bar, ammo box = reload button (src/game/hud.mjs)
+    d.hud = 'p2';   // HUD style: top kill bar + medals, left HP bar, ammo box = reload button
+    d.hudDoc = { elements: p2Elements(), assets: HUD2_ASSETS, nineSlice: HUD2_NINE };   // carried by the scenario (hud.mjs zhUiDoc(level)): the runtime of every other scenario carries none of it
     d.player.control = 'hold'; d.player.weapon = 'play_lmg'; d.player.reserve = null;   // hold anywhere = aim + fire (ref); infinite reserve: only the magazine matters (ref ammo "41 | 150")
     d.weapons = { play_lmg: { damage: 20, mag: 50, fireRate: 0.1, reloadTime: 2 } };   // [ref] Weapon26: 20 dmg, 0.1 s, 50 rounds, 2 s reload
     d.zombieStats = { [BIGHAND]: { health: 20000, damage: 60, moveSpeed: 1.35 } };   // [ref] boss_zombie_Swat_BotConfigSO: 11500 hp, 50 dmg, 1.35 m/s; studio: 20000 hp (the minigun deals 5x the reference LMG), 60 dmg (our player has 1000 hp)
@@ -88,6 +90,7 @@ export function kichban2(map) {
     Object.assign(d.mechanics.reloadTutorial, { enabled: true });
     Object.assign(d.mechanics.bossFight, { enabled: true });
     Object.assign(d.mechanics.hitShake, { enabled: true });
+    d.targetRing = 'unity/ui/p2-rings.json';   // the document naming the PLA Detector rings drawn on the tutorial zombie and on the boss's weak point (renderer)
     d.tutorial = { enabled: true, ringKills: 3, steps: [{ id: 'hold', text: 'HOLD TO SHOOT', until: 'shot' }] };
     d.objective = 'KILL THEM ALL';
     d.lighting = { lightmap: 1.5 };

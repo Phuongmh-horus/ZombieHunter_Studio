@@ -23,7 +23,7 @@ export function compileLevel(json) {
   C.cols = g.Columns || 1; C.rows = g.Rows || 1; C.cell = g.CellSize || 1;
   C.bounds = { minX: -C.cols * C.cell / 2, maxX: C.cols * C.cell / 2, minY: -C.rows * C.cell, maxY: 0 };
   if (json && json.StageId != null) C.id = json.StageId;
-  C.presentation = { hud: json && json.hud, tutorial: json && json.tutorial, fx: json && json.fx, objective: json && json.objective, camera: { fov: C.geo.fov || 37, ...((json && json.camera) || {}) } };   // WWZ maps: the LocalPlayer camera fov (60) unless the scenario sets one
+  C.presentation = { hud: json && json.hud, targetRing: json && json.targetRing, tutorial: json && json.tutorial, fx: json && json.fx, objective: json && json.objective, camera: { fov: C.geo.fov || 37, ...((json && json.camera) || {}) } };   // WWZ maps: the LocalPlayer camera fov (60) unless the scenario sets one
   return C;
 }
 
@@ -59,7 +59,8 @@ export async function assetManifest(C, settings = {}, { bank } = {}) {
   if (!bank) return { files: [], reasons: {} };
   const tier = (settings.quality && settings.quality.assetTier) || 'ad';
   const music = !(settings.audio && settings.audio.bgm === false);
-  const marks = (C.mech.bossFight && C.mech.bossFight.enabled) || (C.presentation && C.presentation.tutorial && C.presentation.tutorial.ringKills) ? ['outer', 'inner'].map((k) => `unity/ui/production/p2_target_${k}_red.webp`).filter((f) => bank.has(f)) : [];   // the red target rings of the renderer (view.js)
+  const tr = C.presentation && C.presentation.targetRing, ringDoc = typeof tr === 'string' && bank.has(tr) ? await bank.json(tr) : null;
+  const marks = ringDoc ? [tr, ...Object.values(ringDoc.files).map((f) => `unity/${f.file}`)].filter((f) => bank.has(f)) : [];   // the red target rings of the renderer (view.js): a document naming the files, as fxui.json does
   const files = [...new Set([...marks, ...await unityFilesFor(bank, C.map, tier, prefabsFor(C), vfxFor(C)), ...(await audioFilesFor(bank, tier, soundsFor(C))).filter((p) => music || !/Background_BH1/.test(p))])].sort();
   // the map's scene json goes in slimmed: provenance the runtime never reads (WWZ house lists + prop colliders, already compiled into the map gameplay,
   // baked-off lights, per-object TRS duplicates of the matrix)

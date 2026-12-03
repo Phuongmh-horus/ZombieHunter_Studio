@@ -43,6 +43,23 @@ Nguyên tắc: **luật = PLA_ZombieHunter** (playable Luna đang đóng gói, s
 | Giật điện lan | PLA `CanPlayEffectGiatDien` (wwz02 = 0) | 70 % sát thương, bán kính 1 m |
 | Quà súng sau một đợt (`roundGift`) | KICHBAN.md (**studio**) | hết đợt `afterRound` rơi một vật phẩm đổi súng (`reward`); bắn trúng hoặc tự nhặt sau `timeout` 6 s thì đổi sang `weapon`, sự kiện `giftDrop` / `giftTaken`, nút store `ctaSec` 5 s, đợt kế bắt đầu sau 2,5 s. Vật phẩm đổi súng thường vẫn chuyển sang Weapon87 (`CHANGE_GUN`) |
 
+### Playable 2 (2026-12-03, ADR 0013, `docs/analysis/PLAYABLE2_REF.md`)
+
+Công tắc thêm cho kịch bản dựng lại từ playable tham chiếu; tất cả tắt và trơ mặc định (`tools/tests/zh_p2_test.mjs` so `digest` với tài liệu cũ). Số `[ref]` đọc từ đối tượng sống của bản tham chiếu.
+
+| Công tắc | Luật | Số |
+|---|---|---|
+| `medals` | huy hiệu multikill: mỗi kill cộng điểm, xét sau `delayCheck` kể từ kill cuối, bậc cao nhất thoả mãn được trao; sau huy hiệu: hồi 3 s, điểm giảm 0,5× trong 3 s | `[ref]` `AchievementEvaluator`: 1,8 điểm/kill, tối đa 10; 5 bậc GOOD JOB 3 kill / WELL DONE 4 / GREAT 5 / EXCELLENT 6 / PERFECT 7 (`MEDAL_TIERS`, `sim/p2.mjs`). Sự kiện `medal`; snapshot `medals[]`, `killsAll / totalAll` (thanh tiêu diệt) |
+| `gasProps` | bình gas: bắn trúng nổ, giết mọi zombie thường trong `radius`, boss nhận `damage`, bình kề nổ theo sau 0,18 s; kill tính huy hiệu | bán kính 3,5 và damage 1500 là giá trị studio; vị trí suy từ tuyến đi (`explosivePoints`) hoặc `layout.explosives`; mô hình `PLA ManhGV/BinhGa/Oxygen_tanks_02`. Sự kiện `propExplode`; snapshot `props[]` |
+| `activeReload` | nạp đạn chạy ở `slow` × tốc độ game; chạm bất kỳ chỗ nào kết thúc ngay, băng đạn = cỡ băng + `goodBonus` (+`perfectBonus` nếu ở `perfectFrac` đầu thanh) | `[ref]` 0,5×, +40 / +80; `perfectFrac` 0,5 là studio. Sự kiện `reload` pha `fast`; snapshot `reloadFrac` |
+| `reloadTutorial` | lần đầu băng đạn còn `atAmmo` thì **đóng băng** (`sim.frozen = {kind:'reload'}`): giờ game đứng yên, chỉ nút nạp (ô đạn) hoạt động | `[ref]` 3 viên. Sự kiện `tutorialFreeze` / `tutorialDone` |
+| `missileSupport.tutorial` | khi nút tên lửa mở thì đóng băng cho đến khi bấm nó | `[ref]` `InstructRocket` |
+| `roundGift.atLeft` | vật phẩm đổi súng rơi khi đợt còn ≤ `atLeft` zombie (không đợi hết); đợt kế vẫn đợi hết đợt và đã nhặt | KICHBAN: "giết gần hết thì rơi minigun" |
+| `bossFight` | zombie `bot_zom_bighand` chơi vai boss: cutscene `cutsceneSec` khi nó ra (`sim.phase = 'cutscene'`, mọi thứ khác đứng), vào ở `startFrac` của tuyến, nghỉ `cooldown`, chiêu ngẫu nhiên theo `BOSS_SKILLS` (cửa sổ chậm, điểm yếu `weakHp` sống `weakLife`, các cú đánh người chơi), điểm yếu hết máu hoặc rocket nổ trúng → choáng `stunSec` | `[ref]` `BossZomSwat_Attack` (thời gian chiêu, cú đánh, 800 máu điểm yếu 5 s); máu / sát thương qua `zombieStats`. Sự kiện `cutscene`, `bossAttack`, `bossSlow`, `bossWeak`, `bossWeakHit`, `bossHit`, `bossStun`, `bossStunEnd`; snapshot `cutscene`, `zombies[].boss` |
+| `hitShake` | renderer rung camera khi `playerHit` / `bossHit` (sim không đọc) | `[ref]` `ShakeCamera(0.5, 0.1)` |
+
+Bot kiểm tra có thêm tuỳ chọn `props` (bắn bình khi có zombie kề), `fastReload` (chạm sớm lấy +80), và tự bấm nút đóng băng.
+
 ### Súng cầm tay có tay (gói `WWZ/_Game/Playable`, 2026-12-02)
 
 Không có ScriptableObject đi kèm các gói này, nên số liệu là **giá trị studio** (`PLAYABLE_WEAPONS` trong `scenario.mjs`, sửa được trong Kịch bản › Nhịp độ › Vũ khí; tag nguồn trong từng dòng): `play_carbine` (assault rifle) 30 dmg, băng 30, nạp 1 s, nhịp 0,1 s; `play_lmg` 50 dmg, băng 100, nạp 2 s, nhịp 0,08 s; `play_minigun` = `Weapon50.asset` của PLA (100 dmg, băng 80, nạp 2 s, quay nòng). Mô hình / hoạt ảnh: `docs/PLAYABLE_GUNS.md`. Âm thanh bắn: carbine `SN_SCAR_FIRE`, LMG `weapon_M249_new` (thư viện `_Game/Sound/Weapon/FP/Shot`, **chọn tạm**, chờ đường dẫn đúng của bạn), minigun clip `Firing loop w50` của PLA; âm lượng 0,85 (KICHBAN: tiếng đạn to, rõ).

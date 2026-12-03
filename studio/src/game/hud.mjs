@@ -1,7 +1,10 @@
 // HUD of the reference screenshot (sample "Zombie Fire 3D", frame 412 x 915) as a studio-ui/1 document; editable in the studio's UI editor.
 // Design canvas 1080 wide: K = 1080 / 412 converts the measured sample pixels (docs/analysis/04_SAMPLE_AD.md section 3).
 import { defaultUiDoc, el } from '../shared/ui/doc.mjs';
-import { HUD2_ASSETS, HUD2_NINE, p2Elements, P2_KEEP, p2Scope } from './hud2.mjs';
+import { p2Scope } from './hud2scope.mjs';
+
+/** the classic HUD elements a playable-2 HUD keeps (everything else of the classic HUD is replaced by the scenario's `hudDoc.elements`) */
+const P2_KEEP = new Set(['crosshair', 'crossRing', 'healBtn', 'giftBtn', 'banner', 'lowHp']);
 
 // KICHBAN.md (WWZ/_Game/Playable): red FIRE button (fire_button.png), blinking "SWIPE TO KILL ZOMBIES" + hand, big red-outlined objective, rocket button (2 rockets,
 // then GET MORE -> store), gift button, end cards with the game name and a pulsing Replay / Play Now button that opens the store.
@@ -23,10 +26,10 @@ const K = 1080 / 412;
 const px = (v) => Math.round(v * K);
 const PANEL = 'rgba(0,0,0,0.55)';
 
-/** `level` = the scenario being edited / exported / played: a scenario with `hud: 'p2'` gets the playable-2 HUD (hud2.mjs) INSTEAD of the classic one, so its sprites ship only with it;
- *  no level (or any other) = the classic HUD, byte for byte what it was. */
+/** `level` = the scenario being edited / exported / played: a scenario with `hud: 'p2'` and a `hudDoc` (elements + sprites + nine-slice, written by build.mjs kichban2() from hud2.mjs) gets that HUD
+ *  INSTEAD of the classic one, so its sprites ship only with it and the runtime carries none of its element code; no level (or any other) = the classic HUD, byte for byte what it was. */
 export function zhUiDoc(level) {
-  const p2 = !!(level && level.hud === 'p2');
+  const hd = level && level.hud === 'p2' && level.hudDoc && Array.isArray(level.hudDoc.elements) ? level.hudDoc : null, p2 = !!hd;
   const base = defaultUiDoc();
   const hud = [
     // top-left: heart + HP bar
@@ -73,7 +76,7 @@ export function zhUiDoc(level) {
     el('lowHp', 'image', { name: 'Viền đỏ máu thấp', anchor: 'mc', x: 0, y: 0, w: 4000, h: 6000, fill: 'rgba(160,0,0,0.22)', when: 'lowHp', anim: { idle: 'pulse' }, locked: true }),   // full screen: locked so a drag over it selects an area in the UI editor
   ];
   // playable 2 (hud2.mjs): the shared elements (crosshair, gift button, banner, low-HP border ...) + the P2 ones, in place of the classic layout
-  if (p2) hud.splice(0, hud.length, ...hud.filter((e) => P2_KEEP.has(e.id)).flatMap((e) => (e.id === 'banner' ? [...p2Elements(), e] : [e])));
+  if (p2) hud.splice(0, hud.length, ...hud.filter((e) => P2_KEEP.has(e.id)).flatMap((e) => (e.id === 'banner' ? [...hd.elements.map((x) => ({ ...x })), e] : [e])));
   for (const e of hud) if (e.anchor !== 'mc') e.safe = true;   // edge / corner HUD stays clear of notches and home bars (runtime `safe`, U3); centred items keep the full screen
   const start = [el('tapHint', 'text', { name: 'Chạm để chơi', anchor: 'mc', x: 0, y: px(120), w: 900, h: 120, text: '{texts.tap}', font: 'main', size: px(26), color: '#ffffff', stroke: 4, strokeColor: '#000000', anim: { idle: 'pulse' } })];
   // end cards (KICHBAN + reference Playable/Screenshot ... 11-45-35): the game name, the original YOU WIN / YOU LOSE art, then on a win the Laser Gun "UNLOCKED" teaser
@@ -99,7 +102,7 @@ export function zhUiDoc(level) {
     el('loadName', 'text', { name: 'Tên game', y: -120, w: 1000, h: 150, text: GAME_NAME, font: 'main', size: 120, color: '#ffffff', stroke: 10, strokeColor: '#b00000' }),
     el('loadText', 'text', { name: 'Đang tải', y: 70, w: 900, h: 90, text: 'LOADING...', font: 'main', size: 56, color: '#ffd34d', stroke: 4, strokeColor: '#000000', anim: { idle: 'blink' } }),
   ];
-  return { ...base, assets: { ...base.assets, ...HUD_ASSETS, ...(p2 ? HUD2_ASSETS : {}) }, nineSlice: { ...base.nineSlice, ...(p2 ? HUD2_NINE : {}) }, fonts: { main: { family: 'Oswald, Impact, "Arial Narrow", system-ui', fallback: 'Arial, sans-serif' } }, screens: { ...base.screens, hud, start, win: card(true), lose: card(false), loading } };
+  return { ...base, assets: { ...base.assets, ...HUD_ASSETS, ...(p2 ? hd.assets : {}) }, nineSlice: { ...base.nineSlice, ...(p2 ? hd.nineSlice : {}) }, fonts: { main: { family: 'Oswald, Impact, "Arial Narrow", system-ui', fallback: 'Arial, sans-serif' } }, screens: { ...base.screens, hud, start, win: card(true), lose: card(false), loading } };
 }
 
 export const WEAPON_NAMES = { w50: 'MINIGUN', w87: 'TWIN GUN', w114: 'PLASMA', w26: 'RIFLE', play_carbine: 'ASSAULT RIFLE', play_lmg: 'LMG', play_minigun: 'MINIGUN' };

@@ -28,6 +28,18 @@ Cùng một kịch bản, chỉ khác map và tên (test `tools/tests/zh_playabl
 
 Điều khoản trung thực: tự mở store khi nhận súng **không** làm vì nhiều mạng cấm chuyển hướng không do chạm (`cta.autoAfterSec` bị khoá theo profile); thay bằng nút bấm. "Nhấp nháy" của hai nút kết là nhịp phóng to (`pulse`), chữ và bàn tay là nhấp nháy mờ (`blink`, idle mới của UI runtime). Chỉ số súng carbine / LMG là **giá trị studio** (xem `docs/GAMEPLAY.md`), minigun = `Weapon50` của PLA; kích thước sát thương tên lửa là giá trị studio. Bot kiểm tra: thắng 24–38 s, không mất máu (zombie đợt 1–2 yếu so với minigun 100 dmg); người đứng yên thua sau ~51–63 s.
 
+## KICHBAN 2 — playable 2 (màn 3, 2026-12-03, ADR 0013)
+
+Dựng lại playable tham chiếu `html_ZH14_op4_Playable_Tutorial_Manh.html` với map / súng / zombie của mình (`Playable/KICHBAN.md` "Order playable 2"). Sinh bằng `kichban2()` (`pipeline/scenarios/build.mjs`), Map 1; map khác = Publish › Xuất hàng loạt (`withMap`; bình gas tự đặt theo tuyến đi của map).
+
+1. **Điều khiển**: giữ để ngắm + bắn (không có nút bắn), súng **LMG có tay** (20 sát thương, 0,1 s, **50 viên**, nạp 2 s như `Weapon26` của ref). HUD kiểu ref: thanh tiêu diệt + hàng 5 huy hiệu trên, thanh máu dọc và ô đạn (nút nạp) bên trái.
+2. **Hướng dẫn**: "HOLD TO SHOOT" (nhân vật, vòng đỏ quay trên zombie, vùng giữ, tay); còn 3 viên → đóng băng + làm tối + "TAP THIS BUTTON TO RELOAD"; nạp đạn chậm, chạm để nạp nhanh +40 / +80 viên.
+3. **Đợt 1**: 14 nurse theo nhịp của ref; bình gas nổ giết cả nhóm (multikill → huy hiệu GOOD JOB … PERFECT); còn ≤ 2 con thì **minigun rơi**, bắn / tự nhặt sau 6 s → đổi súng + nút "CLAIM YOUR GIFT!".
+4. **Đợt 2**: **một boss** (BigHand thay SWAT: 20 000 máu, 60 sát thương, 1,35 m/s) vào bằng cutscene 3,5 s + rung nhẹ; khi nó tấn công: hoạt ảnh chậm 0,2× + điểm yếu hiện (đỏ, 800 máu, 5 s), đủ sát thương → **choáng** (ngắt đòn, tiếng + rung), rocket nổ trúng cũng làm choáng; bị đánh → rung màn hình. Mở nút tên lửa kèm hướng dẫn đóng băng, 2 quả, hồi 6 s, hết thì GET MORE → store.
+5. **Kết**: như KICHBAN 1 (thẻ thắng / thua của ADR 0012: tên game, YOU WIN / YOU LOSE, PLAY NOW / REPLAY nhấp nháy → store).
+
+Bot kiểm tra (3 hạt giống): thắng 36–48 s; người đứng yên thua ~43 s. Bản xuất: Map 1 4,89 MB, Map 6 5,30 MB (BUDGET, xem ADR 0013).
+
 ## Ánh sáng và số liệu (2026-12-02, ADR 0011)
 
 - Màn KICHBAN (2) mang `lighting: { lightmap: 1.5 }` (2026-12-03, theo yêu cầu "tăng độ sáng, chỉnh lightmap trước"): **chỉnh của studio**, không phải số Unity. `lightmap` nhân cường độ lightmap nướng của map (chỉ map, không đổi bầu trời/súng/hiệu ứng; 0,25–4); độ sáng khung hình và đèn động là bước sau, người dùng tự thêm trong Scene. Muốn đúng Unity: **Kịch bản › Bản đồ › Ánh sáng › Về mặc định**. Màn 1 không có khoá này. (Trước đó 2026-12-02 là `brightness 1.2 / ambient 1.8` trên màn 2–6.)

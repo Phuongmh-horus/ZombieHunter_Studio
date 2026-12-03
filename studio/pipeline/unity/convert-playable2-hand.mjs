@@ -42,6 +42,8 @@ const zone = `<svg xmlns="http://www.w3.org/2000/svg" width="262" height="324" v
 const outZone = path.join(UI, 'p2_hold_zone.webp');
 await sharp(Buffer.from(zone)).webp({ quality: 80, alphaQuality: 80, effort: 6 }).toFile(outZone);
 manifest.add(outZone, { tier: 'production', kind: 'ui', id: 'p2_hold_zone', source: { project: 'studio', path: 'drawn (dotted hold zone of the reference tutorial)' } });
+// the document the renderer reads for the target rings (like fxui.json: it names the files, so the build audit sees them referenced)
+fs.writeFileSync(path.join(OUT, 'ui/p2-rings.json'), JSON.stringify({ format: 'zh-target-rings', version: 1, note: 'the red target mark of the playable-2 tutorial / boss weak point: PLA Detector art (indicator_ngoai / indicator_trong, pre-tinted red by convert-playable2-ui.mjs); read by src/game/render/view.js', files: { outer: { file: 'ui/production/p2_target_outer_red.webp' }, inner: { file: 'ui/production/p2_target_inner_red.webp' } } }, null, 1) + '\n');
 manifest.save();
 console.log(`p2_hand ${fs.statSync(outHand).size} B, p2_swipe_arrow ${fs.statSync(outArrow).size} B`);
 void relOf; void c;

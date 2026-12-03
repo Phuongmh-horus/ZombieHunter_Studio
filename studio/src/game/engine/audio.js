@@ -26,7 +26,6 @@ export const SOUNDS = {
   // playable 2 (ADR 0013): the five medals of PLA's MedalsUI, the boss cutscene / stun, the perfect reload
   medal: { clips: [C('multikill-3d0dfc'), C('megakill-73e851'), C('unstoppable-bdf965'), C('Monsters_kill-974dcf'), C('Godlike_1-c3ec84')], vol: 0.9, src: 'PLA MedalsUI._medalAudioClips (the five medals of the prefab: multikill, megakill, unstoppable, Monsters_kill, Godlike)' },
   bossStinger: { clips: [C('BossComingAlert_01-284332')], vol: 0.9, src: 'WWZ Sound_BH BossComingAlert_01 (the reference plays its own cutscene sounds, not in PLA / WWZ)' },
-  bossRoar: { clips: [C('Tanker_Roar-6f4bc5')], vol: 0.9, src: 'PLA Zom_Crasher Tanker_Roar (boss voice stand-in: the reference BossZomSwat voices are in neither project)' },
   bossStun: { clips: [C('Tanker_Pain1-cc22d3')], vol: 1, src: 'PLA Zom_Crasher Tanker_Pain1 (stun cry stand-in)' },
   reloadFast: { clips: [C('you_got-6efaa3')], vol: 0.8, src: 'WWZ UI chime (the reference _reloadFastAudio is in neither project: stand-in)' },
   win: { clips: [C('Victory-c60c91')], vol: 1, src: 'ScreenImpactEffect.audioClips[2] on isWinGame (AudioSource volume 1)' },
@@ -57,7 +56,7 @@ export function soundsFor(C) {
   if (!(C.mech.missileSupport && C.mech.missileSupport.enabled)) skip.add('missile');
   if (!(C.mech.missileSupport && C.mech.missileSupport.enabled) && !(C.props && C.props.length)) skip.add('missileBoom');   // the gas cylinders blow up with the same M320 explosion
   if (!(C.mech.medals && C.mech.medals.enabled)) skip.add('medal');
-  if (!(C.mech.bossFight && C.mech.bossFight.enabled)) { skip.add('bossStinger'); skip.add('bossRoar'); skip.add('bossStun'); }
+  if (!(C.mech.bossFight && C.mech.bossFight.enabled)) { skip.add('bossStinger'); skip.add('bossStun'); }
   if (!(C.mech.activeReload && C.mech.activeReload.enabled)) skip.add('reloadFast');
   return Object.keys(SOUNDS).filter((k) => !skip.has(k));
 }
@@ -119,7 +118,7 @@ export function createGameAudio({ bank, settings = {}, tier = 'ad' }) {
           case 'missileBlast': play('missile'); play('missileBoom'); break;   // the explosion prefab and RocketController both sound
           case 'multiKill': if (!snap.medals && e.n <= 5) play('multiKill', e.n - 3); break;   // playable 2 plays the medal sounds instead   // medals 0..2; 3 / 4 index past the scene's 3 clips (Unity throws, no sound)
           case 'medal': play('medal', e.tier); break;
-          case 'cutscene': play('bossStinger'); play('bossRoar'); break;
+          case 'cutscene': play('bossStinger'); break;
           case 'bossStun': play('bossStun'); break;
           case 'propExplode': play('missileBoom'); break;
           case 'win': music('endWin'); play('win'); break;

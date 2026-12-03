@@ -23,19 +23,19 @@ export const MECHANICS = {
   fewLeft: { enabled: false, threshold: 6, origin: 'WWZ fewEnemiesWarning threshold 6' },
   slowMoKill: { enabled: false, timeScale: 0.3, seconds: 5, origin: 'WWZ slowmotion timeScale 0.3, 5 s' },
   healSupport: { enabled: false, healPct: 50, cooldown: 5, origin: 'WWZ support ticket 1 Healing' },
-  missileSupport: { enabled: false, damage: 50, radius: 5, findRadius: 15, cooldown: 5, count: null, unlockRound: 0, getMore: false, tutorial: false, origin: 'WWZ support ticket 2 Ballistic Missile; count / unlockRound / getMore: KICHBAN.md (2 rockets from round 2, then a GET MORE store button); tutorial: playable 2 (the game freezes on the button when it unlocks, ref RocketController.InstructRocket)' },
+  missileSupport: { enabled: false, damage: 50, radius: 5, findRadius: 15, cooldown: 5, count: null, unlockRound: 0, getMore: false, tutorial: false, origin: 'WWZ support ticket 2 Ballistic Missile; count / unlockRound / getMore: KICHBAN.md (2 rockets from round 2, then a GET MORE store button); tutorial: ref RocketController.InstructRocket' },
   chainLightning: { enabled: false, pct: 70, radius: 1, origin: 'PLA GamePlayManager.CanPlayEffectGiatDien (0 in wwz02)' },
   // KICHBAN.md (2026-12-02): clearing round `afterRound` drops a gun pickup (`reward`, a ChangeMachineGun pickup); taking it (shot, or `timeout` s later) equips `weapon`
   // and shows the store button for `ctaSec`. Plain pickups of the same type keep switching to `changeGun.weapon`.
   // atLeft (playable 2, "when most zombies are dead a minigun swap item drops"): > 0 drops the gun as soon as that many (or fewer) zombies of the round are left alive, instead of at the clear; the next round still waits for the clear.
   roundGift: { enabled: false, afterRound: 0, reward: 'Powerup_Lazer', weapon: 'play_minigun', timeout: 6, ctaSec: 5, atLeft: 0, origin: 'KICHBAN.md (playable brief): round 1 clear -> new gun drops -> store' },
   // ---- playable 2 (KICHBAN.md "Order playable 2", reference html_ZH14_op4_Playable_Tutorial_Manh.html, ADR 0013). Every switch is off and inert by default.
-  medals: { enabled: false, killPoint: 1.8, cooldown: 3, delayCheck: 1, debuff: 3, reduction: 0.5, maxPoint: 10, origin: 'ref AchievementEvaluator (live values; the five tiers are MEDAL_TIERS in sim/p2.mjs)' },
-  gasProps: { enabled: false, count: 4, radius: 3.5, damage: 1500, origin: 'ref OxygenTanks / BinhGa (PLA ManhGV): a shot cylinder explodes and kills every non-boss zombie in the radius; radius and boss damage are studio values; positions derive from the map routes (sim/p2.mjs)' },
-  activeReload: { enabled: false, slow: 0.5, goodBonus: 40, perfectBonus: 80, perfectFrac: 0.5, origin: 'ref WeaponBase.Reload / Canvas_GamePlay: reloading runs in slow motion (GameManager.slowMotionTimeScale 0.5); a tap ends it at once and adds +40 rounds (+80 in the first part of the bar)' },
-  reloadTutorial: { enabled: false, atAmmo: 3, origin: 'ref Weapon26.InstructReload: the first time the magazine drops to 3 the game freezes on the ammo box (TAP THIS BUTTON TO RELOAD)' },
-  bossFight: { enabled: false, cutsceneSec: 3.5, introSec: 2.5, cooldown: 2, weakHp: 800, weakLife: 5, stunSec: 3.5, startFrac: 0.8, origin: 'ref BossZomSwat (Detector weak points 800 hp for 5 s, slowed skills, Stun states, cutscene; startFrac = studio value: the boss appears that far along its route so the fight happens near the player); skills in BOSS_SKILLS (sim/p2.mjs); the boss model is a stand-in (bot_zom_bighand), its numbers come from zombieStats' },
-  hitShake: { enabled: false, dur: 0.3, mag: 0.06, origin: 'ref EventAnim_BossZomSwat.ShakeCamera / PlayerHP: the camera shakes when the player is hit' },
+  medals: { enabled: false, killPoint: 1.8, cooldown: 3, delayCheck: 1, debuff: 3, reduction: 0.5, maxPoint: 10, origin: 'ref AchievementEvaluator' },
+  gasProps: { enabled: false, count: 4, radius: 3.5, damage: 1500, origin: 'ref OxygenTanks (radius, damage: studio)' },
+  activeReload: { enabled: false, slow: 0.5, goodBonus: 40, perfectBonus: 80, perfectFrac: 0.5, origin: 'ref WeaponBase.Reload' },
+  reloadTutorial: { enabled: false, atAmmo: 3, origin: 'ref Weapon26.InstructReload' },
+  bossFight: { enabled: false, cutsceneSec: 3.5, introSec: 2.5, cooldown: 2, weakHp: 800, weakLife: 5, stunSec: 3.5, startFrac: 0.8, origin: 'ref BossZomSwat (startFrac: studio)' },
+  hitShake: { enabled: false, dur: 0.3, mag: 0.06, origin: 'ref EventAnim_BossZomSwat' },
 };
 /** the zombie that plays the boss of `bossFight` (the reference's boss_zom_swat is not in WWZ / PLA: BigHand stands in, ADR 0013) */
 export const BOSS_ZOMBIE = 'bot_zom_bighand';

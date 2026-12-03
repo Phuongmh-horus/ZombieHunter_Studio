@@ -230,19 +230,24 @@ const ev = (r, t) => r.log.filter((e) => e.type === t);
 
 // ------------------------------------------------------------------------------------------------ HUD + director
 {
-  const doc = zhUiDoc(), hud = doc.screens.hud, byId = Object.fromEntries(hud.map((e) => [e.id, e]));
-  const v = validateDoc(doc); ok(v.ok !== false && !(v.errors && v.errors.length), `the UI document validates ${JSON.stringify(v.errors || [])}`);
-  for (const id of ['kbFill', 'kbText', 'medalOn0', 'medalOn4', 'hp2Bar', 'ammoHex', 'arMark', 'tutHoldPanel', 'tutDim', 'focusHex', 'focusRocket', 'cutTop']) ok(byId[id], `P2 element ${id}`);
+  const classic = zhUiDoc(), classicAgain = zhUiDoc({ hud: 'classic' }), doc = zhUiDoc(P2), hud = doc.screens.hud, byId = Object.fromEntries(hud.map((e) => [e.id, e]));
+  ok(P2.hudDoc && P2.hudDoc.elements.length > 40 && !/from '\.\/hud2\.mjs'/.test(fs.readFileSync(path.join(STUDIO, 'src/game/hud.mjs'), 'utf8')) && !/hud2\.mjs/.test(fs.readFileSync(path.join(STUDIO, 'src/game/index.js'), 'utf8')), 'the P2 HUD elements live in the scenario document; the runtime does not import their generator (hud2.mjs): the ad script ships raw, every byte counts');
+  ok(JSON.stringify(classic) === JSON.stringify(classicAgain) && JSON.stringify(classic) === JSON.stringify(zhUiDoc(P1)), 'a scenario without hud: p2 gets exactly the classic HUD document');
+  ok(!classic.screens.hud.some((e) => /^(kb|medal|hp2|ammoHex|ar[A-Z]|tutDim|focus|cut)/.test(e.id)) && !('tutLady' in classic.assets) && !('medal0' in classic.assets) && !classic.nineSlice.tutPanel, 'the classic document carries nothing of playable 2 (no element, no sprite)');
+  const v = validateDoc(doc); ok(v.ok !== false && !(v.errors && v.errors.length), `the P2 UI document validates ${JSON.stringify(v.errors || [])}`);
+  for (const id of ['kbFill', 'kbText', 'medalOn0', 'medalOn4', 'hp2Bar', 'ammoHex', 'arMark', 'tutHoldPanel', 'tutHoldLady', 'tutDim', 'focusHex', 'focusRocket', 'cutTop', 'banner', 'lowHp', 'giftBtn']) ok(byId[id], `P2 element ${id}`);
+  ok(!['hpBar', 'objBg', 'ammoText', 'reloadBtn', 'cta', 'fireBtn', 'missileBtn', 'tutSwipe'].some((id) => byId[id]), 'the classic layout is replaced, not stacked');
   ok(byId.ammoHex.action === 'reload' && byId.focusHex.action === 'reload' && byId.focusRocket.action === 'missile', 'the ammo hexagon is the reload button, the rocket focus button fires');
   ok(byId.hp2Bar.rot === -90 && byId.hp2Bar.bind === 'hpPct', 'a vertical HP bar (a progress bar turned -90 deg)');
-  for (const id of ['hpBg', 'hpBar', 'objBg', 'ammoText', 'reloading', 'reloadBtn', 'cta']) ok(byId[id].when && /classic|Classic/.test(byId[id].when), `classic element ${id} only shows in a classic scenario`);
-  const sample = hudScope(null); ok(sample.classic === true && sample.hudP2 === false, 'the editor sample is the classic HUD');
-  for (const e of hud) if (e.when) ok(e.when in sample || /^(hudP2|medalHas\d|medalCnt\d|killPct|killText|ammoP2|reloadingP2|arOn|reloadFrac|tutHold|tutReload|tutRocketFz|dimOn|cutscene|missileOnP2|missileMoreP2|ctaP2)$/.test(e.when) || e.when in hudScope({ phase: 'play', hpPct: 1, ammo: 1, mag: 1, kills: 0, total: 1, round: 0, rounds: 1 }), `scope key ${e.when} of ${e.id} is produced`);
+  ok(doc.nineSlice.tutPanel.length === 4 && byId.tutHoldPanel.fill === 'tutPanel', 'the tutorial panel is a nine-slice');
+  const sample = hudScope(null), idle = hudScope({ phase: 'play', hpPct: 1, ammo: 1, mag: 1, kills: 0, total: 1, round: 0, rounds: 1, frozen: null, medals: null, props: [] }, null, compileLevel(P2), {});
+  const produced = (k) => k in sample || k in idle || k in hudScope(createSim(compileLevel(P2), { seed: 1 }).snapshot(), null, compileLevel(P2), {});
+  for (const e of hud) if (e.when) ok(produced(e.when), `scope key ${e.when} of ${e.id} is produced`);
   const assetFiles = Object.values(doc.assets).filter((a) => /^unity\//.test(a)); ok(assetFiles.every((f) => fs.existsSync(path.join(STUDIO, 'data', f))), `every sprite of the HUD document exists: ${assetFiles.filter((f) => !fs.existsSync(path.join(STUDIO, 'data', f))).join(', ')}`);
 
   const C = compileLevel(P2), sim = createSim(C, { seed: 3 });
   const dir = (s) => hudScope(s.snapshot(), s.snapshot().dir, C, {});
-  let sc = dir(sim); ok(sc.hudP2 && !sc.classic && sc.tutHold && sc.killText === '0 / 15' && sc.ammoP2 === '50 | 50', 'P2 scope at the start: hold tutorial, 0 / 15, 50 | 50');
+  let sc = dir(sim); ok(sc.hudP2 && sc.tutHold && sc.killText === '0 / 15' && sc.ammoP2 === '50 | 50', 'P2 scope at the start: hold tutorial, 0 / 15, 50 | 50');
   ok(sim.snapshot().dir.tut === 'hold', 'the director starts the "hold to shoot" step');
   for (let i = 0; i < 400 && !sim.snapshot().dir.target; i++) sim.step(STEP);
   ok(sim.snapshot().dir.target > 0, 'a ring target is chosen (the nearest zombie) for the first kills');
@@ -253,8 +258,44 @@ const ev = (r, t) => r.log.filter((e) => e.type === t);
   sim.input({ type: 'ui', action: 'reload' }); sim.step(STEP);
   sc = dir(sim); ok(!sc.tutReload && !sc.dimOn && sc.reloadingP2 && sc.arOn, 'after the tap: no dim, the active-reload bar is up');
   const cl = compileLevel(P1), cs = createSim(cl, { seed: 3 }); cs.step(STEP);
-  const k = hudScope(cs.snapshot(), cs.snapshot().dir, cl, {}); ok(k.classic && !k.hudP2 && !k.tutHold && !k.dimOn && !k.arOn, 'a classic scenario shows the classic HUD only');
+  const k = hudScope(cs.snapshot(), cs.snapshot().dir, cl, {}); ok(!k.hudP2 && !k.tutHold && !k.dimOn && !k.arOn && !k.cutscene, 'a classic scenario produces no playable-2 scope');
   ok(!cs.snapshot().dir.target, 'no ring target in a scenario without ringKills');
+}
+
+// ------------------------------------------------------------------------------------------------ audio events + shipped files
+{
+  const { SOUNDS, soundsFor } = await import('../../src/game/engine/audio.js');
+  const need = ['medal', 'bossStinger', 'bossStun', 'reloadFast', 'missileBoom'];
+  const a = soundsFor(compileScenario(P2)), b = soundsFor(compileScenario(P1));
+  ok(need.every((k) => a.includes(k)), 'P2 ships the medal, boss, reload and explosion sounds');
+  ok(!['medal', 'bossStinger', 'bossStun', 'reloadFast'].some((k) => b.includes(k)), 'a classic scenario ships none of them');
+  const audio = J('data/unity/audio.json'), ids = new Set(audio.clips.map((c) => c.id));
+  ok(need.every((k) => SOUNDS[k].clips.every((c) => ids.has(c))), 'every clip of the new sounds is in the audio bank');
+  const { zhAdapter } = await import('../../src/game/index.js');
+  const bank = { has: (p) => fs.existsSync(path.join(STUDIO, 'data', p)), json: async (p) => J(`data/${p}`) };
+  const m = await zhAdapter.assetManifest(compileLevel(P2), {}, { bank });
+  const slim = m.replace['unity/audio.json'];
+  ok(slim && slim.clips.length < audio.clips.length && slim.clips.length >= 20 && slim.clips.every((c) => Object.keys(c.tiers).join() === 'ad' && c.tiers.ad.file), 'the shipped audio index lists only the played clips, only the ad tier');
+  ok(slim.clips.every((c) => m.files.includes(`unity/${c.tiers.ad.file}`)), 'and every listed clip is in the pack');
+  ok(m.files.includes('unity/models/Oxygen_tanks_02.json') && m.files.includes('unity/ui/production/p2_target_outer_red.webp') && m.files.includes('unity/ui/p2-rings.json') && P2.targetRing === 'unity/ui/p2-rings.json' && m.files.includes('unity/vfx/BigExplosion_Rocket.json'), 'the gas cylinder model, the target rings and the blast effect ship');
+  const m1 = await zhAdapter.assetManifest(compileLevel(P1), {}, { bank });
+  ok(!m1.files.some((f) => /Oxygen_tanks|p2_target/.test(f)), 'a classic scenario ships none of them');
+}
+
+// ------------------------------------------------------------------------------------------------ exported playable 2: every map under the budget (Publish > Export > batch uses the same exporter)
+{
+  const { execFileSync } = await import('node:child_process'), os = await import('node:os');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'zh-p2-'));
+  for (const id of ['wwz01_s1', 'wwz03_s1', 'wwz05_s1', 'wwz06_s1', 'wwz08_s1']) {
+    const lv = withMap(P2, catalog.find((m) => m.id === id)), f = path.join(tmp, `${id}.json`); fs.writeFileSync(f, JSON.stringify(lv));
+    let failed = false;
+    try { execFileSync('node', ['build/export-cli.mjs', '--level', f, '--network', 'generic', '--out', path.join(tmp, id), '--quiet'], { cwd: STUDIO, stdio: 'pipe' }); } catch (e) { failed = true; }   // the CLI exits 1 over the limit but still writes the file
+    const html = fs.existsSync(path.join(tmp, id)) && fs.readdirSync(path.join(tmp, id)).find((x) => x.endsWith('.html')), size = html ? fs.statSync(path.join(tmp, id, html)).size : 0;
+    console.log(`  export ${id}: ${size} B${failed ? '  (over the 5 MB limit: BUDGET)' : ''}`);
+    ok(size > 0, `${id}: the export is written`);
+    // Map 6 (wwz06_s1) is over 5 MB with every scenario, KICHBAN 1 included (FeatureProgress section 4: pick the Optimize tab's Balanced preset); the others must fit
+    if (id !== 'wwz06_s1') ok(size < 5000000 && !failed, `${id}: the playable-2 export is ${size} B (< 5 000 000, AGENTS.md 2.2)`);
+  }
 }
 
 console.log(`${fail ? 'FAIL' : 'PASS'} zh_p2_test ${pass}/${pass + fail}`);

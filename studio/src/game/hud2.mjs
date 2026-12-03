@@ -1,6 +1,8 @@
-// HUD of "playable 2" (KICHBAN.md "Order playable 2", reference html_ZH14_op4_Playable_Tutorial_Manh.html, screenshots Playable/Screenshot ... 09-47-41.png and Tutorial.png; ADR 0013)
+// GENERATOR of the HUD of "playable 2" (KICHBAN.md "Order playable 2", reference html_ZH14_op4_Playable_Tutorial_Manh.html, screenshots Playable/Screenshot ... 09-47-41.png and Tutorial.png; ADR 0013)
 // as the elements of the HUD screen of a scenario with `hud: 'p2'` (hud.mjs zhUiDoc(level): the classic layout is replaced, not extended, so playable 1 keeps its bytes).
 // Positions are measured on the 406 x 847 reference screenshot.
+// NOT imported by the game runtime (the ad's script is shipped raw: every byte counts against 5 MB): `pipeline/scenarios/build.mjs` kichban2() writes these elements, the sprites and the nine-slice
+// into the scenario document (`hudDoc`), hud.mjs zhUiDoc(level) builds the P2 HUD from there; the scope keys they read are produced by hud2scope.mjs.
 import { el } from '../shared/ui/doc.mjs';
 
 const K = 1080 / 406;
@@ -71,31 +73,10 @@ export function p2Elements() {
   A('focusHex', 'button', { name: 'Ô đạn (tiêu điểm)', anchor: 'bl', pivot: [0.5, 0.5], x: q(51), y: -q(77), w: q(60), h: q(66), fill: 'hex', fit: 'contain', action: 'reload', when: 'tutReload' });
   A('focusHexGun', 'image', { name: 'Súng', anchor: 'bl', pivot: [0.5, 0.5], x: q(51), y: -q(88), w: q(38), h: q(22), fill: 'gunIcon', fit: 'contain', when: 'tutReload' });
   A('focusHexText', 'text', { name: 'Đạn', anchor: 'bl', pivot: [0.5, 0.5], x: q(51), y: -q(66), w: q(56), h: q(16), text: '{ammoP2}', font: 'main', size: q(11), color: '#ffffff', stroke: 2, strokeColor: '#000000', when: 'tutReload' });
-  A('focusHexArrow', 'image', { name: 'Mũi tên chỉ ô đạn', anchor: 'bl', pivot: [0.5, 0.5], x: q(98), y: -q(86), w: q(46), h: q(46), fill: 'chevrons', fit: 'contain', rot: 45, when: 'tutReload', anim: { idle: 'float' } });
+  A('focusHexArrow', 'image', { name: 'Mũi tên chỉ ô đạn', anchor: 'bl', pivot: [0.5, 0.5], x: q(98), y: -q(86), w: q(46), h: q(46), fill: 'chevrons', fit: 'contain', rot: 135, when: 'tutReload', anim: { idle: 'float' } });
   panel('tutRocket', 150, [['TAP THE ROCKET BUTTON', '#ffffff'], ['TO LAUNCH A ROCKET', '#f5a623']], 'tutRocketFz', 52);
   A('focusRocketGlow', 'image', { name: 'Viền sáng tên lửa', anchor: 'br', pivot: [0.5, 0.5], x: -q(54), y: -q(120), w: q(110), h: q(80), fill: 'rgba(255,214,77,0.55)', radius: q(22), when: 'tutRocketFz', anim: { idle: 'pulse' } });
   A('focusRocket', 'button', { name: 'Tên lửa (tiêu điểm)', anchor: 'br', pivot: [0.5, 0.5], x: -q(54), y: -q(120), w: q(84), h: q(58), fill: 'rgba(214,92,24,0.97)', radius: q(14), text: '{missileLabel}', font: 'main', size: q(15), color: '#ffffff', stroke: 3, strokeColor: '#000000', action: 'missile', when: 'tutRocketFz' });
   A('focusRocketHand', 'image', { name: 'Tay chỉ tên lửa', anchor: 'br', pivot: [0.3, 0.05], x: -q(40), y: -q(100), w: q(60), h: q(70), fill: 'tutHand', fit: 'contain', when: 'tutRocketFz', anim: { idle: 'float' } });
   return out;
-}
-
-/** the classic HUD elements the P2 layout keeps (everything else of the classic HUD is replaced by `p2Elements`) */
-export const P2_KEEP = new Set(['crosshair', 'crossRing', 'healBtn', 'giftBtn', 'banner', 'lowHp']);
-
-/** scope keys of the P2 elements (merged into hudScope; every key is false / empty when the scenario is not a P2 one) */
-export function p2Scope(snap, dir, C, on) {
-  const out = { hudP2: on };
-  for (let i = 0; i < MEDALS; i++) { out[`medalHas${i}`] = false; out[`medalCnt${i}`] = ''; }
-  if (!on) return out;
-  const live = snap.phase !== 'end', frozen = snap.frozen || null, medals = snap.medals || [];
-  const arOn = !!(C && C.mech.activeReload.enabled), reloading = !!snap.reloading && !snap.infinite;
-  for (let i = 0; i < MEDALS; i++) { out[`medalHas${i}`] = (medals[i] || 0) > 0; out[`medalCnt${i}`] = String(medals[i] || 0); }
-  return Object.assign(out, {
-    killPct: snap.totalAll ? Math.min(1, snap.killsAll / snap.totalAll) : 0, killText: `${snap.killsAll} / ${snap.totalAll}`,
-    ammoP2: `${snap.ammo} | ${snap.mag}`, reloadingP2: live && reloading, arOn: live && arOn && reloading && !frozen, reloadFrac: snap.reloadFrac || 0,
-    reloadLeft: ((1 - (snap.reloadFrac || 0)) * (snap.reloadDuration || 0)).toFixed(1),
-    tutHold: live && !!(dir && dir.tut === 'hold') && !frozen, tutReload: live && frozen === 'reload', tutRocketFz: live && frozen === 'rocket', dimOn: live && !!frozen,
-    cutscene: !!snap.cutscene, missileOnP2: live && !!snap.missileUnlocked && !snap.missileMore && !!(C && C.mech.missileSupport.enabled), missileMoreP2: live && !!snap.missileMore,
-    ctaP2: true,
-  });
 }
