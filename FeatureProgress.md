@@ -194,6 +194,9 @@ Yêu cầu người dùng đang theo đuổi (gốc, đánh số A/B của lư�
 
 ## 8. Kết quả kiểm tra cuối phiên (để so sánh lần sau)
 
+**Sau khi merge nhánh playable 2 vào main (2026-12-03)**
+- Build đầy đủ lại; `test_all --fast --jobs 3` **79/83**: đỏ `scene-ui` 91/94, `shell-dev` 20/22, `autotest-ui` 31/34 (cả ba đỏ từ trước) và `assets-ui` chỉ khi chạy song song (chạy riêng 33/33). `zh_p2` 338/338, `zh_playable` 50/50, `autotest` 46/46 (fixture mock giữ nguyên).
+
 **Phiên playable 2 (ADR 0013)**
 - Build đầy đủ: `node pipeline/pack/studio-pack.mjs && npm run build && npm run build:server` (+ `build:fast`) EXIT 0.
 - `CHROME_PATH=/usr/bin/google-chrome node tools/test_all.mjs --fast --jobs 3`: **79/83**. Đỏ: `scene-ui` 91/94, `shell-dev` 20/22, `autotest-ui` 32/34 (cả ba đỏ từ trước, `autotest-ui` khá hơn 30/34) và `publish-ui` 62/63 chỉ khi chạy song song (một lỗi console; chạy riêng **63/63**).
