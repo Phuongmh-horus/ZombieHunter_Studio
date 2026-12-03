@@ -231,7 +231,7 @@
    "weakHp": 800,
    "weakLife": 5,
    "stunSec": 3.5,
-   "startFrac": 0.65,
+   "startFrac": 0.8,
    "origin": "ref BossZomSwat (Detector weak points 800 hp for 5 s, slowed skills, Stun states, cutscene; startFrac = studio value: the boss appears that far along its route so the fight happens near the player); skills in BOSS_SKILLS (sim/p2.mjs); the boss model is a stand-in (bot_zom_bighand), its numbers come from zombieStats"
   },
   "hitShake": {

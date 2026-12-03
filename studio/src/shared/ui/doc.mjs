@@ -111,9 +111,9 @@ export function docAssetPaths(doc) {
 }
 
 /** the document a game runs with: settings.uiDoc over the game's default (GameAdapter.ui.defaultDoc), else null when the game has no `ui` */
-export function resolveUiDoc(adapter, settings) {
+export function resolveUiDoc(adapter, settings, level) {
   if (!adapter || !adapter.ui) return null;
-  const base = adapter.ui.defaultDoc ? normalizeDoc(adapter.ui.defaultDoc()) : defaultUiDoc();
+  const base = adapter.ui.defaultDoc ? normalizeDoc(adapter.ui.defaultDoc(level)) : defaultUiDoc();
   return normalizeDoc(settings && settings.uiDoc, base);
 }
 

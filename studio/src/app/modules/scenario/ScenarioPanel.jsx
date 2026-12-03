@@ -28,7 +28,7 @@ export const EVENTS = ['roundStart', 'roundClear', 'spawn', 'kill', 'multiKill',
 const EV = EVENTS.map((e) => ({ value: e, label: e }));
 const FX_KINDS = ['banner'];   // ADR 0005: screen effects are PLA's own (renderer), a rule only shows text
 const FX_PARAMS = { banner: { text: 'NICE!', dur: 1.5 } };
-const ORIGIN = (o) => (/^PLA/.test(o) ? 'PLA' : /^WWZ/.test(o) ? 'WWZ' : /^sample/.test(o) ? 'sample' : 'studio');
+const ORIGIN = (o) => (/^PLA/.test(o) ? 'PLA' : /^WWZ/.test(o) ? 'WWZ' : /^sample/.test(o) ? 'sample' : /^ref/.test(o) ? 'ref' : 'studio');
 
 const P = (path, value, label, coalesce) => editor.patch('level', path, value, { label: label || path, coalesce });
 const L = () => editor.level || {};

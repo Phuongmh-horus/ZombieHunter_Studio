@@ -339,6 +339,7 @@ export function createZhSim(C, { seed = 1 } = {}) {
       return;
     }
     if (z.state === 'move') {
+      if (z.bs && z.bs.phase === 'stun') { z.bs.t += dt; if (z.bs.t >= z.T.boss.stunSec) { z.bs.phase = 'intro'; z.bs.t = 0; emit('bossStunEnd', { id: z.id }); } return; }   // stunned on the way in: stands still, then walks on
       if (z.initT > 0) { z.initT -= dt; return; }   // Move.EnterState: Invoke(Init, 0.1)
       if (T.behaviour === 'suicide') moveSuicide(z, dt); else moveWalker(z, dt);
       return;
@@ -428,6 +429,12 @@ export function createZhSim(C, { seed = 1 } = {}) {
         target = wv ? rotY(wv.c || wv.a, z.yaw).map((v, i) => v + z.pos[i]) : [z.pos[0], z.pos[1] + (b.head ? 1.62 : 1.1), z.pos[2]];
       }
     }
+    if (b.props) for (const q of X) {   // playable 2: a player shoots a gas cylinder when zombies stand next to it
+      if (q.done) continue;
+      const near = Z.filter((z) => !z.dead && z.state !== 'gone' && !z.hidden && len(sub([z.pos[0], z.pos[1] + 0.9, z.pos[2]], [q.pos[0], q.pos[1] + 0.5, q.pos[2]])) <= M.gasProps.radius).length;
+      const pt = [q.pos[0], q.pos[1] + 0.6, q.pos[2]];
+      if (near >= (b.propMin ?? 2) && !occluded(pt)) { target = pt; best = 0; break; }
+    }
     if (b.rewards !== false) for (const r of R) {   // aim at a visible part of the pickup (wwz02: RapidFire is half hidden behind a crate collider)
       if (r.collected || len(sub(r.pos, eye)) >= best + 8) continue;
       const pt = [0.41, 0.8, 1.1].map((dy) => [r.pos[0], r.pos[1] + dy, r.pos[2]]).find((q) => !occluded(q));
@@ -496,9 +503,10 @@ export function createZhSim(C, { seed = 1 } = {}) {
   const bossSkill = (z) => BOSS_SKILLS[z.bs.skill];
   const bossView = (z) => { const S = z.bs, wv = S.wp && z.T.hit && z.T.hit.find((v) => v.kind === 'weak'); return { phase: S.phase, skill: S.skill >= 0 ? BOSS_SKILLS[S.skill].id : null, slow: z.slow, weak: S.wp ? { pct: Math.max(0, S.wp.hp / S.wp.max), pos: wv ? rotY(wv.c || wv.a, z.yaw).map((v, i) => v + z.pos[i]) : [z.pos[0], z.pos[1] + 1.3, z.pos[2]] } : null }; };
   function stunBoss(z) {   // ref Detector.SetHealthImage -> BossZomSwat_Attack.Stun(): the attack is interrupted
-    const S = z.bs; if (!S || S.phase === 'stun' || S.phase === 'intro') return;
-    S.phase = 'stun'; S.t = 0; S.wp = null; z.slow = false;
-    emit('bossStun', { id: z.id }); emit('bossWeak', { id: z.id, on: false });
+    const S = z.bs; if (!S || S.phase === 'stun' || z.state === 'start' || z.state === 'dead' || z.state === 'gone') return;
+    const hadWeak = !!S.wp, wasSlow = z.slow;
+    S.phase = 'stun'; S.t = 0; S.wp = null; z.slow = false;   // a boss still walking in stops too (ref: Stun_2 from any state)
+    emit('bossStun', { id: z.id }); if (hadWeak) emit('bossWeak', { id: z.id, on: false }); if (wasSlow) emit('bossSlow', { id: z.id, on: false });
   }
   function bossWeakHit(z, weak, dmg) {
     const S = z.bs; if (!S || !S.wp || !weak) return;
@@ -609,6 +617,7 @@ export function createZhSim(C, { seed = 1 } = {}) {
     }
     if (e.type === 'down') {
       emit('touch', {});
+      if (M.activeReload.enabled && W.reloadT >= 0) { fastReload(); return; }   // ref Btn_ReloadFast: a tap anywhere while reloading ends it (the tap does not start aiming)
       if (C.player.control === 'button' && inFireZone(e)) { fireId = id; P.fireHeld = true; emit('fireButton', { on: true }); return; }
       aimId = id; P.held = true; P.lastX = e.x; P.lastY = e.y; if (C.player.control === 'hold') P.fireHeld = true;
       emit('aimStart', {});

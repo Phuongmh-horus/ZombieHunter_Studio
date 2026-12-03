@@ -23,6 +23,12 @@ export const SOUNDS = {
   missileBoom: { clips: [C('M320_Explosion_1-a7d626')], vol: 1, src: 'Rocket.Explosion -> RocketController.PlayAudioExplosion (explosionAudio, Map6_Zombie)' },
   bighandDeath: { clips: [C('zom_dead_man1-5414d0')], vol: 0.1, src: 'BotBigHandDeadExplosion: listSounDead[0], volume 0.1 (weak point broken); the plain dead state plays nothing' },
   multiKill: { clips: [C('multikill-3d0dfc'), C('megakill-73e851'), C('Monsters_kill-974dcf')], vol: 0.9, src: 'MedalsUI._medalAudioClips (scene_wwz02_section1: 3 clips; medals 3 / 4 throw in Unity and play nothing)' },
+  // playable 2 (ADR 0013): the five medals of PLA's MedalsUI, the boss cutscene / stun, the perfect reload
+  medal: { clips: [C('multikill-3d0dfc'), C('megakill-73e851'), C('unstoppable-bdf965'), C('Monsters_kill-974dcf'), C('Godlike_1-c3ec84')], vol: 0.9, src: 'PLA MedalsUI._medalAudioClips (the five medals of the prefab: multikill, megakill, unstoppable, Monsters_kill, Godlike)' },
+  bossStinger: { clips: [C('BossComingAlert_01-284332')], vol: 0.9, src: 'WWZ Sound_BH BossComingAlert_01 (the reference plays its own cutscene sounds, not in PLA / WWZ)' },
+  bossRoar: { clips: [C('Tanker_Roar-6f4bc5')], vol: 0.9, src: 'PLA Zom_Crasher Tanker_Roar (boss voice stand-in: the reference BossZomSwat voices are in neither project)' },
+  bossStun: { clips: [C('Tanker_Pain1-cc22d3')], vol: 1, src: 'PLA Zom_Crasher Tanker_Pain1 (stun cry stand-in)' },
+  reloadFast: { clips: [C('you_got-6efaa3')], vol: 0.8, src: 'WWZ UI chime (the reference _reloadFastAudio is in neither project: stand-in)' },
   win: { clips: [C('Victory-c60c91')], vol: 1, src: 'ScreenImpactEffect.audioClips[2] on isWinGame (AudioSource volume 1)' },
   lose: { clips: [C('Glass_break-c61cba')], vol: 1, src: 'ScreenImpactEffect.ImpactEffect: audioClips[0] at once' },
   gameOver: { clips: [C('Game_Over_s-9a6838')], vol: 1, src: 'ScreenImpactEffect.ImpactEffect: audioClips[1] after 5 x 0.02 s + delayTime 0.75 s' },
@@ -48,7 +54,11 @@ export function soundsFor(C) {
   if (![...guns].some((g) => SHOT_SOUND[g] === 'shot')) skip.add('shot');   // PLA weapons only
   for (const k of ['shotCarbine', 'shotLmg', 'shotMinigun']) if (![...guns].some((g) => SHOT_SOUND[g] === k)) skip.add(k);
   if (!guns.has('w50') && !guns.has('play_minigun')) { skip.add('spinOn'); skip.add('spinOff'); }
-  if (!(C.mech.missileSupport && C.mech.missileSupport.enabled)) { skip.add('missile'); skip.add('missileBoom'); }
+  if (!(C.mech.missileSupport && C.mech.missileSupport.enabled)) skip.add('missile');
+  if (!(C.mech.missileSupport && C.mech.missileSupport.enabled) && !(C.props && C.props.length)) skip.add('missileBoom');   // the gas cylinders blow up with the same M320 explosion
+  if (!(C.mech.medals && C.mech.medals.enabled)) skip.add('medal');
+  if (!(C.mech.bossFight && C.mech.bossFight.enabled)) { skip.add('bossStinger'); skip.add('bossRoar'); skip.add('bossStun'); }
+  if (!(C.mech.activeReload && C.mech.activeReload.enabled)) skip.add('reloadFast');
   return Object.keys(SOUNDS).filter((k) => !skip.has(k));
 }
 export async function audioFilesFor(bank, tierName = 'ad', keys = Object.keys(SOUNDS)) {
@@ -99,7 +109,7 @@ export function createGameAudio({ bank, settings = {}, tier = 'ad' }) {
         switch (e.type) {
           case 'shot': weapon(SHOT_SOUND[snap.weapon] || 'shot'); if (e.hit === 'reward' || e.hit === 'metal') play('rewardHit', n); break;   // PlayRandomAttackSound on reward / tank-layer hits
           case 'spin': if (!NO_BARREL.has(snap.weapon)) weapon(e.on ? 'spinOn' : 'spinOff'); break;
-          case 'reload': if (e.phase === 'in') play('reloadIn'); else if (e.phase === 'out') play('reloadOut'); break;
+          case 'reload': if (e.phase === 'in') play('reloadIn'); else if (e.phase === 'out') play('reloadOut'); else if (e.phase === 'fast') { play('reloadFast'); play('reloadOut'); } break;
           case 'rewardSpawn': play('rewardSpawn'); break;
           case 'rewardApply': play('rewardCollect', e.reward === 'Powerup_Lazer' ? 1 : 0); break;
           case 'zombieAttack': if (n % 2 === 0) play('zombieAttack', n >> 1); break;   // AttackState: 50 % chance of a voice
@@ -107,7 +117,11 @@ export function createGameAudio({ bank, settings = {}, tier = 'ad' }) {
           case 'weakBurst': burst.add(e.id); play('weakBurst'); break;   // BotBomberDeadState plays no voice
           case 'explode': play('explode'); break;
           case 'missileBlast': play('missile'); play('missileBoom'); break;   // the explosion prefab and RocketController both sound
-          case 'multiKill': if (e.n <= 5) play('multiKill', e.n - 3); break;   // medals 0..2; 3 / 4 index past the scene's 3 clips (Unity throws, no sound)
+          case 'multiKill': if (!snap.medals && e.n <= 5) play('multiKill', e.n - 3); break;   // playable 2 plays the medal sounds instead   // medals 0..2; 3 / 4 index past the scene's 3 clips (Unity throws, no sound)
+          case 'medal': play('medal', e.tier); break;
+          case 'cutscene': play('bossStinger'); play('bossRoar'); break;
+          case 'bossStun': play('bossStun'); break;
+          case 'propExplode': play('missileBoom'); break;
           case 'win': music('endWin'); play('win'); break;
           case 'lose': case 'softLose': music('endLose'); play('lose'); gameOverT = setTimeout(() => play('gameOver'), 850); break;
           default:

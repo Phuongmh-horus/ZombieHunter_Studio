@@ -85,7 +85,7 @@ export function explosivePoints(geo, n, { gap = 3.2, minDist = 7, maxDist = 32, 
     if (dist < minDist || dist > maxDist) continue;
     const yaw = (Math.atan2(dx, dz) * 180) / Math.PI - (geo.forwardYaw || 0);
     if (Math.abs(((yaw + 540) % 360) - 180) > yawLimit) continue;
-    if (insideOccluder(p, geo.occluders)) continue;
+    if (insideOccluder([p[0], p[1] + 0.6, p[2]], geo.occluders)) continue;   // probed at the height of the cylinder's middle: floor slabs and curbs do not count
     if (out.some((q) => Math.hypot(q[0] - p[0], q[2] - p[2]) < gap)) continue;
     out.push(p.map((v) => +v.toFixed(2)));
   }

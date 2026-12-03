@@ -1757,6 +1757,402 @@
     }
    },
    "project": "WWZ"
+  },
+  {
+   "id": "kill_1_t-344f71",
+   "source": "Assets/_Game/Sound/UI/Battle/Medal/kill_1_t.wav",
+   "guid": "344f71e2b1f8cc146a2059c0a2b751e7",
+   "channels": 1,
+   "sampleRate": 22050,
+   "duration": 0.917,
+   "importer": {},
+   "usedBy": [
+    {
+     "from": "playable 2 brief (studio choice)",
+     "script": "WWZ UI/Battle/Medal",
+     "field": "playable 2: kill medal 1 stinger (sound folder of the WWZ medal HUD)"
+    }
+   ],
+   "use": "playable 2: kill medal 1 stinger (sound folder of the WWZ medal HUD)",
+   "tiers": {
+    "original": {
+     "file": "original/audio/kill_1_t-344f71.wav",
+     "bytes": 41796
+    },
+    "production": {
+     "file": "production/audio/kill_1_t-344f71.mp3",
+     "bytes": 12270
+    },
+    "ad": {
+     "file": "ad/audio/kill_1_t-344f71.mp3",
+     "bytes": 8194
+    },
+    "lite": {
+     "file": "lite/audio/kill_1_t-344f71.mp3",
+     "bytes": 6183
+    }
+   },
+   "project": "WWZ"
+  },
+  {
+   "id": "kill_2_t-d84714",
+   "source": "Assets/_Game/Sound/UI/Battle/Medal/kill_2_t.wav",
+   "guid": "d84714171207409438b000a49ab66988",
+   "channels": 1,
+   "sampleRate": 22050,
+   "duration": 1.047,
+   "importer": {},
+   "usedBy": [
+    {
+     "from": "playable 2 brief (studio choice)",
+     "script": "WWZ UI/Battle/Medal",
+     "field": "playable 2: kill medal 2 stinger"
+    }
+   ],
+   "use": "playable 2: kill medal 2 stinger",
+   "tiers": {
+    "original": {
+     "file": "original/audio/kill_2_t-d84714.wav",
+     "bytes": 47544
+    },
+    "production": {
+     "file": "production/audio/kill_2_t-d84714.mp3",
+     "bytes": 13837
+    },
+    "ad": {
+     "file": "ad/audio/kill_2_t-d84714.mp3",
+     "bytes": 9239
+    },
+    "lite": {
+     "file": "lite/audio/kill_2_t-d84714.mp3",
+     "bytes": 6966
+    }
+   },
+   "project": "WWZ"
+  },
+  {
+   "id": "kill_3_t-14d78c",
+   "source": "Assets/_Game/Sound/UI/Battle/Medal/kill_3_t.wav",
+   "guid": "14d78c1326eb0df43915478874fcdb55",
+   "channels": 1,
+   "sampleRate": 22050,
+   "duration": 1.665,
+   "importer": {},
+   "usedBy": [
+    {
+     "from": "playable 2 brief (studio choice)",
+     "script": "WWZ UI/Battle/Medal",
+     "field": "playable 2: kill medal 3 stinger"
+    }
+   ],
+   "use": "playable 2: kill medal 3 stinger",
+   "tiers": {
+    "original": {
+     "file": "original/audio/kill_3_t-14d78c.wav",
+     "bytes": 74920
+    },
+    "production": {
+     "file": "production/audio/kill_3_t-14d78c.mp3",
+     "bytes": 21047
+    },
+    "ad": {
+     "file": "ad/audio/kill_3_t-14d78c.mp3",
+     "bytes": 14045
+    },
+    "lite": {
+     "file": "lite/audio/kill_3_t-14d78c.mp3",
+     "bytes": 10571
+    }
+   },
+   "project": "WWZ"
+  },
+  {
+   "id": "kill_4_t-9095d7",
+   "source": "Assets/_Game/Sound/UI/Battle/Medal/kill_4_t.wav",
+   "guid": "9095d7e1ef7ef194ea73a906dcbed9df",
+   "channels": 1,
+   "sampleRate": 22050,
+   "duration": 1.255,
+   "importer": {},
+   "usedBy": [
+    {
+     "from": "playable 2 brief (studio choice)",
+     "script": "WWZ UI/Battle/Medal",
+     "field": "playable 2: kill medal 4 stinger"
+    }
+   ],
+   "use": "playable 2: kill medal 4 stinger",
+   "tiers": {
+    "original": {
+     "file": "original/audio/kill_4_t-9095d7.wav",
+     "bytes": 56760
+    },
+    "production": {
+     "file": "production/audio/kill_4_t-9095d7.mp3",
+     "bytes": 16345
+    },
+    "ad": {
+     "file": "ad/audio/kill_4_t-9095d7.mp3",
+     "bytes": 10910
+    },
+    "lite": {
+     "file": "lite/audio/kill_4_t-9095d7.mp3",
+     "bytes": 8220
+    }
+   },
+   "project": "WWZ"
+  },
+  {
+   "id": "3_Impact_Kill-bda97d",
+   "source": "Assets/_Game/Sound/UI/Battle/Medal/3 Impact Kill.wav",
+   "guid": "bda97d0ddf54d004ea68899d89cc9c22",
+   "channels": 2,
+   "sampleRate": 44100,
+   "duration": 2,
+   "importer": {},
+   "usedBy": [
+    {
+     "from": "playable 2 brief (studio choice)",
+     "script": "WWZ UI/Battle/Medal",
+     "field": "playable 2: big multi-kill impact hit"
+    }
+   ],
+   "use": "playable 2: big multi-kill impact hit",
+   "tiers": {
+    "original": {
+     "file": "original/audio/3_Impact_Kill-bda97d.wav",
+     "bytes": 352844
+    },
+    "production": {
+     "file": "production/audio/3_Impact_Kill-bda97d.mp3",
+     "bytes": 24809
+    },
+    "ad": {
+     "file": "ad/audio/3_Impact_Kill-bda97d.mp3",
+     "bytes": 16553
+    },
+    "lite": {
+     "file": "lite/audio/3_Impact_Kill-bda97d.mp3",
+     "bytes": 12609
+    }
+   },
+   "project": "WWZ"
+  },
+  {
+   "id": "Tanker_Roar-6f4bc5",
+   "source": "Assets/_Game/ManhKD/Zom_Crasher/CrasherSoundFinal/Tanker_Roar.mp3",
+   "guid": "6f4bc53a02e31264ea1fae0818b591a6",
+   "channels": 1,
+   "sampleRate": 44100,
+   "duration": 3.135,
+   "importer": {},
+   "usedBy": [
+    {
+     "from": "playable 2 brief (studio choice)",
+     "script": "BossOgreStart",
+     "field": "audioClip"
+    }
+   ],
+   "use": "playable 2: boss intro / cutscene roar (PLA boss_zom_ogre BossOgreStart.audioClip)",
+   "tiers": {
+    "original": {
+     "file": "original/audio/Tanker_Roar-6f4bc5.mp3",
+     "bytes": 56271
+    },
+    "production": {
+     "file": "production/audio/Tanker_Roar-6f4bc5.mp3",
+     "bytes": 37974
+    },
+    "ad": {
+     "file": "ad/audio/Tanker_Roar-6f4bc5.mp3",
+     "bytes": 25330
+    },
+    "lite": {
+     "file": "lite/audio/Tanker_Roar-6f4bc5.mp3",
+     "bytes": 19192
+    }
+   },
+   "project": "PLA"
+  },
+  {
+   "id": "Tanker_Pain1-cc22d3",
+   "source": "Assets/_Game/ManhKD/Zom_Crasher/CrasherSoundFinal/Tanker_Pain1.mp3",
+   "guid": "cc22d32cf09aefb4986904c84789cf3b",
+   "channels": 1,
+   "sampleRate": 32000,
+   "duration": 1.116,
+   "importer": {},
+   "usedBy": [
+    {
+     "from": "playable 2 brief (studio choice)",
+     "script": "BossOgreAttackState",
+     "field": "BotVoice"
+    }
+   ],
+   "use": "playable 2: boss stun / hit-react voice (boss_zom_ogre BossOgreAttackState.BotVoice)",
+   "tiers": {
+    "original": {
+     "file": "original/audio/Tanker_Pain1-cc22d3.mp3",
+     "bytes": 5612
+    },
+    "production": {
+     "file": "production/audio/Tanker_Pain1-cc22d3.mp3",
+     "bytes": 14301
+    },
+    "ad": {
+     "file": "ad/audio/Tanker_Pain1-cc22d3.mp3",
+     "bytes": 9549
+    },
+    "lite": {
+     "file": "lite/audio/Tanker_Pain1-cc22d3.mp3",
+     "bytes": 7280
+    }
+   },
+   "project": "PLA"
+  },
+  {
+   "id": "Tanker_Footstep1-425744",
+   "source": "Assets/_Game/ManhKD/Zom_Crasher/CrasherSoundFinal/Tanker_Footstep1.mp3",
+   "guid": "4257446de792a104594bed5b7eaa118f",
+   "channels": 2,
+   "sampleRate": 22050,
+   "duration": 1.196,
+   "importer": {},
+   "usedBy": [
+    {
+     "from": "playable 2 brief (studio choice)",
+     "script": "AnimEventBossOgre",
+     "field": "soundOnStep[0]"
+    }
+   ],
+   "use": "playable 2: boss footstep (stand-in for the swat footstep clip)",
+   "tiers": {
+    "original": {
+     "file": "original/audio/Tanker_Footstep1-425744.mp3",
+     "bytes": 9600
+    },
+    "production": {
+     "file": "production/audio/Tanker_Footstep1-425744.mp3",
+     "bytes": 15405
+    },
+    "ad": {
+     "file": "ad/audio/Tanker_Footstep1-425744.mp3",
+     "bytes": 10284
+    },
+    "lite": {
+     "file": "lite/audio/Tanker_Footstep1-425744.mp3",
+     "bytes": 7750
+    }
+   },
+   "project": "PLA"
+  },
+  {
+   "id": "BossComingAlert_01-284332",
+   "source": "Assets/_Game/Sound/Sound_BH/BossComingAlert_01.ogg",
+   "guid": "28433244eb548d04fb3289e00d3ba81f",
+   "channels": 2,
+   "sampleRate": 48000,
+   "duration": 0.915,
+   "importer": {},
+   "usedBy": [
+    {
+     "from": "playable 2 brief (studio choice)",
+     "script": "WWZ Sound_BH",
+     "field": "playable 2: boss-incoming alert stinger (cutscene)"
+    }
+   ],
+   "use": "playable 2: boss-incoming alert stinger (cutscene)",
+   "tiers": {
+    "original": {
+     "file": "original/audio/BossComingAlert_01-284332.ogg",
+     "bytes": 40911
+    },
+    "production": {
+     "file": "production/audio/BossComingAlert_01-284332.mp3",
+     "bytes": 11853
+    },
+    "ad": {
+     "file": "ad/audio/BossComingAlert_01-284332.mp3",
+     "bytes": 7917
+    },
+    "lite": {
+     "file": "lite/audio/BossComingAlert_01-284332.mp3",
+     "bytes": 6183
+    }
+   },
+   "project": "WWZ"
+  },
+  {
+   "id": "you_got-6efaa3",
+   "source": "Assets/_Game/Sound/ChestSound/you got.ogg",
+   "guid": "6efaa33a6124db2419165808968ce7eb",
+   "channels": 2,
+   "sampleRate": 22050,
+   "duration": 0.471,
+   "importer": {},
+   "usedBy": [
+    {
+     "from": "playable 2 brief (studio choice)",
+     "script": "WWZ ChestSound",
+     "field": "playable 2: perfect-reload cue (ASSUMPTION: the reference clip is not in PLA/WWZ; short reward ding)"
+    }
+   ],
+   "use": "playable 2: perfect-reload cue (ASSUMPTION: the reference clip is not in PLA/WWZ; short reward ding)",
+   "tiers": {
+    "original": {
+     "file": "original/audio/you_got-6efaa3.ogg",
+     "bytes": 13352
+    },
+    "production": {
+     "file": "production/audio/you_got-6efaa3.mp3",
+     "bytes": 6941
+    },
+    "ad": {
+     "file": "ad/audio/you_got-6efaa3.mp3",
+     "bytes": 4641
+    },
+    "lite": {
+     "file": "lite/audio/you_got-6efaa3.mp3",
+     "bytes": 3518
+    }
+   },
+   "project": "WWZ"
+  },
+  {
+   "id": "Button_All-6718ef",
+   "source": "Assets/ManhGV/EffectCanvas/Audio/AudioClips/UI/Button/Button All.mp3",
+   "guid": "6718ef02ce3db3849b8950cf227b7799",
+   "channels": 2,
+   "sampleRate": 44100,
+   "duration": 0.418,
+   "importer": {},
+   "usedBy": [
+    {
+     "from": "playable 2 brief (studio choice)",
+     "script": "PLA EffectCanvas UI/Button",
+     "field": "playable 2: UI tap / click"
+    }
+   ],
+   "use": "playable 2: UI tap / click",
+   "tiers": {
+    "original": {
+     "file": "original/audio/Button_All-6718ef.mp3",
+     "bytes": 10113
+    },
+    "production": {
+     "file": "production/audio/Button_All-6718ef.mp3",
+     "bytes": 5374
+    },
+    "ad": {
+     "file": "ad/audio/Button_All-6718ef.mp3",
+     "bytes": 3596
+    },
+    "lite": {
+     "file": "lite/audio/Button_All-6718ef.mp3",
+     "bytes": 2891
+    }
+   },
+   "project": "PLA"
   }
  ]
 }

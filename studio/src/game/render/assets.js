@@ -68,6 +68,16 @@ export async function loadGameAssets({ THREE, bank, map, mode, settings }) {
     return { object: o };
   }
 
+  // ---- playable 2: the gas cylinder (a labelled red stand-in until the model is converted)
+  function prop() {
+    if (real && real.prop) { const r = real.prop(); if (r) return r; }
+    placeholders.add('prop:gas');
+    const o = new THREE.Group();
+    const m = new THREE.Mesh(own(new THREE.CylinderGeometry(0.28, 0.28, 1.05, 12)), own(new THREE.MeshLambertMaterial({ color: 0xc02a1e })));
+    m.position.y = 0.55; o.add(m);
+    return { object: o };
+  }
+
   // ---- first-person weapon (hands + gun), parented to the camera
   function weaponView(id, mount) {
     if (real && real.weaponView) { const w = real.weaponView(id, mount); if (w) return w; }
@@ -95,7 +105,7 @@ export async function loadGameAssets({ THREE, bank, map, mode, settings }) {
   }
 
   return {
-    world, fog, lights, zombie, reward, weaponView, vfx: (real && real.vfx) || null,
+    world, fog, lights, zombie, reward, prop, weaponView, vfx: (real && real.vfx) || null,
     placeholders: () => [...placeholders],
     dispose() { for (const d of disposables) d.dispose && d.dispose(); if (real && real.dispose) real.dispose(); },
   };

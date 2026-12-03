@@ -10,13 +10,14 @@ const ZOMBIE_STATES = {   // sim state -> Animator state of the prefab's control
   bot_zombie_nor_nurse: { move: 'Move', attack: 'Shoot', reload: 'Reload', dead: 'Dead', start: 'idle', frozen: 'idle' },
   bot_zom_dog_suicide: { move: 'Run', attack: 'ExplosionDie', dead: 'GunDie', start: 'bot_zom_dog_idle', frozen: 'bot_zom_dog_idle' },
   bot_zom_bomber: { move: 'walk', attack: 'deadExplose', dead: 'dead', start: 'walk', frozen: 'walk' },
-  bot_zom_bighand: { move: 'MoveStyle', attack: 'Shoot', reload: 'Reload', dead: 'DeathBlendTree', start: 'zom_nhayxuong', frozen: 'Reload' },
+  bot_zom_bighand: { move: 'MoveStyle', attack: 'Shoot', reload: 'Reload', dead: 'DeathBlendTree', start: 'zom_nhayxuong', frozen: 'Reload', stun: 'Reload' },   // stun: the idle with a shake (BigHand has no stun clip: the reference boss's stun animation is not in WWZ / PLA, ADR 0013)
 };
+export const GAS_MODEL = 'Oxygen_tanks_02';
 const WEAPON_MODEL = { w50: 'Weapon50', w87: 'Weapon87', w114: 'Weapon114' };
 // Effects the renderer plays from PLA prefabs. vfxFor restricts exports to the effects a scenario can trigger.
 const PICKUP_VFX = ['powerup_reward_hitable', 'Powerup_Lazer', 'Powerup_MachineGun'];
 export const VFX_USED = ['BloodEffectZom', 'MetalImpact', 'ConcreteImpact', 'BomberExplotion_1', 'Weapon50', 'Electric', 'BloodExplotionHead', 'BigExplosion_Rocket', ...PICKUP_VFX];
-export const UNITY_PREFABS = ['bot_zombie_nor_nurse', 'bot_zom_dog_suicide', 'bot_zom_bomber', 'bot_zom_bighand', 'powerup_reward_hitable', 'Powerup_Lazer', 'Weapon50', 'Weapon87', ...FPS_WEAPON_IDS];
+export const UNITY_PREFABS = ['bot_zombie_nor_nurse', 'bot_zom_dog_suicide', 'bot_zom_bomber', 'bot_zom_bighand', 'powerup_reward_hitable', 'Powerup_Lazer', 'Weapon50', 'Weapon87', GAS_MODEL, ...FPS_WEAPON_IDS];
 const SCENE_OF_MAP = { wwz02: 'wwz02_section1' };   // rule for every other map: map id = scene id (wwz0N_sK, pipeline/unity/convert-wwz-maps.mjs, data/gameplay/maps/catalog.json)
 
 // asset tiers of an export / preview: geometry + clips tier and texture tier
@@ -70,8 +71,11 @@ export async function createUnityAssets({ bank, map, mode, tier = DEFAULT_TIER }
         if (s.state === 'attack') {
           want = s.reloading && S.reload ? S.reload : S.attack;   // AttackRoutine sets isReload for timeReload after each hit
         }
+        const B = s.boss;   // playable 2 boss: idle between skills, the attack clip while a skill runs (slowed to 0.2 in its slow window), a shaking idle while stunned
+        if (B && s.state !== 'dead') { if (B.phase === 'stun') want = S.stun || S.frozen; else if (B.phase === 'cool') want = S.reload || want; else if (B.phase === 'skill') want = S.attack; }
         play(want);
-        h.model.animator && h.model.animator.update(dt);
+        const inner = h.object.children[0]; if (inner) inner.rotation.z = B && B.phase === 'stun' ? Math.sin(s.t * 38) * 0.05 : 0;
+        h.model.animator && h.model.animator.update(B && B.slow ? dt * 0.2 : dt);
       },
       dispose() {},
     };
@@ -81,6 +85,9 @@ export async function createUnityAssets({ bank, map, mode, tier = DEFAULT_TIER }
     if (!UNITY_PREFABS.includes(key)) return null;
     return { object: holder(key).object };
   }
+
+  /** playable 2: a gas cylinder (PLA ManhGV/BinhGa Oxygen_tanks_02) */
+  function prop() { return UNITY_PREFABS.includes(GAS_MODEL) ? { object: holder(GAS_MODEL).object } : null; }
 
   /** KICHBAN first-person packs (hands + gun, skinned, Idle / Fire / Reload clips from Unity): data/unity/models/play_*.json, engine/fps-weapon.js.
    *  Swap (WeaponEvent): the old gun lowers over transitionTime (snap.swapping), the new one rises the same way. */
@@ -152,7 +159,7 @@ export async function createUnityAssets({ bank, map, mode, tier = DEFAULT_TIER }
   // shortcut: ambient = sky colour x intensity (Unity's Skybox ambient uses SH of the skybox); wwz02 keeps its exact PLA look (no ambient added)
   const amb = sceneJson.project === 'WWZ' && sceneJson.render.ambient;
   const ambient = amb && amb.sky ? new THREE.AmbientLight(new THREE.Color(amb.sky[0], amb.sky[1], amb.sky[2]), (amb.intensity || 1) * Math.PI) : null;
-  return { world, fog, lights: [sky, ambient].filter(Boolean), zombie, reward, weaponView, vfx, dispose() {} };
+  return { world, fog, lights: [sky, ambient].filter(Boolean), zombie, reward, prop, weaponView, vfx, dispose() {} };
 }
 
 /** Every bank file a map + the playable prefabs need at one tier (scene / model JSON + the tier files they reference). */
@@ -163,7 +170,7 @@ export function prefabsFor(C) {
   if (Object.values(C.rewards).some((r) => r.type === 'ChangeMachineGun' && !(C.mech.roundGift && C.mech.roundGift.enabled && r.key === C.mech.roundGift.reward))) w.add('w87');   // a plain pickup switches to Weapon87; the gift pickup to roundGift.weapon
   if (C.mech.softLose && C.mech.softLose.enabled) w.add(C.mech.softLose.gift);
   if (C.mech.roundGift && C.mech.roundGift.enabled) w.add(C.mech.roundGift.weapon);   // KICHBAN: the gun that drops after a round
-  return [...Object.keys(C.zombies), ...Object.keys(C.rewards), ...[...w].map((x) => WEAPON_PREFAB[x])].filter((id) => UNITY_PREFABS.includes(id));
+  return [...Object.keys(C.zombies), ...Object.keys(C.rewards), ...(C.props && C.props.length ? [GAS_MODEL] : []), ...[...w].map((x) => WEAPON_PREFAB[x])].filter((id) => UNITY_PREFABS.includes(id));
 }
 /** effects a compiled scenario can play: suicide explosions only with dogs / bombers, pickup impacts only with pickups or metal walls */
 export function vfxFor(C) {
@@ -171,7 +178,7 @@ export function vfxFor(C) {
   if (!Object.values(C.zombies).some((z) => z.behaviour === 'suicide')) out.delete('BomberExplotion_1'); else out.add('BomberExplotion_1');
   if (C.mech.chainLightning && C.mech.chainLightning.enabled) out.add('Electric');   // canPlayEffectGiatDien: the chain hit effect
   if (Object.values(C.zombies).some((z) => z.weakness)) out.add('BloodExplotionHead');   // bighand WeaknessExplosionController.explosionVFX
-  if (C.mech.missileSupport && C.mech.missileSupport.enabled) out.add('BigExplosion_Rocket');
+  if ((C.mech.missileSupport && C.mech.missileSupport.enabled) || (C.props && C.props.length)) out.add('BigExplosion_Rocket');   // gas cylinders blow up with the same PLA blast (ADR 0013)
   for (const id of PICKUP_VFX) if (C.rewards[id]) out.add(id);
   return VFX_USED.filter((id) => out.has(id));
 }
