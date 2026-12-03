@@ -1,0 +1,356 @@
+{
+ "StageId": 3,
+ "DraftName": "Zombie Hunter · KICHBAN 2",
+ "Grid": {
+  "Columns": 13,
+  "Rows": 29,
+  "CellSize": 1
+ },
+ "format": "zh-scenario",
+ "version": 1,
+ "id": "kichban2-wwz01_s1",
+ "name": "Zombie Hunter · KICHBAN 2",
+ "map": "wwz01_s1",
+ "player": {
+  "hp": 1000,
+  "weapon": "play_lmg",
+  "reserve": null,
+  "control": "hold",
+  "view": {
+   "sensitivity": 1,
+   "slerp": 20,
+   "yaw": [
+    -37,
+    37
+   ],
+   "pitch": [
+    -30,
+    30
+   ],
+   "init": [
+    0,
+    0
+   ]
+  }
+ },
+ "rounds": [
+  {
+   "bots": [
+    {
+     "zombie": "bot_zombie_nor_nurse",
+     "botType": "zombieNorsuit",
+     "quantity": 2,
+     "wait": 0,
+     "interval": 0.3,
+     "onKill": null,
+     "notCount": false,
+     "off": false
+    },
+    {
+     "zombie": "bot_zombie_nor_nurse",
+     "botType": "zombieNornurse",
+     "quantity": 4,
+     "wait": 0,
+     "interval": 1,
+     "onKill": null,
+     "notCount": false,
+     "off": false
+    },
+    {
+     "zombie": "bot_zombie_nor_nurse",
+     "botType": "zombieNornurse",
+     "quantity": 3,
+     "wait": 0,
+     "interval": 1.5,
+     "onKill": null,
+     "notCount": false,
+     "off": false
+    },
+    {
+     "zombie": "bot_zombie_nor_nurse",
+     "botType": "zombieNorsuit",
+     "quantity": 2,
+     "wait": 0,
+     "interval": 2,
+     "onKill": null,
+     "notCount": false,
+     "off": false
+    },
+    {
+     "zombie": "bot_zombie_nor_nurse",
+     "botType": "zombieNornurse",
+     "quantity": 1,
+     "wait": 5,
+     "interval": 0,
+     "onKill": null,
+     "notCount": false,
+     "off": false
+    },
+    {
+     "zombie": "bot_zombie_nor_nurse",
+     "botType": "zombieNorsuit",
+     "quantity": 2,
+     "wait": 6,
+     "interval": 0.1,
+     "onKill": null,
+     "notCount": false,
+     "off": false
+    }
+   ],
+   "rewards": []
+  },
+  {
+   "bots": [
+    {
+     "zombie": "bot_zom_bighand",
+     "botType": "zombieNorsuit",
+     "quantity": 1,
+     "wait": 0.3,
+     "interval": 0,
+     "onKill": null,
+     "notCount": false,
+     "off": false
+    }
+   ],
+   "rewards": []
+  }
+ ],
+ "mechanics": {
+  "softLose": {
+   "enabled": false,
+   "gift": "w87",
+   "freezeZombies": true,
+   "origin": "sample ad (Zombie Fire 3D): HP 0 -> weapon gift, zombies idle, CTA"
+  },
+  "lowHp": {
+   "enabled": true,
+   "pct": 30,
+   "origin": "WWZ lowHpWarningThreshold 0.3"
+  },
+  "undying": {
+   "enabled": false,
+   "atPct": 20,
+   "healPct": 30,
+   "origin": "WWZ UndyingRound (0 in every campaign level, -1 in the tutorial)"
+  },
+  "respawn": {
+   "enabled": false,
+   "max": 2,
+   "protectSec": 2,
+   "hpPct": 80,
+   "countdownSec": 15,
+   "origin": "WWZ Respawn: MaxRespawn 2, ProtectTime 2, Health 0.8, countdown 15 s"
+  },
+  "nearDeath": {
+   "enabled": false,
+   "maxPct": 50,
+   "minPct": 10,
+   "minDamagePct": 30,
+   "origin": "studio values: WWZ NearDeath formula exists but is null in all 72 levels"
+  },
+  "fewLeft": {
+   "enabled": false,
+   "threshold": 6,
+   "origin": "WWZ fewEnemiesWarning threshold 6"
+  },
+  "slowMoKill": {
+   "enabled": false,
+   "timeScale": 0.3,
+   "seconds": 5,
+   "origin": "WWZ slowmotion timeScale 0.3, 5 s"
+  },
+  "healSupport": {
+   "enabled": false,
+   "healPct": 50,
+   "cooldown": 5,
+   "origin": "WWZ support ticket 1 Healing"
+  },
+  "missileSupport": {
+   "enabled": true,
+   "damage": 220,
+   "radius": 6,
+   "findRadius": 45,
+   "cooldown": 6,
+   "count": 2,
+   "unlockRound": 1,
+   "getMore": true,
+   "tutorial": true,
+   "origin": "WWZ support ticket 2 Ballistic Missile; count / unlockRound / getMore: KICHBAN.md (2 rockets from round 2, then a GET MORE store button); tutorial: playable 2 (the game freezes on the button when it unlocks, ref RocketController.InstructRocket)"
+  },
+  "chainLightning": {
+   "enabled": false,
+   "pct": 70,
+   "radius": 1,
+   "origin": "PLA GamePlayManager.CanPlayEffectGiatDien (0 in wwz02)"
+  },
+  "roundGift": {
+   "enabled": true,
+   "afterRound": 0,
+   "reward": "Powerup_Lazer",
+   "weapon": "play_minigun",
+   "timeout": 6,
+   "ctaSec": 5,
+   "atLeft": 2,
+   "origin": "KICHBAN.md (playable brief): round 1 clear -> new gun drops -> store"
+  },
+  "medals": {
+   "enabled": true,
+   "killPoint": 1.8,
+   "cooldown": 3,
+   "delayCheck": 1,
+   "debuff": 3,
+   "reduction": 0.5,
+   "maxPoint": 10,
+   "origin": "ref AchievementEvaluator (live values; the five tiers are MEDAL_TIERS in sim/p2.mjs)"
+  },
+  "gasProps": {
+   "enabled": true,
+   "count": 5,
+   "radius": 3.5,
+   "damage": 1500,
+   "origin": "ref OxygenTanks / BinhGa (PLA ManhGV): a shot cylinder explodes and kills every non-boss zombie in the radius; radius and boss damage are studio values; positions derive from the map routes (sim/p2.mjs)"
+  },
+  "activeReload": {
+   "enabled": true,
+   "slow": 0.5,
+   "goodBonus": 40,
+   "perfectBonus": 80,
+   "perfectFrac": 0.5,
+   "origin": "ref WeaponBase.Reload / Canvas_GamePlay: reloading runs in slow motion (GameManager.slowMotionTimeScale 0.5); a tap ends it at once and adds +40 rounds (+80 in the first part of the bar)"
+  },
+  "reloadTutorial": {
+   "enabled": true,
+   "atAmmo": 3,
+   "origin": "ref Weapon26.InstructReload: the first time the magazine drops to 3 the game freezes on the ammo box (TAP THIS BUTTON TO RELOAD)"
+  },
+  "bossFight": {
+   "enabled": true,
+   "cutsceneSec": 3.5,
+   "introSec": 2.5,
+   "cooldown": 2,
+   "weakHp": 800,
+   "weakLife": 5,
+   "stunSec": 3.5,
+   "startFrac": 0.65,
+   "origin": "ref BossZomSwat (Detector weak points 800 hp for 5 s, slowed skills, Stun states, cutscene; startFrac = studio value: the boss appears that far along its route so the fight happens near the player); skills in BOSS_SKILLS (sim/p2.mjs); the boss model is a stand-in (bot_zom_bighand), its numbers come from zombieStats"
+  },
+  "hitShake": {
+   "enabled": true,
+   "dur": 0.3,
+   "mag": 0.06,
+   "origin": "ref EventAnim_BossZomSwat.ShakeCamera / PlayerHP: the camera shakes when the player is hit"
+  }
+ },
+ "hud": "p2",
+ "weapons": {
+  "play_lmg": {
+   "damage": 20,
+   "mag": 50,
+   "fireRate": 0.1,
+   "reloadTime": 2
+  }
+ },
+ "zombieStats": {
+  "bot_zom_bighand": {
+   "health": 20000,
+   "damage": 60,
+   "moveSpeed": 1.35
+  }
+ },
+ "tutorial": {
+  "enabled": true,
+  "ringKills": 3,
+  "steps": [
+   {
+    "id": "hold",
+    "text": "HOLD TO SHOOT",
+    "until": "shot"
+   }
+  ]
+ },
+ "objective": "KILL THEM ALL",
+ "lighting": {
+  "lightmap": 1.5
+ },
+ "fx": {
+  "rules": [
+   {
+    "on": "giftDrop",
+    "do": [
+     {
+      "kind": "banner",
+      "text": "SHOOT THE MINIGUN!",
+      "dur": 2.5
+     }
+    ]
+   },
+   {
+    "on": "giftTaken",
+    "do": [
+     {
+      "kind": "banner",
+      "text": "MINIGUN!",
+      "dur": 2
+     }
+    ]
+   },
+   {
+    "on": "medal",
+    "do": [
+     {
+      "kind": "banner",
+      "text": "{name}",
+      "dur": 1.4
+     }
+    ]
+   },
+   {
+    "on": "cutscene",
+    "do": [
+     {
+      "kind": "banner",
+      "text": "BOSS INCOMING!",
+      "dur": 3
+     }
+    ]
+   },
+   {
+    "on": "bossWeak",
+    "match": {
+     "on": true
+    },
+    "do": [
+     {
+      "kind": "banner",
+      "text": "SHOOT THE WEAK POINT!",
+      "dur": 2
+     }
+    ]
+   },
+   {
+    "on": "bossStun",
+    "do": [
+     {
+      "kind": "banner",
+      "text": "STUNNED!",
+      "dur": 1.5
+     }
+    ]
+   },
+   {
+    "on": "hpLow",
+    "do": [
+     {
+      "kind": "banner",
+      "text": "LOW HP!",
+      "dur": 1.5
+     }
+    ]
+   }
+  ]
+ },
+ "endcard": {
+  "afterSeconds": 0,
+  "note": "end card on win and on lose; both buttons open the store"
+ }
+}

@@ -18,7 +18,7 @@ const RAPID = 'powerup_reward_hitable';
 
 // Core frame metadata (the game ignores it; the Core shell and its mock-game suites read Grid): the starter's sizes
 const FRAMES = [{ Columns: 11, Rows: 23, CellSize: 1 }, { Columns: 9, Rows: 17, CellSize: 1 }, { Columns: 13, Rows: 29, CellSize: 1 }, { Columns: 11, Rows: 23, CellSize: 1 }, { Columns: 9, Rows: 17, CellSize: 1 }, { Columns: 13, Rows: 29, CellSize: 1 }];
-const CORE_FRAME = Object.fromEntries(Array.from({ length: 2 }, (_, i) => [i + 1, FRAMES[i % FRAMES.length]]));
+const CORE_FRAME = Object.fromEntries(Array.from({ length: 3 }, (_, i) => [i + 1, FRAMES[i % FRAMES.length]]));
 
 function make(id, n, name, fn) {
   const d = plaBaseScenario();
@@ -64,8 +64,49 @@ export function kichban(map, label) {
   };
 }
 
+// KICHBAN.md "Order playable 2" (ADR 0013): the reference playable html_ZH14_op4_Playable_Tutorial_Manh.html with our maps / guns / zombies. One script (stage 3, Map 1); every other map = withMap
+// at export time. Numbers marked [ref] are the reference's own live values (docs/analysis/PLAYABLE2_REF.md); the rest are studio values.
+export const KICHBAN2_MAP = { n: 3, map: 'wwz01_s1', name: 'Map 1' };
+export function kichban2(map) {
+  return (d) => {
+    d.map = map;
+    d.hud = 'p2';   // HUD style: top kill bar + medals, left HP bar, ammo box = reload button (src/game/hud.mjs)
+    d.player.control = 'hold'; d.player.weapon = 'play_lmg'; d.player.reserve = null;   // hold anywhere = aim + fire (ref); infinite reserve: only the magazine matters (ref ammo "41 | 150")
+    d.weapons = { play_lmg: { damage: 20, mag: 50, fireRate: 0.1, reloadTime: 2 } };   // [ref] Weapon26: 20 dmg, 0.1 s, 50 rounds, 2 s reload
+    d.zombieStats = { [BIGHAND]: { health: 20000, damage: 60, moveSpeed: 1.35 } };   // [ref] boss_zombie_Swat_BotConfigSO: 11500 hp, 50 dmg, 1.35 m/s; studio: 20000 hp (the minigun deals 5x the reference LMG), 60 dmg (our player has 1000 hp)
+    d.rounds = [
+      // [ref] ConfigGame_Tutorial: 2 + 4 + 3 + 2 + 1 + 2 = 14 ordinary zombies (+ the boss = 16 on the kill bar)
+      { bots: [bot(NURSE, 'zombieNorsuit', 2, 0, 0.3), bot(NURSE, 'zombieNornurse', 4, 0, 1), bot(NURSE, 'zombieNornurse', 3, 0, 1.5), bot(NURSE, 'zombieNorsuit', 2, 0, 2), bot(NURSE, 'zombieNornurse', 1, 5, 0), bot(NURSE, 'zombieNorsuit', 2, 6, 0.1)], rewards: [] },
+      { bots: [bot(BIGHAND, 'zombieNorsuit', 1, 0.3, 0)], rewards: [] },
+    ];
+    Object.assign(d.mechanics.lowHp, { enabled: true });
+    Object.assign(d.mechanics.roundGift, { enabled: true, afterRound: 0, weapon: 'play_minigun', atLeft: 2 });
+    Object.assign(d.mechanics.missileSupport, { enabled: true, damage: 220, radius: 6, cooldown: 6, count: 2, unlockRound: 1, getMore: true, findRadius: 45, tutorial: true });
+    Object.assign(d.mechanics.medals, { enabled: true });
+    Object.assign(d.mechanics.gasProps, { enabled: true, count: 5 });
+    Object.assign(d.mechanics.activeReload, { enabled: true });
+    Object.assign(d.mechanics.reloadTutorial, { enabled: true });
+    Object.assign(d.mechanics.bossFight, { enabled: true });
+    Object.assign(d.mechanics.hitShake, { enabled: true });
+    d.tutorial = { enabled: true, ringKills: 3, steps: [{ id: 'hold', text: 'HOLD TO SHOOT', until: 'shot' }] };
+    d.objective = 'KILL THEM ALL';
+    d.lighting = { lightmap: 1.5 };
+    d.fx = { rules: [
+      { on: 'giftDrop', do: [{ kind: 'banner', text: 'SHOOT THE MINIGUN!', dur: 2.5 }] },
+      { on: 'giftTaken', do: [{ kind: 'banner', text: 'MINIGUN!', dur: 2 }] },
+      { on: 'medal', do: [{ kind: 'banner', text: '{name}', dur: 1.4 }] },
+      { on: 'cutscene', do: [{ kind: 'banner', text: 'BOSS INCOMING!', dur: 3 }] },
+      { on: 'bossWeak', match: { on: true }, do: [{ kind: 'banner', text: 'SHOOT THE WEAK POINT!', dur: 2 }] },
+      { on: 'bossStun', do: [{ kind: 'banner', text: 'STUNNED!', dur: 1.5 }] },
+      { on: 'hpLow', do: [{ kind: 'banner', text: 'LOW HP!', dur: 1.5 }] },
+    ] };
+    d.endcard = { afterSeconds: 0, note: 'end card on win and on lose; both buttons open the store' };
+  };
+}
+
 export const SCENARIOS = [
   make(`kichban-${KICHBAN_MAP.map}`, KICHBAN_MAP.n, `Zombie Hunter · KICHBAN`, kichban(KICHBAN_MAP.map, KICHBAN_MAP.name)),
+  make(`kichban2-${KICHBAN2_MAP.map}`, KICHBAN2_MAP.n, `Zombie Hunter · KICHBAN 2`, kichban2(KICHBAN2_MAP.map)),
 ];
 
 function check(doc) {

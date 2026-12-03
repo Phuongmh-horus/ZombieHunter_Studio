@@ -3,6 +3,7 @@
 // Every rule cites its C# source (PLA_ZombieHunter, read-only). Unity coordinates: x right, y up, z forward.
 import { mulberry32 } from '../../shared/rng.mjs';
 import { CHANGE_GUN } from './scenario.mjs';
+import { createMedals, MEDAL_TIERS, BOSS_SKILLS, GAS_PROP } from './p2.mjs';
 
 const D2R = Math.PI / 180, R2D = 180 / Math.PI;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -23,13 +24,15 @@ export function createZhSim(C, { seed = 1 } = {}) {
   let seq = 0, drained = 0;
   const emit = (type, data) => { events.push({ seq: ++seq, t: sim.time, type, ...(data || {}) }); if (events.length > 400) events.shift(); };
   const M = C.mech, V = C.player.view;
+  const medals = M.medals.enabled ? createMedals(M.medals) : null;   // playable 2 (sim/p2.mjs): off = never created
+  const totalAll = C.rounds.reduce((n, r) => n + r.bots.filter((b) => !b.notCount).reduce((q, b) => q + b.quantity, 0), 0);   // kill bar of the whole match
 
   // ---------------- player (PlayerHP.cs, PlayerView.cs)
   const P = {
     hp: C.player.hp * (C.player.startHpPct ?? 100) / 100, hpMax: C.player.hp, queue: [], qT: 0, immortalT: 0,
     total: [V.init[0], V.init[1]], cur: [V.init[0], V.init[1]], held: false, fireHeld: false, lastX: 0, lastY: 0,
     respawns: 0, undyingRound: -1, down: false, lowHp: false,
-    healCd: 0, missileCd: 0, missilesLeft: C.mech.missileSupport.count == null ? null : C.mech.missileSupport.count, giftCtaT: 0, rapid: null, electric: false, swapT: -1, swapTo: null,
+    healCd: 0, missileCd: 0, rtDone: false, missilesLeft: C.mech.missileSupport.count == null ? null : C.mech.missileSupport.count, giftCtaT: 0, rapid: null, electric: false, swapT: -1, swapTo: null,
   };
   // ---------------- weapon (WeaponController.cs)
   const W = { id: null, w: null, mag: 0, reserve: C.player.reserve, tsls: 0, shooting: false, canShoot: false, waitT: -1, reloadT: -1, reloadPhase: 0, spin: 0, shots: 0, spinning: false };
@@ -44,7 +47,9 @@ export function createZhSim(C, { seed = 1 } = {}) {
   const R = [];       // rewards
   const pathsUsed = new Map();
   let nextId = 1;
-  const sim = { time: 0, done: false, result: null, bot: null, kills: 0, totalKills: 0, round: -1, phase: 'play', timeScale: 1, slowT: 0, missiles: [], events };
+  const X = (C.props || []).map((q) => ({ id: nextId++, pos: q.slice(), done: false, fuse: -1 }));   // gas cylinders (mechanics.gasProps)
+  let cut = null, pendingUnlock = false;   // boss cutscene, rocket tutorial waiting for it
+  const sim = { time: 0, done: false, result: null, bot: null, frozen: null, kills: 0, totalKills: 0, round: -1, phase: 'play', timeScale: 1, slowT: 0, missiles: [], events };
   equip(C.player.weapon);
   const recentKills = [];
   let roundTotal = 0, roundT = 0, pending = [], betweenT = -1, fewLeftShown = false, giftT = -1, reviveT = -1;
@@ -66,17 +71,31 @@ export function createZhSim(C, { seed = 1 } = {}) {
   }
   const freePath = (z) => { const u = pathsUsed.get(z.botType); if (u && !z.pathShared) u[z.pathIdx] = false; };
 
+  function routeFrom(pts, frac) {   // the route from `frac` of its length on (the first point becomes the interpolated start)
+    const seg = pts.slice(1).map((q, i) => len(sub(q, pts[i]))), total = seg.reduce((x, y) => x + y, 0);
+    let want = total * frac, i = 0;
+    while (i < seg.length - 1 && want > seg[i]) { want -= seg[i]; i++; }
+    const f = seg[i] > 0 ? want / seg[i] : 0, a = pts[i], b = pts[i + 1];
+    return [[a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f], ...pts.slice(i + 1)];
+  }
   function spawnZombie(cfg) {
     const T = C.zombies[cfg.zombie];
     const { list, i, shared } = pickPath(cfg.botType);
-    const pts = list[i].points;
+    let pts = list[i].points;
+    if (T.boss && T.boss.startFrac > 0) pts = routeFrom(pts, T.boss.startFrac);   // playable 2: the boss shows up part way along its route
     const pos = pts[0].slice();
     const toP = sub(eye, pos);
     const z = { id: nextId++, key: T.key, T, botType: cfg.botType, pathIdx: i, pathShared: !!shared, pts, pos, yaw: Math.atan2(toP[0], toP[2]) * R2D,
       hp: T.health, maxHp: T.health, state: T.haveStart ? 'start' : 'move', t: 0, moveIndex: T.behaviour !== 'suicide' ? T.moveStart : 0, initT: T.behaviour !== 'suicide' ? 0.1 : 0, weakDmg: 0, atkWait: -1, atkPh: 0,
+      bs: T.boss ? { phase: 'intro', t: 0, skill: -1, hitIdx: 0, wp: null } : null, slow: false,
       rotating: false, atk: 0, exploded: false, deadT: 0, counted: !cfg.notCount, batTu: T.haveStart && T.start ? T.start.batTuKhiStart : false, immortal: false, frozen: false, lastHit: -9, hitBy: null };
     Z.push(z);
     emit('spawn', { id: z.id, zombie: z.key });
+    if (T.boss && T.boss.cutsceneSec > 0 && !cut) {   // playable 2: a short cutscene on the boss (ref SpawnBotManager.IECallBossZomSwat -> CutSceneCam)
+      cut = { t: 0, dur: T.boss.cutsceneSec, id: z.id, target: [pos[0], pos[1] + 1.4, pos[2]] };
+      sim.phase = 'cutscene'; P.fireHeld = false; P.held = false;
+      emit('cutscene', { id: z.id, dur: cut.dur, target: cut.target.slice() });
+    }
     return z;
   }
 
@@ -99,8 +118,16 @@ export function createZhSim(C, { seed = 1 } = {}) {
     pending.sort((a, b) => a.at - b.at);
     if (r.lookAt) emit('lookAt', { yaw: r.lookAt[0], pitch: r.lookAt[1] || 0 });
     emit('roundStart', { round: idx, total: roundTotal });
-    if (M.missileSupport.enabled && idx === M.missileSupport.unlockRound && M.missileSupport.unlockRound > 0) emit('missileUnlock', { left: P.missilesLeft });   // the rocket button appears (tutorial cue)
+    if (M.missileSupport.enabled && idx === M.missileSupport.unlockRound && M.missileSupport.unlockRound > 0) {
+      if (r.bots.some((b) => { const q = C.zombies[b.zombie]; return q && q.boss && q.boss.cutsceneSec > 0; })) pendingUnlock = true;   // the boss cutscene comes first
+      else unlockMissile();
+    }
   }
+  function unlockMissile() {   // the rocket button appears (tutorial cue); playable 2: the game freezes on it (ref RocketController.InstructRocket)
+    emit('missileUnlock', { left: P.missilesLeft });
+    if (M.missileSupport.tutorial) freeze('rocket');
+  }
+  function freeze(kind) { sim.frozen = { kind, t: 0 }; emit('tutorialFreeze', { kind }); }
   function onKillCount(n) {   // Spawn.BotKillOnSpawnReward: spawn configs whose BotkillSpawn equals the new kill count
     const r = C.rounds[sim.round];
     for (const b of r.bots) if (b.onKill === n) for (let i = 0; i < b.quantity; i++) pending.push({ at: roundT + i * b.interval, bot: b });
@@ -111,6 +138,7 @@ export function createZhSim(C, { seed = 1 } = {}) {
     if (!z.counted) return;
     z.counted = false; sim.kills++; sim.totalKills++;
     emit('kill', { id: z.id, zombie: z.key, kills: sim.kills, total: roundTotal });
+    if (medals) medals.kill(sim.time);
     recentKills.push(sim.time); while (recentKills.length && sim.time - recentKills[0] > 1) recentKills.shift();   // presentation only: no state reads it
     if (recentKills.length >= 3) emit('multiKill', { n: recentKills.length });
     onKillCount(sim.kills);
@@ -202,6 +230,7 @@ export function createZhSim(C, { seed = 1 } = {}) {
       const vols = r.hit || REWARD_VOLS;
       for (const v of vols) consider(rayVolume(o, d, v, r.pos, r.spin), { reward: r });
     }
+    for (const q of X) if (!q.done) consider(rayVolume(o, d, { k: 'capsule', ...GAS_PROP.capsule }, q.pos, 0), { prop: q });
     // static map colliders on the concrete / "tank" layers stop the ray (WeaponController raycast mask)
     for (const v of G.occluders || []) consider(rayVolume(o, d, v, ZERO, 0), { wall: v.kind });
     return best;
@@ -216,9 +245,10 @@ export function createZhSim(C, { seed = 1 } = {}) {
     const l = len(d); d = [d[0] / l, d[1] / l, d[2] / l];
     W.shots++;
     const hit = raycast(camPos(), d);
-    emit('shot', { from: camPos(), dir: d, hit: hit ? (hit.z ? 'zombie' : hit.reward ? 'reward' : hit.wall) : 'world', dist: hit ? hit.t : 65, weak: !!(hit && hit.weak), electric: P.electric });
-    if (hit && hit.z) damageZombie(hit.z, W.w.damage, hit.weak);
+    emit('shot', { from: camPos(), dir: d, hit: hit ? (hit.z ? 'zombie' : hit.reward ? 'reward' : hit.prop ? 'prop' : hit.wall) : 'world', dist: hit ? hit.t : 65, weak: !!(hit && hit.weak), electric: P.electric });
+    if (hit && hit.z) { damageZombie(hit.z, W.w.damage, hit.weak); if (hit.z.bs) bossWeakHit(hit.z, hit.weak, W.w.damage); }
     else if (hit && hit.reward) collectHit(hit.reward, W.w.damage);
+    else if (hit && hit.prop) explodeProp(hit.prop);
   }
   function collectHit(r, dmg) {   // RewardNetwork.TakeCollect
     if (r.collected) return;
@@ -235,7 +265,13 @@ export function createZhSim(C, { seed = 1 } = {}) {
     const g = M.roundGift;
     if (W.id !== g.weapon && P.swapTo == null) { P.swapT = C.swap.transitionTime; P.swapTo = g.weapon; }
     P.giftCtaT = g.ctaSec; emit('giftTaken', { weapon: g.weapon });
-    betweenT = C.roundGap + 1.5;   // the next round starts once the new gun is up and the store button has been seen
+    if (!gift.early || gift.cleared) betweenT = C.roundGap + 1.5;   // the next round starts once the new gun is up and the store button has been seen (an early gift waits for the clear)
+  }
+  function dropGift(early) {   // the pickup that swaps in the round gift gun; leftover boosters go, the gift is the only pickup
+    for (const q of R) q.collected = true;
+    spawnReward({ reward: M.roundGift.reward });
+    gift = { state: 'drop', rewardId: R[R.length - 1].id, t: 0, early: !!early, cleared: false };
+    emit('giftDrop', { weapon: M.roundGift.weapon });
   }
   function applyReward(r) {   // PowerUpDisplay.OnSetEventPerRewardType after 0.2 s
     emit('rewardApply', { id: r.id, reward: r.key });
@@ -279,7 +315,10 @@ export function createZhSim(C, { seed = 1 } = {}) {
       }
       if (W.canShoot && W.tsls >= fireRate()) {
         if (W.mag <= 0 && !W.w.infinite) startReload();
-        else { shoot(); W.tsls = 0; if (!W.w.infinite) W.mag--; }
+        else {
+          shoot(); W.tsls = 0; if (!W.w.infinite) W.mag--;
+          if (M.reloadTutorial.enabled && !P.rtDone && !W.w.infinite && W.mag <= M.reloadTutorial.atAmmo) { P.rtDone = true; W.mag = M.reloadTutorial.atAmmo; freeze('reload'); }   // ref Weapon26.InstructReload
+        }
       }
     } else if (W.shooting) {
       W.shooting = false; W.canShoot = false; W.waitT = -1;
@@ -314,7 +353,8 @@ export function createZhSim(C, { seed = 1 } = {}) {
           countKill(z);   // once: counted=false already if it was shot dead while walking
         }
         if (z.t >= T.hideAfter) z.state = 'gone';
-      } else {
+      } else if (T.boss) tickBoss(z, dt);
+      else {
         // AttackRoutine (botZomNorsuit / BotBigHand): wait <delay> -> damage -> wait 1 -> reload timeReload -> repeat;
         // delay = 1 s for walkers, Random.Range(minDelay, maxDelay) for BigHand (seeded rng, one draw per cycle)
         if (z.atkWait < 0) { z.atkPh = 0; z.atkWait = T.attackDelay ? rand(T.attackDelay[0], T.attackDelay[1]) : 1; emit('zombieAttack', { id: z.id }); }
@@ -369,13 +409,14 @@ export function createZhSim(C, { seed = 1 } = {}) {
   }
   function addLook(dxNorm, dyNorm) {
     const px = V.refWidth;   // shortcut: Unity Mouse X/Y delta is in device pixels; normalised deltas scaled to a 1080 px wide phone
-    P.total[0] = clamp(P.total[0] + dxNorm * px * V.axis * V.sensitivity * sim.timeScale, V.yaw[0], V.yaw[1]);
-    P.total[1] = clamp(P.total[1] - dyNorm * px * V.axis * V.sensitivity * sim.timeScale, V.pitch[0], V.pitch[1]);
+    P.total[0] = clamp(P.total[0] + dxNorm * px * V.axis * V.sensitivity * (sim.slowT > 0 ? sim.timeScale : 1), V.yaw[0], V.yaw[1]);
+    P.total[1] = clamp(P.total[1] - dyNorm * px * V.axis * V.sensitivity * (sim.slowT > 0 ? sim.timeScale : 1), V.pitch[0], V.pitch[1]);
   }
 
   // ---------------- bot (tests, analysis, video): aims at the most urgent target
   function tickBot(dt) {
     const b = sim.bot;
+    if (b.fastReload && M.activeReload.enabled && W.reloadT >= 0 && W.reloadT / W.w.reloadTime > 0.2) fastReload();   // a player taps early for the perfect bonus
     let target = null, best = Infinity;
     for (const z of Z) {
       if (z.state === 'dead' || z.state === 'gone' || z.hidden || z.batTu) continue;
@@ -435,14 +476,69 @@ export function createZhSim(C, { seed = 1 } = {}) {
     return false;
   }
 
+  // ---------------- playable 2: gas cylinders, active reload, boss (ADR 0013; every function is only reached behind its mechanic switch)
+  function explodeProp(q) {   // ref OxygenTanks.Explosion / CheckHitExplosion: every non-boss zombie in the radius dies, the boss takes `damage`
+    if (q.done) return;
+    q.done = true; emit('propExplode', { id: q.id, pos: q.pos.slice() });
+    const G = M.gasProps, c = [q.pos[0], q.pos[1] + 0.5, q.pos[2]];
+    for (const z of Z) {
+      if (z.dead || z.state === 'gone' || z.hidden) continue;
+      if (len(sub([z.pos[0], z.pos[1] + 0.9, z.pos[2]], c)) <= G.radius) damageZombie(z, z.bs ? G.damage : 999999, false, true);
+    }
+    for (const o of X) if (!o.done && o.fuse < 0 && len(sub(o.pos, q.pos)) <= G.radius) o.fuse = 0.18;   // a neighbouring cylinder goes with it
+  }
+  function fastReload() {   // ref Canvas_GamePlay.IEAnimActiveReloadFast / WeaponBase.OnReloadFast: ends the reload now with extra rounds
+    const AR = M.activeReload, perfect = W.reloadT / W.w.reloadTime <= AR.perfectFrac;
+    W.mag = W.w.mag + (perfect ? AR.perfectBonus : AR.goodBonus); W.reloadT = -1; W.reloadPhase = 0;
+    emit('reload', { phase: 'fast', perfect, mag: W.mag });
+    if (W.spinning) { W.spinning = false; emit('spin', { on: false }); }
+  }
+  const bossSkill = (z) => BOSS_SKILLS[z.bs.skill];
+  const bossView = (z) => { const S = z.bs, wv = S.wp && z.T.hit && z.T.hit.find((v) => v.kind === 'weak'); return { phase: S.phase, skill: S.skill >= 0 ? BOSS_SKILLS[S.skill].id : null, slow: z.slow, weak: S.wp ? { pct: Math.max(0, S.wp.hp / S.wp.max), pos: wv ? rotY(wv.c || wv.a, z.yaw).map((v, i) => v + z.pos[i]) : [z.pos[0], z.pos[1] + 1.3, z.pos[2]] } : null }; };
+  function stunBoss(z) {   // ref Detector.SetHealthImage -> BossZomSwat_Attack.Stun(): the attack is interrupted
+    const S = z.bs; if (!S || S.phase === 'stun' || S.phase === 'intro') return;
+    S.phase = 'stun'; S.t = 0; S.wp = null; z.slow = false;
+    emit('bossStun', { id: z.id }); emit('bossWeak', { id: z.id, on: false });
+  }
+  function bossWeakHit(z, weak, dmg) {
+    const S = z.bs; if (!S || !S.wp || !weak) return;
+    S.wp.hp -= dmg; emit('bossWeakHit', { id: z.id, pct: Math.max(0, S.wp.hp / S.wp.max) });
+    if (S.wp.hp <= 0) stunBoss(z);
+  }
+  function tickBoss(z, dt) {   // BossZomSwat_Attack: cool-down, a random skill, its slowed window + weak point, its damage events, back to cool-down
+    const S = z.bs, B = z.T.boss;
+    S.t += dt;
+    if (S.phase === 'intro') { S.phase = 'cool'; S.t = 0; }
+    if (S.phase === 'cool') {
+      if (S.t < B.cooldown) return;
+      S.skill = Math.floor(rng() * BOSS_SKILLS.length); S.phase = 'skill'; S.t = 0; S.hitIdx = 0;
+      const sk = bossSkill(z); S.wp = sk.weak ? { hp: B.weakHp, max: B.weakHp } : null;
+      emit('bossAttack', { id: z.id, skill: sk.id, weak: sk.weak });
+      if (S.wp) emit('bossWeak', { id: z.id, on: true });
+      return;
+    }
+    if (S.phase === 'stun') { if (S.t >= B.stunSec) { S.phase = 'cool'; S.t = 0; emit('bossStunEnd', { id: z.id }); } return; }
+    const sk = bossSkill(z), slow = !!sk.slow && S.t >= sk.slow[0] && S.t < sk.slow[1];
+    if (slow !== z.slow) { z.slow = slow; emit('bossSlow', { id: z.id, on: slow }); }
+    if (S.wp && S.t >= B.weakLife) { S.wp = null; emit('bossWeak', { id: z.id, on: false }); }
+    while (S.hitIdx < sk.hits.length && S.t >= sk.hits[S.hitIdx]) { S.hitIdx++; hurtPlayer(z.T.damage, z.key); emit('bossHit', { id: z.id, n: S.hitIdx, skill: sk.id }); }
+    if (S.t >= sk.time) { S.phase = 'cool'; S.t = 0; z.slow = false; if (S.wp) { S.wp = null; emit('bossWeak', { id: z.id, on: false }); } }
+  }
+
   // ---------------- step
   sim.step = (hostDt) => {
     if (sim.done) return;
+    if (sim.frozen) {   // tutorial freeze: nothing moves until the highlighted button is pressed (the bot presses it)
+      sim.frozen.t += hostDt;
+      if (sim.bot) sim.input({ type: 'ui', action: sim.frozen.kind === 'reload' ? 'reload' : 'missile' });
+      return;
+    }
+    if (M.activeReload.enabled) sim.timeScale = Math.min(sim.slowT > 0 ? M.slowMoKill.timeScale : 1, W.reloadT >= 0 ? M.activeReload.slow : 1);   // ref: reloading runs in slow motion
     const dt = hostDt * sim.timeScale;
     sim.time += dt;
     if (sim.slowT > 0) { sim.slowT -= hostDt; if (sim.slowT <= 0) { sim.timeScale = 1; emit('slowMoEnd', {}); } }
     if (sim.round < 0) startRound(0);
-    if (sim.bot) tickBot(dt);
+    if (sim.bot && sim.phase !== 'cutscene') tickBot(dt);
     tickView(dt);
     if (P.healCd > 0) P.healCd -= dt;
     if (P.missileCd > 0) P.missileCd -= dt;
@@ -452,7 +548,9 @@ export function createZhSim(C, { seed = 1 } = {}) {
     // spawning
     roundT += dt;
     if (sim.phase === 'play') while (pending.length && pending[0].at <= roundT + 1e-9) { const p = pending.shift(); if (p.bot) spawnZombie(p.bot); else spawnReward(p.reward); }
-    for (const z of Z) tickZombie(z, dt);
+    for (const z of Z) { if (sim.phase === 'cutscene' && !z.bs) continue; tickZombie(z, dt); }
+    for (const q of X) if (q.fuse >= 0 && !q.done) { q.fuse -= dt; if (q.fuse <= 0) explodeProp(q); }
+    if (medals) { const m = medals.tick(sim.time); if (m != null) emit('medal', { tier: m, name: MEDAL_TIERS[m].name, count: medals.counts[m] }); }
     for (const r of R) {
       r.spin += r.spinSpeed * dt;
       if (r.applyT > 0) { r.applyT -= dt; if (r.applyT <= 0) applyReward(r); }
@@ -460,11 +558,14 @@ export function createZhSim(C, { seed = 1 } = {}) {
     }
     for (let i = sim.missiles.length - 1; i >= 0; i--) {
       const m = sim.missiles[i]; m.t -= dt;
-      if (m.t <= 0) { sim.missiles.splice(i, 1); emit('missileBlast', { at: m.at }); for (const z of Z) if (!z.dead && z.state !== 'gone' && len(sub(z.pos, m.at)) <= M.missileSupport.radius) damageZombie(z, M.missileSupport.damage, false, true); }
+      if (m.t <= 0) { sim.missiles.splice(i, 1); emit('missileBlast', { at: m.at }); for (const z of Z) if (!z.dead && z.state !== 'gone' && len(sub(z.pos, m.at)) <= M.missileSupport.radius) { damageZombie(z, M.missileSupport.damage, false, true); if (z.bs) stunBoss(z); } }   // ref Rocket.CheckHitExplosion -> ExplosinArrmor -> Stun_2
     }
     tickPlayer(dt);
     // phases
-    if (sim.phase === 'revive') {
+    if (sim.phase === 'cutscene') {
+      cut.t += dt;
+      if (cut.t >= cut.dur) { sim.phase = 'play'; emit('cutsceneEnd', { id: cut.id }); cut = null; if (pendingUnlock) { pendingUnlock = false; unlockMissile(); } }
+    } else if (sim.phase === 'revive') {
       reviveT -= dt;
       if (reviveT <= 0) { P.respawns++; P.down = false; P.hp = P.hpMax * M.respawn.hpPct / 100; P.immortalT = M.respawn.protectSec; sim.phase = 'play'; emit('respawn', { hp: P.hp, left: M.respawn.max - P.respawns }); }
     } else if (sim.phase === 'gift') {
@@ -472,15 +573,19 @@ export function createZhSim(C, { seed = 1 } = {}) {
       if (giftT >= 2 && W.id !== M.softLose.gift) equip(M.softLose.gift);
       if (giftT >= 2.5) { sim.giftReady = true; end('lost'); }
     } else if (sim.phase === 'play' && sim.round >= 0 && roundTotal >= 0) {
-      if (sim.kills >= roundTotal && betweenT < 0 && !gift && (roundTotal > 0 || !pending.length)) {
+      const RG = M.roundGift;
+      if (RG.enabled && RG.atLeft > 0 && !gift && sim.round === RG.afterRound && sim.round + 1 < C.turnEnd && sim.kills > 0 && roundTotal - sim.kills <= RG.atLeft && sim.kills < roundTotal) dropGift(true);   // playable 2: the gun drops while the last zombies are still alive
+      const cleared = sim.kills >= roundTotal && betweenT < 0 && (roundTotal > 0 || !pending.length);
+      if (cleared && !gift) {
         if (sim.round + 1 >= C.turnEnd) end('won');                // GameResultManager: TurnCount == TurnEnd
-        else if (M.roundGift.enabled && sim.round === M.roundGift.afterRound) {   // the gun drops; the next round waits for it (or `timeout`)
+        else if (RG.enabled && sim.round === RG.afterRound) {   // the gun drops; the next round waits for it (or `timeout`)
           emit('roundClear', { round: sim.round });
-          for (const q of R) q.collected = true;   // leftover boosters go, the gift is the only pickup
-          spawnReward({ reward: M.roundGift.reward });
-          gift = { state: 'drop', rewardId: R[R.length - 1].id, t: 0 }; emit('giftDrop', { weapon: M.roundGift.weapon });
+          dropGift(false);
         }
         else { betweenT = C.roundGap; emit('roundClear', { round: sim.round }); }
+      } else if (cleared && gift && gift.early && !gift.cleared) {   // early gift: the round is cleared now; the next one starts once the gun was taken
+        gift.cleared = true; emit('roundClear', { round: sim.round });
+        if (gift.state === 'taken') betweenT = C.roundGap + 1.5;
       }
       if (gift && gift.state === 'drop') { gift.t += dt; if (gift.t >= M.roundGift.timeout) { const r = R.find((q) => q.id === gift.rewardId); if (r && !r.collected) collectReward(r); } }
       if (betweenT >= 0) { betweenT -= dt; if (betweenT < 0) { for (const r of R) r.collected = true; pathsUsed.clear(); gift = null; startRound(sim.round + 1); } }
@@ -498,6 +603,10 @@ export function createZhSim(C, { seed = 1 } = {}) {
   sim.input = (e) => {
     if (!e) return;
     const id = e.id ?? 0;
+    if (sim.frozen || sim.phase === 'cutscene') {   // tutorial freeze / boss cutscene: only the highlighted button works; a lifted finger is still tracked
+      if (e.type === 'up') { if (id === aimId) { aimId = null; P.held = false; if (C.player.control === 'hold') P.fireHeld = false; } if (id === fireId) { fireId = null; P.fireHeld = false; } return; }
+      if (!(e.type === 'ui' && sim.frozen && ((sim.frozen.kind === 'reload' && e.action === 'reload') || (sim.frozen.kind === 'rocket' && e.action === 'missile')))) return;
+    }
     if (e.type === 'down') {
       emit('touch', {});
       if (C.player.control === 'button' && inFireZone(e)) { fireId = id; P.fireHeld = true; emit('fireButton', { on: true }); return; }
@@ -512,8 +621,15 @@ export function createZhSim(C, { seed = 1 } = {}) {
       if (e.action === 'fire') P.fireHeld = e.phase ? e.phase === 'down' : !P.fireHeld;
       else if (e.action === 'fireDown') P.fireHeld = true;
       else if (e.action === 'fireUp') P.fireHeld = false;
-      else if (e.action === 'reload') { if (W.mag < W.w.mag && !W.w.infinite) startReload(); }   // RealoadWeapon: ignored when the magazine is full
-      else if (e.action === 'heal' || e.action === 'missile') useSupport(e.action);
+      else if (e.action === 'reload') {
+        if (sim.frozen && sim.frozen.kind === 'reload') { sim.frozen = null; emit('tutorialDone', { kind: 'reload' }); startReload(); }   // the tutorial's button
+        else if (M.activeReload.enabled && W.reloadT >= 0) fastReload();   // ref Canvas_GamePlay.Btn_ReloadFast: tap anywhere while reloading
+        else if (W.mag < W.w.mag && !W.w.infinite) startReload();   // RealoadWeapon: ignored when the magazine is full
+      }
+      else if (e.action === 'heal' || e.action === 'missile') {
+        if (sim.frozen && sim.frozen.kind === 'rocket') { sim.frozen = null; emit('tutorialDone', { kind: 'rocket' }); }
+        useSupport(e.action);
+      }
     }
   };
   sim.setBot = (b) => { sim.bot = b; };
@@ -525,8 +641,12 @@ export function createZhSim(C, { seed = 1 } = {}) {
     hp: P.hp, hpMax: P.hpMax, hpPct: P.hp / P.hpMax, lowHp: P.lowHp, immortal: P.immortalT > 0, respawnsLeft: M.respawn.enabled ? M.respawn.max - P.respawns : 0,
     yaw: P.cur[0], pitch: camPitch(), camYaw: camYaw(), eye: camPos(),
     weapon: W.id, reloadDuration: W.w.reloadTime, ammo: W.mag, mag: W.w.mag, reserve: W.reserve, infinite: W.w.infinite, reloading: W.reloadT >= 0, reloadPhase: W.reloadPhase, firing: W.shooting && W.canShoot, spin: W.spin, shots: W.shots,
-    swapping: P.swapT > 0, swapT: P.swapT, rapid: P.rapid != null, electric: P.electric, healCd: Math.max(0, P.healCd), missileCd: Math.max(0, P.missileCd), missilesLeft: P.missilesLeft, missileUnlocked: M.missileSupport.enabled && sim.round >= M.missileSupport.unlockRound, missileMore: M.missileSupport.enabled && M.missileSupport.getMore && P.missilesLeft != null && P.missilesLeft <= 0 && sim.missiles.length === 0, giftCta: P.giftCtaT > 0, giftDrop: !!gift && gift.state === 'drop', timeScale: sim.timeScale,
-    zombies: Z.filter((z) => z.state !== 'gone').map((z) => ({ id: z.id, key: z.key, state: z.state, pos: z.pos, yaw: z.yaw, hp: z.hp, maxHp: z.maxHp, t: z.t, deadT: z.deadT, reloading: !!z.reloading, weakPct: z.T.weakness ? Math.min(1, z.weakDmg / z.T.weakness.threshold) : 0, hidden: !!z.hidden, frozen: z.frozen, hitAge: sim.time - z.lastHit, rotating: z.rotating })),
+    swapping: P.swapT > 0, swapT: P.swapT, rapid: P.rapid != null, electric: P.electric, healCd: Math.max(0, P.healCd), missileCd: Math.max(0, P.missileCd), missilesLeft: P.missilesLeft, missileUnlocked: M.missileSupport.enabled && sim.round >= M.missileSupport.unlockRound && !pendingUnlock, missileMore: M.missileSupport.enabled && M.missileSupport.getMore && P.missilesLeft != null && P.missilesLeft <= 0 && sim.missiles.length === 0, giftCta: P.giftCtaT > 0, giftDrop: !!gift && gift.state === 'drop', timeScale: sim.timeScale,
+    // playable 2 (null / 0 / [] when its switches are off)
+    frozen: sim.frozen ? sim.frozen.kind : null, cutscene: cut ? { t: cut.t, dur: cut.dur, target: cut.target } : null, killsAll: sim.totalKills, totalAll,
+    medals: medals ? medals.counts.slice() : null, reloadFrac: W.reloadT >= 0 ? Math.min(1, W.reloadT / W.w.reloadTime) : 0, perfectFrac: M.activeReload.enabled ? M.activeReload.perfectFrac : 0,
+    props: X.filter((q) => !q.done).map((q) => ({ id: q.id, pos: q.pos })),
+    zombies: Z.filter((z) => z.state !== 'gone').map((z) => ({ id: z.id, key: z.key, state: z.state, pos: z.pos, yaw: z.yaw, hp: z.hp, maxHp: z.maxHp, t: z.t, deadT: z.deadT, reloading: !!z.reloading, weakPct: z.T.weakness ? Math.min(1, z.weakDmg / z.T.weakness.threshold) : 0, hidden: !!z.hidden, frozen: z.frozen, hitAge: sim.time - z.lastHit, rotating: z.rotating, ...(z.bs ? { boss: bossView(z) } : {}) })),
     rewards: R.filter((r) => !(r.collected && r.goneT <= 0)).map((r) => ({ id: r.id, key: r.key, type: r.type, pos: r.pos, spin: r.spin, collected: r.collected, hpPct: r.hp / r.maxHp })),
     missiles: sim.missiles.map((m) => ({ at: m.at, t: m.t })),
   });

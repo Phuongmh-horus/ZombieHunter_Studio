@@ -153,7 +153,8 @@
    "count": 2,
    "unlockRound": 1,
    "getMore": true,
-   "origin": "WWZ support ticket 2 Ballistic Missile; count / unlockRound / getMore: KICHBAN.md (2 rockets from round 2, then a GET MORE store button)"
+   "tutorial": false,
+   "origin": "WWZ support ticket 2 Ballistic Missile; count / unlockRound / getMore: KICHBAN.md (2 rockets from round 2, then a GET MORE store button); tutorial: playable 2 (the game freezes on the button when it unlocks, ref RocketController.InstructRocket)"
   },
   "chainLightning": {
    "enabled": false,
@@ -168,7 +169,55 @@
    "weapon": "play_minigun",
    "timeout": 6,
    "ctaSec": 5,
+   "atLeft": 0,
    "origin": "KICHBAN.md (playable brief): round 1 clear -> new gun drops -> store"
+  },
+  "medals": {
+   "enabled": false,
+   "killPoint": 1.8,
+   "cooldown": 3,
+   "delayCheck": 1,
+   "debuff": 3,
+   "reduction": 0.5,
+   "maxPoint": 10,
+   "origin": "ref AchievementEvaluator (live values; the five tiers are MEDAL_TIERS in sim/p2.mjs)"
+  },
+  "gasProps": {
+   "enabled": false,
+   "count": 4,
+   "radius": 3.5,
+   "damage": 1500,
+   "origin": "ref OxygenTanks / BinhGa (PLA ManhGV): a shot cylinder explodes and kills every non-boss zombie in the radius; radius and boss damage are studio values; positions derive from the map routes (sim/p2.mjs)"
+  },
+  "activeReload": {
+   "enabled": false,
+   "slow": 0.5,
+   "goodBonus": 40,
+   "perfectBonus": 80,
+   "perfectFrac": 0.5,
+   "origin": "ref WeaponBase.Reload / Canvas_GamePlay: reloading runs in slow motion (GameManager.slowMotionTimeScale 0.5); a tap ends it at once and adds +40 rounds (+80 in the first part of the bar)"
+  },
+  "reloadTutorial": {
+   "enabled": false,
+   "atAmmo": 3,
+   "origin": "ref Weapon26.InstructReload: the first time the magazine drops to 3 the game freezes on the ammo box (TAP THIS BUTTON TO RELOAD)"
+  },
+  "bossFight": {
+   "enabled": false,
+   "cutsceneSec": 3.5,
+   "introSec": 2.5,
+   "cooldown": 2,
+   "weakHp": 800,
+   "weakLife": 5,
+   "stunSec": 3.5,
+   "startFrac": 0.65,
+   "origin": "ref BossZomSwat (Detector weak points 800 hp for 5 s, slowed skills, Stun states, cutscene; startFrac = studio value: the boss appears that far along its route so the fight happens near the player); skills in BOSS_SKILLS (sim/p2.mjs); the boss model is a stand-in (bot_zom_bighand), its numbers come from zombieStats"
+  },
+  "hitShake": {
+   "enabled": false,
+   "dur": 0.3,
+   "mag": 0.06,
+   "origin": "ref EventAnim_BossZomSwat.ShakeCamera / PlayerHP: the camera shakes when the player is hit"
   }
  },
  "tutorial": {

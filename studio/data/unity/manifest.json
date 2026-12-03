@@ -103053,13 +103053,261 @@
      "sha256": "a987ad0fccba156743aefd1f11573084f3e768de2b54fc27b5d86fca83cc24c3"
     }
    }
+  ],
+  "playable2-models": [
+   {
+    "file": "lite/meshes/pla-79741c1320f8-n6202350669166793859.zmesh",
+    "bytes": 13604,
+    "sha256": "8b37b764b3431b82c3a928585f89873d98be2fb9f6abace34b9f5d25515405d7",
+    "tier": "lite",
+    "kind": "mesh",
+    "id": "pla-79741c1320f8-n6202350669166793859",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/ManhGV/BinhGa/Oxygen_tanks_02.fbx",
+     "guid": "79741c1320f852a459c8deb5d994d4a1",
+     "sha256": "af4b3c73bcfc1514ed13d83a759a08a19b4d36ec84886cf79e81c7b216c856e2",
+     "fileID": "-6202350669166793859",
+     "meshName": "Oxygen_tanks_02"
+    },
+    "verts": 601,
+    "tris": 500,
+    "bones": 0
+   },
+   {
+    "file": "lite/meshes/wwz-d1f843a503fc-7572724727376441973.zmesh",
+    "bytes": 1260,
+    "sha256": "f7dbdafd1355c0bee1426a1ca4f86116b0ed2dc97851cd785282b1fd0b92c6fc",
+    "tier": "lite",
+    "kind": "mesh",
+    "id": "wwz-d1f843a503fc-7572724727376441973",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Models/BoosterBH/Oil_Brake.fbx",
+     "guid": "d1f843a503fca434eb9c5a63aac95402",
+     "sha256": "009b1e9626b43e215f59770eaf7e64ca2a845ca49a61f6107bf3a11c5b01d2a9",
+     "fileID": "7572724727376441973",
+     "meshName": "Oil_Low"
+    },
+    "verts": 50,
+    "tris": 44,
+    "bones": 0
+   },
+   {
+    "file": "lite/textures/pla-09d5c4141ee5.webp",
+    "bytes": 8734,
+    "sha256": "5700c6b1ac09e227939ff43c39d42fc1c811508a317d6d286b9800132aa7a9c7",
+    "tier": "lite",
+    "kind": "texture",
+    "id": "pla-09d5c4141ee5",
+    "width": 256,
+    "height": 256,
+    "source": {
+     "project": "PLA",
+     "path": "Assets/ManhGV/BinhGa/T_Oxygen_tanks.tga",
+     "guid": "09d5c4141ee52b948998fffb5373fddf",
+     "sha256": "a81395a3f032eee57594f0f012e9b3d9c40df9b8e02e57c24a49a89ea4318561"
+    }
+   },
+   {
+    "file": "lite/textures/wwz-a364e203de9b.webp",
+    "bytes": 10880,
+    "sha256": "bd346806ce6e1a4b8a6eaf6727c5f48479f72c05041b2814b47f37ffbb42943c",
+    "tier": "lite",
+    "kind": "texture",
+    "id": "wwz-a364e203de9b",
+    "width": 256,
+    "height": 256,
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Textures/Vehicle/T_Oil.png",
+     "guid": "a364e203de9ba0349abf28fe2abd6a63",
+     "sha256": "1e52596e30d4bbf599ef07f5a624ee883a476c47d424bca5edad755e72be7771"
+    }
+   },
+   {
+    "file": "models/Oil_Barrel_Red.json",
+    "bytes": 10908,
+    "sha256": "3a93250f218e6289de1c9bfa56360e29d081902aa6f5cb141560046ab13f46b4",
+    "tier": "data",
+    "kind": "model",
+    "id": "Oil_Barrel_Red",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Resources/Bot/Barrel1A.prefab",
+     "guid": "4fa3412881ae8444bac10f8e024a85eb",
+     "sha256": "3bcf143ddc687d162a04c5fb869cc603431b061cbedd3f34943b6acc75812edb"
+    },
+    "verts": 50,
+    "tris": 44,
+    "bones": 0,
+    "clips": 0
+   },
+   {
+    "file": "models/Oxygen_tanks_02.json",
+    "bytes": 4907,
+    "sha256": "4703e281d836952c44ef1321a0f9b172597ff9138859587735158ef30a2ae14b",
+    "tier": "data",
+    "kind": "model",
+    "id": "Oxygen_tanks_02",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/ManhGV/BinhGa/Oxygen_tanks_02.prefab",
+     "guid": "cd794ae917d9e424cb429694106de299",
+     "sha256": "358eb20696ebed0d91b0926e5c392ccd2002922c1c28457414614373bc9a7b29"
+    },
+    "verts": 691,
+    "tris": 591,
+    "bones": 0,
+    "clips": 0
+   },
+   {
+    "file": "original/meshes/pla-79741c1320f8-n6202350669166793859.zmesh",
+    "bytes": 48044,
+    "sha256": "3a52dcef59dac7dc4c051ad83d91ca743eb627c07ffc28955cd701616a2f6218",
+    "tier": "original",
+    "kind": "mesh",
+    "id": "pla-79741c1320f8-n6202350669166793859",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/ManhGV/BinhGa/Oxygen_tanks_02.fbx",
+     "guid": "79741c1320f852a459c8deb5d994d4a1",
+     "sha256": "af4b3c73bcfc1514ed13d83a759a08a19b4d36ec84886cf79e81c7b216c856e2",
+     "fileID": "-6202350669166793859",
+     "meshName": "Oxygen_tanks_02"
+    },
+    "verts": 691,
+    "tris": 591,
+    "bones": 0
+   },
+   {
+    "file": "original/meshes/wwz-d1f843a503fc-7572724727376441973.zmesh",
+    "bytes": 2068,
+    "sha256": "026bacaa0100a47ab220b53a22674335eb73387e36d3b2468ee39e5c07f365e5",
+    "tier": "original",
+    "kind": "mesh",
+    "id": "wwz-d1f843a503fc-7572724727376441973",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Models/BoosterBH/Oil_Brake.fbx",
+     "guid": "d1f843a503fca434eb9c5a63aac95402",
+     "sha256": "009b1e9626b43e215f59770eaf7e64ca2a845ca49a61f6107bf3a11c5b01d2a9",
+     "fileID": "7572724727376441973",
+     "meshName": "Oil_Low"
+    },
+    "verts": 50,
+    "tris": 44,
+    "bones": 0
+   },
+   {
+    "file": "original/textures/pla-09d5c4141ee5.png",
+    "bytes": 8893588,
+    "sha256": "ccc28c27c8258ca9e408998e86e6b6c381a58362bfbf0f15f0ba284c752c70f4",
+    "tier": "original",
+    "kind": "texture",
+    "id": "pla-09d5c4141ee5",
+    "width": 2048,
+    "height": 2048,
+    "source": {
+     "project": "PLA",
+     "path": "Assets/ManhGV/BinhGa/T_Oxygen_tanks.tga",
+     "guid": "09d5c4141ee52b948998fffb5373fddf",
+     "sha256": "a81395a3f032eee57594f0f012e9b3d9c40df9b8e02e57c24a49a89ea4318561"
+    }
+   },
+   {
+    "file": "original/textures/wwz-a364e203de9b.png",
+    "bytes": 556555,
+    "sha256": "50f09b5850be9b8a5157f3839f2c2d072ca94872b5c3d56f46ca6edaba7c4f8e",
+    "tier": "original",
+    "kind": "texture",
+    "id": "wwz-a364e203de9b",
+    "width": 512,
+    "height": 512,
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Textures/Vehicle/T_Oil.png",
+     "guid": "a364e203de9ba0349abf28fe2abd6a63",
+     "sha256": "1e52596e30d4bbf599ef07f5a624ee883a476c47d424bca5edad755e72be7771"
+    }
+   },
+   {
+    "file": "production/meshes/pla-79741c1320f8-n6202350669166793859.zmesh",
+    "bytes": 15684,
+    "sha256": "22c5283116b6feda5c1b81e3c5e1f260c5392179ebe16ac4a87eef254a1d8ce9",
+    "tier": "production",
+    "kind": "mesh",
+    "id": "pla-79741c1320f8-n6202350669166793859",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/ManhGV/BinhGa/Oxygen_tanks_02.fbx",
+     "guid": "79741c1320f852a459c8deb5d994d4a1",
+     "sha256": "af4b3c73bcfc1514ed13d83a759a08a19b4d36ec84886cf79e81c7b216c856e2",
+     "fileID": "-6202350669166793859",
+     "meshName": "Oxygen_tanks_02"
+    },
+    "verts": 691,
+    "tris": 591,
+    "bones": 0
+   },
+   {
+    "file": "production/meshes/wwz-d1f843a503fc-7572724727376441973.zmesh",
+    "bytes": 1260,
+    "sha256": "f7dbdafd1355c0bee1426a1ca4f86116b0ed2dc97851cd785282b1fd0b92c6fc",
+    "tier": "production",
+    "kind": "mesh",
+    "id": "wwz-d1f843a503fc-7572724727376441973",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Models/BoosterBH/Oil_Brake.fbx",
+     "guid": "d1f843a503fca434eb9c5a63aac95402",
+     "sha256": "009b1e9626b43e215f59770eaf7e64ca2a845ca49a61f6107bf3a11c5b01d2a9",
+     "fileID": "7572724727376441973",
+     "meshName": "Oil_Low"
+    },
+    "verts": 50,
+    "tris": 44,
+    "bones": 0
+   },
+   {
+    "file": "production/textures/pla-09d5c4141ee5.webp",
+    "bytes": 107318,
+    "sha256": "69db08e27ccecf5d5f51b90bcd94809a2534a378e3d8f50c18cfc7f0a3802c79",
+    "tier": "production",
+    "kind": "texture",
+    "id": "pla-09d5c4141ee5",
+    "width": 1024,
+    "height": 1024,
+    "source": {
+     "project": "PLA",
+     "path": "Assets/ManhGV/BinhGa/T_Oxygen_tanks.tga",
+     "guid": "09d5c4141ee52b948998fffb5373fddf",
+     "sha256": "a81395a3f032eee57594f0f012e9b3d9c40df9b8e02e57c24a49a89ea4318561"
+    }
+   },
+   {
+    "file": "production/textures/wwz-a364e203de9b.webp",
+    "bytes": 46548,
+    "sha256": "165cce34697f159ded2904623686011f350ef277146cf973eb0a87a800d85a23",
+    "tier": "production",
+    "kind": "texture",
+    "id": "wwz-a364e203de9b",
+    "width": 512,
+    "height": 512,
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Textures/Vehicle/T_Oil.png",
+     "guid": "a364e203de9ba0349abf28fe2abd6a63",
+     "sha256": "1e52596e30d4bbf599ef07f5a624ee883a476c47d424bca5edad755e72be7771"
+    }
+   }
   ]
  },
  "totals": {
-  "lite": 21298328,
-  "original": 734086406,
-  "production": 39780219,
-  "data": 10642856,
+  "lite": 21332806,
+  "original": 743586661,
+  "production": 39951029,
+  "data": 10658671,
   "ad": 804585
  }
 }
