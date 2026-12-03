@@ -10,6 +10,12 @@ export const HUD_ASSETS = {
   hand: 'unity/ui/production/Deco_tutorial_9-cbbd45.webp', // also used by saved UI documents
   pointingHand: 'unity/ui/production/playable_hand_pointing.webp',
   reload: 'unity/ui/production/UI_BattleAtlas1_Portrait_19-f21ede.webp',
+  // reference screenshots (Playable/Screenshot ... 11-28-50 HUD, 11-45-35 win card): the white weapon icon of the ammo panel, the YOU WIN / YOU LOSE art of the original game
+  // (WWZ _Game/Sprites/YOU WIN.png = PLA atlas sprite Portrait_1), the Laser Gun picture
+  weaponIcon: 'unity/ui/production/playable_weapon_icon.webp',
+  youWin: 'unity/ui/production/playable_you_win.webp',
+  youLose: 'unity/ui/production/playable_you_lose.webp',
+  laserGun: 'unity/ui/production/playable_laser_gun.webp',   // PLA Weapon114 at 256 px (convert-playable-ui.mjs): every build carries these images
 };
 const GAME_NAME = 'ZOMBIE HUNTER';
 const K = 1080 / 412;
@@ -29,7 +35,7 @@ export function zhUiDoc() {
     el('objText', 'text', { name: 'Nhiệm vụ', anchor: 'tl', pivot: [0, 0], x: px(54), y: px(41), w: px(168), h: px(24), text: '{objective}', font: 'main', size: px(17), color: '#ffffff', stroke: 2, strokeColor: '#9a0000' }),
     // top-right: weapon + ammo
     el('ammoBg', 'image', { name: 'Khung đạn', anchor: 'tr', pivot: [1, 0], x: -px(7), y: px(7), w: px(128), h: px(68), fill: PANEL }),
-    el('weaponName', 'text', { name: 'Tên súng', anchor: 'tr', pivot: [1, 0], x: -px(14), y: px(14), w: px(110), h: px(30), text: '{weaponName}', font: 'main', size: px(15), color: '#ffffff' }),
+    el('weaponIcon', 'image', { name: 'Biểu tượng súng', anchor: 'tr', pivot: [1, 0], x: -px(30), y: px(9), w: px(96), h: px(40), fill: 'weaponIcon', fit: 'contain' }),
     el('ammoText', 'text', { name: 'Đạn', anchor: 'tr', pivot: [1, 0], x: -px(48), y: px(50), w: px(80), h: px(22), text: '{ammoText}', font: 'main', size: px(19), color: '#ffffff' }),
     el('ammoIcon', 'text', { name: 'Biểu tượng đạn', anchor: 'tr', pivot: [1, 0], x: -px(12), y: px(50), w: px(30), h: px(22), text: '▮▮▮', font: 'main', size: px(12), color: '#ffffff' }),
     el('reloading', 'text', { name: 'Đang nạp', anchor: 'mc', x: 0, y: px(70), w: 700, h: 90, text: 'RELOADING', font: 'main', size: px(18), color: '#ffd34d', stroke: 3, strokeColor: '#000000', when: 'reloading' }),
@@ -64,12 +70,22 @@ export function zhUiDoc() {
   ];
   for (const e of hud) if (e.anchor !== 'mc') e.safe = true;   // edge / corner HUD stays clear of notches and home bars (runtime `safe`, U3); centred items keep the full screen
   const start = [el('tapHint', 'text', { name: 'Chạm để chơi', anchor: 'mc', x: 0, y: px(120), w: 900, h: 120, text: '{texts.tap}', font: 'main', size: px(26), color: '#ffffff', stroke: 4, strokeColor: '#000000', anim: { idle: 'pulse' } })];
-  // end cards (KICHBAN): game name + result + a pulsing button that opens the store (Replay after a loss, Play Now after a win)
+  // end cards (KICHBAN + reference Playable/Screenshot ... 11-45-35): the game name, the original YOU WIN / YOU LOSE art, then on a win the Laser Gun "UNLOCKED" teaser
+  // (the win card promises the next gun), and a pulsing yellow button that opens the store (Replay after a loss, Play Now after a win). Design canvas 1080 x 2399 (412 x 915).
+  const BTN = (win) => el(win ? 'winCta' : 'loseCta', 'button', { name: win ? 'Play Now' : 'Replay', y: win ? 816 : 520, w: 600, h: 190, fill: '#f6a81c', radius: 28, text: win ? 'PLAY NOW' : 'REPLAY', font: 'main', size: 100, color: '#ffffff', stroke: 7, strokeColor: '#7a4300', action: 'cta', anim: { in: 'pop', delay: 0.3, idle: 'pulse' } });
   const card = (win) => [
-    el(win ? 'winDim' : 'loseDim', 'image', { name: 'Dim', w: 4000, h: 6000, fill: win ? 'rgba(6,8,14,0.6)' : 'rgba(30,0,0,0.68)', anim: { in: 'fade' }, locked: true }),
-    el(win ? 'winName' : 'loseName', 'text', { name: 'Tên game', anchor: 'tc', pivot: [0.5, 0], y: 230, w: 1000, h: 150, text: GAME_NAME, font: 'main', size: 120, color: '#ffffff', stroke: 10, strokeColor: '#b00000', anim: { in: 'slideDown' } }),
-    el(win ? 'winTitle' : 'loseTitle', 'text', { name: win ? 'Thắng' : 'Thua', y: -120, w: 1000, h: 200, text: win ? '{texts.win}' : '{texts.lose}', font: 'main', size: 170, color: win ? '#ffd34d' : '#ff5a4a', stroke: 10, strokeColor: '#000000', anim: { in: 'zoom' } }),
-    el(win ? 'winCta' : 'loseCta', 'button', { name: win ? 'Play Now' : 'Replay', y: 260, w: 700, h: 200, fill: '#e11d1d', radius: 100, text: win ? 'PLAY NOW' : 'REPLAY', font: 'main', size: 96, color: '#ffffff', stroke: 6, strokeColor: '#5a0000', action: 'cta', anim: { in: 'pop', delay: 0.3, idle: 'pulse' } }),
+    el(win ? 'winDim' : 'loseDim', 'image', { name: 'Dim', w: 4000, h: 6000, fill: win ? 'rgba(6,8,14,0.55)' : 'rgba(30,0,0,0.62)', anim: { in: 'fade' }, locked: true }),
+    el(win ? 'winName' : 'loseName', 'text', { name: 'Tên game', anchor: 'tc', pivot: [0.5, 0], y: win ? 150 : 330, w: 1000, h: 120, text: GAME_NAME, font: 'main', size: 96, color: '#ffffff', stroke: 9, strokeColor: '#b00000', anim: { in: 'slideDown' } }),
+    ...(win ? [
+      el('winGun', 'image', { name: 'Súng mở khoá', y: -330, w: 860, h: 860, fill: 'laserGun', fit: 'contain', anim: { in: 'zoom' } }),
+      el('winTitle', 'image', { name: 'YOU WIN', anchor: 'tc', pivot: [0.5, 0], y: 330, w: 800, h: 209, fill: 'youWin', fit: 'contain', anim: { in: 'zoom' } }),
+      el('winUnlock1', 'text', { name: 'Tên súng', y: 250, w: 1000, h: 200, text: 'LASER GUN', font: 'main', size: 150, color: '#ffffff', stroke: 10, strokeColor: '#000000', anim: { in: 'slideUp', delay: 0.15 } }),
+      el('winUnlock2', 'text', { name: 'Mở khoá', y: 470, w: 1000, h: 220, text: 'UNLOCKED', font: 'main', size: 185, color: '#1fa532', stroke: 10, strokeColor: '#06260c', anim: { in: 'slideUp', delay: 0.25 } }),
+    ] : [
+      el('loseTitle', 'image', { name: 'YOU LOSE', y: -150, w: 900, h: 203, fill: 'youLose', fit: 'contain', anim: { in: 'zoom' } }),
+      el('loseText', 'text', { name: 'Thử lại', y: 190, w: 1000, h: 200, text: 'TRY AGAIN!', font: 'main', size: 150, color: '#ffffff', stroke: 10, strokeColor: '#000000', anim: { in: 'slideUp', delay: 0.15 } }),
+    ]),
+    BTN(win),
   ];
   // loading page (UI editor page "Loading", src/playable/loading.js): drawn over the boot element while the asset pack unzips. No background element on purpose: the boot colour
   // or the poster of Publish > Ad stays visible behind it. Only colours / text here (the pack is not readable yet).

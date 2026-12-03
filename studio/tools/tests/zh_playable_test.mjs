@@ -3,13 +3,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compileScenario, registerMap, STEP, PLAYABLE_WEAPONS } from '../../src/game/sim/scenario.mjs';
+import { compileScenario, registerMap, withMap, STEP, PLAYABLE_WEAPONS } from '../../src/game/sim/scenario.mjs';
 import { createZhSim } from '../../src/game/sim/sim.mjs';
 import { createDirector } from '../../src/game/director.mjs';
 import { FPS_VIEW_DEFAULT } from '../../src/game/engine/fps-views.mjs';
 import { vfxFor, unityFilesFor } from '../../src/game/engine/provider.js';
 import { HUD_ASSETS, zhUiDoc } from '../../src/game/hud.mjs';
-import { SOUNDS } from '../../src/game/engine/audio.js';
+import { SOUNDS, SHOT_SOUND, NO_BARREL } from '../../src/game/engine/audio.js';
 
 const STUDIO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const J = (p) => JSON.parse(fs.readFileSync(path.join(STUDIO, p), 'utf8'));
@@ -28,9 +28,13 @@ function play(doc, opts = {}) {
 }
 const ev = (r, t) => r.log.filter((e) => e.type === t);
 
-const levels = [2, 3, 4, 5, 6].map((n) => J(`data/levels/${n}.json`));
+// the shipped sample is ONE KICHBAN level (data/levels/2.json); the other four maps are the same script switched with withMap, as the batch export does (batch.js)
+const sample = J('data/levels/2.json'), catalog = J('data/gameplay/maps/catalog.json');
+const levels = ['wwz01_s1', 'wwz03_s1', 'wwz05_s1', 'wwz06_s1', 'wwz08_s1'].map((id) => withMap(sample, catalog.find((m) => m.id === id)));
+ok(sample.map === 'wwz01_s1' && fs.readdirSync(path.join(STUDIO, 'data/levels')).filter((f) => /^\d+\.json$/.test(f)).length === 2, 'two shipped levels: 1 = PLA original, 2 = the KICHBAN sample');
 ok(new Set(levels.map((l) => l.map)).size === 5, `five different maps: ${levels.map((l) => l.map).join(', ')}`);
-ok(levels.every((l) => JSON.stringify({ ...l, map: 0, id: 0, name: 0, DraftName: 0, StageId: 0, Grid: 0 }) === JSON.stringify({ ...levels[0], map: 0, id: 0, name: 0, DraftName: 0, StageId: 0, Grid: 0 })), 'one shared script: the five levels differ only in map and name');
+const strip = (l) => JSON.stringify({ ...l, map: 0, camera: 0 });
+ok(levels.every((l) => strip(l) === strip(sample)), 'one shared script: switching the map changes only the map and the camera FOV');
 for (const l of levels) {
   const C = compileScenario(l);
   ok(!C.geo.placeholder, `${l.map}: real map geometry (not the placeholder lanes)`);
@@ -49,6 +53,8 @@ const rocketFiles = await unityFilesFor(bank, r.C.map, 'ad', [], vfxFor(r.C));
 const rocketTexture = Object.values(rocket.textures)[0].tiers.lite.file;
 ok(rocket.source.project === 'PLA' && rocket.source.guid === 'ddf5b48ba1da5964eb1420d449f4492a' &&
   rocketFiles.includes(rocketFile) && rocketFiles.includes(`unity/${rocketTexture}`), 'rocket scenarios pack the referenced PLA explosion prefab and its particle texture');
+ok(SOUNDS[SHOT_SOUND.play_carbine].clips[0] === 'SN_SCAR_FIRE-58a42f' && SOUNDS[SHOT_SOUND.play_lmg].clips[0] === 'weapon_M249_new-0bde0f' && SOUNDS[SHOT_SOUND.play_minigun].clips[0] === 'Firing_loop_w50_Userper-669afa', 'assault rifle = SN_SCAR, LMG and minigun keep their shots');
+ok(NO_BARREL.has('play_carbine') && NO_BARREL.has('play_lmg') && !NO_BARREL.has('play_minigun') && !NO_BARREL.has('w50'), 'the minigun barrel whirr is silent for the starting guns only');
 const noRockets = structuredClone(L); noRockets.mechanics.missileSupport.enabled = false;
 ok(!vfxFor(compileScenario(noRockets)).includes(rocket.id), 'scenarios with rockets disabled omit the explosion');
 const hand = zhUiDoc().screens.hud.find((item) => item.id === 'tutHand');

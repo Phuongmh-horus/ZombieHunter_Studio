@@ -1,6 +1,6 @@
 {
  "StageId": 2,
- "DraftName": "Zombie Hunter · Map 1",
+ "DraftName": "Zombie Hunter · KICHBAN",
  "Grid": {
   "Columns": 9,
   "Rows": 17,
@@ -9,7 +9,7 @@
  "format": "zh-scenario",
  "version": 1,
  "id": "kichban-wwz01_s1",
- "name": "Zombie Hunter · Map 1",
+ "name": "Zombie Hunter · KICHBAN",
  "map": "wwz01_s1",
  "player": {
   "hp": 1000,
@@ -189,8 +189,7 @@
  },
  "objective": "KILL THEM ALL",
  "lighting": {
-  "brightness": 1.2,
-  "ambient": 1.8
+  "lightmap": 1.5
  },
  "fx": {
   "rules": [

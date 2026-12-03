@@ -1,6 +1,6 @@
 # FeatureProgress — Zombie Hunter Playable Ads Studio
 
-Cập nhật 2026-12-03 (nội dung phiên 2026-12-02 "Hoàn thiện tab Tối ưu, số liệu zombie, ánh sáng, trang Loading, màn mẫu", ADR 0011). Đọc file này rồi `NOTES.md`, `docs/adr/0001…0011` trước khi làm tiếp. Chưa commit gì: cây làm việc có nhiều thay đổi chưa commit của nhiều phiên (xem mục 7).
+Cập nhật 2026-12-03 (phiên 2026-12-03 "màn mẫu còn 2, xuất hàng loạt, lightmap, âm bắn, thẻ kết", ADR 0012; trước đó 2026-12-02, ADR 0011). Đọc file này rồi `NOTES.md`, `docs/adr/0001…0012` trước khi làm tiếp. Phiên 2026-12-02 đã commit (`aee11b7`); phiên 2026-12-03 **chưa commit** (xem mục 3.0).
 
 ## 1. Mục tiêu tổng thể
 
@@ -32,6 +32,17 @@ Yêu cầu người dùng đang theo đuổi (gốc, đánh số A/B của lư�
 | README / Input | Xong (`README.md` mục 1 và 5, `Input/README.md`) | AGENTS.md chưa sửa (mục 5) |
 
 ## 3. Đã làm
+
+### Phiên 2026-12-03 (ADR 0012) — chưa commit
+
+#### 3.0 Việc đã xong theo TODO mục 4 cũ
+- **Mục 0 (ghi đè mẫu)**: thẻ mẫu có "Ghi đè mẫu bằng kịch bản đang mở", menu preset của tôi có "Ghi đè lên mẫu…" (override trình duyệt, Khôi phục mẫu gốc). Test `zh_samples_test` (4 nhóm).
+- **Mục 1 (bỏ mẫu + xuất hàng loạt)**: `data/levels` chỉ còn 1 (PLA) và 2 (KICHBAN × Map 1); xoá 3–11 (đã `git rm`). **Publish › Xuất file › Xuất hàng loạt** (`studio/src/app/modules/scenario/{batch.js,BatchExport.jsx}`): tích map × mạng, một zip `<map>/<mạng>/<file>` + bảng. `withMap` (`sim/scenario.mjs`) chuyển kịch bản sang map khác, `applyMap` dùng chung. Tab **Tối ưu** có mục "Bản xuất hàng loạt" (đo generic từng map đã tích, báo vượt 5 MB, không tự cắt). Test `zh_batch_test` (4 nhóm), `zh_batch_ui_test` (dev 1 map, máy chủ 2 map: đạt cả hai).
+- **Mục 2 (ánh sáng)**: `doc.lighting.lightmap` (0,25–4) nhân cường độ lightmap của map (`render/lighting.js`, thanh trượt "Lightmap của map" ở Kịch bản › Bản đồ › Ánh sáng, đứng đầu). KICHBAN = `{ lightmap: 1.5 }`, bỏ `brightness/ambient`. Test `zh_lighting_test` đo ảnh thật: lightmap ×0,4 55,4 < ×1 60,9 < ×2 65,9 (ngưỡng ±5 % do tôi đặt; vùng đo là dải trời/map xa nên chênh nhỏ).
+- **Mục 6 (âm bắn)**: carbine = `SN_SCAR_FIRE` (đã có), LMG/minigun giữ nguyên; carbine và LMG không còn phát tiếng xoay nòng minigun (`NO_BARREL`, `engine/audio.js`).
+- **Mục 10 (HUD + 2 thẻ kết)**: thẻ thắng theo ảnh `Playable/Screenshot … 11-45-35.png` (ảnh YOU WIN gốc, súng Laser (256 px), LASER GUN / UNLOCKED, PLAY NOW vàng); thẻ thua = YOU LOSE gốc + TRY AGAIN! + REPLAY; ô đạn dùng biểu tượng súng trắng. Tạm: avatar mục tiêu vẫn là vòng vàng (không tìm thấy ảnh gốc trong WWZ/PLA), biểu tượng súng dùng chung một ảnh (kiểu LMG), thẻ thắng ghi "LASER GUN UNLOCKED" theo ảnh tham chiếu dù game thật mở minigun.
+- Không sửa lõi StudioCore (không thêm dòng `core-deviations.json`). Tài liệu: ADR 0012, `docs/SCENARIOS.md`, `README.md`, `docs/HUONG_DAN.md`, `NOTES.md`, `studio/docs/OPTIMIZE.md`.
+- Test sửa vì quyết định của người dùng (không phải để xanh): `zh_playable_test` (năm map nay là `withMap` từ màn 2), `zh_lighting_test` (màn 2 `{lightmap:1.5}`), `zh_samples_test` (≥ 2 thẻ), `tools/zh_release.mjs` (`SHIPPED = 2`).
 
 ### Phiên 2026-12-02 (ADR 0011)
 
@@ -105,17 +116,14 @@ Yêu cầu người dùng đang theo đuổi (gốc, đánh số A/B của lư�
 - Build đầy đủ đã chạy cuối phiên: `node pipeline/pack/studio-pack.mjs && npm run build && npm run build:server` (+ `build:fast` cho test).
 
 ## 4. Việc còn lại (ưu tiên)
-
-1. **Màn 5 vượt 5 MB** (5.223.211 B, mục 3.1): người dùng chọn preset **Cân bằng** (4.953.941 B, sát giới hạn) hoặc giảm nội dung. Studio không tự áp (AGENTS.md 2.2); đừng cắt logic để lách.
-2. **Xác nhận gu ánh sáng**: màn 2–6 đang `lighting {1.2, 1.8}` do yêu cầu "map tối", chưa có ảnh Unity để so. Muốn đúng Unity: xoá dòng `d.lighting` trong `kichban()` rồi chạy lại `node pipeline/scenarios/build.mjs`. USER CALL: t muốn tăng độ sáng, chỉnh ở lightmap trước, nếu vẫn chưa đủ t sẽ tự thêm và lighting vào scene.
-3. **Suite đỏ từ trước** (chưa xác nhận lại trên commit sạch): `scene-ui` 91/94, `shell-dev` 20/22, `autotest-ui` 30/34 (bốn dòng còn lại là kỳ vọng của game mock chạy trên bản game thật). `layout-ui`, `assets-ui` đỏ khi chạy song song nhưng đạt riêng.
-4. **Dung lượng**: màn 4–6 gần giới hạn; cân nhắc giảm mesh tay (production chưa đơn giản hoá, ~0,4–0,5 MB gzip/súng), LMG chỉ nhúng khi dùng. `facebook_html` (2 MB) vẫn vượt — báo BUDGET, không cắt logic. USER CALL: Tiếp tục tối ưu asset(ảnh, texture, model...)
-5. **Pose súng**: LMG khớp ảnh tham chiếu nhất; minigun và carbine chỉnh bằng mắt, chưa đọc từ Unity. USER CALL: Phần này tạm thời chưa làm, t sẽ thử đổi giá trị trên studio trước theo mỗi súng, sau đó sẽ gửi lại bộ thông số để sửa mặc định trên code. Đến khi sửa pose thì sửa cả vị trí phát effect tia lửa đầu nòng súng cho đúng.
-6. **Âm thanh bắn là chọn tạm** (`SN_SCAR_FIRE`, `weapon_M249_new`, thư viện `_Game/Sound/Weapon/FP/Shot`); chờ người dùng đưa đường dẫn đúng. Âm nạp đạn vẫn là của w50. USER CALL: assault rifle dùng audio của SN_SCAR, 2 sùng còn lại giữ nguyên, khi bắn súng khởi đầu tắt sfx xoay nòng của minigun.
-10. Sửa lại HUD, 2 endcard theo đúng ref t để trong folder Playable, asset đều đã có trong game gốc hoặc playabke unity.
-11. Bỏ các kịch bản mẫu ZOmbieHunter S2-5 đi, chỉ để lại S1. Sau đó sửa logic batch export để với kịch bản đang chọn, t có thể tích nhiều map, nhiều network và xuất đủ bộ chỉ vs 1 nút. Đương nhiên phải sửa cả logic Tối ưu để phù hợp với logic export mới này. 
-12. Setup thêm cho t kịch bản playable 2 theo order creative. T đã bổ sung mô tả trong /mnt/DULIEU/Threejs/ZombieHunter_Studio/Playable/KICHBAN.md
-13. Tăng font size đang dùng trong studio để dễ nhìn hơn, bổ sung kéo co giãn các tab/panel trên tool đề phòng text bị tràn do tăng size.
+1. **Playable 2** (`Playable/KICHBAN.md`, "Order playable 2"; ref `/home/phuongmh/Downloads/html_ZH14_op4_Playable_Tutorial_Manh.html` + `Playable/Screenshot from 2026-12-03 09-47-41.png`, `Tutorial.png`): chưa làm, là một tính năng lớn riêng (thanh tiến độ + multikill, ô đạn = nút reload, vật nổ, tutorial Hold-to-shoot + freeze/dim/focus, boss cutscene, slow-mo + điểm yếu + ngắt đòn/stun, rocket có hướng dẫn). Cần phân tích file ref trước.
+2. **Cỡ chữ + kéo co giãn panel** (mục 13 cũ): đã có +2 px (commit `aee11b7`); chưa làm phần "kéo co giãn tab/panel": dock đã kéo được, còn cột nhãn `.field > .lbl` (104 px cố định, cắt bằng dấu …) và cỡ chữ toàn cục (CSS `zoom` có rủi ro với toạ độ viewport/Scene). Cần người dùng chọn hướng.
+3. **Màn 5 / map vượt 5 MB**: số đo theo map ở Tối ưu › Bản xuất hàng loạt (server mode: wwz02 5,62 MB, wwz01_s1 4,56 MB ở cài đặt mặc định). Preset Cân bằng/Nhẹ nhất do người dùng áp; không cắt logic để lách.
+4. **Xác nhận gu ánh sáng**: `lightmap 1.5` là ước lượng; chưa có ảnh Unity để so. Nếu vẫn tối, người dùng tự thêm đèn trong Scene (đèn động chỉ chiếu lên zombie/súng/vật phẩm).
+5. **Dung lượng**: tiếp tục tối ưu asset (ảnh, texture, model); mesh tay chưa đơn giản hoá (~0,4–0,5 MB gzip/súng); `facebook_html` (2 MB) vẫn vượt — báo BUDGET.
+6. **Pose súng**: người dùng tự thử trên studio rồi gửi thông số; khi sửa pose phải sửa luôn vị trí phát tia lửa đầu nòng.
+7. **HUD/thẻ kết còn tạm**: avatar thật, biểu tượng riêng cho carbine/minigun; ảnh Laser/YOU WIN lấy từ atlas PLA.
+8. **Suite đỏ từ trước**: `scene-ui`, `shell-dev`, `autotest-ui`.
 ## 5. File và dòng cần chú ý
 
 | Việc | File |
@@ -169,6 +177,12 @@ Yêu cầu người dùng đang theo đuổi (gốc, đánh số A/B của lư�
 - `data/levels/2..6.json` đổi mỗi khi sửa `kichban()`: chạy lại `node pipeline/scenarios/build.mjs` (và `--check`) rồi rebuild.
 
 ## 8. Kết quả kiểm tra cuối phiên (để so sánh lần sau)
+
+**Phiên 2026-12-03 (ADR 0012)**
+- `test_all --fast --jobs 3` 70/82 lúc chạy đầu; sau khi sửa: `zh_maps` 179/179 (ban đầu 178/179: ảnh HUD mới làm wwz02_s3 vượt 5 MB → thu nhỏ ảnh bằng `convert-playable-ui.mjs`, nay màn 1 = 4.977.555 B, wwz02_s3 = 4.967.466 B: **sát giới hạn, còn ~22 KB**), `zh_lighting` 3, `zh_lighting_ui` 8, `publish-ui` và `optimize-ui` đạt khi chạy riêng (đỏ giả khi chạy song song). Mới đạt: `zh_batch` 4, `zh_batch_ui` (dev 1 map, máy chủ 2 map), `zh_samples` 4, `zh_playable` 50/50.
+- Đỏ do bỏ màn 3–11 đã **sửa bằng fixture** (người dùng chọn): ba màn mock đóng băng ở `studio/tools/fixtures/mock-levels/{1,2,3}.json` (bản trước khi bỏ); `autotest_test` đọc từ đó (46/46), `regress_render game` phục vụ chúng qua route `/data/levels/<n>.json`, `regress_render editor` chạy mọi màn studio đang có (2 màn). Đạt cả ba.
+- Đỏ cũ như trước: `scene-ui` 91/94, `autotest-ui` 30/34, `shell-dev`; `layout-ui` 53/54 khi chạy song song.
+
 
 **Phiên 2026-12-02 (ADR 0011)**
 - `test_all --fast --jobs 3`: 74/80 (chạy trước khi sửa `zh_lighting_test`, nay đạt riêng 3/3; chưa chạy lại toàn bộ sau đó). Đỏ: `scene-ui` 91/94, `autotest-ui` (29/34 lúc chạy, sau khi sửa kỳ vọng band **30/34**), `shell-dev` 20/22 (ba suite đỏ từ trước); `layout-ui` 53/54 và `assets-ui` đỏ khi chạy song song nhưng **đạt riêng** (54/54, 33/33).

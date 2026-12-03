@@ -14,18 +14,24 @@ try {
   await ev(() => __studio.run('scenario.open'));
   await page.getByRole('tab', { name: /^(Bản đồ|Map)$/ }).click();
   await page.waitForSelector('.sc-sec-light');
-  assert.deepEqual(await lighting(), { brightness: 1.2, ambient: 1.8 }, 'the shipped KICHBAN scenario carries the studio grade');
+  assert.deepEqual(await lighting(), { lightmap: 1.5 }, 'the shipped KICHBAN scenario carries the raised lightmap');
   assert.equal(await page.locator('[data-sc=light-reset]').count(), 1, 'a graded scenario offers "back to default"');
   ok('the Ánh sáng section shows the shipped grade');
 
-  // brightness: type a value, one undo step
-  const bright = page.locator('.sc-sec-light .slider').first().locator('input');
+  // lightmap (the first slider) and brightness (the second): type a value, one undo step each
+  const sliders = page.locator('.sc-sec-light .slider');
+  const lm = sliders.nth(0).locator('input'), bright = sliders.nth(1).locator('input');
+  const l0 = await steps();
+  await lm.fill('2'); await lm.press('Enter'); await s.settle(300);
+  assert.equal((await lighting()).lightmap, 2); assert.equal(await steps(), l0 + 1, 'one undo step');
+  await ev(() => __studio.undo()); await s.settle(200);
+  assert.equal((await lighting()).lightmap, 1.5, 'undo');
   const b0 = await steps();
   await bright.fill('1.6'); await bright.press('Enter'); await s.settle(300);
   assert.equal((await lighting()).brightness, 1.6); assert.equal(await steps(), b0 + 1, 'one undo step');
   await ev(() => __studio.undo()); await s.settle(200);
-  assert.equal((await lighting()).brightness, 1.2, 'undo');
-  ok('brightness: written to level.lighting, one undo step');
+  assert.equal((await lighting()).brightness, undefined, 'undo');
+  ok('lightmap and brightness: written to level.lighting, one undo step each');
 
   // back to the Unity look removes the key
   await page.locator('[data-sc=light-reset]').click(); await s.settle(300);

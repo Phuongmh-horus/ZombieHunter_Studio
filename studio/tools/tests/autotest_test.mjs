@@ -7,7 +7,7 @@ import { PROFILES, MAX_TIME, STEP, rate, easeOf, profilesOf, canAutoTest, playDe
 
 let n = 0, all = 0;
 const ok = (c, m) => { all++; if (c) n++; else process.exitCode = 1; console.log((c ? 'ok   ' : 'FAIL ') + m); };
-const lvl = (i) => JSON.parse(fs.readFileSync(new URL(`../../data/levels/${i}.json`, import.meta.url), 'utf8'));
+const lvl = (i) => JSON.parse(fs.readFileSync(new URL(`../fixtures/mock-levels/${i}.json`, import.meta.url), 'utf8'));
 const rej = async (f) => { try { await f(); return null; } catch (e) { return String(e.message || e); } };
 const compiledOf = (A, L) => A.compileLevel(L, {});
 

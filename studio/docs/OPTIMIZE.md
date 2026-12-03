@@ -53,8 +53,12 @@ Hai thay đổi ở lõi export (ghi trong `core-deviations.json`):
 
 Màn 5 vượt 5 MB ở cài đặt mặc định; preset Cân bằng đưa về 4,95 MB (sát giới hạn). Studio **không tự áp** preset: người dùng quyết. Bản một-file (`npm run build`/`build:fast`) chỉ chứa map `wwz02`, nên số đo màn 2–6 phải đọc ở chế độ máy chủ.
 
+## Bản xuất hàng loạt (2026-12-03)
+
+Sau khi bỏ các màn mẫu 3–11, số đo "mỗi map một màn" nằm trong mục **Bản xuất hàng loạt** của tab Tối ưu (`scenario/batch.js`, `BatchMeasure`): tích map ở đó (dùng chung với Publish › Xuất file › Xuất hàng loạt), bấm **Đo các map đã chọn** → bản HTML generic của kịch bản đang mở trên từng map, với đúng cài đặt tối ưu hiện tại, so với 5.000.000 byte. Số đo cũ theo màn ở bảng trên là lịch sử (màn 3–6 nay là KICHBAN × map 3/5/6/8).
+
 ## Kiểm thử
 
 - Node: `node tools/tests/optimize_test.mjs` (hàm thuần: `model.mjs`, `footprint.mjs`, `hints.mjs`).
-- Trình duyệt: `CHROME_PATH=/usr/bin/google-chrome node tools/optimize_ui_test.mjs dist/dev.html`.
+- Trình duyệt: `CHROME_PATH=/usr/bin/google-chrome node tools/optimize_ui_test.mjs dist/dev.html`; xuất hàng loạt + đo từng map: `node tools/tests/zh_batch_ui_test.mjs dist/dev.html` (hoặc URL máy chủ để có nhiều map), phần thuần: `node tools/tests/zh_batch_test.mjs`.
 - Bảng số đo: `node tools/optimize_report.mjs <url hoặc file> [1,2,…]` → `scratch/optimize_report.json`.

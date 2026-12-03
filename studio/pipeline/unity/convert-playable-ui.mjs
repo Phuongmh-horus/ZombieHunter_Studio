@@ -24,4 +24,17 @@ for (const [filename, id, size] of sprites) {
   manifest.add(prod, { tier: 'production', kind: 'ui', id, source });
   console.log(`${id}: ${fs.statSync(src).size} B -> ${fs.statSync(prod).size} B (${relOf(c, src)})`);
 }
+// Pictures of the win / lose cards and the ammo box (references Playable/Screenshot ... 11-45-35.png and 11-28-50.png): PLA atlas sprites already converted by convert-ui.mjs, re-encoded
+// smaller (lossy alpha, laser gun 256 px) because every build carries the HUD document's images and the original PLA level sits ~50 KB under the 5 MB limit.
+for (const [from, id, size, q, src] of [
+  ['Weapon114-db3858', 'playable_laser_gun', 256, 72, 'Assets/Texture/Weapon114.png'],
+  ['UI_BattleAtlas1_Portrait_1-f21ede', 'playable_you_win', 337, 60, 'PLA atlas sprite Portrait_1 (= WWZ _Game/Sprites/YOU WIN.png)'],
+  ['UI_BattleAtlas1_Portrait_0-f21ede', 'playable_you_lose', 381, 60, 'PLA atlas sprite Portrait_0'],
+  ['UI_BattleAtlas1_Portrait_9-f21ede', 'playable_weapon_icon', 128, 60, 'PLA atlas sprite Portrait_9'],
+]) {
+  const input = path.join(OUT, 'ui/original', `${from}.png`), prod = path.join(OUT, 'ui/production', `${id}.webp`);
+  await sharp(input).ensureAlpha().resize(size, size, { fit: 'inside', withoutEnlargement: true }).webp({ quality: q, alphaQuality: 70, effort: 6 }).toFile(prod);
+  manifest.add(prod, { tier: 'production', kind: 'ui', id, source: { project: 'PLA', path: src } });
+  console.log(`${id}: ${fs.statSync(prod).size} B (from ui/original/${from}.png)`);
+}
 manifest.save();

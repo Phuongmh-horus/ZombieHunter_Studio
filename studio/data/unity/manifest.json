@@ -102852,7 +102852,7 @@
     "source": {
      "project": "WWZ",
      "path": "Assets/_Game/Playable/Hand Pointing.png",
-     "guid": null,
+     "guid": "dbe967d28e86f0e29a27e4382205ef84",
      "sha256": "4ea97f61e74a31dfc74c4ec313ce6be68aef189b2561e86da5626948ca4b8ac1"
     }
    },
@@ -102880,8 +102880,56 @@
     "source": {
      "project": "WWZ",
      "path": "Assets/_Game/Playable/Hand Pointing.png",
-     "guid": null,
+     "guid": "dbe967d28e86f0e29a27e4382205ef84",
      "sha256": "4ea97f61e74a31dfc74c4ec313ce6be68aef189b2561e86da5626948ca4b8ac1"
+    }
+   },
+   {
+    "file": "ui/production/playable_laser_gun.webp",
+    "bytes": 7148,
+    "sha256": "10d70c324850172fea1e43f1b5cc5b3a59aecc2eaba2138abc99a5b458bf8555",
+    "tier": "production",
+    "kind": "ui",
+    "id": "playable_laser_gun",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/Texture/Weapon114.png"
+    }
+   },
+   {
+    "file": "ui/production/playable_weapon_icon.webp",
+    "bytes": 1396,
+    "sha256": "f554fbcb95242344f8f6ae38869dfca80b1e35b1a41f5f0e4b14f7a14c0f7210",
+    "tier": "production",
+    "kind": "ui",
+    "id": "playable_weapon_icon",
+    "source": {
+     "project": "PLA",
+     "path": "PLA atlas sprite Portrait_9"
+    }
+   },
+   {
+    "file": "ui/production/playable_you_lose.webp",
+    "bytes": 3492,
+    "sha256": "df6ea4b90a77088c6e5c5753b3ea8eb550441250099987cae51d842e4f83cce7",
+    "tier": "production",
+    "kind": "ui",
+    "id": "playable_you_lose",
+    "source": {
+     "project": "PLA",
+     "path": "PLA atlas sprite Portrait_0"
+    }
+   },
+   {
+    "file": "ui/production/playable_you_win.webp",
+    "bytes": 6268,
+    "sha256": "c5291962f4ba947628da6fba36f4697beeb659783adb99fd93eec571ab904f03",
+    "tier": "production",
+    "kind": "ui",
+    "id": "playable_you_win",
+    "source": {
+     "project": "PLA",
+     "path": "PLA atlas sprite Portrait_1 (= WWZ _Game/Sprites/YOU WIN.png)"
     }
    }
   ],
@@ -103010,7 +103058,7 @@
  "totals": {
   "lite": 21298328,
   "original": 734086406,
-  "production": 39761915,
+  "production": 39780219,
   "data": 10642856,
   "ad": 804585
  }

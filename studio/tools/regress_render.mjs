@@ -15,7 +15,10 @@ const argv = process.argv.slice(2);
 const opt = (k, d) => { const i = argv.indexOf('--' + k); return i >= 0 ? argv[i + 1] : d; };
 const sha = (b) => crypto.createHash('sha1').update(b).digest('hex').slice(0, 16);
 const hashes = {};
-const STAGES = ['1', '2', '3'];
+// game mode (mock game): three fixed stages of growing size, frozen in tools/fixtures/mock-levels (the shipped data/levels holds only the PLA original and the KICHBAN sample since 2026-12-03);
+// editor mode: every stage the studio ships.
+const MOCK_STAGES = ['1', '2', '3'];
+const MOCK_ROUTES = Object.fromEntries(MOCK_STAGES.map((id) => [`/data/levels/${id}.json`, `/tools/fixtures/mock-levels/${id}.json`]));
 
 if (mode === 'compare') {
   const a = JSON.parse(fs.readFileSync(out, 'utf8')), b = JSON.parse(fs.readFileSync(third, 'utf8'));
@@ -27,9 +30,9 @@ if (mode === 'compare') {
 } else if (mode === 'game') {
   const game = opt('game', 'mock'), pngDir = opt('png', '');
   await bundle('tools/test_runtime/entry.js', 'tools/test_runtime/bundle.js', { game: game === 'mock' ? 'src/game-mock/index.js' : '' });
-  const srv = await serve(); const browser = await launch();
+  const srv = await serve(MOCK_ROUTES); const browser = await launch();
   try {
-    for (const lv of STAGES) for (const [w, h] of [[800, 450], [450, 800], [600, 600]]) {
+    for (const lv of MOCK_STAGES) for (const [w, h] of [[800, 450], [450, 800], [600, 600]]) {
       const page = await newPage(browser, w, h);
       await page.goto(srv.url + '/tools/test_runtime/index.html');
       await page.evaluate((id) => window.__boot(id + '.json', { seed: 7 }), lv);
@@ -50,7 +53,7 @@ if (mode === 'compare') {
 } else if (mode === 'editor') {
   const s = await openStudio({ file: third || 'dist/dev.html' });
   try {
-    for (const id of STAGES) {
+    for (const id of await s.ev(() => __studio.assets.templates().map((x) => String(x.id)))) {
       await s.ev((x) => __studio.openTemplate(x), id); await s.settle(400);
       for (const [name, f] of [['stage', { fit: 'level', animate: false }], ['width', { fit: 'width', animate: false }], ['closeup', { x: 0, y: -4, ppu: 60, animate: false }]]) {
         await s.ev((ff) => { __studio.setHover(null); __studio.focus(ff); }, f); await s.settle(300);

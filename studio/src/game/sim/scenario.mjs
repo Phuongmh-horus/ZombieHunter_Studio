@@ -117,18 +117,35 @@ export function weapon(id, over) {
   return base;
 }
 
-/** scenario lighting `doc.lighting` = { brightness, ambient, lights: [{ pos, color, intensity, range }] } (Kịch bản › Bản đồ › Ánh sáng, render/lighting.js).
+/** scenario lighting `doc.lighting` = { lightmap, brightness, ambient, lights: [{ pos, color, intensity, range }] } (Kịch bản › Bản đồ › Ánh sáng, render/lighting.js).
+ *  lightmap: strength of the map's baked lightmap (1 = the Unity look; the first thing to raise when a map is too dark: it brightens the map only, not the sky, gun or effects);
  *  brightness: exposure of the whole picture (1 = the Unity look); ambient: the light that falls on what is not baked into the map (zombies, gun, pickups);
  *  lights: movable realtime point lights that light only those same dynamic objects (the map's own lights are baked into its lightmaps and cannot move).
  *  Never read by the sim. A scenario without the key compiles exactly as before (no `lighting` in the compiled level). */
-export const LIGHTING_DEFAULT = Object.freeze({ brightness: 1, ambient: 1 });
+export const LIGHTING_DEFAULT = Object.freeze({ lightmap: 1, brightness: 1, ambient: 1 });
 export const MAX_LIGHTS = 8;
 export const LIGHT_DEFAULT = Object.freeze({ color: '#ffffff', intensity: 3, range: 12 });
 const clampNum = (v, d, lo, hi) => (Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d);
 export function lightingOf(l) {
   const lights = (Array.isArray(l && l.lights) ? l.lights : []).filter((x) => x && Array.isArray(x.pos) && x.pos.length === 3 && x.pos.every(Number.isFinite)).slice(0, MAX_LIGHTS)
     .map((x) => ({ pos: x.pos.slice(), color: /^#[0-9a-f]{6}$/i.test(x.color) ? x.color.toLowerCase() : LIGHT_DEFAULT.color, intensity: clampNum(x.intensity, LIGHT_DEFAULT.intensity, 0, 20), range: clampNum(x.range, LIGHT_DEFAULT.range, 1, 200) }));
-  return { brightness: clampNum(l && l.brightness, 1, 0.5, 2), ambient: clampNum(l && l.ambient, 1, 0, 3), lights };
+  return { lightmap: clampNum(l && l.lightmap, 1, 0.25, 4), brightness: clampNum(l && l.brightness, 1, 0.5, 2), ambient: clampNum(l && l.ambient, 1, 0, 3), lights };
+}
+
+/** the scenario switched to another map (pure; the input is not touched): the map's camera FOV, and what was placed on the old map dropped (moved pickup / spawn points, added
+ *  or removed routes, route points, movable lights). Same map = the same document. Used by the Map picker and by the batch export (one scenario x many maps). */
+export function withMap(doc, m) {
+  const cur = doc || {}, next = { ...cur, map: m.id };
+  if (m.id !== (cur.map || 'wwz02')) {
+    if (next.layout) {
+      next.layout = { ...next.layout };
+      for (const key of ['rewardPoints', 'spawns', 'routesAdd', 'routesOff', 'routePoints']) delete next.layout[key];
+      if (!Object.keys(next.layout).length) delete next.layout;
+    }
+    if (next.lighting && next.lighting.lights) { const { lights, ...rest } = next.lighting; if (Object.keys(rest).length) next.lighting = rest; else delete next.lighting; }
+  }
+  if (m.camera && m.camera.fov) next.camera = { ...(cur.camera || {}), fov: m.camera.fov };
+  return next;
 }
 
 /** scenario layout: added spawn routes `routesAdd{type:[{from, start}]}` (a copy of route `from` that starts at `start`) and removed ones `routesOff["type:src"]`.

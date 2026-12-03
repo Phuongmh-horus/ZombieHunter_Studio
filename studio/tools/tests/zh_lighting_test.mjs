@@ -12,14 +12,14 @@ import { compileScenario, lightingOf, MAX_LIGHTS } from '../../src/game/sim/scen
 import { zhAdapter } from '../../src/game/index.js';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
-// level 1 = the PLA original (no lighting key); levels 2-6 (KICHBAN) ship with the studio grade, checked below
+// level 1 = the PLA original (no lighting key); level 2 (the KICHBAN sample) ships with a raised lightmap (user, 2026-12-03), checked below
 const base = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/levels/1.json'), 'utf8'));
 let n = 0;
 const ok = (m) => { n++; console.log('ok   ' + m); };
 
 // ---- data
 assert.equal(base.lighting, undefined, 'the PLA original has no lighting key (its look is the Unity one)');
-for (const k of [2, 3, 4, 5, 6]) assert.deepEqual(JSON.parse(fs.readFileSync(path.join(ROOT, `data/levels/${k}.json`), 'utf8')).lighting, { brightness: 1.2, ambient: 1.8 }, `KICHBAN level ${k} carries the studio grade`);
+assert.deepEqual(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/levels/2.json'), 'utf8')).lighting, { lightmap: 1.5 }, 'the KICHBAN sample raises the map lightmap');
 assert.ok(!('lighting' in compileScenario(base)), 'no key: nothing in the compiled level');
 const L = lightingOf({ brightness: 9, ambient: -2, lights: [{ pos: [1, 2, 3], color: 'red', intensity: 99, range: 0 }, { pos: [1, 2], color: '#ABCDEF' }, null, { pos: [4, 5, 6], color: '#ABCDEF', intensity: 1, range: 5 }] });
 assert.deepEqual([L.brightness, L.ambient], [2, 0], 'brightness and ambient are clamped');
@@ -27,7 +27,7 @@ assert.equal(L.lights.length, 2, 'lights without a 3-number position are dropped
 assert.deepEqual([L.lights[0].color, L.lights[0].intensity, L.lights[0].range], ['#ffffff', 20, 1], 'bad colour -> white, intensity / range clamped');
 assert.equal(L.lights[1].color, '#abcdef', 'a valid colour is kept (lower case)');
 assert.equal(lightingOf({ lights: Array.from({ length: 30 }, () => ({ pos: [0, 0, 0] })) }).lights.length, MAX_LIGHTS, 'at most MAX_LIGHTS lights');
-assert.deepEqual(lightingOf({}), { brightness: 1, ambient: 1, lights: [] }, 'defaults');
+assert.deepEqual(lightingOf({}), { lightmap: 1, brightness: 1, ambient: 1, lights: [] }, 'defaults');
 ok('lightingOf: clamped, validated, defaults');
 
 // ---- Scene seam: add / move / duplicate / remove
@@ -81,13 +81,18 @@ try {
   const plain = await shoot(exportWith('plain'));
   const bright = await shoot(exportWith('bright', { brightness: 1.8 }));
   const dark = await shoot(exportWith('dark', { brightness: 0.5 }));
+  const lm = await shoot(exportWith('lm', { lightmap: 2 })), lmDark = await shoot(exportWith('lmdark', { lightmap: 0.4 }));
+  console.log(`     lightmap luminance: x0.4 ${lmDark.luma.toFixed(1)} < x1 ${plain.luma.toFixed(1)} < x2 ${lm.luma.toFixed(1)}`);
+  assert.equal(lm.quad, null, 'lightmap alone adds no exposure pass');
+  assert.ok(lm.luma > plain.luma * 1.05, `lightmap x2 brightens the map (${plain.luma.toFixed(1)} -> ${lm.luma.toFixed(1)})`);
+  assert.ok(lmDark.luma < plain.luma * 0.95, `lightmap x0.4 darkens it (${plain.luma.toFixed(1)} -> ${lmDark.luma.toFixed(1)})`);
   console.log(`     luminance: dark ${dark.luma.toFixed(1)} < plain ${plain.luma.toFixed(1)} < bright ${bright.luma.toFixed(1)}`);
   assert.equal(plain.quad, null, 'no lighting key: no exposure pass is created');
   assert.ok(bright.quad && bright.quad.visible && Math.abs(bright.quad.k - 0.8) < 1e-6, 'brightness 1.8: the pass adds 0.8 of the picture');
   assert.ok(dark.quad && dark.quad.visible && dark.quad.k === 0.5, 'brightness 0.5: the pass multiplies by 0.5');
   assert.ok(bright.luma > plain.luma * 1.4, `brightness 1.8 brightens the picture (${plain.luma.toFixed(1)} -> ${bright.luma.toFixed(1)})`);
   assert.ok(dark.luma < plain.luma * 0.7, `brightness 0.5 darkens it (${plain.luma.toFixed(1)} -> ${dark.luma.toFixed(1)})`);
-  assert.deepEqual([plain.errors, bright.errors, dark.errors], [[], [], []], 'no page errors');
+  assert.deepEqual([plain.errors, bright.errors, dark.errors, lm.errors, lmDark.errors], [[], [], [], [], []], 'no page errors');
   ok('exported playable: brightness changes the picture, no key = untouched');
   console.log(`PASS ${n} groups`);
 } catch (e) {
