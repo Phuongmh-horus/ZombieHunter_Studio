@@ -1,6 +1,6 @@
 # FeatureProgress — Zombie Hunter Playable Ads Studio
 
-Cập nhật 2026-12-03 (phiên 2026-12-03 "màn mẫu còn 2, xuất hàng loạt, lightmap, âm bắn, thẻ kết", ADR 0012; trước đó 2026-12-02, ADR 0011). Đọc file này rồi `NOTES.md`, `docs/adr/0001…0012` trước khi làm tiếp. Phiên 2026-12-02 đã commit (`aee11b7`); phiên 2026-12-03 **chưa commit** (xem mục 3.0).
+Cập nhật 2026-12-03 (phiên 2026-12-03 "màn mẫu còn 2, xuất hàng loạt, lightmap, âm bắn, thẻ kết", ADR 0012; trước đó 2026-12-02, ADR 0011). Đọc file này rồi `NOTES.md`, `docs/adr/0001…0012` trước khi làm tiếp. Phiên 2026-12-02 đã commit (`aee11b7`); phiên 2026-12-03 (ADR 0012) đã commit `0ab7831`. Order playable 2 (ADR 0013, mục 3.12) từ nhánh `claude/funny-varahamihira-7e053c` đã **merge vào main** (2026-12-03, sau khi cây chính commit ADR 0012); nay `data/levels` có 3 màn: 1 PLA, 2 KICHBAN, 3 KICHBAN 2.
 
 ## 1. Mục tiêu tổng thể
 
@@ -29,20 +29,32 @@ Yêu cầu người dùng đang theo đuổi (gốc, đánh số A/B của lư�
 | Số liệu zombie | **Xong**: `doc.zombieStats`, Kịch bản › Người chơi (cùng Vũ khí; Nhịp độ chỉ còn các đợt) | |
 | Ánh sáng map | **Xong phần làm được**: `doc.lighting` (độ sáng khung hình, ánh sáng lên zombie/súng, đèn điểm động dời được trong Scene). Ánh sáng nướng của map **không dời được** | màn KICHBAN 2–6 đã chỉnh màu 1,2 / 1,8 theo yêu cầu "map tối": cần người dùng xác nhận gu |
 | Trang Loading + end card trong UI Editor | **Xong**: màn `loading` vẽ lên `#pl-boot` (chỉ màu/chữ/ảnh trong tài liệu), tên trang nêu rõ end card thắng/thua | không chạy trong PlayTest (không qua `entry.js`) |
+| **Playable 2 (KICHBAN 2, màn 3)** | **Xong, chọn / xuất được** (ADR 0013, mục 3.12): 6 công tắc mới trơ khi tắt, HUD ref, hướng dẫn đóng băng, huy hiệu, bình gas, boss + cutscene + choáng, tên lửa có hướng dẫn | boss / nhân vật hướng dẫn / vài âm là **đồ thế chỗ**; Map 6 **vượt 5 MB** (BUDGET); màn 1 còn 741 B dưới giới hạn (mục 4) |
 | README / Input | Xong (`README.md` mục 1 và 5, `Input/README.md`) | AGENTS.md chưa sửa (mục 5) |
 
 ## 3. Đã làm
 
-### Phiên 2026-12-03 (ADR 0012) — chưa commit
+### Phiên 2026-12-03 (cuối) — Order playable 2 (ADR 0013)
+
+#### 3.12 Playable 2 (KICHBAN 2)
+- **Phân tích tham chiếu** `html_ZH14_op4_Playable_Tutorial_Manh.html`: đọc lớp C# (qua `toString`) và giá trị sống của đối tượng trong trình duyệt headless → số thật (huy hiệu, boss 11 500 máu / 3 chiêu / điểm yếu 800 máu 5 s, LMG 20 sát thương 50 viên, đợt 14 zombie, nạp đạn chậm 0,5× +40/+80…). `docs/analysis/PLAYABLE2_REF.md`, script + kết quả `docs/analysis/data/playable2/`.
+- **Sim** (`studio/src/game/sim/sim.mjs`, hàm thuần `sim/p2.mjs`): `mechanics.medals`, `gasProps`, `activeReload`, `reloadTutorial`, `bossFight`, `hitShake`, `roundGift.atLeft`, `missileSupport.tutorial` (khai báo ở `scenario.mjs` `MECHANICS`, mỗi cái có `origin` `ref …`; panel Kịch bản › Cơ chế hiện tự động, vi + en). Đóng băng = `sim.frozen`; cutscene = `sim.phase 'cutscene'`; boss = `tickBoss` (`BOSS_SKILLS`); bình gas = `explodeProp` + `explosivePoints` (suy từ tuyến đi map, `layout.explosives` ghi đè, `withMap` xoá khi đổi map); snapshot thêm `frozen, cutscene, killsAll, totalAll, medals, reloadFrac, props, zombies[].boss`.
+- **Màn 3** `data/levels/3.json` ← `kichban2()` trong `studio/pipeline/scenarios/build.mjs` (`hud: 'p2'`, LMG, giữ để bắn, 14 zombie + 1 boss BigHand, minigun rơi khi còn ≤ 2, 2 tên lửa). Chọn được ở "Chọn màn chơi" và Thư viện; xuất hàng loạt qua `withMap` (5 map thử bằng `export-cli` trong `zh_p2_test`).
+- **HUD** `studio/src/game/hud2.mjs` + `hud.mjs` `zhUiDoc(level)`: màn có `hud: 'p2'` dùng HUD P2 **thay** HUD cũ (thanh tiêu diệt, 5 huy hiệu, máu dọc, ô đạn = nút nạp, thanh nạp nhanh, bảng hướng dẫn + nhân vật, làm tối + tiêu điểm, dải đen cutscene, nút tên lửa bên phải); màn khác nhận tài liệu UI **y như cũ**. Sửa lõi nhỏ ghi `core-deviations.json`: `resolveUiDoc(adapter, settings, level)` (`doc.mjs`, `game-hooks.js`, `host.js`) + UI Editor dùng `editor.level` (`UiStudio.jsx`, file của studio).
+- **Renderer** (`render/view.js`, `engine/provider.js`, `render/assets.js`): bình gas (mô hình PLA `Oxygen_tanks_02`), vòng đỏ quay (ảnh `Detector` của PLA) trên zombie hướng dẫn và trên điểm yếu boss, camera cutscene + rung, rung khi bị đánh / boss đánh, hoạt ảnh boss chậm 0,2× + rung khi choáng. **Director** (`index.js`): `dir.target` (zombie gần nhất cho 3 kill đầu, `tutorial.ringKills`). **Âm thanh** (`engine/audio.js`): `medal`, `bossStinger`, `bossStun`, `reloadFast`, nổ bình = M320; chỉ mục âm thanh xuất ra rút gọn (`slimAudio` trong `index.js`).
+- **Asset** (phiên con, `studio/pipeline/unity/convert-playable2-{ui,audio,models,hand}.mjs`; báo cáo chi tiết `…/side-session-notes/…/p2-assets-report.md`, map `data/unity/ui/playable2.json`): ảnh huy hiệu / ô đạn / bảng hướng dẫn / vòng đỏ / tay, mô hình bình gas + thùng dầu, 11 clip âm, boss Ogre (chưa dùng). `convert-audio.mjs` / `convert-ui.mjs` **không chạy lại được** trên checkout PLA hiện tại (scene `scene_wwz02_section1` đã đổi chỗ): sau khi dựng lại `audio.json` phải chạy `convert-audio-extra` rồi `convert-playable2-audio`.
+- **Test**: `studio/tools/tests/zh_p2_test.mjs` (337 kiểm tra: huy hiệu, đặt bình gas trên cả 17 map, trơ khi tắt, luồng đầy đủ nhiều hạt giống, đóng băng / nạp nhanh, bình gas, boss / choáng / tên lửa, HUD + director, âm thanh + file đóng gói, xuất 5 map). **Test sửa vì yêu cầu (không hạ ngưỡng)**: `zh_playable_test` và `zh_batch_test` đếm "hai màn giao hàng" → ba; `tools/zh_release.mjs` `SHIPPED = 3`.
+
+### Phiên 2026-12-03 (ADR 0012) — commit `0ab7831`
 
 #### 3.0 Việc đã xong theo TODO mục 4 cũ
 - **Mục 0 (ghi đè mẫu)**: thẻ mẫu có "Ghi đè mẫu bằng kịch bản đang mở", menu preset của tôi có "Ghi đè lên mẫu…" (override trình duyệt, Khôi phục mẫu gốc). Test `zh_samples_test` (4 nhóm).
-- **Mục 1 (bỏ mẫu + xuất hàng loạt)**: `data/levels` chỉ còn 1 (PLA) và 2 (KICHBAN × Map 1); xoá 3–11 (đã `git rm`). **Publish › Xuất file › Xuất hàng loạt** (`studio/src/app/modules/scenario/{batch.js,BatchExport.jsx}`): tích map × mạng, một zip `<map>/<mạng>/<file>` + bảng. `withMap` (`sim/scenario.mjs`) chuyển kịch bản sang map khác, `applyMap` dùng chung. Tab **Tối ưu** có mục "Bản xuất hàng loạt" (đo generic từng map đã tích, báo vượt 5 MB, không tự cắt). Test `zh_batch_test` (4 nhóm), `zh_batch_ui_test` (dev 1 map, máy chủ 2 map: đạt cả hai).
+- **Mục 1 (bỏ mẫu + xuất hàng loạt)**: `data/levels` chỉ còn 1 (PLA) và 2 (KICHBAN × Map 1) (sau đó phiên playable 2 thêm màn 3); xoá 3–11 (đã `git rm`). **Publish › Xuất file › Xuất hàng loạt** (`studio/src/app/modules/scenario/{batch.js,BatchExport.jsx}`): tích map × mạng, một zip `<map>/<mạng>/<file>` + bảng. `withMap` (`sim/scenario.mjs`) chuyển kịch bản sang map khác, `applyMap` dùng chung. Tab **Tối ưu** có mục "Bản xuất hàng loạt" (đo generic từng map đã tích, báo vượt 5 MB, không tự cắt). Test `zh_batch_test` (4 nhóm), `zh_batch_ui_test` (dev 1 map, máy chủ 2 map: đạt cả hai).
 - **Mục 2 (ánh sáng)**: `doc.lighting.lightmap` (0,25–4) nhân cường độ lightmap của map (`render/lighting.js`, thanh trượt "Lightmap của map" ở Kịch bản › Bản đồ › Ánh sáng, đứng đầu). KICHBAN = `{ lightmap: 1.5 }`, bỏ `brightness/ambient`. Test `zh_lighting_test` đo ảnh thật: lightmap ×0,4 55,4 < ×1 60,9 < ×2 65,9 (ngưỡng ±5 % do tôi đặt; vùng đo là dải trời/map xa nên chênh nhỏ).
 - **Mục 6 (âm bắn)**: carbine = `SN_SCAR_FIRE` (đã có), LMG/minigun giữ nguyên; carbine và LMG không còn phát tiếng xoay nòng minigun (`NO_BARREL`, `engine/audio.js`).
 - **Mục 10 (HUD + 2 thẻ kết)**: thẻ thắng theo ảnh `Playable/Screenshot … 11-45-35.png` (ảnh YOU WIN gốc, súng Laser (256 px), LASER GUN / UNLOCKED, PLAY NOW vàng); thẻ thua = YOU LOSE gốc + TRY AGAIN! + REPLAY; ô đạn dùng biểu tượng súng trắng. Tạm: avatar mục tiêu vẫn là vòng vàng (không tìm thấy ảnh gốc trong WWZ/PLA), biểu tượng súng dùng chung một ảnh (kiểu LMG), thẻ thắng ghi "LASER GUN UNLOCKED" theo ảnh tham chiếu dù game thật mở minigun.
 - Không sửa lõi StudioCore (không thêm dòng `core-deviations.json`). Tài liệu: ADR 0012, `docs/SCENARIOS.md`, `README.md`, `docs/HUONG_DAN.md`, `NOTES.md`, `studio/docs/OPTIMIZE.md`.
-- Test sửa vì quyết định của người dùng (không phải để xanh): `zh_playable_test` (năm map nay là `withMap` từ màn 2), `zh_lighting_test` (màn 2 `{lightmap:1.5}`), `zh_samples_test` (≥ 2 thẻ), `tools/zh_release.mjs` (`SHIPPED = 2`).
+- Test sửa vì quyết định của người dùng (không phải để xanh): `zh_playable_test` (năm map nay là `withMap` từ màn 2), `zh_lighting_test` (màn 2 `{lightmap:1.5}`), `zh_samples_test` (≥ 2 thẻ), `tools/zh_release.mjs` (`SHIPPED`).
 
 ### Phiên 2026-12-02 (ADR 0011)
 
@@ -116,7 +128,7 @@ Yêu cầu người dùng đang theo đuổi (gốc, đánh số A/B của lư�
 - Build đầy đủ đã chạy cuối phiên: `node pipeline/pack/studio-pack.mjs && npm run build && npm run build:server` (+ `build:fast` cho test).
 
 ## 4. Việc còn lại (ưu tiên)
-1. **Playable 2** (`Playable/KICHBAN.md`, "Order playable 2"; ref `/home/phuongmh/Downloads/html_ZH14_op4_Playable_Tutorial_Manh.html` + `Playable/Screenshot from 2026-12-03 09-47-41.png`, `Tutorial.png`): chưa làm, là một tính năng lớn riêng (thanh tiến độ + multikill, ô đạn = nút reload, vật nổ, tutorial Hold-to-shoot + freeze/dim/focus, boss cutscene, slow-mo + điểm yếu + ngắt đòn/stun, rocket có hướng dẫn). Cần phân tích file ref trước.
+1. **Playable 2** — **xong** (ADR 0013, mục 3.12). Còn lại: (a) **BUDGET**: Map 6 xuất 5,30 MB (mọi kịch bản vượt trên Map 6, KICHBAN 1 là 5,25–5,29 MB) — người dùng chọn preset Cân bằng / quyết định, không cắt logic. Màn 1 PLA gốc **4.999.259 B, chỉ còn 741 B dưới 5 MB** (trước 4.977.555: script runtime nhúng thô, mã playable 2 thêm ~36 KB; đã bù bằng cách đưa HUD P2 vào dữ liệu `hudDoc` của màn 3, rút chỉ mục âm thanh); Map 5 của playable 2 còn ~43 KB. Mọi thêm mã vào runtime từ nay phải tính đến điều này. (b) **Đồ thế chỗ cần đường dẫn đúng**: ảnh nhân vật hướng dẫn (đang dùng `Deco_tutorial_Lady` của WWZ), boss SWAT (+ clip choáng, tiếng boss, nhạc đánh boss; đang BigHand + idle rung + `Tanker_Pain1`), tiếng nạp nhanh (chuông UI WWZ); boss Ogre của PLA đã chuyển đổi (có điểm yếu thật) nhưng +0,6–0,9 MB. (c) Chưa làm: sửa bình gas bằng chuột trong Scene (mục `prop` của seam), ô chọn "Kiểu HUD" trong panel Kịch bản, rocket dạng đạn bay như ref. (d) Số liệu boss (20 000 máu, 60 sát thương, vào ở 80 % tuyến, choáng 3,5 s) và độ khó mới kiểm bằng bot (thắng 36–48 s): cần người chơi thử. USER CALL: minigun rơi khi còn ≤ 2 zombie (ref: sau hướng dẫn nạp) theo KICHBAN.
 2. **Cỡ chữ + kéo co giãn panel** (mục 13 cũ): đã có +2 px (commit `aee11b7`); chưa làm phần "kéo co giãn tab/panel": dock đã kéo được, còn cột nhãn `.field > .lbl` (104 px cố định, cắt bằng dấu …) và cỡ chữ toàn cục (CSS `zoom` có rủi ro với toạ độ viewport/Scene). Cần người dùng chọn hướng.
 3. **Màn 5 / map vượt 5 MB**: số đo theo map ở Tối ưu › Bản xuất hàng loạt (server mode: wwz02 5,62 MB, wwz01_s1 4,56 MB ở cài đặt mặc định). Preset Cân bằng/Nhẹ nhất do người dùng áp; không cắt logic để lách.
 4. **Xác nhận gu ánh sáng**: `lightmap 1.5` là ước lượng; chưa có ảnh Unity để so. Nếu vẫn tối, người dùng tự thêm đèn trong Scene (đèn động chỉ chiếu lên zombie/súng/vật phẩm).
@@ -140,6 +152,7 @@ Yêu cầu người dùng đang theo đuổi (gốc, đánh số A/B của lư�
 | Scene | `studio/src/app/modules/scene/*` |
 | Tối ưu | `studio/src/app/modules/optimize/*`, `studio/src/export/{exporter,game-hooks}.js`, `studio/docs/OPTIMIZE.md`, `studio/tools/optimize_report.mjs` |
 | Ánh sáng, Loading, màn mẫu, zombie | `studio/src/game/render/lighting.js` (+ `view.js`, `index.js` seam `light`), `studio/src/playable/loading.js`, `studio/src/app/modules/scenario/{presets.js,ScenarioPanel.jsx}` (`LightingSection`, `ZombieStats`, sample override), `studio/src/game/studio.js` (bọc `assets.templateJson`, ảnh map) |
+| Playable 2 | `studio/src/game/sim/{sim,p2,scenario}.mjs` (công tắc, boss, bình gas), `studio/src/game/{hud,hud2}.mjs`, `studio/pipeline/scenarios/build.mjs` `kichban2()`, `studio/data/levels/3.json`, `studio/pipeline/unity/convert-playable2-*.mjs`, `docs/analysis/PLAYABLE2_REF.md` |
 | Test | `studio/tools/test_all.mjs` (tự tìm `tools/tests/*_test.mjs`; test trình duyệt đăng ký tay) |
 | Lệch lõi | `studio/core-deviations.json` (mỗi sửa lõi phải có dòng; test `core_drift`) |
 | ADR | `docs/adr/0001…0011` |
@@ -160,6 +173,8 @@ Yêu cầu người dùng đang theo đuổi (gốc, đánh số A/B của lư�
 - **Ánh sáng map nướng sẵn không dời được**; "đèn" là đèn động chỉ chiếu lên zombie/súng/vật phẩm (ADR 0011). Màn mẫu sửa được và lưu bằng override trong trình duyệt, không bao giờ ghi `data/levels`.
 - `layout-ui` và `autotest-ui` đã được người dùng đồng ý sửa kỳ vọng band dưới thành `publish,assets,autotest,optimize`.
 
+- **Playable 2 (ADR 0013)**: một tài liệu `zh-scenario`, màn 3, `hud: 'p2'` chọn HUD thay thế; playable 1 không được gánh ảnh / byte của playable 2 (ảnh P2 chỉ nằm trong tài liệu UI của màn P2). Boss = BigHand **thế chỗ** SWAT; minigun rơi khi còn ≤ 2 (KICHBAN, ref khác); slowmo boss là hoạt ảnh (ref), không phải `timeScale`.
+
 ## 7. Điều cần tránh lặp lại
 
 - **Không sửa test/assertion hay hạ ngưỡng để xanh** (AGENTS.md §2.2). Khi một test đỏ vì tính năng người dùng yêu cầu (vd `layout-ui` + tab Tối ưu), báo cáo.
@@ -174,9 +189,16 @@ Yêu cầu người dùng đang theo đuổi (gốc, đánh số A/B của lư�
 - Máy này không có trình duyệt của Playwright: chạy test với `CHROME_PATH=/usr/bin/google-chrome`.
 - Bản một-file (`build`/`build:fast`) **không có catalog map**: đo kích thước màn 2–6 và kiểm ảnh map phải ở chế độ máy chủ (`npm run build:server`, `PORT=5192 node tools/studio-server.mjs`, `node tools/optimize_report.mjs http://127.0.0.1:5192/`).
 - Đừng `pkill -f`/`pgrep -f` theo tên lệnh ngay trong lệnh Bash (tự giết shell, exit 144): tắt máy chủ theo cổng (`ss -ltnp | grep :5192`).
+- Cây `git worktree` mới không có `node_modules`, `studio/data/unity/original/`, `studio/pipeline/unity/vendor/yaml/dist` (bị gitignore): liên kết tượng trưng từ cây chính; **loại `vendor/yaml/dist` khỏi git** (`.git/info/exclude`), từng bị commit nhầm. Trong phiên Bash của công cụ, thư mục làm việc quay về gốc sau mỗi lệnh: luôn `cd …/studio &&` trước `node`.
 - `data/levels/2..6.json` đổi mỗi khi sửa `kichban()`: chạy lại `node pipeline/scenarios/build.mjs` (và `--check`) rồi rebuild.
 
 ## 8. Kết quả kiểm tra cuối phiên (để so sánh lần sau)
+
+**Phiên playable 2 (ADR 0013)**
+- Build đầy đủ: `node pipeline/pack/studio-pack.mjs && npm run build && npm run build:server` (+ `build:fast`) EXIT 0.
+- `CHROME_PATH=/usr/bin/google-chrome node tools/test_all.mjs --fast --jobs 3`: **79/83**. Đỏ: `scene-ui` 91/94, `shell-dev` 20/22, `autotest-ui` 32/34 (cả ba đỏ từ trước, `autotest-ui` khá hơn 30/34) và `publish-ui` 62/63 chỉ khi chạy song song (một lỗi console; chạy riêng **63/63**).
+- Mới / sửa, đạt: `zh_p2` **338/338**, `zh_playable` 50/50, `zh_batch` 4 nhóm, `zh_maps` 179/179, `zh_sim` 26/26, `zh_routes` 24/24, `zh_zombie_stats` 14/14, `strings` 1056, `core_drift` 3/3, `optimize_test` 102/102, `release` 75/75, `zh_lighting` 3 nhóm (xuất màn 1 phải < 5 MB: 4.999.259 B), `tour-ui` 31/31.
+- Dung lượng bản xuất `generic` (ADR 0013): màn 1 4.999.259, màn 2 4.865.556, màn 3 (Map 1) 4.894.530; playable 2 Map 3 4.792.406, Map 5 4.957.502, **Map 6 5.302.929 (BUDGET)**, Map 8 4.751.766.
 
 **Phiên 2026-12-03 (ADR 0012)**
 - `test_all --fast --jobs 3` 70/82 lúc chạy đầu; sau khi sửa: `zh_maps` 179/179 (ban đầu 178/179: ảnh HUD mới làm wwz02_s3 vượt 5 MB → thu nhỏ ảnh bằng `convert-playable-ui.mjs`, nay màn 1 = 4.977.555 B, wwz02_s3 = 4.967.466 B: **sát giới hạn, còn ~22 KB**), `zh_lighting` 3, `zh_lighting_ui` 8, `publish-ui` và `optimize-ui` đạt khi chạy riêng (đỏ giả khi chạy song song). Mới đạt: `zh_batch` 4, `zh_batch_ui` (dev 1 map, máy chủ 2 map), `zh_samples` 4, `zh_playable` 50/50.

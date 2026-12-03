@@ -8,7 +8,7 @@ import { listNetworks } from '../src/export/networks.js';
 
 const STUDIO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.resolve(STUDIO, '../release');   // repo root release/ (studio/ sits at the root since 2026-12-02)
-const SHIPPED = 2;   // stages 1..2 ship: 1 = PLA original, 2 = the KICHBAN sample (other maps: Publish > Export > batch, many maps x many networks in one click)
+const SHIPPED = 3;   // stages 1..3 ship: 1 = PLA original, 2 = the KICHBAN sample, 3 = KICHBAN 2 (other maps: Publish > Export > batch, many maps x many networks in one click)
 const STORE = 'https://play.google.com/store/apps/details?id=com.horus.zombie.war';
 const run = (args) => execFileSync(process.execPath, args, { cwd: STUDIO, stdio: ['ignore', 'pipe', 'inherit'] }).toString();
 

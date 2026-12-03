@@ -1,0 +1,1776 @@
+{
+ "StageId": 3,
+ "DraftName": "Zombie Hunter · KICHBAN 2",
+ "Grid": {
+  "Columns": 13,
+  "Rows": 29,
+  "CellSize": 1
+ },
+ "format": "zh-scenario",
+ "version": 1,
+ "id": "kichban2-wwz01_s1",
+ "name": "Zombie Hunter · KICHBAN 2",
+ "map": "wwz01_s1",
+ "player": {
+  "hp": 1000,
+  "weapon": "play_lmg",
+  "reserve": null,
+  "control": "hold",
+  "view": {
+   "sensitivity": 1,
+   "slerp": 20,
+   "yaw": [
+    -37,
+    37
+   ],
+   "pitch": [
+    -30,
+    30
+   ],
+   "init": [
+    0,
+    0
+   ]
+  }
+ },
+ "rounds": [
+  {
+   "bots": [
+    {
+     "zombie": "bot_zombie_nor_nurse",
+     "botType": "zombieNorsuit",
+     "quantity": 2,
+     "wait": 0,
+     "interval": 0.3,
+     "onKill": null,
+     "notCount": false,
+     "off": false
+    },
+    {
+     "zombie": "bot_zombie_nor_nurse",
+     "botType": "zombieNornurse",
+     "quantity": 4,
+     "wait": 0,
+     "interval": 1,
+     "onKill": null,
+     "notCount": false,
+     "off": false
+    },
+    {
+     "zombie": "bot_zombie_nor_nurse",
+     "botType": "zombieNornurse",
+     "quantity": 3,
+     "wait": 0,
+     "interval": 1.5,
+     "onKill": null,
+     "notCount": false,
+     "off": false
+    },
+    {
+     "zombie": "bot_zombie_nor_nurse",
+     "botType": "zombieNorsuit",
+     "quantity": 2,
+     "wait": 0,
+     "interval": 2,
+     "onKill": null,
+     "notCount": false,
+     "off": false
+    },
+    {
+     "zombie": "bot_zombie_nor_nurse",
+     "botType": "zombieNornurse",
+     "quantity": 1,
+     "wait": 5,
+     "interval": 0,
+     "onKill": null,
+     "notCount": false,
+     "off": false
+    },
+    {
+     "zombie": "bot_zombie_nor_nurse",
+     "botType": "zombieNorsuit",
+     "quantity": 2,
+     "wait": 6,
+     "interval": 0.1,
+     "onKill": null,
+     "notCount": false,
+     "off": false
+    }
+   ],
+   "rewards": []
+  },
+  {
+   "bots": [
+    {
+     "zombie": "bot_zom_bighand",
+     "botType": "zombieNorsuit",
+     "quantity": 1,
+     "wait": 0.3,
+     "interval": 0,
+     "onKill": null,
+     "notCount": false,
+     "off": false
+    }
+   ],
+   "rewards": []
+  }
+ ],
+ "mechanics": {
+  "softLose": {
+   "enabled": false,
+   "gift": "w87",
+   "freezeZombies": true,
+   "origin": "sample ad (Zombie Fire 3D): HP 0 -> weapon gift, zombies idle, CTA"
+  },
+  "lowHp": {
+   "enabled": true,
+   "pct": 30,
+   "origin": "WWZ lowHpWarningThreshold 0.3"
+  },
+  "undying": {
+   "enabled": false,
+   "atPct": 20,
+   "healPct": 30,
+   "origin": "WWZ UndyingRound (0 in every campaign level, -1 in the tutorial)"
+  },
+  "respawn": {
+   "enabled": false,
+   "max": 2,
+   "protectSec": 2,
+   "hpPct": 80,
+   "countdownSec": 15,
+   "origin": "WWZ Respawn: MaxRespawn 2, ProtectTime 2, Health 0.8, countdown 15 s"
+  },
+  "nearDeath": {
+   "enabled": false,
+   "maxPct": 50,
+   "minPct": 10,
+   "minDamagePct": 30,
+   "origin": "studio values: WWZ NearDeath formula exists but is null in all 72 levels"
+  },
+  "fewLeft": {
+   "enabled": false,
+   "threshold": 6,
+   "origin": "WWZ fewEnemiesWarning threshold 6"
+  },
+  "slowMoKill": {
+   "enabled": false,
+   "timeScale": 0.3,
+   "seconds": 5,
+   "origin": "WWZ slowmotion timeScale 0.3, 5 s"
+  },
+  "healSupport": {
+   "enabled": false,
+   "healPct": 50,
+   "cooldown": 5,
+   "origin": "WWZ support ticket 1 Healing"
+  },
+  "missileSupport": {
+   "enabled": true,
+   "damage": 220,
+   "radius": 6,
+   "findRadius": 45,
+   "cooldown": 6,
+   "count": 2,
+   "unlockRound": 1,
+   "getMore": true,
+   "tutorial": true,
+   "origin": "WWZ support ticket 2 Ballistic Missile; count / unlockRound / getMore: KICHBAN.md (2 rockets from round 2, then a GET MORE store button); tutorial: ref RocketController.InstructRocket"
+  },
+  "chainLightning": {
+   "enabled": false,
+   "pct": 70,
+   "radius": 1,
+   "origin": "PLA GamePlayManager.CanPlayEffectGiatDien (0 in wwz02)"
+  },
+  "roundGift": {
+   "enabled": true,
+   "afterRound": 0,
+   "reward": "Powerup_Lazer",
+   "weapon": "play_minigun",
+   "timeout": 6,
+   "ctaSec": 5,
+   "atLeft": 2,
+   "origin": "KICHBAN.md (playable brief): round 1 clear -> new gun drops -> store"
+  },
+  "medals": {
+   "enabled": true,
+   "killPoint": 1.8,
+   "cooldown": 3,
+   "delayCheck": 1,
+   "debuff": 3,
+   "reduction": 0.5,
+   "maxPoint": 10,
+   "origin": "ref AchievementEvaluator"
+  },
+  "gasProps": {
+   "enabled": true,
+   "count": 5,
+   "radius": 3.5,
+   "damage": 1500,
+   "origin": "ref OxygenTanks (radius, damage: studio)"
+  },
+  "activeReload": {
+   "enabled": true,
+   "slow": 0.5,
+   "goodBonus": 40,
+   "perfectBonus": 80,
+   "perfectFrac": 0.5,
+   "origin": "ref WeaponBase.Reload"
+  },
+  "reloadTutorial": {
+   "enabled": true,
+   "atAmmo": 3,
+   "origin": "ref Weapon26.InstructReload"
+  },
+  "bossFight": {
+   "enabled": true,
+   "cutsceneSec": 3.5,
+   "introSec": 2.5,
+   "cooldown": 2,
+   "weakHp": 800,
+   "weakLife": 5,
+   "stunSec": 3.5,
+   "startFrac": 0.8,
+   "origin": "ref BossZomSwat (startFrac: studio)"
+  },
+  "hitShake": {
+   "enabled": true,
+   "dur": 0.3,
+   "mag": 0.06,
+   "origin": "ref EventAnim_BossZomSwat"
+  }
+ },
+ "hud": "p2",
+ "hudDoc": {
+  "elements": [
+   {
+    "id": "kbBg",
+    "type": "image",
+    "name": "Thanh tiêu diệt (khung)",
+    "anchor": "tc",
+    "x": 11,
+    "y": 56,
+    "w": 755,
+    "h": 85,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0.5,
+     0
+    ],
+    "fill": "rgba(14,18,26,0.88)",
+    "radius": 13,
+    "when": "hudP2"
+   },
+   {
+    "id": "kbFill",
+    "type": "progress",
+    "name": "Thanh tiêu diệt",
+    "anchor": "tc",
+    "x": 11,
+    "y": 64,
+    "w": 740,
+    "h": 69,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0.5,
+     0
+    ],
+    "fill": "#fdb524",
+    "frame": "rgba(0,0,0,0)",
+    "bind": "killPct",
+    "inset": 0,
+    "radius": 8,
+    "when": "hudP2"
+   },
+   {
+    "id": "kbText",
+    "type": "text",
+    "name": "Số tiêu diệt",
+    "anchor": "tc",
+    "x": 11,
+    "y": 64,
+    "w": 740,
+    "h": 69,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0.5,
+     0
+    ],
+    "text": "{killText}",
+    "font": "main",
+    "size": 40,
+    "color": "#ffffff",
+    "stroke": 2,
+    "strokeColor": "#3a2600",
+    "when": "hudP2"
+   },
+   {
+    "id": "kbIcon",
+    "type": "image",
+    "name": "Biểu tượng tiêu diệt",
+    "anchor": "tl",
+    "x": 133,
+    "y": 98,
+    "w": 106,
+    "h": 122,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0.5,
+     0.5
+    ],
+    "fill": "dogTag",
+    "fit": "contain",
+    "when": "hudP2"
+   },
+   {
+    "id": "medalDim0",
+    "type": "image",
+    "name": "Huy hiệu 1 (mờ)",
+    "anchor": "tc",
+    "x": -340,
+    "y": 274,
+    "w": 122,
+    "h": 122,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 0.32,
+    "visible": true,
+    "pivot": [
+     0.5,
+     0.5
+    ],
+    "fill": "medal0",
+    "fit": "contain",
+    "when": "hudP2"
+   },
+   {
+    "id": "medalOn0",
+    "type": "image",
+    "name": "Huy hiệu 1",
+    "anchor": "tc",
+    "x": -340,
+    "y": 274,
+    "w": 122,
+    "h": 122,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0.5,
+     0.5
+    ],
+    "fill": "medal0",
+    "fit": "contain",
+    "when": "medalHas0",
+    "anim": {
+     "in": "pop"
+    }
+   },
+   {
+    "id": "medalCnt0",
+    "type": "text",
+    "name": "Số huy hiệu 1",
+    "anchor": "tc",
+    "x": -303,
+    "y": 314,
+    "w": 64,
+    "h": 48,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0,
+     0.5
+    ],
+    "text": "{medalCnt0}",
+    "font": "main",
+    "size": 35,
+    "color": "#ffffff",
+    "stroke": 2,
+    "strokeColor": "#000000",
+    "align": "left",
+    "when": "medalHas0"
+   },
+   {
+    "id": "medalDim1",
+    "type": "image",
+    "name": "Huy hiệu 2 (mờ)",
+    "anchor": "tc",
+    "x": -162,
+    "y": 274,
+    "w": 122,
+    "h": 122,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 0.32,
+    "visible": true,
+    "pivot": [
+     0.5,
+     0.5
+    ],
+    "fill": "medal1",
+    "fit": "contain",
+    "when": "hudP2"
+   },
+   {
+    "id": "medalOn1",
+    "type": "image",
+    "name": "Huy hiệu 2",
+    "anchor": "tc",
+    "x": -162,
+    "y": 274,
+    "w": 122,
+    "h": 122,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0.5,
+     0.5
+    ],
+    "fill": "medal1",
+    "fit": "contain",
+    "when": "medalHas1",
+    "anim": {
+     "in": "pop"
+    }
+   },
+   {
+    "id": "medalCnt1",
+    "type": "text",
+    "name": "Số huy hiệu 2",
+    "anchor": "tc",
+    "x": -125,
+    "y": 314,
+    "w": 64,
+    "h": 48,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0,
+     0.5
+    ],
+    "text": "{medalCnt1}",
+    "font": "main",
+    "size": 35,
+    "color": "#ffffff",
+    "stroke": 2,
+    "strokeColor": "#000000",
+    "align": "left",
+    "when": "medalHas1"
+   },
+   {
+    "id": "medalDim2",
+    "type": "image",
+    "name": "Huy hiệu 3 (mờ)",
+    "anchor": "tc",
+    "x": 11,
+    "y": 274,
+    "w": 122,
+    "h": 122,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 0.32,
+    "visible": true,
+    "pivot": [
+     0.5,
+     0.5
+    ],
+    "fill": "medal2",
+    "fit": "contain",
+    "when": "hudP2"
+   },
+   {
+    "id": "medalOn2",
+    "type": "image",
+    "name": "Huy hiệu 3",
+    "anchor": "tc",
+    "x": 11,
+    "y": 274,
+    "w": 122,
+    "h": 122,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0.5,
+     0.5
+    ],
+    "fill": "medal2",
+    "fit": "contain",
+    "when": "medalHas2",
+    "anim": {
+     "in": "pop"
+    }
+   },
+   {
+    "id": "medalCnt2",
+    "type": "text",
+    "name": "Số huy hiệu 3",
+    "anchor": "tc",
+    "x": 48,
+    "y": 314,
+    "w": 64,
+    "h": 48,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0,
+     0.5
+    ],
+    "text": "{medalCnt2}",
+    "font": "main",
+    "size": 35,
+    "color": "#ffffff",
+    "stroke": 2,
+    "strokeColor": "#000000",
+    "align": "left",
+    "when": "medalHas2"
+   },
+   {
+    "id": "medalDim3",
+    "type": "image",
+    "name": "Huy hiệu 4 (mờ)",
+    "anchor": "tc",
+    "x": 178,
+    "y": 274,
+    "w": 122,
+    "h": 122,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 0.32,
+    "visible": true,
+    "pivot": [
+     0.5,
+     0.5
+    ],
+    "fill": "medal3",
+    "fit": "contain",
+    "when": "hudP2"
+   },
+   {
+    "id": "medalOn3",
+    "type": "image",
+    "name": "Huy hiệu 4",
+    "anchor": "tc",
+    "x": 178,
+    "y": 274,
+    "w": 122,
+    "h": 122,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0.5,
+     0.5
+    ],
+    "fill": "medal3",
+    "fit": "contain",
+    "when": "medalHas3",
+    "anim": {
+     "in": "pop"
+    }
+   },
+   {
+    "id": "medalCnt3",
+    "type": "text",
+    "name": "Số huy hiệu 4",
+    "anchor": "tc",
+    "x": 215,
+    "y": 314,
+    "w": 64,
+    "h": 48,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0,
+     0.5
+    ],
+    "text": "{medalCnt3}",
+    "font": "main",
+    "size": 35,
+    "color": "#ffffff",
+    "stroke": 2,
+    "strokeColor": "#000000",
+    "align": "left",
+    "when": "medalHas3"
+   },
+   {
+    "id": "medalDim4",
+    "type": "image",
+    "name": "Huy hiệu 5 (mờ)",
+    "anchor": "tc",
+    "x": 351,
+    "y": 274,
+    "w": 122,
+    "h": 122,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 0.32,
+    "visible": true,
+    "pivot": [
+     0.5,
+     0.5
+    ],
+    "fill": "medal4",
+    "fit": "contain",
+    "when": "hudP2"
+   },
+   {
+    "id": "medalOn4",
+    "type": "image",
+    "name": "Huy hiệu 5",
+    "anchor": "tc",
+    "x": 351,
+    "y": 274,
+    "w": 122,
+    "h": 122,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0.5,
+     0.5
+    ],
+    "fill": "medal4",
+    "fit": "contain",
+    "when": "medalHas4",
+    "anim": {
+     "in": "pop"
+    }
+   },
+   {
+    "id": "medalCnt4",
+    "type": "text",
+    "name": "Số huy hiệu 5",
+    "anchor": "tc",
+    "x": 388,
+    "y": 314,
+    "w": 64,
+    "h": 48,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0,
+     0.5
+    ],
+    "text": "{medalCnt4}",
+    "font": "main",
+    "size": 35,
+    "color": "#ffffff",
+    "stroke": 2,
+    "strokeColor": "#000000",
+    "align": "left",
+    "when": "medalHas4"
+   },
+   {
+    "id": "hp2Bg",
+    "type": "image",
+    "name": "Thanh máu (khung)",
+    "anchor": "bl",
+    "x": 101,
+    "y": -471,
+    "w": 80,
+    "h": 458,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0.5,
+     0.5
+    ],
+    "fill": "rgba(0,0,0,0.45)",
+    "radius": 11,
+    "when": "hudP2"
+   },
+   {
+    "id": "hp2Bar",
+    "type": "progress",
+    "name": "Thanh máu dọc",
+    "anchor": "bl",
+    "x": 101,
+    "y": -471,
+    "w": 442,
+    "h": 64,
+    "rot": -90,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0.5,
+     0.5
+    ],
+    "fill": "#3fd03a",
+    "frame": "rgba(0,0,0,0)",
+    "bind": "hpPct",
+    "inset": 0,
+    "when": "hudP2"
+   },
+   {
+    "id": "hp2Plus",
+    "type": "text",
+    "name": "Dấu cộng",
+    "anchor": "bl",
+    "x": 101,
+    "y": -298,
+    "w": 64,
+    "h": 64,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0.5,
+     0.5
+    ],
+    "text": "+",
+    "font": "main",
+    "size": 53,
+    "color": "#ffffff",
+    "stroke": 3,
+    "strokeColor": "#0a3a0a",
+    "when": "hudP2"
+   },
+   {
+    "id": "ammoHex",
+    "type": "button",
+    "name": "Ô đạn / nạp đạn",
+    "anchor": "bl",
+    "x": 136,
+    "y": -205,
+    "w": 160,
+    "h": 176,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0.5,
+     0.5
+    ],
+    "fill": "hex",
+    "fit": "contain",
+    "action": "reload",
+    "when": "hudP2"
+   },
+   {
+    "id": "ammoHexGun",
+    "type": "image",
+    "name": "Súng",
+    "anchor": "bl",
+    "x": 136,
+    "y": -234,
+    "w": 101,
+    "h": 59,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0.5,
+     0.5
+    ],
+    "fill": "gunIcon",
+    "fit": "contain",
+    "when": "hudP2"
+   },
+   {
+    "id": "ammoHexText",
+    "type": "text",
+    "name": "Đạn",
+    "anchor": "bl",
+    "x": 136,
+    "y": -176,
+    "w": 149,
+    "h": 43,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0.5,
+     0.5
+    ],
+    "text": "{ammoP2}",
+    "font": "main",
+    "size": 29,
+    "color": "#ffffff",
+    "stroke": 2,
+    "strokeColor": "#000000",
+    "when": "hudP2"
+   },
+   {
+    "id": "ammoHexSpin",
+    "type": "image",
+    "name": "Đang nạp",
+    "anchor": "bl",
+    "x": 136,
+    "y": -205,
+    "w": 106,
+    "h": 106,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0.5,
+     0.5
+    ],
+    "fill": "reloadIcon",
+    "fit": "contain",
+    "when": "reloadingP2",
+    "anim": {
+     "idle": "pulse"
+    }
+   },
+   {
+    "id": "arBg",
+    "type": "image",
+    "name": "Thanh nạp nhanh (khung)",
+    "anchor": "tc",
+    "x": 0,
+    "y": 399,
+    "w": 628,
+    "h": 90,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0.5,
+     0
+    ],
+    "fill": "#e8a317",
+    "radius": 5,
+    "when": "arOn"
+   },
+   {
+    "id": "arGreen",
+    "type": "image",
+    "name": "Vùng xanh (hoàn hảo)",
+    "anchor": "tc",
+    "x": -314,
+    "y": 399,
+    "w": 157,
+    "h": 90,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0,
+     0
+    ],
+    "fill": "#34c24a",
+    "radius": 5,
+    "when": "arOn"
+   },
+   {
+    "id": "arMark",
+    "type": "progress",
+    "name": "Con trỏ nạp nhanh",
+    "anchor": "tc",
+    "x": -314,
+    "y": 399,
+    "w": 628,
+    "h": 90,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0,
+     0
+    ],
+    "fill": "rgba(255,255,255,0.45)",
+    "frame": "rgba(0,0,0,0)",
+    "bind": "reloadFrac",
+    "inset": 0,
+    "when": "arOn"
+   },
+   {
+    "id": "arText",
+    "type": "text",
+    "name": "Đang nạp",
+    "anchor": "tc",
+    "x": -314,
+    "y": 362,
+    "w": 399,
+    "h": 37,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0,
+     0
+    ],
+    "text": "RELOADING  {reloadLeft}",
+    "font": "main",
+    "size": 27,
+    "color": "#ffffff",
+    "stroke": 2,
+    "strokeColor": "#000000",
+    "align": "left",
+    "when": "arOn"
+   },
+   {
+    "id": "arHint",
+    "type": "text",
+    "name": "Chạm để nhanh hơn",
+    "anchor": "tc",
+    "x": 0,
+    "y": 495,
+    "w": 628,
+    "h": 43,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0.5,
+     0
+    ],
+    "text": "Tap to speed up",
+    "font": "main",
+    "size": 29,
+    "color": "#ffffff",
+    "stroke": 2,
+    "strokeColor": "#000000",
+    "when": "arOn",
+    "anim": {
+     "idle": "blink"
+    }
+   },
+   {
+    "id": "missileBtn2",
+    "type": "button",
+    "name": "Tên lửa",
+    "anchor": "br",
+    "x": -144,
+    "y": -319,
+    "w": 223,
+    "h": 154,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0.5,
+     0.5
+    ],
+    "fill": "rgba(214,92,24,0.92)",
+    "radius": 37,
+    "text": "{missileLabel}",
+    "font": "main",
+    "size": 40,
+    "color": "#ffffff",
+    "stroke": 3,
+    "strokeColor": "#000000",
+    "action": "missile",
+    "when": "missileOnP2"
+   },
+   {
+    "id": "missileMore2",
+    "type": "button",
+    "name": "Thêm tên lửa (store)",
+    "anchor": "br",
+    "x": -144,
+    "y": -319,
+    "w": 255,
+    "h": 154,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0.5,
+     0.5
+    ],
+    "fill": "#22b24c",
+    "radius": 37,
+    "text": "GET MORE",
+    "font": "main",
+    "size": 40,
+    "color": "#ffffff",
+    "stroke": 3,
+    "strokeColor": "#000000",
+    "action": "cta",
+    "when": "missileMoreP2",
+    "anim": {
+     "in": "pop",
+     "idle": "pulse"
+    }
+   },
+   {
+    "id": "cta2",
+    "type": "button",
+    "name": "CTA",
+    "anchor": "br",
+    "x": -27,
+    "y": -32,
+    "w": 293,
+    "h": 90,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     1,
+     1
+    ],
+    "fill": "#ffb200",
+    "radius": 45,
+    "text": "{texts.cta}",
+    "font": "main",
+    "size": 40,
+    "color": "#1a1a1a",
+    "action": "cta",
+    "when": "ctaP2",
+    "anim": {
+     "idle": "pulse"
+    }
+   },
+   {
+    "id": "cutTop",
+    "type": "image",
+    "name": "Dải đen trên",
+    "anchor": "tc",
+    "x": 0,
+    "y": 0,
+    "w": 4000,
+    "h": 319,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0.5,
+     0
+    ],
+    "fill": "#000000",
+    "when": "cutscene",
+    "locked": true
+   },
+   {
+    "id": "cutBottom",
+    "type": "image",
+    "name": "Dải đen dưới",
+    "anchor": "bc",
+    "x": 0,
+    "y": 0,
+    "w": 4000,
+    "h": 399,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0.5,
+     1
+    ],
+    "fill": "#000000",
+    "when": "cutscene",
+    "locked": true
+   },
+   {
+    "id": "tutHoldPanel",
+    "type": "image",
+    "name": "Khung hướng dẫn",
+    "anchor": "tl",
+    "x": 133,
+    "y": 492,
+    "w": 798,
+    "h": 170,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0,
+     0
+    ],
+    "fill": "tutPanel",
+    "when": "tutHold"
+   },
+   {
+    "id": "tutHoldLady",
+    "type": "image",
+    "name": "Nhân vật hướng dẫn",
+    "anchor": "tl",
+    "x": 144,
+    "y": 668,
+    "w": 207,
+    "h": 277,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0,
+     1
+    ],
+    "fill": "tutLady",
+    "fit": "contain",
+    "when": "tutHold"
+   },
+   {
+    "id": "tutHoldText0",
+    "type": "text",
+    "name": "Chữ hướng dẫn 1",
+    "anchor": "tl",
+    "x": 399,
+    "y": 577,
+    "w": 521,
+    "h": 69,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0,
+     0.5
+    ],
+    "text": "HOLD TO SHOOT",
+    "font": "main",
+    "size": 69,
+    "color": "#f5a623",
+    "stroke": 1,
+    "strokeColor": "#000000",
+    "align": "left",
+    "when": "tutHold"
+   },
+   {
+    "id": "tutHoldZone",
+    "type": "image",
+    "name": "Vùng giữ (nét đứt)",
+    "anchor": "bl",
+    "x": 540,
+    "y": -359,
+    "w": 697,
+    "h": 862,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0.5,
+     0.5
+    ],
+    "fill": "tutZone",
+    "fit": "contain",
+    "when": "tutHold",
+    "locked": true
+   },
+   {
+    "id": "tutHoldArrow",
+    "type": "image",
+    "name": "Mũi tên vuốt",
+    "anchor": "bl",
+    "x": 545,
+    "y": -545,
+    "w": 293,
+    "h": 229,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0.5,
+     0.5
+    ],
+    "fill": "tutArrow",
+    "fit": "contain",
+    "when": "tutHold",
+    "anim": {
+     "idle": "blink"
+    }
+   },
+   {
+    "id": "tutHoldHand",
+    "type": "image",
+    "name": "Bàn tay giữ",
+    "anchor": "br",
+    "x": -37,
+    "y": -5,
+    "w": 319,
+    "h": 372,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     1,
+     1
+    ],
+    "fill": "tutHand",
+    "fit": "contain",
+    "when": "tutHold",
+    "anim": {
+     "idle": "float"
+    }
+   },
+   {
+    "id": "tutDim",
+    "type": "image",
+    "name": "Làm tối (hướng dẫn)",
+    "anchor": "mc",
+    "x": 0,
+    "y": 0,
+    "w": 4000,
+    "h": 6000,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "fill": "rgba(0,0,0,0.72)",
+    "when": "dimOn",
+    "locked": true
+   },
+   {
+    "id": "tutReloadPanel",
+    "type": "image",
+    "name": "Khung hướng dẫn",
+    "anchor": "tl",
+    "x": 133,
+    "y": 1051,
+    "w": 798,
+    "h": 138,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0,
+     0
+    ],
+    "fill": "tutPanel",
+    "when": "tutReload"
+   },
+   {
+    "id": "tutReloadLady",
+    "type": "image",
+    "name": "Nhân vật hướng dẫn",
+    "anchor": "tl",
+    "x": 144,
+    "y": 1194,
+    "w": 207,
+    "h": 277,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0,
+     1
+    ],
+    "fill": "tutLady",
+    "fit": "contain",
+    "when": "tutReload"
+   },
+   {
+    "id": "tutReloadText0",
+    "type": "text",
+    "name": "Chữ hướng dẫn 1",
+    "anchor": "tl",
+    "x": 399,
+    "y": 1098,
+    "w": 521,
+    "h": 69,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0,
+     0.5
+    ],
+    "text": "TAP THIS BUTTON TO",
+    "font": "main",
+    "size": 40,
+    "color": "#ffffff",
+    "stroke": 1,
+    "strokeColor": "#000000",
+    "align": "left",
+    "when": "tutReload"
+   },
+   {
+    "id": "tutReloadText1",
+    "type": "text",
+    "name": "Chữ hướng dẫn 2",
+    "anchor": "tl",
+    "x": 399,
+    "y": 1141,
+    "w": 521,
+    "h": 69,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0,
+     0.5
+    ],
+    "text": "RELOAD",
+    "font": "main",
+    "size": 40,
+    "color": "#f5a623",
+    "stroke": 1,
+    "strokeColor": "#000000",
+    "align": "left",
+    "when": "tutReload"
+   },
+   {
+    "id": "focusHexGlow",
+    "type": "image",
+    "name": "Viền sáng ô đạn",
+    "anchor": "bl",
+    "x": 136,
+    "y": -205,
+    "w": 213,
+    "h": 234,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0.5,
+     0.5
+    ],
+    "fill": "hexGlow",
+    "fit": "contain",
+    "when": "tutReload",
+    "anim": {
+     "idle": "pulse"
+    }
+   },
+   {
+    "id": "focusHex",
+    "type": "button",
+    "name": "Ô đạn (tiêu điểm)",
+    "anchor": "bl",
+    "x": 136,
+    "y": -205,
+    "w": 160,
+    "h": 176,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0.5,
+     0.5
+    ],
+    "fill": "hex",
+    "fit": "contain",
+    "action": "reload",
+    "when": "tutReload"
+   },
+   {
+    "id": "focusHexGun",
+    "type": "image",
+    "name": "Súng",
+    "anchor": "bl",
+    "x": 136,
+    "y": -234,
+    "w": 101,
+    "h": 59,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0.5,
+     0.5
+    ],
+    "fill": "gunIcon",
+    "fit": "contain",
+    "when": "tutReload"
+   },
+   {
+    "id": "focusHexText",
+    "type": "text",
+    "name": "Đạn",
+    "anchor": "bl",
+    "x": 136,
+    "y": -176,
+    "w": 149,
+    "h": 43,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0.5,
+     0.5
+    ],
+    "text": "{ammoP2}",
+    "font": "main",
+    "size": 29,
+    "color": "#ffffff",
+    "stroke": 2,
+    "strokeColor": "#000000",
+    "when": "tutReload"
+   },
+   {
+    "id": "focusHexArrow",
+    "type": "image",
+    "name": "Mũi tên chỉ ô đạn",
+    "anchor": "bl",
+    "x": 261,
+    "y": -229,
+    "w": 122,
+    "h": 122,
+    "rot": 135,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0.5,
+     0.5
+    ],
+    "fill": "chevrons",
+    "fit": "contain",
+    "when": "tutReload",
+    "anim": {
+     "idle": "float"
+    }
+   },
+   {
+    "id": "tutRocketPanel",
+    "type": "image",
+    "name": "Khung hướng dẫn",
+    "anchor": "tl",
+    "x": 133,
+    "y": 399,
+    "w": 798,
+    "h": 138,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0,
+     0
+    ],
+    "fill": "tutPanel",
+    "when": "tutRocketFz"
+   },
+   {
+    "id": "tutRocketLady",
+    "type": "image",
+    "name": "Nhân vật hướng dẫn",
+    "anchor": "tl",
+    "x": 144,
+    "y": 543,
+    "w": 207,
+    "h": 277,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0,
+     1
+    ],
+    "fill": "tutLady",
+    "fit": "contain",
+    "when": "tutRocketFz"
+   },
+   {
+    "id": "tutRocketText0",
+    "type": "text",
+    "name": "Chữ hướng dẫn 1",
+    "anchor": "tl",
+    "x": 399,
+    "y": 447,
+    "w": 521,
+    "h": 69,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0,
+     0.5
+    ],
+    "text": "TAP THE ROCKET BUTTON",
+    "font": "main",
+    "size": 40,
+    "color": "#ffffff",
+    "stroke": 1,
+    "strokeColor": "#000000",
+    "align": "left",
+    "when": "tutRocketFz"
+   },
+   {
+    "id": "tutRocketText1",
+    "type": "text",
+    "name": "Chữ hướng dẫn 2",
+    "anchor": "tl",
+    "x": 399,
+    "y": 490,
+    "w": 521,
+    "h": 69,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0,
+     0.5
+    ],
+    "text": "TO LAUNCH A ROCKET",
+    "font": "main",
+    "size": 40,
+    "color": "#f5a623",
+    "stroke": 1,
+    "strokeColor": "#000000",
+    "align": "left",
+    "when": "tutRocketFz"
+   },
+   {
+    "id": "focusRocketGlow",
+    "type": "image",
+    "name": "Viền sáng tên lửa",
+    "anchor": "br",
+    "x": -144,
+    "y": -319,
+    "w": 293,
+    "h": 213,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0.5,
+     0.5
+    ],
+    "fill": "rgba(255,214,77,0.55)",
+    "radius": 59,
+    "when": "tutRocketFz",
+    "anim": {
+     "idle": "pulse"
+    }
+   },
+   {
+    "id": "focusRocket",
+    "type": "button",
+    "name": "Tên lửa (tiêu điểm)",
+    "anchor": "br",
+    "x": -144,
+    "y": -319,
+    "w": 223,
+    "h": 154,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0.5,
+     0.5
+    ],
+    "fill": "rgba(214,92,24,0.97)",
+    "radius": 37,
+    "text": "{missileLabel}",
+    "font": "main",
+    "size": 40,
+    "color": "#ffffff",
+    "stroke": 3,
+    "strokeColor": "#000000",
+    "action": "missile",
+    "when": "tutRocketFz"
+   },
+   {
+    "id": "focusRocketHand",
+    "type": "image",
+    "name": "Tay chỉ tên lửa",
+    "anchor": "br",
+    "x": -106,
+    "y": -266,
+    "w": 160,
+    "h": 186,
+    "rot": 0,
+    "scale": 1,
+    "opacity": 1,
+    "visible": true,
+    "pivot": [
+     0.3,
+     0.05
+    ],
+    "fill": "tutHand",
+    "fit": "contain",
+    "when": "tutRocketFz",
+    "anim": {
+     "idle": "float"
+    }
+   }
+  ],
+  "assets": {
+   "medal0": "unity/ui/production/UI_BattleAtlas1_Multykill_0-fc99bd.webp",
+   "medal1": "unity/ui/production/UI_BattleAtlas1_Multykill_1-fc99bd.webp",
+   "medal2": "unity/ui/production/UI_BattleAtlas1_Multykill_2-fc99bd.webp",
+   "medal3": "unity/ui/production/UI_BattleAtlas1_Multykill_3-fc99bd.webp",
+   "medal4": "unity/ui/production/UI_BattleAtlas1_Multykill_4-fc99bd.webp",
+   "hex": "unity/ui/production/UI_BattleAtlas1_Portrait_4-f21ede.webp",
+   "hexGlow": "unity/ui/production/UI_BattleAtlas1_Multykill_5-fc99bd.webp",
+   "dogTag": "unity/ui/production/3-fa9d01.webp",
+   "reloadIcon": "unity/ui/production/UI_BattleAtlas1_Portrait_19-f21ede.webp",
+   "gunIcon": "unity/ui/production/playable_weapon_icon.webp",
+   "chevrons": "unity/ui/production/p2_chevrons.webp",
+   "tutPanel": "unity/ui/production/p2_tutorial_panel.webp",
+   "tutLady": "unity/ui/production/p2_tutorial_lady.webp",
+   "tutHand": "unity/ui/production/p2_hand.webp",
+   "tutArrow": "unity/ui/production/p2_swipe_arrow.webp",
+   "tutZone": "unity/ui/production/p2_hold_zone.webp"
+  },
+  "nineSlice": {
+   "tutPanel": [
+    39,
+    26,
+    22,
+    36
+   ]
+  }
+ },
+ "weapons": {
+  "play_lmg": {
+   "damage": 20,
+   "mag": 50,
+   "fireRate": 0.1,
+   "reloadTime": 2
+  }
+ },
+ "zombieStats": {
+  "bot_zom_bighand": {
+   "health": 20000,
+   "damage": 60,
+   "moveSpeed": 1.35
+  }
+ },
+ "targetRing": "unity/ui/p2-rings.json",
+ "tutorial": {
+  "enabled": true,
+  "ringKills": 3,
+  "steps": [
+   {
+    "id": "hold",
+    "text": "HOLD TO SHOOT",
+    "until": "shot"
+   }
+  ]
+ },
+ "objective": "KILL THEM ALL",
+ "lighting": {
+  "lightmap": 1.5
+ },
+ "fx": {
+  "rules": [
+   {
+    "on": "giftDrop",
+    "do": [
+     {
+      "kind": "banner",
+      "text": "SHOOT THE MINIGUN!",
+      "dur": 2.5
+     }
+    ]
+   },
+   {
+    "on": "giftTaken",
+    "do": [
+     {
+      "kind": "banner",
+      "text": "MINIGUN!",
+      "dur": 2
+     }
+    ]
+   },
+   {
+    "on": "medal",
+    "do": [
+     {
+      "kind": "banner",
+      "text": "{name}",
+      "dur": 1.4
+     }
+    ]
+   },
+   {
+    "on": "cutscene",
+    "do": [
+     {
+      "kind": "banner",
+      "text": "BOSS INCOMING!",
+      "dur": 3
+     }
+    ]
+   },
+   {
+    "on": "bossWeak",
+    "match": {
+     "on": true
+    },
+    "do": [
+     {
+      "kind": "banner",
+      "text": "SHOOT THE WEAK POINT!",
+      "dur": 2
+     }
+    ]
+   },
+   {
+    "on": "bossStun",
+    "do": [
+     {
+      "kind": "banner",
+      "text": "STUNNED!",
+      "dur": 1.5
+     }
+    ]
+   },
+   {
+    "on": "hpLow",
+    "do": [
+     {
+      "kind": "banner",
+      "text": "LOW HP!",
+      "dur": 1.5
+     }
+    ]
+   }
+  ]
+ },
+ "endcard": {
+  "afterSeconds": 0,
+  "note": "end card on win and on lose; both buttons open the store"
+ }
+}

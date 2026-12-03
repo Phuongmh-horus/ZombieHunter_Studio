@@ -15,11 +15,11 @@ const ok = (m) => { n++; console.log('ok   ' + m); };
 const catalog = J('data/gameplay/maps/catalog.json'), cat = (id) => catalog.find((m) => m.id === id);
 
 // ---- the shipped samples: the PLA original and one KICHBAN
-assert.deepEqual(fs.readdirSync(path.join(STUDIO, 'data/levels')).sort(), ['1.json', '2.json'], 'two shipped sample levels');
+assert.deepEqual(fs.readdirSync(path.join(STUDIO, 'data/levels')).sort(), ['1.json', '2.json', '3.json'], 'three shipped sample levels (3 = KICHBAN 2, ADR 0013)');
 const sample = J('data/levels/2.json');
 assert.equal(sample.map, 'wwz01_s1');
 assert.deepEqual(sample.lighting, { lightmap: 1.5 }, 'KICHBAN raises the lightmap first (user call 2026-12-03), no picture brightness / ambient');
-ok('data/levels = 1 (PLA) + 2 (KICHBAN, lightmap 1.5)');
+ok('data/levels = 1 (PLA) + 2 (KICHBAN, lightmap 1.5) + 3 (KICHBAN 2)');
 
 // ---- withMap: pure, switches map + FOV, drops what was placed on the old map
 const busy = { ...sample, layout: { spawns: { 'a:0': [1, 2, 3] }, routePoints: { 'a:0': [[0, 0, 0]] }, routesAdd: {}, routesOff: ['x'], rewardPoints: { r: [0, 0, 0] }, keep: 7 }, lighting: { lightmap: 1.5, lights: [{ pos: [1, 2, 3] }] } };

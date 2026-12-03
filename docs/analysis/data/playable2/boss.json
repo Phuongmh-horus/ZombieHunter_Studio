@@ -1,0 +1,168 @@
+{
+ "bn": {
+  "_posDamageGas": [
+   0,
+   0,
+   0
+  ],
+  "canExplosionArmor": true,
+  "isBotActiveEqualTay": true,
+  "isBotTutorial": false,
+  "isBoss": true,
+  "IsDeadExplosion": false,
+  "PoolType": 0,
+  "_currentHealth": 0,
+  "isImmortal": false,
+  "isDead": false,
+  "currentAnimName": ""
+ },
+ "cso": {
+  "botType": 8,
+  "BotName": "Boss_Zombie_Swat",
+  "health": 11500,
+  "HealthThreshold": 0,
+  "WeaknessHealth": 0,
+  "isCanImmortal": false,
+  "damage": 50,
+  "coolDownAttack": 2,
+  "moveSpeed": 1.35000002384186,
+  "name": "boss_zombie_Swat_BotConfigSO"
+ },
+ "csoScales": "[]",
+ "attack": {
+  "StateKey": 0
+ },
+ "dab": {
+  "name": "DataAttackBossSwat"
+ },
+ "skills": [
+  {
+   "damageSkill": 20,
+   "timeAttack": 2.14000010490417
+  },
+  {
+   "damageSkill": 0,
+   "timeAttack": 7
+  },
+  {
+   "damageSkill": 0,
+   "timeAttack": 5.55000019073486
+  }
+ ],
+ "BossZomSwat": {},
+ "BossZomSwat_Move": {
+  "StateKey": 0
+ },
+ "BossZomSwat_Idle": {
+  "StateKey": 0
+ },
+ "BossZomSwat_Start": {
+  "StateKey": 0,
+  "timeChangeCam": 2.5,
+  "timeEndState": 5,
+  "isSetparent": false,
+  "isDoneMove": false
+ },
+ "BossZomSwat_Stun_1": {
+  "StateKey": 0
+ },
+ "BossZomSwat_Stun_2": {
+  "StateKey": 0
+ },
+ "BossZomSwat_Dead": {
+  "StateKey": 0
+ },
+ "EventAnim_BossZomSwat": null,
+ "detErr": "arr.map is not a function",
+ "detKids": [
+  {
+   "n": "RightArm_Indicator",
+   "_originalScale": [
+    0,
+    0,
+    0
+   ],
+   "_scaleDefault": 1,
+   "_scaleSpeed": 60,
+   "_scaleMultiplier": 10,
+   "lifeTime": 5,
+   "_maxHealth": 800,
+   "DonActiveFalse": false,
+   "_isBoss": false,
+   "_skillIndex": 0,
+   "_currentHealth": 0
+  },
+  {
+   "n": "LeftLeg_Indicator",
+   "_originalScale": [
+    0,
+    0,
+    0
+   ],
+   "_scaleDefault": 1,
+   "_scaleSpeed": 60,
+   "_scaleMultiplier": 10,
+   "lifeTime": 5,
+   "_maxHealth": 800,
+   "DonActiveFalse": false,
+   "_isBoss": false,
+   "_skillIndex": 0,
+   "_currentHealth": 0
+  },
+  {
+   "n": "RightLeg_Indicator",
+   "_originalScale": [
+    0,
+    0,
+    0
+   ],
+   "_scaleDefault": 1,
+   "_scaleSpeed": 60,
+   "_scaleMultiplier": 10,
+   "lifeTime": 5,
+   "_maxHealth": 800,
+   "DonActiveFalse": false,
+   "_isBoss": false,
+   "_skillIndex": 0,
+   "_currentHealth": 0
+  }
+ ],
+ "armors": [
+  {
+   "n": "ArmorHead",
+   "fallSpeed": 4,
+   "rotationSpeed": 10,
+   "stopOffset": 0.00999999977648258,
+   "maxHealthOneArmor": 1000,
+   "importantArmor": false,
+   "currentHealthOneArmor": 0
+  },
+  {
+   "n": "BodyArmor_1",
+   "fallSpeed": 5,
+   "rotationSpeed": 10,
+   "stopOffset": 0.00999999977648258,
+   "maxHealthOneArmor": 1000,
+   "importantArmor": false,
+   "currentHealthOneArmor": 0
+  },
+  {
+   "n": "BodyArmor_2",
+   "fallSpeed": 5,
+   "rotationSpeed": 10,
+   "stopOffset": 0.00999999977648258,
+   "maxHealthOneArmor": 1000,
+   "importantArmor": false,
+   "currentHealthOneArmor": 0
+  },
+  {
+   "n": "LegArmor",
+   "fallSpeed": 3,
+   "rotationSpeed": 10,
+   "stopOffset": 0.00999999977648258,
+   "maxHealthOneArmor": 1000,
+   "importantArmor": false,
+   "currentHealthOneArmor": 0
+  }
+ ]
+}

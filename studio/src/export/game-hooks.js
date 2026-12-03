@@ -47,7 +47,7 @@ export async function collectAssets({ level, settings, bank, prune = true }) {
   const docs = { ...(m.replace || {}) };
   // the UI document's bank images / fonts and the background image (settings.uiDoc / backgroundImage, GameAdapter.ui) ship with the level's files
   const ui = new Map();
-  const doc = resolveUiDoc(A, settings);
+  const doc = resolveUiDoc(A, settings, level);
   if (doc) for (const p of docAssetPaths(doc)) ui.set(p, 'ui document');
   const bg = settings && settings.backgroundImage;
   if (typeof bg === 'string' && bg && !/^(data:|blob:|https?:)/.test(bg)) ui.set(bg, 'background image');

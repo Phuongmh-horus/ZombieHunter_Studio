@@ -1,0 +1,235 @@
+{
+ "AchievementEvaluator": {
+  "$": "AchievementEvaluator",
+  "medalDetails": "[System.Collections.Generic.List$1$AchievementEvaluator+MedalDetail]",
+  "medalCooldown": 3,
+  "delayCheck": 1,
+  "debuffDuration": 3,
+  "reductionValue": 0.5,
+  "maxPoint": 10,
+  "_cachedKills": "[System.Collections.Generic.List$1$AchievementEvaluator+KillInfo]",
+  "_nextMedalAvailableTime": 0,
+  "TF": "[UnityEngine.Transform]",
+  "canRun": true
+ },
+ "WeaponBase": {
+  "$": "Weapon26",
+  "botLayerMask": "[UnityEngine.LayerMask]",
+  "armorBossLayerMask": "[UnityEngine.LayerMask]",
+  "groundLayerMask": "[UnityEngine.LayerMask]",
+  "rewardLayerMask": "[UnityEngine.LayerMask]",
+  "gasLayerMask": "[UnityEngine.LayerMask]",
+  "boxLayer": "[UnityEngine.LayerMask]",
+  "_timeSinceLastShoot": 8.509800000000748,
+  "_isReloading": false,
+  "isShooting": false,
+  "canShoot": false,
+  "instructReload": false,
+  "_bulletType": 1,
+  "_fireEffect": [
+   {
+    "$": "UnityEngine.ParticleSystem"
+   },
+   {
+    "$": "UnityEngine.ParticleSystem"
+   },
+   {
+    "$": "UnityEngine.ParticleSystem"
+   }
+  ],
+  "_isShowCard": false,
+  "shakeCamMin": 0,
+  "shakeCamMax": 0,
+  "distance": 150,
+  "weaponInfo": {
+   "$": "WeaponInfo",
+   "damage": 20,
+   "FireRate": 0.100000001490116,
+   "inaccuracy": 0.00999999977648258,
+   "recoilAmount": 0.00800000037997961,
+   "bulletCount": 50,
+   "reloadTime": 2,
+   "infiniteBullet": false,
+   "WaitToShoot": 0,
+   "MaxSpeedRotaBarrel": 0,
+   "TimeMinSpeed": 0,
+   "MinSpeedRotaBarrel": 0,
+   "isGatlingGun": false,
+   "name": "Weapon26",
+   "audioClip": "[UnityEngine.AudioClip]",
+   "AudioStartBarrel": null,
+   "AudioEndBarrel": null,
+   "AudioReloadIn": "[UnityEngine.AudioClip]",
+   "AudioReloadOut": "[UnityEngine.AudioClip]",
+   "Fire": "[UnityEngine.AnimationClip]",
+   "Fire_Right": null,
+   "Idle": "[UnityEngine.AnimationClip]",
+   "_reloadAnimIn": "[UnityEngine.AnimationClip]",
+   "_reloadAnimOn": "[UnityEngine.AnimationClip]",
+   "_reloadAnimOut": "[UnityEngine.AnimationClip]"
+  },
+  "_audioSourceHit": "[UnityEngine.AudioSource]",
+  "_muzzleTrans_1": "[UnityEngine.Transform]",
+  "shakeCam": "[UnityEngine.Transform]",
+  "_reloadFastAudio": "[UnityEngine.AudioClip]",
+  "TF": "[UnityEngine.Transform]",
+  "_camera": "[UnityEngine.Camera]",
+  "_cameraTransform": "[UnityEngine.Transform]",
+  "_currentBulletCount": 50,
+  "_defaultBulletCount": 50
+ },
+ "PlayerHP": {
+  "$": "PlayerHP",
+  "damageQueue": "[System.Collections.Generic.Queue$1$System.Single]",
+  "isProcessingDamage": false,
+  "endGame": false,
+  "TF": "[UnityEngine.Transform]",
+  "HPPoint": 0
+ },
+ "RocketController": {
+  "$": "RocketController",
+  "duration": 0.300000011920929,
+  "instructRoket": false,
+  "cooldownTime": 2.5,
+  "currentAmount": 3,
+  "timer": -8.509800000000748,
+  "_speedMoveTurorial": 2,
+  "shakeCamMin": 0,
+  "shakeCamMax": 0,
+  "magnitude": 0,
+  "explosionAudio": "[UnityEngine.AudioClip]",
+  "_posSpawn": "[UnityEngine.Transform]",
+  "_fireAnim": "[UnityEngine.Animation]",
+  "_Portrait": "[UnityEngine.Transform]",
+  "_Landscape": "[UnityEngine.Transform]",
+  "_body": "[UnityEngine.GameObject]",
+  "shakeCam": "[UnityEngine.Transform]",
+  "TF": "[UnityEngine.Transform]"
+ },
+ "SpawnBotManager": {
+  "$": "SpawnBotManager",
+  "botInScene": "[System.Collections.Generic.List$1$BotNetwork]",
+  "_currentBot": 16,
+  "AllBotsToSpawn": 16,
+  "canCallBossZomSwat": true,
+  "_pathManager": "[PathManager]",
+  "dataBotSpawn": "[ConfigGame]",
+  "giftWeapon81": "[UnityEngine.GameObject]",
+  "_bossZomSwat": "[UnityEngine.GameObject]",
+  "TF": "[UnityEngine.Transform]"
+ },
+ "MedalsUI": {
+  "$": "MedalsUI",
+  "amount": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "GameManager": {
+  "$": "GameManager",
+  "slowMotionTimeScale": 0.5,
+  "endGame": false,
+  "gameState": 0,
+  "soundBG": "[UnityEngine.GameObject]",
+  "soundCombatBoss": "[UnityEngine.GameObject]",
+  "_canvasGameplay": "[UnityEngine.CanvasGroup]",
+  "_mainCamera": "[UnityEngine.GameObject]",
+  "_cutSceneCamera": "[UnityEngine.GameObject]",
+  "_swatmoveclip": "[UnityEngine.AudioClip]",
+  "TF": "[UnityEngine.Transform]"
+ },
+ "CutSceneCam": {
+  "$": "CutSceneCam",
+  "timeMove": 1,
+  "TF": "[UnityEngine.Transform]"
+ },
+ "UICrosshairItem": {
+  "$": "UICrosshairItem",
+  "_distanceMax": 50,
+  "_distanceMin": 16,
+  "_speedShrink": 120,
+  "_rateByDistance": 0,
+  "_noDamageDuration": 0.3,
+  "TF": "[UnityEngine.Transform]"
+ },
+ "PlayerView": {
+  "$": "PlayerView",
+  "_viewHorizontalThreshold": {
+   "x": -37,
+   "y": 37,
+   "_data": null
+  },
+  "_viewVerticalThreshold": {
+   "x": -30,
+   "y": 30,
+   "_data": null
+  },
+  "_initRotate": {
+   "x": 0,
+   "y": 0,
+   "_data": null
+  },
+  "_totalRotate": {
+   "x": 0,
+   "y": 0,
+   "_data": null
+  },
+  "_crossHairMovementLimit": {
+   "x": 1100,
+   "y": 800,
+   "_data": null
+  },
+  "_weaponMovementLimit": {
+   "x": 27,
+   "y": 8,
+   "_data": null
+  },
+  "screenPosValue": {
+   "x": 800,
+   "y": 800,
+   "_data": null
+  },
+  "originalCameraRotation": {
+   "x": 0.04449116021675152,
+   "y": 0,
+   "z": 0,
+   "w": 0.99900977806154
+  },
+  "vectorCam": {
+   "x": 0,
+   "y": 0,
+   "z": 0,
+   "_data": null
+  },
+  "_previousRotate": {
+   "x": 0,
+   "y": 0,
+   "_data": null
+  },
+  "_sensitivity": 1,
+  "_slerpFactor": 20,
+  "WeaponView": false,
+  "IsLimitRotate": true,
+  "ListWeaponTrans": [
+   {
+    "$": "UnityEngine.Transform"
+   },
+   {
+    "$": "UnityEngine.Transform"
+   }
+  ],
+  "CrossHairPos": 0,
+  "_mainRoot": "[UnityEngine.Transform]",
+  "_head": "[UnityEngine.Transform]",
+  "WeaponTrans": "[UnityEngine.Transform]",
+  "CrossHair": "[UnityEngine.RectTransform]",
+  "CameraTrans": "[UnityEngine.Transform]"
+ },
+ "AudioManager": {
+  "$": "AudioManager",
+  "TF": "[UnityEngine.Transform]"
+ }
+}

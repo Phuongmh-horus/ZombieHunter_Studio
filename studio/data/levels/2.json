@@ -153,7 +153,8 @@
    "count": 2,
    "unlockRound": 1,
    "getMore": true,
-   "origin": "WWZ support ticket 2 Ballistic Missile; count / unlockRound / getMore: KICHBAN.md (2 rockets from round 2, then a GET MORE store button)"
+   "tutorial": false,
+   "origin": "WWZ support ticket 2 Ballistic Missile; count / unlockRound / getMore: KICHBAN.md (2 rockets from round 2, then a GET MORE store button); tutorial: ref RocketController.InstructRocket"
   },
   "chainLightning": {
    "enabled": false,
@@ -168,7 +169,55 @@
    "weapon": "play_minigun",
    "timeout": 6,
    "ctaSec": 5,
+   "atLeft": 0,
    "origin": "KICHBAN.md (playable brief): round 1 clear -> new gun drops -> store"
+  },
+  "medals": {
+   "enabled": false,
+   "killPoint": 1.8,
+   "cooldown": 3,
+   "delayCheck": 1,
+   "debuff": 3,
+   "reduction": 0.5,
+   "maxPoint": 10,
+   "origin": "ref AchievementEvaluator"
+  },
+  "gasProps": {
+   "enabled": false,
+   "count": 4,
+   "radius": 3.5,
+   "damage": 1500,
+   "origin": "ref OxygenTanks (radius, damage: studio)"
+  },
+  "activeReload": {
+   "enabled": false,
+   "slow": 0.5,
+   "goodBonus": 40,
+   "perfectBonus": 80,
+   "perfectFrac": 0.5,
+   "origin": "ref WeaponBase.Reload"
+  },
+  "reloadTutorial": {
+   "enabled": false,
+   "atAmmo": 3,
+   "origin": "ref Weapon26.InstructReload"
+  },
+  "bossFight": {
+   "enabled": false,
+   "cutsceneSec": 3.5,
+   "introSec": 2.5,
+   "cooldown": 2,
+   "weakHp": 800,
+   "weakLife": 5,
+   "stunSec": 3.5,
+   "startFrac": 0.8,
+   "origin": "ref BossZomSwat (startFrac: studio)"
+  },
+  "hitShake": {
+   "enabled": false,
+   "dur": 0.3,
+   "mag": 0.06,
+   "origin": "ref EventAnim_BossZomSwat"
   }
  },
  "tutorial": {

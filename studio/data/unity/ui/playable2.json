@@ -1,0 +1,249 @@
+{
+ "format": "zh-playable2-ui-map",
+ "version": 1,
+ "new": {
+  "p2_hand_thumb": {
+   "file": "ui/production/p2_hand_thumb.webp",
+   "bytes": 2340,
+   "width": 135,
+   "height": 192,
+   "source": "PLA:Assets/_Game/Sprites/Tutoriall/HandTut.png#HandTut_0",
+   "note": "uiTapToPlayZombie/HandMovement/BaseHand/Thumb (211x303, color 1,1,1,0.7)"
+  },
+  "p2_hand_base": {
+   "file": "ui/production/p2_hand_base.webp",
+   "bytes": 1428,
+   "width": 89,
+   "height": 192,
+   "source": "PLA:Assets/_Game/Sprites/Tutoriall/HandTut.png#HandTut_1",
+   "note": "uiTapToPlayZombie/HandMovement/BaseHand/Base (stretched, color 1,1,1,0.7)"
+  },
+  "p2_hand_nail": {
+   "file": "ui/production/p2_hand_nail.webp",
+   "bytes": 242,
+   "width": 43,
+   "height": 54,
+   "source": "PLA:Assets/_Game/Sprites/Tutoriall/HandTut.png#HandTut_2",
+   "note": "uiTapToPlayZombie/HandMovement/BaseHand/Image (26x25)"
+  },
+  "p2_press_ring": {
+   "file": "ui/production/p2_press_ring.webp",
+   "bytes": 1660,
+   "width": 128,
+   "height": 128,
+   "source": "PLA:Assets/_Game/Sprites/Tutoriall/Deco_tutorial.png#Deco_tutorial_17",
+   "note": "uiTapToPlayZombie ... BaseHand/Ring1 + Ring2 (100x100 white press ripple)"
+  },
+  "p2_target_outer_red": {
+   "file": "ui/production/p2_target_outer_red.webp",
+   "bytes": 6540,
+   "width": 160,
+   "height": 160,
+   "source": "PLA:Assets/Texture/Detector/indicator_ngoai.png",
+   "note": "Detector.OutSide_Health (Image.color 1,0,0,1; RotaWing rotates it; radial fill = health), sd 250x250"
+  },
+  "p2_target_inner_red": {
+   "file": "ui/production/p2_target_inner_red.webp",
+   "bytes": 4868,
+   "width": 160,
+   "height": 160,
+   "source": "PLA:Assets/Texture/Detector/indicator_trong.png",
+   "note": "Detector.InSide_1 + InSide_2 (Image.color 1,0,0.07,1), sd 240x240"
+  },
+  "p2_weak_brackets": {
+   "file": "ui/production/p2_weak_brackets.webp",
+   "bytes": 1508,
+   "width": 128,
+   "height": 128,
+   "source": "PLA:Assets/Texture/Detector.png",
+   "note": "Boss Arm_Indicator/Detector (Image.color 1,0,0,1): four rounded corner brackets (white)"
+  },
+  "p2_tutorial_panel": {
+   "file": "ui/production/p2_tutorial_panel.webp",
+   "bytes": 1524,
+   "width": 64,
+   "height": 64,
+   "source": "WWZ:Assets/_Game/Sprites/Tutoriall/Boder.png",
+   "border9": [
+    36,
+    22,
+    26,
+    39
+   ],
+   "note": "WWZ Tutoriall/Boder: dark rounded panel with a light-silver border and a speech-bubble tail on the left; 9-slice border L36 B22 R26 T39"
+  },
+  "p2_tutorial_lady": {
+   "file": "ui/production/p2_tutorial_lady.webp",
+   "bytes": 9018,
+   "width": 144,
+   "height": 192,
+   "source": "WWZ:Assets/_Game/Sprites/Tutoriall/Deco_tutorial_Clone.png#Deco_tutorial_Lady",
+   "note": "STAND-IN for the reference portrait (not in PLA/WWZ): WWZ tutorial NPC \"Lady\", 340x453"
+  },
+  "p2_chevrons": {
+   "file": "ui/production/p2_chevrons.webp",
+   "bytes": 1032,
+   "width": 100,
+   "height": 56,
+   "source": "WWZ:Assets/_Game/Sprites/arrow2.png",
+   "note": "WWZ arrow2: three white \">\" chevrons (rotate 135 deg for the down-left arrows beside the focused ammo box)"
+  }
+ },
+ "elements": [
+  {
+   "el": "medal icons (GOOD JOB..PERFECT order of the reference = PLA MedalsUI order MULTI KILL, MEGA KILL, UNSTOPPABLE, MONSTER KILL, GOD LIKE)",
+   "files": [
+    "ui/production/UI_BattleAtlas1_Multykill_0-fc99bd.webp",
+    "ui/production/UI_BattleAtlas1_Multykill_1-fc99bd.webp",
+    "ui/production/UI_BattleAtlas1_Multykill_2-fc99bd.webp",
+    "ui/production/UI_BattleAtlas1_Multykill_3-fc99bd.webp",
+    "ui/production/UI_BattleAtlas1_Multykill_4-fc99bd.webp"
+   ],
+   "status": "have",
+   "note": "HUD row: 64x64 each at x -148,-73,2,77,152 (y -40), Image alpha 0.294 = dim/inactive, SolidIcon child alpha 1 = lit; no separate dark sprites",
+   "bytes": 24938
+  },
+  {
+   "el": "big medal pop (MULTI KILL star) + banner + ring + flare",
+   "files": [
+    "ui/production/UI_BattleAtlas1_Multykill_0-fc99bd.webp",
+    "ui/production/UI_BattleAtlas1_Multykill_42-fc99bd.webp",
+    "ui/production/UI_BattleAtlas1_Multykill_5-fc99bd.webp",
+    "ui/production/Flare-6831bb.webp",
+    "ui/production/glow_2-722a79.webp"
+   ],
+   "status": "have",
+   "note": "Notification/MedalImage 168x168, MedalBG 560x98 (Multykill_42), FX ring 178 (Multykill_5), title colour #FFBE00",
+   "bytes": 53768
+  },
+  {
+   "el": "kill bar: skull tag icon, frame, yellow fill",
+   "files": [
+    "ui/production/3-fa9d01.webp",
+    "ui/production/2-d4572e.webp",
+    "ui/production/1-015acc.webp"
+   ],
+   "status": "have",
+   "note": "GameProcess/IconTab 100x100 (dog tag + skull), ProcessBg (sliced 256x32 frame), ProcessFiller (horizontal fill, colour 1,0.745,0 = #FFBE00)",
+   "bytes": 6264
+  },
+  {
+   "el": "hexagon ammo box: frame, gun icon, reload icon, focus ring",
+   "files": [
+    "ui/production/UI_BattleAtlas1_Portrait_4-f21ede.webp",
+    "ui/production/UI_BattleAtlas1_Portrait_9-f21ede.webp",
+    "ui/production/UI_BattleAtlas1_Portrait_19-f21ede.webp",
+    "ui/production/UI_BattleAtlas1_Multykill_5-fc99bd.webp"
+   ],
+   "status": "have",
+   "note": "ReloadButton 171x171; IconWeapon 111; IconReload 72 (circular arrows, also the active-reload icon); gold hex outline = focus ring",
+   "bytes": 9604
+  },
+  {
+   "el": "chevrons beside the focused ammo box",
+   "files": [
+    "ui/production/p2_chevrons.webp"
+   ],
+   "status": "new",
+   "note": "rotate for the down-left direction",
+   "bytes": 1032
+  },
+  {
+   "el": "vertical HP bar: frame, fill mask, plus icon",
+   "files": [
+    "ui/production/UI_BattleAtlas1_Portrait_25-f21ede.webp",
+    "ui/production/UI_BattleAtlas1_Portrait_36-f21ede.webp",
+    "ui/production/__Center-423a4c.webp",
+    "ui/production/white-da1e55.webp"
+   ],
+   "status": "have",
+   "note": "HealthBar/ProcessBg (sliced parallelogram frame 77x146), Image = white parallelogram 64x397 (mask), HPImage = white.png tinted 0.03,1,0 (vertical fill), Icon = \"+\" 48x48",
+   "bytes": 2910
+  },
+  {
+   "el": "tutorial panel",
+   "files": [
+    "ui/production/p2_tutorial_panel.webp"
+   ],
+   "status": "new",
+   "note": "9-slice",
+   "bytes": 1524
+  },
+  {
+   "el": "woman portrait",
+   "files": [
+    "ui/production/p2_tutorial_lady.webp"
+   ],
+   "status": "stand-in",
+   "note": "the reference portrait exists in neither PLA nor WWZ (PLA Deco_tutorial.png has the NPC region blanked)",
+   "bytes": 9018
+  },
+  {
+   "el": "red target ring (rotating outer + 2 inner rings)",
+   "files": [
+    "ui/production/p2_target_outer_red.webp",
+    "ui/production/p2_target_inner_red.webp"
+   ],
+   "status": "new",
+   "note": "PLA Detector indicator: outer rotates (RotaWing), InSide_1/2 are the two inner rings (scale them ~0.95 / 0.7 for the 3-ring look)",
+   "bytes": 11408
+  },
+  {
+   "el": "dotted rounded hold-zone rectangle",
+   "files": [],
+   "status": "css",
+   "note": "no sprite in PLA/WWZ",
+   "bytes": 0
+  },
+  {
+   "el": "white open hand (hold) + press ripple",
+   "files": [
+    "ui/production/p2_hand_thumb.webp",
+    "ui/production/p2_hand_base.webp",
+    "ui/production/p2_hand_nail.webp",
+    "ui/production/p2_press_ring.webp"
+   ],
+   "status": "new",
+   "note": "alpha 0.7; BaseHand layout in uiTapToPlayZombie.prefab",
+   "bytes": 5670
+  },
+  {
+   "el": "curved white arrow (swipe)",
+   "files": [],
+   "status": "css",
+   "note": "no curved arrow sprite in PLA/WWZ (WWZ Directional.png is a 4-way cross); draw an SVG path with a triangular head",
+   "bytes": 0
+  },
+  {
+   "el": "active-reload bar (green / orange, marker, icon)",
+   "files": [
+    "ui/production/UI_BattleAtlas1_Portrait_19-f21ede.webp"
+   ],
+   "status": "css",
+   "note": "bar + marker line have no sprite anywhere; only the reload icon exists",
+   "bytes": 1630
+  },
+  {
+   "el": "boss weak-point indicator",
+   "files": [
+    "ui/production/p2_target_outer_red.webp",
+    "ui/production/p2_target_inner_red.webp",
+    "ui/production/p2_weak_brackets.webp"
+   ],
+   "status": "new",
+   "note": "PLA Detector prefabs (Head/Arm/Leg_Indicator of boss_zom_ogre)",
+   "bytes": 12916
+  },
+  {
+   "el": "red slash / scratch + damage vignette",
+   "files": [
+    "ui/production/Saw-55167b.webp",
+    "ui/production/claw-e499ad.webp",
+    "ui/production/UI_BattleAtlas1_Portrait_33-b8248b.webp"
+   ],
+   "status": "have",
+   "note": "HUD \"--- Efffect ---\": Saw (500x500), claw (500x500), Portrait_33 = red vignette frame 220x288 (sliced), all Image.color alpha 0 until a hit",
+   "bytes": 52068
+  }
+ ]
+}

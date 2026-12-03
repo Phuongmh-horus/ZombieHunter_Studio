@@ -1,0 +1,13 @@
+{
+ "format": "zh-target-rings",
+ "version": 1,
+ "note": "the red target mark of the playable-2 tutorial / boss weak point: PLA Detector art (indicator_ngoai / indicator_trong, pre-tinted red by convert-playable2-ui.mjs); read by src/game/render/view.js",
+ "files": {
+  "outer": {
+   "file": "ui/production/p2_target_outer_red.webp"
+  },
+  "inner": {
+   "file": "ui/production/p2_target_inner_red.webp"
+  }
+ }
+}

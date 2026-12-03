@@ -31,7 +31,7 @@ const ev = (r, t) => r.log.filter((e) => e.type === t);
 // the shipped sample is ONE KICHBAN level (data/levels/2.json); the other four maps are the same script switched with withMap, as the batch export does (batch.js)
 const sample = J('data/levels/2.json'), catalog = J('data/gameplay/maps/catalog.json');
 const levels = ['wwz01_s1', 'wwz03_s1', 'wwz05_s1', 'wwz06_s1', 'wwz08_s1'].map((id) => withMap(sample, catalog.find((m) => m.id === id)));
-ok(sample.map === 'wwz01_s1' && fs.readdirSync(path.join(STUDIO, 'data/levels')).filter((f) => /^\d+\.json$/.test(f)).length === 2, 'two shipped levels: 1 = PLA original, 2 = the KICHBAN sample');
+ok(sample.map === 'wwz01_s1' && fs.readdirSync(path.join(STUDIO, 'data/levels')).filter((f) => /^\d+\.json$/.test(f)).length === 3, 'three shipped levels: 1 = PLA original, 2 = the KICHBAN sample, 3 = KICHBAN 2 (ADR 0013)');
 ok(new Set(levels.map((l) => l.map)).size === 5, `five different maps: ${levels.map((l) => l.map).join(', ')}`);
 const strip = (l) => JSON.stringify({ ...l, map: 0, camera: 0 });
 ok(levels.every((l) => strip(l) === strip(sample)), 'one shared script: switching the map changes only the map and the camera FOV');

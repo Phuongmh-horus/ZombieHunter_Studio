@@ -103053,13 +103053,1826 @@
      "sha256": "a987ad0fccba156743aefd1f11573084f3e768de2b54fc27b5d86fca83cc24c3"
     }
    }
+  ],
+  "playable2-models": [
+   {
+    "file": "lite/clips/pla-0d93aa5dae50.json",
+    "bytes": 59647,
+    "sha256": "cda40df72823a4c82f9d18f39c780472bd19b6261514c0231a3dd542fbcec32c",
+    "tier": "lite",
+    "kind": "clip",
+    "id": "pla-0d93aa5dae50",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/AnimatorAndClip/Bots/Zombie/boss_zom_ogre/boss_zom_ogre_Attack1.anim",
+     "guid": "0d93aa5dae50bbe4c9cc994c3212048f",
+     "sha256": "ce1a3c0489df2b8ee28f53231f80ce919c13aca3fe9b407df18a7d89f8bd8d96"
+    },
+    "keys": 1558,
+    "tracks": 75
+   },
+   {
+    "file": "lite/clips/pla-392eccc0b260.json",
+    "bytes": 35761,
+    "sha256": "b959919b7ffed3c9fd35a4aeb9da1efcdcfb066ba94f19afc84571fade32c9c9",
+    "tier": "lite",
+    "kind": "clip",
+    "id": "pla-392eccc0b260",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/AnimatorAndClip/Bots/Zombie/boss_zom_ogre/boss_zom_ogre_Hit.anim",
+     "guid": "392eccc0b26097942a5e4eac3a73142d",
+     "sha256": "42e228f55ec4a775444d17e83c9212eed28f53b1a2f21fa817d80825c308afc0"
+    },
+    "keys": 914,
+    "tracks": 55
+   },
+   {
+    "file": "lite/clips/pla-c5371aa11ae4.json",
+    "bytes": 28151,
+    "sha256": "32b94545a12dce8928324bc7208158012f52586ef6d21bb8fae9e6e59dbecbbc",
+    "tier": "lite",
+    "kind": "clip",
+    "id": "pla-c5371aa11ae4",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/AnimatorAndClip/Bots/Zombie/boss_zom_ogre/boss_zom_ogre_Dead.anim",
+     "guid": "c5371aa11ae462d4e83d1dfa9c7f3b31",
+     "sha256": "9fbf3017454c70e8a23e97e8280e5b9293e3aeb83731b1f3769dfbbb40bee8a7"
+    },
+    "keys": 687,
+    "tracks": 55
+   },
+   {
+    "file": "lite/clips/pla-cc77472e9e96.json",
+    "bytes": 22079,
+    "sha256": "21e6315a4c1409828f6da169480b23b88bc5333d160ca9805de0cf2b17229db5",
+    "tier": "lite",
+    "kind": "clip",
+    "id": "pla-cc77472e9e96",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/AnimatorAndClip/Bots/Zombie/boss_zom_ogre/boss_zom_ogre_Walk.anim",
+     "guid": "cc77472e9e966d54493e584056cedc3d",
+     "sha256": "47732590f3b4d20a54c99c830e82289494300ef8ec49f1fe3de913bd015d56af"
+    },
+    "keys": 549,
+    "tracks": 37
+   },
+   {
+    "file": "lite/clips/pla-d040f3b8f412.json",
+    "bytes": 89095,
+    "sha256": "1a18a0bb45c0198ce6fd4a3f50f91805a987f686c92091090aa1aec592cdc391",
+    "tier": "lite",
+    "kind": "clip",
+    "id": "pla-d040f3b8f412",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/AnimatorAndClip/Bots/Zombie/boss_zom_ogre/boss_zom_ogre_Dig.anim",
+     "guid": "d040f3b8f4121ed4790fd1d70c2f9173",
+     "sha256": "2b57602df52446516757b71c19b20802ff8297ff6941caed72e18e0d36eef155"
+    },
+    "keys": 2434,
+    "tracks": 55
+   },
+   {
+    "file": "lite/clips/pla-e360f9f98600.json",
+    "bytes": 14235,
+    "sha256": "0f79a8d73a1295e3c39444e072445241f1e4ec37330474bb0a8d4ef2bb9910ed",
+    "tier": "lite",
+    "kind": "clip",
+    "id": "pla-e360f9f98600",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/AnimatorAndClip/Bots/Zombie/boss_zom_ogre/boss_zom_ogre.anim",
+     "guid": "e360f9f986001f1418d512e8b5c52ae8",
+     "sha256": "b422226b5ca7bf4dff6077ca19023dd314c3cb0375feafd94ce73dbf7b8925ab"
+    },
+    "keys": 282,
+    "tracks": 55
+   },
+   {
+    "file": "lite/clips/pla-e6b7a0acbb30.json",
+    "bytes": 36191,
+    "sha256": "6fb035ac90c0fd852b08a3135b3fd8a92c9112905073158696b4eb4628f74db1",
+    "tier": "lite",
+    "kind": "clip",
+    "id": "pla-e6b7a0acbb30",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/AnimatorAndClip/Bots/Zombie/boss_zom_ogre/boss_zom_ogre_Roar.anim",
+     "guid": "e6b7a0acbb30ad14c8b84effb003a3cf",
+     "sha256": "1cc0ded62e7740f56c84094ee317034307e51937b042ed7927682b7b56ca5d90"
+    },
+    "keys": 913,
+    "tracks": 55
+   },
+   {
+    "file": "lite/clips/pla-f55bff06ebdb.json",
+    "bytes": 57884,
+    "sha256": "8916c8a618509a89fb1a89a64d8258ca8d45c5e5ffea3e46740d57f585795ff6",
+    "tier": "lite",
+    "kind": "clip",
+    "id": "pla-f55bff06ebdb",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/AnimatorAndClip/Bots/Zombie/boss_zom_ogre/boss_zom_ogre_Attack2.anim",
+     "guid": "f55bff06ebdb7434ba469e673205a430",
+     "sha256": "06624716a1dcd698a1e965e43404b6a64e9f568c053480101237a64a3d94ed0e"
+    },
+    "keys": 1545,
+    "tracks": 55
+   },
+   {
+    "file": "lite/meshes/pla-79741c1320f8-n6202350669166793859.zmesh",
+    "bytes": 13604,
+    "sha256": "8b37b764b3431b82c3a928585f89873d98be2fb9f6abace34b9f5d25515405d7",
+    "tier": "lite",
+    "kind": "mesh",
+    "id": "pla-79741c1320f8-n6202350669166793859",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/ManhGV/BinhGa/Oxygen_tanks_02.fbx",
+     "guid": "79741c1320f852a459c8deb5d994d4a1",
+     "sha256": "af4b3c73bcfc1514ed13d83a759a08a19b4d36ec84886cf79e81c7b216c856e2",
+     "fileID": "-6202350669166793859",
+     "meshName": "Oxygen_tanks_02"
+    },
+    "verts": 601,
+    "tris": 500,
+    "bones": 0
+   },
+   {
+    "file": "lite/meshes/pla-a62065d5fd62-n4183148084811520816.zmesh",
+    "bytes": 28968,
+    "sha256": "d3bed9cb796735740e5a1f2055f07e054d1add0a8b1cd3c6998524c8093b01ec",
+    "tier": "lite",
+    "kind": "mesh",
+    "id": "pla-a62065d5fd62-n4183148084811520816",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/Meshes/Character/boss_zom_ogre.fbx",
+     "guid": "a62065d5fd6208f429a846c825e8b761",
+     "sha256": "73e427dbbd8ca8903f1e5912e970ee03e36c5ef38903bbc7ee7536017918d3db",
+     "fileID": "-4183148084811520816",
+     "meshName": "Zom_Normal_Ogre1_LOD1"
+    },
+    "verts": 1050,
+    "tris": 1081,
+    "bones": 25
+   },
+   {
+    "file": "lite/meshes/wwz-d1f843a503fc-7572724727376441973.zmesh",
+    "bytes": 1260,
+    "sha256": "f7dbdafd1355c0bee1426a1ca4f86116b0ed2dc97851cd785282b1fd0b92c6fc",
+    "tier": "lite",
+    "kind": "mesh",
+    "id": "wwz-d1f843a503fc-7572724727376441973",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Models/BoosterBH/Oil_Brake.fbx",
+     "guid": "d1f843a503fca434eb9c5a63aac95402",
+     "sha256": "009b1e9626b43e215f59770eaf7e64ca2a845ca49a61f6107bf3a11c5b01d2a9",
+     "fileID": "7572724727376441973",
+     "meshName": "Oil_Low"
+    },
+    "verts": 50,
+    "tris": 44,
+    "bones": 0
+   },
+   {
+    "file": "lite/textures/pla-06f23f0c378d.webp",
+    "bytes": 78214,
+    "sha256": "b2d5a956e05145f4288e926b2813c638547e975e7dae71bd82fcb1ff694143aa",
+    "tier": "lite",
+    "kind": "texture",
+    "id": "pla-06f23f0c378d",
+    "width": 512,
+    "height": 512,
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/Textures/Character/T_boss_zom_Ogre.png",
+     "guid": "06f23f0c378dffa4fbfc3d1e0a1618e2",
+     "sha256": "21c8c9b6db19448548ea01572343d2f57d6f0be1dbd56b996abd59b766540139"
+    }
+   },
+   {
+    "file": "lite/textures/pla-083d3a0058a4.webp",
+    "bytes": 82272,
+    "sha256": "e963a6c3a5e71c5ab57345657f621f2f340914a508f3a71038ac3e9394034788",
+    "tier": "lite",
+    "kind": "texture",
+    "id": "pla-083d3a0058a4",
+    "width": 512,
+    "height": 512,
+    "source": {
+     "project": "PLA",
+     "path": "Assets/Texture/noise.png",
+     "guid": "083d3a0058a49a943ab3612f86a9a309",
+     "sha256": "efc5ea12aa941992cfa4e8ba2dfedf892a750660f17e74503e8fde8ef7007e42"
+    }
+   },
+   {
+    "file": "lite/textures/pla-09d5c4141ee5.webp",
+    "bytes": 8734,
+    "sha256": "5700c6b1ac09e227939ff43c39d42fc1c811508a317d6d286b9800132aa7a9c7",
+    "tier": "lite",
+    "kind": "texture",
+    "id": "pla-09d5c4141ee5",
+    "width": 256,
+    "height": 256,
+    "source": {
+     "project": "PLA",
+     "path": "Assets/ManhGV/BinhGa/T_Oxygen_tanks.tga",
+     "guid": "09d5c4141ee52b948998fffb5373fddf",
+     "sha256": "a81395a3f032eee57594f0f012e9b3d9c40df9b8e02e57c24a49a89ea4318561"
+    }
+   },
+   {
+    "file": "lite/textures/pla-a36cd6fc4b00.webp",
+    "bytes": 2544,
+    "sha256": "84bd45bbc27e2829f4b301737f9428647ff8ecb636686313511ef60ab7544468",
+    "tier": "lite",
+    "kind": "texture",
+    "id": "pla-a36cd6fc4b00",
+    "width": 256,
+    "height": 256,
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/Textures/Character/T_boss_zom_Ogre_emis.tga",
+     "guid": "a36cd6fc4b00ceb48b5ddc764049ff16",
+     "sha256": "66809dea10dfd2bb229db781a72c435a032bc9b3c16f0615e8c72d02e732c433"
+    }
+   },
+   {
+    "file": "lite/textures/wwz-a364e203de9b.webp",
+    "bytes": 10880,
+    "sha256": "bd346806ce6e1a4b8a6eaf6727c5f48479f72c05041b2814b47f37ffbb42943c",
+    "tier": "lite",
+    "kind": "texture",
+    "id": "wwz-a364e203de9b",
+    "width": 256,
+    "height": 256,
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Textures/Vehicle/T_Oil.png",
+     "guid": "a364e203de9ba0349abf28fe2abd6a63",
+     "sha256": "1e52596e30d4bbf599ef07f5a624ee883a476c47d424bca5edad755e72be7771"
+    }
+   },
+   {
+    "file": "models/boss_zom_ogre_optimize.json",
+    "bytes": 66751,
+    "sha256": "5cf5e78dc4150112a49f9a60d846b1a9c053c489e3562551c57465f91d52b8ab",
+    "tier": "data",
+    "kind": "model",
+    "id": "boss_zom_ogre_optimize",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/Resources/Bot/boss_zom_ogre_optimize.prefab",
+     "guid": "dcc3412c80e17ec4bb46cc8e61f3f16b",
+     "sha256": "66b8101b4e555735514f7a2ac21f2d2b2ea61386d83b00eaa3763242e83c3120"
+    },
+    "verts": 1109,
+    "tris": 1133,
+    "bones": 25,
+    "clips": 8
+   },
+   {
+    "file": "models/Oil_Barrel_Red.json",
+    "bytes": 10908,
+    "sha256": "3a93250f218e6289de1c9bfa56360e29d081902aa6f5cb141560046ab13f46b4",
+    "tier": "data",
+    "kind": "model",
+    "id": "Oil_Barrel_Red",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Resources/Bot/Barrel1A.prefab",
+     "guid": "4fa3412881ae8444bac10f8e024a85eb",
+     "sha256": "3bcf143ddc687d162a04c5fb869cc603431b061cbedd3f34943b6acc75812edb"
+    },
+    "verts": 50,
+    "tris": 44,
+    "bones": 0,
+    "clips": 0
+   },
+   {
+    "file": "models/Oxygen_tanks_02.json",
+    "bytes": 4907,
+    "sha256": "4703e281d836952c44ef1321a0f9b172597ff9138859587735158ef30a2ae14b",
+    "tier": "data",
+    "kind": "model",
+    "id": "Oxygen_tanks_02",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/ManhGV/BinhGa/Oxygen_tanks_02.prefab",
+     "guid": "cd794ae917d9e424cb429694106de299",
+     "sha256": "358eb20696ebed0d91b0926e5c392ccd2002922c1c28457414614373bc9a7b29"
+    },
+    "verts": 691,
+    "tris": 591,
+    "bones": 0,
+    "clips": 0
+   },
+   {
+    "file": "original/clips/pla-0d93aa5dae50.json",
+    "bytes": 1384241,
+    "sha256": "818c6ad7aaf1fa3ff313633c25d51bf073b5d1b5e657940aa7cb56d7fc5a4586",
+    "tier": "original",
+    "kind": "clip",
+    "id": "pla-0d93aa5dae50",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/AnimatorAndClip/Bots/Zombie/boss_zom_ogre/boss_zom_ogre_Attack1.anim",
+     "guid": "0d93aa5dae50bbe4c9cc994c3212048f",
+     "sha256": "ce1a3c0489df2b8ee28f53231f80ce919c13aca3fe9b407df18a7d89f8bd8d96"
+    },
+    "keys": 43371,
+    "tracks": 75
+   },
+   {
+    "file": "original/clips/pla-392eccc0b260.json",
+    "bytes": 658183,
+    "sha256": "96a390a84f1408ade60bfbdb68c97ed9d9d422aae053a8b411d5411ac0f07019",
+    "tier": "original",
+    "kind": "clip",
+    "id": "pla-392eccc0b260",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/AnimatorAndClip/Bots/Zombie/boss_zom_ogre/boss_zom_ogre_Hit.anim",
+     "guid": "392eccc0b26097942a5e4eac3a73142d",
+     "sha256": "42e228f55ec4a775444d17e83c9212eed28f53b1a2f21fa817d80825c308afc0"
+    },
+    "keys": 18602,
+    "tracks": 55
+   },
+   {
+    "file": "original/clips/pla-c5371aa11ae4.json",
+    "bytes": 620296,
+    "sha256": "789da7824e13d1cd2b009196064e899a64fba4755a5d7ffaeecf8e7bf373c50b",
+    "tier": "original",
+    "kind": "clip",
+    "id": "pla-c5371aa11ae4",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/AnimatorAndClip/Bots/Zombie/boss_zom_ogre/boss_zom_ogre_Dead.anim",
+     "guid": "c5371aa11ae462d4e83d1dfa9c7f3b31",
+     "sha256": "9fbf3017454c70e8a23e97e8280e5b9293e3aeb83731b1f3769dfbbb40bee8a7"
+    },
+    "keys": 17499,
+    "tracks": 55
+   },
+   {
+    "file": "original/clips/pla-cc77472e9e96.json",
+    "bytes": 218346,
+    "sha256": "701d19933816525bd2ba09110ff30dca84467fa8a36ea1757c2eca81a4b37116",
+    "tier": "original",
+    "kind": "clip",
+    "id": "pla-cc77472e9e96",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/AnimatorAndClip/Bots/Zombie/boss_zom_ogre/boss_zom_ogre_Walk.anim",
+     "guid": "cc77472e9e966d54493e584056cedc3d",
+     "sha256": "47732590f3b4d20a54c99c830e82289494300ef8ec49f1fe3de913bd015d56af"
+    },
+    "keys": 6438,
+    "tracks": 37
+   },
+   {
+    "file": "original/clips/pla-d040f3b8f412.json",
+    "bytes": 695151,
+    "sha256": "d008a09cacfde6ecd55224d2ffba80c0a27f150158008c8c6adbcff825e3c4e5",
+    "tier": "original",
+    "kind": "clip",
+    "id": "pla-d040f3b8f412",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/AnimatorAndClip/Bots/Zombie/boss_zom_ogre/boss_zom_ogre_Dig.anim",
+     "guid": "d040f3b8f4121ed4790fd1d70c2f9173",
+     "sha256": "2b57602df52446516757b71c19b20802ff8297ff6941caed72e18e0d36eef155"
+    },
+    "keys": 19700,
+    "tracks": 55
+   },
+   {
+    "file": "original/clips/pla-e360f9f98600.json",
+    "bytes": 460075,
+    "sha256": "6323ea5c2461367fddc6bb0cae329eda8c6bc6d268da2ae35fd5fe0d7640bb7b",
+    "tier": "original",
+    "kind": "clip",
+    "id": "pla-e360f9f98600",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/AnimatorAndClip/Bots/Zombie/boss_zom_ogre/boss_zom_ogre.anim",
+     "guid": "e360f9f986001f1418d512e8b5c52ae8",
+     "sha256": "b422226b5ca7bf4dff6077ca19023dd314c3cb0375feafd94ce73dbf7b8925ab"
+    },
+    "keys": 13037,
+    "tracks": 55
+   },
+   {
+    "file": "original/clips/pla-e6b7a0acbb30.json",
+    "bytes": 695701,
+    "sha256": "90c0335dda254c545fa9e07fa98b37a2c28043a3bc6cebfb4686bb155fb4cdaf",
+    "tier": "original",
+    "kind": "clip",
+    "id": "pla-e6b7a0acbb30",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/AnimatorAndClip/Bots/Zombie/boss_zom_ogre/boss_zom_ogre_Roar.anim",
+     "guid": "e6b7a0acbb30ad14c8b84effb003a3cf",
+     "sha256": "1cc0ded62e7740f56c84094ee317034307e51937b042ed7927682b7b56ca5d90"
+    },
+    "keys": 19652,
+    "tracks": 55
+   },
+   {
+    "file": "original/clips/pla-f55bff06ebdb.json",
+    "bytes": 662480,
+    "sha256": "38a6a49fdbbfbbea9ab0d6948517eedbc033da4e71eff9c4a1df2c445b395981",
+    "tier": "original",
+    "kind": "clip",
+    "id": "pla-f55bff06ebdb",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/AnimatorAndClip/Bots/Zombie/boss_zom_ogre/boss_zom_ogre_Attack2.anim",
+     "guid": "f55bff06ebdb7434ba469e673205a430",
+     "sha256": "06624716a1dcd698a1e965e43404b6a64e9f568c053480101237a64a3d94ed0e"
+    },
+    "keys": 18626,
+    "tracks": 55
+   },
+   {
+    "file": "original/meshes/pla-79741c1320f8-n6202350669166793859.zmesh",
+    "bytes": 48044,
+    "sha256": "3a52dcef59dac7dc4c051ad83d91ca743eb627c07ffc28955cd701616a2f6218",
+    "tier": "original",
+    "kind": "mesh",
+    "id": "pla-79741c1320f8-n6202350669166793859",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/ManhGV/BinhGa/Oxygen_tanks_02.fbx",
+     "guid": "79741c1320f852a459c8deb5d994d4a1",
+     "sha256": "af4b3c73bcfc1514ed13d83a759a08a19b4d36ec84886cf79e81c7b216c856e2",
+     "fileID": "-6202350669166793859",
+     "meshName": "Oxygen_tanks_02"
+    },
+    "verts": 691,
+    "tris": 591,
+    "bones": 0
+   },
+   {
+    "file": "original/meshes/pla-a62065d5fd62-n4183148084811520816.zmesh",
+    "bytes": 86964,
+    "sha256": "6c6a8ec80c6751988c89faafced997c35b2e32ac13d823c8efa1faa0fff4d379",
+    "tier": "original",
+    "kind": "mesh",
+    "id": "pla-a62065d5fd62-n4183148084811520816",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/Meshes/Character/boss_zom_ogre.fbx",
+     "guid": "a62065d5fd6208f429a846c825e8b761",
+     "sha256": "73e427dbbd8ca8903f1e5912e970ee03e36c5ef38903bbc7ee7536017918d3db",
+     "fileID": "-4183148084811520816",
+     "meshName": "Zom_Normal_Ogre1_LOD1"
+    },
+    "verts": 1109,
+    "tris": 1133,
+    "bones": 25
+   },
+   {
+    "file": "original/meshes/wwz-d1f843a503fc-7572724727376441973.zmesh",
+    "bytes": 2068,
+    "sha256": "026bacaa0100a47ab220b53a22674335eb73387e36d3b2468ee39e5c07f365e5",
+    "tier": "original",
+    "kind": "mesh",
+    "id": "wwz-d1f843a503fc-7572724727376441973",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Models/BoosterBH/Oil_Brake.fbx",
+     "guid": "d1f843a503fca434eb9c5a63aac95402",
+     "sha256": "009b1e9626b43e215f59770eaf7e64ca2a845ca49a61f6107bf3a11c5b01d2a9",
+     "fileID": "7572724727376441973",
+     "meshName": "Oil_Low"
+    },
+    "verts": 50,
+    "tris": 44,
+    "bones": 0
+   },
+   {
+    "file": "original/textures/pla-06f23f0c378d.png",
+    "bytes": 2420053,
+    "sha256": "15a3c1c26ae25ec3ce723aa34371cd2eb48974444cd354720c09a4a89ee74cde",
+    "tier": "original",
+    "kind": "texture",
+    "id": "pla-06f23f0c378d",
+    "width": 1024,
+    "height": 1024,
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/Textures/Character/T_boss_zom_Ogre.png",
+     "guid": "06f23f0c378dffa4fbfc3d1e0a1618e2",
+     "sha256": "21c8c9b6db19448548ea01572343d2f57d6f0be1dbd56b996abd59b766540139"
+    }
+   },
+   {
+    "file": "original/textures/pla-083d3a0058a4.png",
+    "bytes": 519596,
+    "sha256": "4cce37f47d200fa4858feda91ce2dd76ccf4c996c7d8041a7c1cee7b455f75df",
+    "tier": "original",
+    "kind": "texture",
+    "id": "pla-083d3a0058a4",
+    "width": 1024,
+    "height": 1024,
+    "source": {
+     "project": "PLA",
+     "path": "Assets/Texture/noise.png",
+     "guid": "083d3a0058a49a943ab3612f86a9a309",
+     "sha256": "efc5ea12aa941992cfa4e8ba2dfedf892a750660f17e74503e8fde8ef7007e42"
+    }
+   },
+   {
+    "file": "original/textures/pla-09d5c4141ee5.png",
+    "bytes": 8893588,
+    "sha256": "ccc28c27c8258ca9e408998e86e6b6c381a58362bfbf0f15f0ba284c752c70f4",
+    "tier": "original",
+    "kind": "texture",
+    "id": "pla-09d5c4141ee5",
+    "width": 2048,
+    "height": 2048,
+    "source": {
+     "project": "PLA",
+     "path": "Assets/ManhGV/BinhGa/T_Oxygen_tanks.tga",
+     "guid": "09d5c4141ee52b948998fffb5373fddf",
+     "sha256": "a81395a3f032eee57594f0f012e9b3d9c40df9b8e02e57c24a49a89ea4318561"
+    }
+   },
+   {
+    "file": "original/textures/pla-a36cd6fc4b00.png",
+    "bytes": 45276,
+    "sha256": "a830698c65aa6a53a0d7575d3af84b12225c36c44006313c42af317692f96a00",
+    "tier": "original",
+    "kind": "texture",
+    "id": "pla-a36cd6fc4b00",
+    "width": 1024,
+    "height": 1024,
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/Textures/Character/T_boss_zom_Ogre_emis.tga",
+     "guid": "a36cd6fc4b00ceb48b5ddc764049ff16",
+     "sha256": "66809dea10dfd2bb229db781a72c435a032bc9b3c16f0615e8c72d02e732c433"
+    }
+   },
+   {
+    "file": "original/textures/wwz-a364e203de9b.png",
+    "bytes": 556555,
+    "sha256": "50f09b5850be9b8a5157f3839f2c2d072ca94872b5c3d56f46ca6edaba7c4f8e",
+    "tier": "original",
+    "kind": "texture",
+    "id": "wwz-a364e203de9b",
+    "width": 512,
+    "height": 512,
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Textures/Vehicle/T_Oil.png",
+     "guid": "a364e203de9ba0349abf28fe2abd6a63",
+     "sha256": "1e52596e30d4bbf599ef07f5a624ee883a476c47d424bca5edad755e72be7771"
+    }
+   },
+   {
+    "file": "production/clips/pla-0d93aa5dae50.json",
+    "bytes": 128235,
+    "sha256": "1c6da891ba689c306dd11578411ab42adf8b3a33d6f4116e90b00cf3f4a577c9",
+    "tier": "production",
+    "kind": "clip",
+    "id": "pla-0d93aa5dae50",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/AnimatorAndClip/Bots/Zombie/boss_zom_ogre/boss_zom_ogre_Attack1.anim",
+     "guid": "0d93aa5dae50bbe4c9cc994c3212048f",
+     "sha256": "ce1a3c0489df2b8ee28f53231f80ce919c13aca3fe9b407df18a7d89f8bd8d96"
+    },
+    "keys": 3230,
+    "tracks": 75
+   },
+   {
+    "file": "production/clips/pla-392eccc0b260.json",
+    "bytes": 79972,
+    "sha256": "f4010103281035a4590ec30ae1124fc0a222a5ee4feb3058086b6e1ba2259082",
+    "tier": "production",
+    "kind": "clip",
+    "id": "pla-392eccc0b260",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/AnimatorAndClip/Bots/Zombie/boss_zom_ogre/boss_zom_ogre_Hit.anim",
+     "guid": "392eccc0b26097942a5e4eac3a73142d",
+     "sha256": "42e228f55ec4a775444d17e83c9212eed28f53b1a2f21fa817d80825c308afc0"
+    },
+    "keys": 1998,
+    "tracks": 55
+   },
+   {
+    "file": "production/clips/pla-c5371aa11ae4.json",
+    "bytes": 60662,
+    "sha256": "6fe7695582a58a40487db5af177632cae8120fee616da5af2799bcac26df0764",
+    "tier": "production",
+    "kind": "clip",
+    "id": "pla-c5371aa11ae4",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/AnimatorAndClip/Bots/Zombie/boss_zom_ogre/boss_zom_ogre_Dead.anim",
+     "guid": "c5371aa11ae462d4e83d1dfa9c7f3b31",
+     "sha256": "9fbf3017454c70e8a23e97e8280e5b9293e3aeb83731b1f3769dfbbb40bee8a7"
+    },
+    "keys": 1479,
+    "tracks": 55
+   },
+   {
+    "file": "production/clips/pla-cc77472e9e96.json",
+    "bytes": 47278,
+    "sha256": "4e057c5846572ba905ba83bc281a8b8d887205b15aaeec8cb62e97707d55fb94",
+    "tier": "production",
+    "kind": "clip",
+    "id": "pla-cc77472e9e96",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/AnimatorAndClip/Bots/Zombie/boss_zom_ogre/boss_zom_ogre_Walk.anim",
+     "guid": "cc77472e9e966d54493e584056cedc3d",
+     "sha256": "47732590f3b4d20a54c99c830e82289494300ef8ec49f1fe3de913bd015d56af"
+    },
+    "keys": 1185,
+    "tracks": 37
+   },
+   {
+    "file": "production/clips/pla-d040f3b8f412.json",
+    "bytes": 163675,
+    "sha256": "a2a2fb1995342beb115e9e600dcd707a8f35b2e5cf126feb501561801f01e053",
+    "tier": "production",
+    "kind": "clip",
+    "id": "pla-d040f3b8f412",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/AnimatorAndClip/Bots/Zombie/boss_zom_ogre/boss_zom_ogre_Dig.anim",
+     "guid": "d040f3b8f4121ed4790fd1d70c2f9173",
+     "sha256": "2b57602df52446516757b71c19b20802ff8297ff6941caed72e18e0d36eef155"
+    },
+    "keys": 4157,
+    "tracks": 55
+   },
+   {
+    "file": "production/clips/pla-e360f9f98600.json",
+    "bytes": 24757,
+    "sha256": "431a0978a679c7e2ecd3f878184fbe2d063c176c3dbf60d7cd4ecee6fe984072",
+    "tier": "production",
+    "kind": "clip",
+    "id": "pla-e360f9f98600",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/AnimatorAndClip/Bots/Zombie/boss_zom_ogre/boss_zom_ogre.anim",
+     "guid": "e360f9f986001f1418d512e8b5c52ae8",
+     "sha256": "b422226b5ca7bf4dff6077ca19023dd314c3cb0375feafd94ce73dbf7b8925ab"
+    },
+    "keys": 538,
+    "tracks": 55
+   },
+   {
+    "file": "production/clips/pla-e6b7a0acbb30.json",
+    "bytes": 82485,
+    "sha256": "a6c6412a533fe288e67d94f54d73ad377d84dba9802718ac0794bd18ea5cc737",
+    "tier": "production",
+    "kind": "clip",
+    "id": "pla-e6b7a0acbb30",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/AnimatorAndClip/Bots/Zombie/boss_zom_ogre/boss_zom_ogre_Roar.anim",
+     "guid": "e6b7a0acbb30ad14c8b84effb003a3cf",
+     "sha256": "1cc0ded62e7740f56c84094ee317034307e51937b042ed7927682b7b56ca5d90"
+    },
+    "keys": 2050,
+    "tracks": 55
+   },
+   {
+    "file": "production/clips/pla-f55bff06ebdb.json",
+    "bytes": 124889,
+    "sha256": "ce4ce61a57c6f955ccf4084c6317bd9ce2eca6c418f96950e301d07e4a463ff3",
+    "tier": "production",
+    "kind": "clip",
+    "id": "pla-f55bff06ebdb",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/AnimatorAndClip/Bots/Zombie/boss_zom_ogre/boss_zom_ogre_Attack2.anim",
+     "guid": "f55bff06ebdb7434ba469e673205a430",
+     "sha256": "06624716a1dcd698a1e965e43404b6a64e9f568c053480101237a64a3d94ed0e"
+    },
+    "keys": 3184,
+    "tracks": 55
+   },
+   {
+    "file": "production/meshes/pla-79741c1320f8-n6202350669166793859.zmesh",
+    "bytes": 15684,
+    "sha256": "22c5283116b6feda5c1b81e3c5e1f260c5392179ebe16ac4a87eef254a1d8ce9",
+    "tier": "production",
+    "kind": "mesh",
+    "id": "pla-79741c1320f8-n6202350669166793859",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/ManhGV/BinhGa/Oxygen_tanks_02.fbx",
+     "guid": "79741c1320f852a459c8deb5d994d4a1",
+     "sha256": "af4b3c73bcfc1514ed13d83a759a08a19b4d36ec84886cf79e81c7b216c856e2",
+     "fileID": "-6202350669166793859",
+     "meshName": "Oxygen_tanks_02"
+    },
+    "verts": 691,
+    "tris": 591,
+    "bones": 0
+   },
+   {
+    "file": "production/meshes/pla-a62065d5fd62-n4183148084811520816.zmesh",
+    "bytes": 30520,
+    "sha256": "3798dd868a6bbdf074ffe5625d14cacb3a3198abc5e1e76ed4fbf5a3713e3db8",
+    "tier": "production",
+    "kind": "mesh",
+    "id": "pla-a62065d5fd62-n4183148084811520816",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/Meshes/Character/boss_zom_ogre.fbx",
+     "guid": "a62065d5fd6208f429a846c825e8b761",
+     "sha256": "73e427dbbd8ca8903f1e5912e970ee03e36c5ef38903bbc7ee7536017918d3db",
+     "fileID": "-4183148084811520816",
+     "meshName": "Zom_Normal_Ogre1_LOD1"
+    },
+    "verts": 1109,
+    "tris": 1133,
+    "bones": 25
+   },
+   {
+    "file": "production/meshes/wwz-d1f843a503fc-7572724727376441973.zmesh",
+    "bytes": 1260,
+    "sha256": "f7dbdafd1355c0bee1426a1ca4f86116b0ed2dc97851cd785282b1fd0b92c6fc",
+    "tier": "production",
+    "kind": "mesh",
+    "id": "wwz-d1f843a503fc-7572724727376441973",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Models/BoosterBH/Oil_Brake.fbx",
+     "guid": "d1f843a503fca434eb9c5a63aac95402",
+     "sha256": "009b1e9626b43e215f59770eaf7e64ca2a845ca49a61f6107bf3a11c5b01d2a9",
+     "fileID": "7572724727376441973",
+     "meshName": "Oil_Low"
+    },
+    "verts": 50,
+    "tris": 44,
+    "bones": 0
+   },
+   {
+    "file": "production/textures/pla-06f23f0c378d.webp",
+    "bytes": 78214,
+    "sha256": "b2d5a956e05145f4288e926b2813c638547e975e7dae71bd82fcb1ff694143aa",
+    "tier": "production",
+    "kind": "texture",
+    "id": "pla-06f23f0c378d",
+    "width": 512,
+    "height": 512,
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/Textures/Character/T_boss_zom_Ogre.png",
+     "guid": "06f23f0c378dffa4fbfc3d1e0a1618e2",
+     "sha256": "21c8c9b6db19448548ea01572343d2f57d6f0be1dbd56b996abd59b766540139"
+    }
+   },
+   {
+    "file": "production/textures/pla-083d3a0058a4.webp",
+    "bytes": 82272,
+    "sha256": "e963a6c3a5e71c5ab57345657f621f2f340914a508f3a71038ac3e9394034788",
+    "tier": "production",
+    "kind": "texture",
+    "id": "pla-083d3a0058a4",
+    "width": 512,
+    "height": 512,
+    "source": {
+     "project": "PLA",
+     "path": "Assets/Texture/noise.png",
+     "guid": "083d3a0058a49a943ab3612f86a9a309",
+     "sha256": "efc5ea12aa941992cfa4e8ba2dfedf892a750660f17e74503e8fde8ef7007e42"
+    }
+   },
+   {
+    "file": "production/textures/pla-09d5c4141ee5.webp",
+    "bytes": 107318,
+    "sha256": "69db08e27ccecf5d5f51b90bcd94809a2534a378e3d8f50c18cfc7f0a3802c79",
+    "tier": "production",
+    "kind": "texture",
+    "id": "pla-09d5c4141ee5",
+    "width": 1024,
+    "height": 1024,
+    "source": {
+     "project": "PLA",
+     "path": "Assets/ManhGV/BinhGa/T_Oxygen_tanks.tga",
+     "guid": "09d5c4141ee52b948998fffb5373fddf",
+     "sha256": "a81395a3f032eee57594f0f012e9b3d9c40df9b8e02e57c24a49a89ea4318561"
+    }
+   },
+   {
+    "file": "production/textures/pla-a36cd6fc4b00.webp",
+    "bytes": 2544,
+    "sha256": "84bd45bbc27e2829f4b301737f9428647ff8ecb636686313511ef60ab7544468",
+    "tier": "production",
+    "kind": "texture",
+    "id": "pla-a36cd6fc4b00",
+    "width": 256,
+    "height": 256,
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/Textures/Character/T_boss_zom_Ogre_emis.tga",
+     "guid": "a36cd6fc4b00ceb48b5ddc764049ff16",
+     "sha256": "66809dea10dfd2bb229db781a72c435a032bc9b3c16f0615e8c72d02e732c433"
+    }
+   },
+   {
+    "file": "production/textures/wwz-a364e203de9b.webp",
+    "bytes": 46548,
+    "sha256": "165cce34697f159ded2904623686011f350ef277146cf973eb0a87a800d85a23",
+    "tier": "production",
+    "kind": "texture",
+    "id": "wwz-a364e203de9b",
+    "width": 512,
+    "height": 512,
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Textures/Vehicle/T_Oil.png",
+     "guid": "a364e203de9ba0349abf28fe2abd6a63",
+     "sha256": "1e52596e30d4bbf599ef07f5a624ee883a476c47d424bca5edad755e72be7771"
+    }
+   }
+  ],
+  "playable2-ui": [
+   {
+    "file": "ui/original/p2_chevrons.png",
+    "bytes": 1580,
+    "sha256": "78cc3b6adb0b1a933e6e2fa691dc9260541faf5abfe16fa6bb83ff3ffcc5d02b",
+    "tier": "original",
+    "kind": "ui",
+    "id": "p2_chevrons",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sprites/arrow2.png",
+     "guid": "c8fe268c9c39dca41b2e23802f5e2d2b",
+     "sha256": "7963dc0cc03204ab7465aceff7219b52257743b77bcfc4bf297726867362b64f"
+    }
+   },
+   {
+    "file": "ui/original/p2_hand_base.png",
+    "bytes": 17731,
+    "sha256": "853721598b5981c38a686f92ac13755e9247ec3772960462757b612d20623849",
+    "tier": "original",
+    "kind": "ui",
+    "id": "p2_hand_base",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/Sprites/Tutoriall/HandTut.png",
+     "guid": "680a18a58bda750478196a0353f22f17",
+     "sha256": "3617fbc57b7982e1ef5a50d404a4612ea56cceb6b0fca64b12396d1dea0d22d4",
+     "sprite": "HandTut_1"
+    }
+   },
+   {
+    "file": "ui/original/p2_hand_nail.png",
+    "bytes": 715,
+    "sha256": "db1a83ea5a664310dad8d8aaf1f653ea1b6359e64e098d8cf51b18d66b4ad1c1",
+    "tier": "original",
+    "kind": "ui",
+    "id": "p2_hand_nail",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/Sprites/Tutoriall/HandTut.png",
+     "guid": "680a18a58bda750478196a0353f22f17",
+     "sha256": "3617fbc57b7982e1ef5a50d404a4612ea56cceb6b0fca64b12396d1dea0d22d4",
+     "sprite": "HandTut_2"
+    }
+   },
+   {
+    "file": "ui/original/p2_hand_thumb.png",
+    "bytes": 94345,
+    "sha256": "768701d2d6b0421c02f277ca0b572d54d80b34204857c12052b985bc8781677c",
+    "tier": "original",
+    "kind": "ui",
+    "id": "p2_hand_thumb",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/Sprites/Tutoriall/HandTut.png",
+     "guid": "680a18a58bda750478196a0353f22f17",
+     "sha256": "3617fbc57b7982e1ef5a50d404a4612ea56cceb6b0fca64b12396d1dea0d22d4",
+     "sprite": "HandTut_0"
+    }
+   },
+   {
+    "file": "ui/original/p2_press_ring.png",
+    "bytes": 2464,
+    "sha256": "8784bba52eb76d808db24afae608ec190649a6bbc0a4230318aa21283f92d0e4",
+    "tier": "original",
+    "kind": "ui",
+    "id": "p2_press_ring",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/Sprites/Tutoriall/Deco_tutorial.png",
+     "guid": "cbbd459aaa696144ea1ab1057f8b0ae1",
+     "sha256": "e07750715769b401c1137fa6a6e7799fe52ecd9e0d20b9f4fa684834b324cc2b",
+     "sprite": "Deco_tutorial_17"
+    }
+   },
+   {
+    "file": "ui/original/p2_target_inner_red.png",
+    "bytes": 40197,
+    "sha256": "f1106d27e067209a29ee1b5846f5f7d67754a165caa35ffc7835e8a5bbfeff05",
+    "tier": "original",
+    "kind": "ui",
+    "id": "p2_target_inner_red",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/Texture/Detector/indicator_trong.png",
+     "guid": "d43bad66219894346848c6029b653739",
+     "sha256": "2f0dc7e18ad85b46dc1b4f69d7085ba9d3cc325284b9d4a2734938a3128917d7"
+    }
+   },
+   {
+    "file": "ui/original/p2_target_outer_red.png",
+    "bytes": 55790,
+    "sha256": "7cacfc16ba13526e851e25b58a2ab636a07d2e21a28c115231f7e8f5f1455d39",
+    "tier": "original",
+    "kind": "ui",
+    "id": "p2_target_outer_red",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/Texture/Detector/indicator_ngoai.png",
+     "guid": "0bb33063a8368ef4ebcc9071bafd3fe6",
+     "sha256": "6c7e8175912863447686403cf86d773f6f84bbe7cfc4aeca8fad3fa2803f8815"
+    }
+   },
+   {
+    "file": "ui/original/p2_tutorial_lady.png",
+    "bytes": 232029,
+    "sha256": "4f535315d5533f7d16703c188f6bc6bc8e5d563d4b776e99ee1c7f886551ce53",
+    "tier": "original",
+    "kind": "ui",
+    "id": "p2_tutorial_lady",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sprites/Tutoriall/Deco_tutorial_Clone.png",
+     "guid": "b00662be698ed334d8ec324be4b1e81b",
+     "sha256": "f0dacdffd7dd49f2f18a104526fa2abf706bcb2d3fff6d61ee5985ee188e767f",
+     "sprite": "Deco_tutorial_Lady"
+    }
+   },
+   {
+    "file": "ui/original/p2_tutorial_panel.png",
+    "bytes": 2561,
+    "sha256": "c16a4510f046ae4dfa5ea8646d6d8c82655d451972e69e858b224c6ff982339a",
+    "tier": "original",
+    "kind": "ui",
+    "id": "p2_tutorial_panel",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sprites/Tutoriall/Boder.png",
+     "guid": "9252a7b104bbf3a4e96571543c55d56a",
+     "sha256": "6149ea330081f3f129fee84dd71c2d3890e4beb4b3813ebca4fe28e5f107ef4a"
+    }
+   },
+   {
+    "file": "ui/original/p2_weak_brackets.png",
+    "bytes": 6459,
+    "sha256": "31228a9be5f8bd140c0fa438595c7638d9ccb591cfdf40e591d634771eeed45d",
+    "tier": "original",
+    "kind": "ui",
+    "id": "p2_weak_brackets",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/Texture/Detector.png",
+     "guid": "664f0506785646c418f7e6dd17248e38",
+     "sha256": "d5637f8ac68c6627637c854b9a7e5a1071b866cbd1f37ce5a9934e36d8cd8042"
+    }
+   },
+   {
+    "file": "ui/playable2.json",
+    "bytes": 8409,
+    "sha256": "784fb96ce7332930541b9e5660ebc22b05df9886203e99032b0c7e9c3e270719",
+    "tier": "data",
+    "kind": "ui-index"
+   },
+   {
+    "file": "ui/production/p2_chevrons.webp",
+    "bytes": 1032,
+    "sha256": "6086d6755e27e327ab8f07577672d72ec0bd5f82e8cc996e1aec9e48f20ed383",
+    "tier": "production",
+    "kind": "ui",
+    "id": "p2_chevrons",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sprites/arrow2.png",
+     "guid": "c8fe268c9c39dca41b2e23802f5e2d2b",
+     "sha256": "7963dc0cc03204ab7465aceff7219b52257743b77bcfc4bf297726867362b64f"
+    }
+   },
+   {
+    "file": "ui/production/p2_hand_base.webp",
+    "bytes": 1428,
+    "sha256": "96b7d7c50d53b2e98478a545822155815a89c9fa425854bffdf1331297376c5c",
+    "tier": "production",
+    "kind": "ui",
+    "id": "p2_hand_base",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/Sprites/Tutoriall/HandTut.png",
+     "guid": "680a18a58bda750478196a0353f22f17",
+     "sha256": "3617fbc57b7982e1ef5a50d404a4612ea56cceb6b0fca64b12396d1dea0d22d4",
+     "sprite": "HandTut_1"
+    }
+   },
+   {
+    "file": "ui/production/p2_hand_nail.webp",
+    "bytes": 242,
+    "sha256": "08a1d9969ab27ef68c8c43f31768c27308ff5600d1f605d905b9fb0a78ea92b3",
+    "tier": "production",
+    "kind": "ui",
+    "id": "p2_hand_nail",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/Sprites/Tutoriall/HandTut.png",
+     "guid": "680a18a58bda750478196a0353f22f17",
+     "sha256": "3617fbc57b7982e1ef5a50d404a4612ea56cceb6b0fca64b12396d1dea0d22d4",
+     "sprite": "HandTut_2"
+    }
+   },
+   {
+    "file": "ui/production/p2_hand_thumb.webp",
+    "bytes": 2340,
+    "sha256": "c61e0cdee05807de8f86cde6e6d63042ceaea1e72e9fb1a47162cd995a896bba",
+    "tier": "production",
+    "kind": "ui",
+    "id": "p2_hand_thumb",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/Sprites/Tutoriall/HandTut.png",
+     "guid": "680a18a58bda750478196a0353f22f17",
+     "sha256": "3617fbc57b7982e1ef5a50d404a4612ea56cceb6b0fca64b12396d1dea0d22d4",
+     "sprite": "HandTut_0"
+    }
+   },
+   {
+    "file": "ui/production/p2_press_ring.webp",
+    "bytes": 1660,
+    "sha256": "c3aa3a8189069041367ebfb23e0a4b2ae30c624f47191462af8158edeffdb452",
+    "tier": "production",
+    "kind": "ui",
+    "id": "p2_press_ring",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/Sprites/Tutoriall/Deco_tutorial.png",
+     "guid": "cbbd459aaa696144ea1ab1057f8b0ae1",
+     "sha256": "e07750715769b401c1137fa6a6e7799fe52ecd9e0d20b9f4fa684834b324cc2b",
+     "sprite": "Deco_tutorial_17"
+    }
+   },
+   {
+    "file": "ui/production/p2_target_inner_red.webp",
+    "bytes": 4868,
+    "sha256": "2514939e9761ea9ae9f9ebcf2ca5a949e15f77ade3758b562714a7cc355db328",
+    "tier": "production",
+    "kind": "ui",
+    "id": "p2_target_inner_red",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/Texture/Detector/indicator_trong.png",
+     "guid": "d43bad66219894346848c6029b653739",
+     "sha256": "2f0dc7e18ad85b46dc1b4f69d7085ba9d3cc325284b9d4a2734938a3128917d7"
+    }
+   },
+   {
+    "file": "ui/production/p2_target_outer_red.webp",
+    "bytes": 6540,
+    "sha256": "ea389aae00df7bfb6db1e2a2e25beca0fcafe5d9688735758f629b5be1773737",
+    "tier": "production",
+    "kind": "ui",
+    "id": "p2_target_outer_red",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/Texture/Detector/indicator_ngoai.png",
+     "guid": "0bb33063a8368ef4ebcc9071bafd3fe6",
+     "sha256": "6c7e8175912863447686403cf86d773f6f84bbe7cfc4aeca8fad3fa2803f8815"
+    }
+   },
+   {
+    "file": "ui/production/p2_tutorial_lady.webp",
+    "bytes": 9018,
+    "sha256": "355be07920a89128bb8f2691b818322267abccab472cb3958d0ebdf524da5027",
+    "tier": "production",
+    "kind": "ui",
+    "id": "p2_tutorial_lady",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sprites/Tutoriall/Deco_tutorial_Clone.png",
+     "guid": "b00662be698ed334d8ec324be4b1e81b",
+     "sha256": "f0dacdffd7dd49f2f18a104526fa2abf706bcb2d3fff6d61ee5985ee188e767f",
+     "sprite": "Deco_tutorial_Lady"
+    }
+   },
+   {
+    "file": "ui/production/p2_tutorial_panel.webp",
+    "bytes": 1524,
+    "sha256": "93c646d8ffa90eff6564184d40d8f0016e19c046eb27b822f71c7067cd3e5e98",
+    "tier": "production",
+    "kind": "ui",
+    "id": "p2_tutorial_panel",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sprites/Tutoriall/Boder.png",
+     "guid": "9252a7b104bbf3a4e96571543c55d56a",
+     "sha256": "6149ea330081f3f129fee84dd71c2d3890e4beb4b3813ebca4fe28e5f107ef4a"
+    }
+   },
+   {
+    "file": "ui/production/p2_weak_brackets.webp",
+    "bytes": 1508,
+    "sha256": "8c02fb5075ebcc6658feb1b6882ee9297334383197d0c6f3439412ab7d8db802",
+    "tier": "production",
+    "kind": "ui",
+    "id": "p2_weak_brackets",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/Texture/Detector.png",
+     "guid": "664f0506785646c418f7e6dd17248e38",
+     "sha256": "d5637f8ac68c6627637c854b9a7e5a1071b866cbd1f37ce5a9934e36d8cd8042"
+    }
+   }
+  ],
+  "playable2-audio": [
+   {
+    "file": "ad/audio/3_Impact_Kill-bda97d.mp3",
+    "bytes": 16553,
+    "sha256": "99207c711cc7fc448e3ccfe7dcb0b8bf2949fb97a4d0b87891049560a62cf95c",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "3_Impact_Kill-bda97d",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sound/UI/Battle/Medal/3 Impact Kill.wav",
+     "guid": "bda97d0ddf54d004ea68899d89cc9c22",
+     "sha256": "0bc6ee0ebf4d92f80f096e79d7f5241d5d98d9de7314b838725ba9c49f77aebb"
+    }
+   },
+   {
+    "file": "ad/audio/BossComingAlert_01-284332.mp3",
+    "bytes": 7917,
+    "sha256": "8c0351d9cf06370534c7dd366b148fb8332ea3cb9baa73e4b4ad16cf1ef1ff65",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "BossComingAlert_01-284332",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sound/Sound_BH/BossComingAlert_01.ogg",
+     "guid": "28433244eb548d04fb3289e00d3ba81f",
+     "sha256": "afc63698f417761dc4392276d17497b3cbf0f99f17645b61c18ab45b9632dc45"
+    }
+   },
+   {
+    "file": "ad/audio/Button_All-6718ef.mp3",
+    "bytes": 3596,
+    "sha256": "f9c7ec789edf52a6795508c8ed9944c634e30bbfa9e782c25eea967e037efef8",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "Button_All-6718ef",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/ManhGV/EffectCanvas/Audio/AudioClips/UI/Button/Button All.mp3",
+     "guid": "6718ef02ce3db3849b8950cf227b7799",
+     "sha256": "febf07790d14f74b295a23ccb807299ad50d46d215db7de6b5a1f281c57c7523"
+    }
+   },
+   {
+    "file": "ad/audio/kill_1_t-344f71.mp3",
+    "bytes": 8194,
+    "sha256": "07ed8cab94abf0f4e316ba6212c44b1de69f08ee4c17e8dde8f0005c8a30d211",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "kill_1_t-344f71",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sound/UI/Battle/Medal/kill_1_t.wav",
+     "guid": "344f71e2b1f8cc146a2059c0a2b751e7",
+     "sha256": "a55e24ef7dd33eb54b710aa1d8826e1f6d23e49c70febbd4fc65c633c456147b"
+    }
+   },
+   {
+    "file": "ad/audio/kill_2_t-d84714.mp3",
+    "bytes": 9239,
+    "sha256": "204b925d307a37f2b8e1df90110bcf713ab3e34f4e9f7de27dadf8e43af02913",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "kill_2_t-d84714",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sound/UI/Battle/Medal/kill_2_t.wav",
+     "guid": "d84714171207409438b000a49ab66988",
+     "sha256": "50a179668104fabd1a8678d2cc654050048da4249cc29da3b4e01aa0a76ea341"
+    }
+   },
+   {
+    "file": "ad/audio/kill_3_t-14d78c.mp3",
+    "bytes": 14045,
+    "sha256": "bf97e07ae4511972977db4c487fc7f25ded49203294a1ab4981ec847d62d5c8d",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "kill_3_t-14d78c",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sound/UI/Battle/Medal/kill_3_t.wav",
+     "guid": "14d78c1326eb0df43915478874fcdb55",
+     "sha256": "abf6f60cde0d64d63b712a4d1acf2d87fe249f7a3cf63b8f00df619e1d649805"
+    }
+   },
+   {
+    "file": "ad/audio/kill_4_t-9095d7.mp3",
+    "bytes": 10910,
+    "sha256": "923c979b94fb84ecb1d56cc41d2bf2330eea7d1c84ee0b9ac7b5baf031d08bb1",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "kill_4_t-9095d7",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sound/UI/Battle/Medal/kill_4_t.wav",
+     "guid": "9095d7e1ef7ef194ea73a906dcbed9df",
+     "sha256": "d56f4a17d2e5f68a8f844aea72c226d00349d63fcf3410601f5d65fa9a7a8be2"
+    }
+   },
+   {
+    "file": "ad/audio/Tanker_Footstep1-425744.mp3",
+    "bytes": 10284,
+    "sha256": "23e43077bff075859a7fe81519c04984c73d586b2891cb7c053e28bca3e853ab",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "Tanker_Footstep1-425744",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/ManhKD/Zom_Crasher/CrasherSoundFinal/Tanker_Footstep1.mp3",
+     "guid": "4257446de792a104594bed5b7eaa118f",
+     "sha256": "ce3096a5473f26bf35be6103d178bce1c025bc9b88d9b3f058badd6fa77cdee6"
+    }
+   },
+   {
+    "file": "ad/audio/Tanker_Pain1-cc22d3.mp3",
+    "bytes": 9549,
+    "sha256": "f6b658fd6d80450acac1fb8198b10c3977d411de891fc4921634c4626163247f",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "Tanker_Pain1-cc22d3",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/ManhKD/Zom_Crasher/CrasherSoundFinal/Tanker_Pain1.mp3",
+     "guid": "cc22d32cf09aefb4986904c84789cf3b",
+     "sha256": "8610dae4b26072b7c84e62aab58f643921a4bdfead736c31dc97db2c38ca80e0"
+    }
+   },
+   {
+    "file": "ad/audio/Tanker_Roar-6f4bc5.mp3",
+    "bytes": 25330,
+    "sha256": "8e8599879d0f3d77f514f345fc1546b867914e75ba86fc4c9eaf22528c42f1d0",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "Tanker_Roar-6f4bc5",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/ManhKD/Zom_Crasher/CrasherSoundFinal/Tanker_Roar.mp3",
+     "guid": "6f4bc53a02e31264ea1fae0818b591a6",
+     "sha256": "2d8c8bfc28f00ee8c52ec4f5b334382b304ae82a1b7c23857bc1eafd5b262458"
+    }
+   },
+   {
+    "file": "ad/audio/you_got-6efaa3.mp3",
+    "bytes": 4641,
+    "sha256": "f704660d2b08f3c9dc5f739f6cb4c70a280a64a336554d69f5b43ca7990c6777",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "you_got-6efaa3",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sound/ChestSound/you got.ogg",
+     "guid": "6efaa33a6124db2419165808968ce7eb",
+     "sha256": "bb52696f346a2fe4ddd390f3fc555f531aa1f69ff135866a4e36b416b403c929"
+    }
+   },
+   {
+    "file": "audio.json",
+    "bytes": 51857,
+    "sha256": "2bb39029ac38cab3fe998e468284bf0fd0c4321ee8709c1d106e8895a1d02c17",
+    "tier": "data",
+    "kind": "audio-index"
+   },
+   {
+    "file": "lite/audio/3_Impact_Kill-bda97d.mp3",
+    "bytes": 12609,
+    "sha256": "cf0da1a14b428d7aa97befdeef64399dfb516b123205d24beb5ccd95432238d3",
+    "tier": "lite",
+    "kind": "audio",
+    "id": "3_Impact_Kill-bda97d",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sound/UI/Battle/Medal/3 Impact Kill.wav",
+     "guid": "bda97d0ddf54d004ea68899d89cc9c22",
+     "sha256": "0bc6ee0ebf4d92f80f096e79d7f5241d5d98d9de7314b838725ba9c49f77aebb"
+    }
+   },
+   {
+    "file": "lite/audio/BossComingAlert_01-284332.mp3",
+    "bytes": 6183,
+    "sha256": "6547095171afec273f9e3a769f2528b4801fa68a7bfbcd1c33ad1922ae0945da",
+    "tier": "lite",
+    "kind": "audio",
+    "id": "BossComingAlert_01-284332",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sound/Sound_BH/BossComingAlert_01.ogg",
+     "guid": "28433244eb548d04fb3289e00d3ba81f",
+     "sha256": "afc63698f417761dc4392276d17497b3cbf0f99f17645b61c18ab45b9632dc45"
+    }
+   },
+   {
+    "file": "lite/audio/Button_All-6718ef.mp3",
+    "bytes": 2891,
+    "sha256": "a404a47ca11d6c0d29092a52dfeea8adcb268d41e666e3d037aa35b629b249aa",
+    "tier": "lite",
+    "kind": "audio",
+    "id": "Button_All-6718ef",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/ManhGV/EffectCanvas/Audio/AudioClips/UI/Button/Button All.mp3",
+     "guid": "6718ef02ce3db3849b8950cf227b7799",
+     "sha256": "febf07790d14f74b295a23ccb807299ad50d46d215db7de6b5a1f281c57c7523"
+    }
+   },
+   {
+    "file": "lite/audio/kill_1_t-344f71.mp3",
+    "bytes": 6183,
+    "sha256": "2b09dea2bc82e7163d8ee93592608c206f2553820a45519c6edf710b30af791d",
+    "tier": "lite",
+    "kind": "audio",
+    "id": "kill_1_t-344f71",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sound/UI/Battle/Medal/kill_1_t.wav",
+     "guid": "344f71e2b1f8cc146a2059c0a2b751e7",
+     "sha256": "a55e24ef7dd33eb54b710aa1d8826e1f6d23e49c70febbd4fc65c633c456147b"
+    }
+   },
+   {
+    "file": "lite/audio/kill_2_t-d84714.mp3",
+    "bytes": 6966,
+    "sha256": "3429c9b8bdbb055ba8e662e114ea9b345f030ad029202887b6aa59a2e2e84e2f",
+    "tier": "lite",
+    "kind": "audio",
+    "id": "kill_2_t-d84714",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sound/UI/Battle/Medal/kill_2_t.wav",
+     "guid": "d84714171207409438b000a49ab66988",
+     "sha256": "50a179668104fabd1a8678d2cc654050048da4249cc29da3b4e01aa0a76ea341"
+    }
+   },
+   {
+    "file": "lite/audio/kill_3_t-14d78c.mp3",
+    "bytes": 10571,
+    "sha256": "df1951f589ed07e17445f03d977bb63c4aac6723f3e95796c46d77d181d82c5f",
+    "tier": "lite",
+    "kind": "audio",
+    "id": "kill_3_t-14d78c",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sound/UI/Battle/Medal/kill_3_t.wav",
+     "guid": "14d78c1326eb0df43915478874fcdb55",
+     "sha256": "abf6f60cde0d64d63b712a4d1acf2d87fe249f7a3cf63b8f00df619e1d649805"
+    }
+   },
+   {
+    "file": "lite/audio/kill_4_t-9095d7.mp3",
+    "bytes": 8220,
+    "sha256": "bb28e885637da7eb174d03cd52dd55390cea2ec2c292f5feec96ce2aa36eeecf",
+    "tier": "lite",
+    "kind": "audio",
+    "id": "kill_4_t-9095d7",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sound/UI/Battle/Medal/kill_4_t.wav",
+     "guid": "9095d7e1ef7ef194ea73a906dcbed9df",
+     "sha256": "d56f4a17d2e5f68a8f844aea72c226d00349d63fcf3410601f5d65fa9a7a8be2"
+    }
+   },
+   {
+    "file": "lite/audio/Tanker_Footstep1-425744.mp3",
+    "bytes": 7750,
+    "sha256": "25bd4241e57646e264549fffc7fe3a32d7e09fea4727e51027d557f9738c1942",
+    "tier": "lite",
+    "kind": "audio",
+    "id": "Tanker_Footstep1-425744",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/ManhKD/Zom_Crasher/CrasherSoundFinal/Tanker_Footstep1.mp3",
+     "guid": "4257446de792a104594bed5b7eaa118f",
+     "sha256": "ce3096a5473f26bf35be6103d178bce1c025bc9b88d9b3f058badd6fa77cdee6"
+    }
+   },
+   {
+    "file": "lite/audio/Tanker_Pain1-cc22d3.mp3",
+    "bytes": 7280,
+    "sha256": "5a7a946a548ba471b08f6b740bdeb4998f0e9331b5391d6813c67111a173fb34",
+    "tier": "lite",
+    "kind": "audio",
+    "id": "Tanker_Pain1-cc22d3",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/ManhKD/Zom_Crasher/CrasherSoundFinal/Tanker_Pain1.mp3",
+     "guid": "cc22d32cf09aefb4986904c84789cf3b",
+     "sha256": "8610dae4b26072b7c84e62aab58f643921a4bdfead736c31dc97db2c38ca80e0"
+    }
+   },
+   {
+    "file": "lite/audio/Tanker_Roar-6f4bc5.mp3",
+    "bytes": 19192,
+    "sha256": "88becfc49682a94130409bd92b85826eb951973e479642634a0b9c20c41915bc",
+    "tier": "lite",
+    "kind": "audio",
+    "id": "Tanker_Roar-6f4bc5",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/ManhKD/Zom_Crasher/CrasherSoundFinal/Tanker_Roar.mp3",
+     "guid": "6f4bc53a02e31264ea1fae0818b591a6",
+     "sha256": "2d8c8bfc28f00ee8c52ec4f5b334382b304ae82a1b7c23857bc1eafd5b262458"
+    }
+   },
+   {
+    "file": "lite/audio/you_got-6efaa3.mp3",
+    "bytes": 3518,
+    "sha256": "1d4b6e7311e1defef603f3ef4995ed13380378c1baccf084a627c971e327853d",
+    "tier": "lite",
+    "kind": "audio",
+    "id": "you_got-6efaa3",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sound/ChestSound/you got.ogg",
+     "guid": "6efaa33a6124db2419165808968ce7eb",
+     "sha256": "bb52696f346a2fe4ddd390f3fc555f531aa1f69ff135866a4e36b416b403c929"
+    }
+   },
+   {
+    "file": "original/audio/3_Impact_Kill-bda97d.wav",
+    "bytes": 352844,
+    "sha256": "0bc6ee0ebf4d92f80f096e79d7f5241d5d98d9de7314b838725ba9c49f77aebb",
+    "tier": "original",
+    "kind": "audio",
+    "id": "3_Impact_Kill-bda97d",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sound/UI/Battle/Medal/3 Impact Kill.wav",
+     "guid": "bda97d0ddf54d004ea68899d89cc9c22",
+     "sha256": "0bc6ee0ebf4d92f80f096e79d7f5241d5d98d9de7314b838725ba9c49f77aebb"
+    }
+   },
+   {
+    "file": "original/audio/BossComingAlert_01-284332.ogg",
+    "bytes": 40911,
+    "sha256": "afc63698f417761dc4392276d17497b3cbf0f99f17645b61c18ab45b9632dc45",
+    "tier": "original",
+    "kind": "audio",
+    "id": "BossComingAlert_01-284332",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sound/Sound_BH/BossComingAlert_01.ogg",
+     "guid": "28433244eb548d04fb3289e00d3ba81f",
+     "sha256": "afc63698f417761dc4392276d17497b3cbf0f99f17645b61c18ab45b9632dc45"
+    }
+   },
+   {
+    "file": "original/audio/Button_All-6718ef.mp3",
+    "bytes": 10113,
+    "sha256": "febf07790d14f74b295a23ccb807299ad50d46d215db7de6b5a1f281c57c7523",
+    "tier": "original",
+    "kind": "audio",
+    "id": "Button_All-6718ef",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/ManhGV/EffectCanvas/Audio/AudioClips/UI/Button/Button All.mp3",
+     "guid": "6718ef02ce3db3849b8950cf227b7799",
+     "sha256": "febf07790d14f74b295a23ccb807299ad50d46d215db7de6b5a1f281c57c7523"
+    }
+   },
+   {
+    "file": "original/audio/kill_1_t-344f71.wav",
+    "bytes": 41796,
+    "sha256": "a55e24ef7dd33eb54b710aa1d8826e1f6d23e49c70febbd4fc65c633c456147b",
+    "tier": "original",
+    "kind": "audio",
+    "id": "kill_1_t-344f71",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sound/UI/Battle/Medal/kill_1_t.wav",
+     "guid": "344f71e2b1f8cc146a2059c0a2b751e7",
+     "sha256": "a55e24ef7dd33eb54b710aa1d8826e1f6d23e49c70febbd4fc65c633c456147b"
+    }
+   },
+   {
+    "file": "original/audio/kill_2_t-d84714.wav",
+    "bytes": 47544,
+    "sha256": "50a179668104fabd1a8678d2cc654050048da4249cc29da3b4e01aa0a76ea341",
+    "tier": "original",
+    "kind": "audio",
+    "id": "kill_2_t-d84714",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sound/UI/Battle/Medal/kill_2_t.wav",
+     "guid": "d84714171207409438b000a49ab66988",
+     "sha256": "50a179668104fabd1a8678d2cc654050048da4249cc29da3b4e01aa0a76ea341"
+    }
+   },
+   {
+    "file": "original/audio/kill_3_t-14d78c.wav",
+    "bytes": 74920,
+    "sha256": "abf6f60cde0d64d63b712a4d1acf2d87fe249f7a3cf63b8f00df619e1d649805",
+    "tier": "original",
+    "kind": "audio",
+    "id": "kill_3_t-14d78c",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sound/UI/Battle/Medal/kill_3_t.wav",
+     "guid": "14d78c1326eb0df43915478874fcdb55",
+     "sha256": "abf6f60cde0d64d63b712a4d1acf2d87fe249f7a3cf63b8f00df619e1d649805"
+    }
+   },
+   {
+    "file": "original/audio/kill_4_t-9095d7.wav",
+    "bytes": 56760,
+    "sha256": "d56f4a17d2e5f68a8f844aea72c226d00349d63fcf3410601f5d65fa9a7a8be2",
+    "tier": "original",
+    "kind": "audio",
+    "id": "kill_4_t-9095d7",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sound/UI/Battle/Medal/kill_4_t.wav",
+     "guid": "9095d7e1ef7ef194ea73a906dcbed9df",
+     "sha256": "d56f4a17d2e5f68a8f844aea72c226d00349d63fcf3410601f5d65fa9a7a8be2"
+    }
+   },
+   {
+    "file": "original/audio/Tanker_Footstep1-425744.mp3",
+    "bytes": 9600,
+    "sha256": "ce3096a5473f26bf35be6103d178bce1c025bc9b88d9b3f058badd6fa77cdee6",
+    "tier": "original",
+    "kind": "audio",
+    "id": "Tanker_Footstep1-425744",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/ManhKD/Zom_Crasher/CrasherSoundFinal/Tanker_Footstep1.mp3",
+     "guid": "4257446de792a104594bed5b7eaa118f",
+     "sha256": "ce3096a5473f26bf35be6103d178bce1c025bc9b88d9b3f058badd6fa77cdee6"
+    }
+   },
+   {
+    "file": "original/audio/Tanker_Pain1-cc22d3.mp3",
+    "bytes": 5612,
+    "sha256": "8610dae4b26072b7c84e62aab58f643921a4bdfead736c31dc97db2c38ca80e0",
+    "tier": "original",
+    "kind": "audio",
+    "id": "Tanker_Pain1-cc22d3",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/ManhKD/Zom_Crasher/CrasherSoundFinal/Tanker_Pain1.mp3",
+     "guid": "cc22d32cf09aefb4986904c84789cf3b",
+     "sha256": "8610dae4b26072b7c84e62aab58f643921a4bdfead736c31dc97db2c38ca80e0"
+    }
+   },
+   {
+    "file": "original/audio/Tanker_Roar-6f4bc5.mp3",
+    "bytes": 56271,
+    "sha256": "2d8c8bfc28f00ee8c52ec4f5b334382b304ae82a1b7c23857bc1eafd5b262458",
+    "tier": "original",
+    "kind": "audio",
+    "id": "Tanker_Roar-6f4bc5",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/ManhKD/Zom_Crasher/CrasherSoundFinal/Tanker_Roar.mp3",
+     "guid": "6f4bc53a02e31264ea1fae0818b591a6",
+     "sha256": "2d8c8bfc28f00ee8c52ec4f5b334382b304ae82a1b7c23857bc1eafd5b262458"
+    }
+   },
+   {
+    "file": "original/audio/you_got-6efaa3.ogg",
+    "bytes": 13352,
+    "sha256": "bb52696f346a2fe4ddd390f3fc555f531aa1f69ff135866a4e36b416b403c929",
+    "tier": "original",
+    "kind": "audio",
+    "id": "you_got-6efaa3",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sound/ChestSound/you got.ogg",
+     "guid": "6efaa33a6124db2419165808968ce7eb",
+     "sha256": "bb52696f346a2fe4ddd390f3fc555f531aa1f69ff135866a4e36b416b403c929"
+    }
+   },
+   {
+    "file": "production/audio/3_Impact_Kill-bda97d.mp3",
+    "bytes": 24809,
+    "sha256": "449e452bbaa820a2fb27ffeb6d631f8c9e314f4979c76be0d8c79aca2eb2f422",
+    "tier": "production",
+    "kind": "audio",
+    "id": "3_Impact_Kill-bda97d",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sound/UI/Battle/Medal/3 Impact Kill.wav",
+     "guid": "bda97d0ddf54d004ea68899d89cc9c22",
+     "sha256": "0bc6ee0ebf4d92f80f096e79d7f5241d5d98d9de7314b838725ba9c49f77aebb"
+    }
+   },
+   {
+    "file": "production/audio/BossComingAlert_01-284332.mp3",
+    "bytes": 11853,
+    "sha256": "ea208df581463eacc6dc37b4c1cac2174654f6e0f3f5562d75274eeb15592fa2",
+    "tier": "production",
+    "kind": "audio",
+    "id": "BossComingAlert_01-284332",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sound/Sound_BH/BossComingAlert_01.ogg",
+     "guid": "28433244eb548d04fb3289e00d3ba81f",
+     "sha256": "afc63698f417761dc4392276d17497b3cbf0f99f17645b61c18ab45b9632dc45"
+    }
+   },
+   {
+    "file": "production/audio/Button_All-6718ef.mp3",
+    "bytes": 5374,
+    "sha256": "9cafe1c023b76eb075c7744c24f297cf765af2553ab72856409a0c321f0a0e3a",
+    "tier": "production",
+    "kind": "audio",
+    "id": "Button_All-6718ef",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/ManhGV/EffectCanvas/Audio/AudioClips/UI/Button/Button All.mp3",
+     "guid": "6718ef02ce3db3849b8950cf227b7799",
+     "sha256": "febf07790d14f74b295a23ccb807299ad50d46d215db7de6b5a1f281c57c7523"
+    }
+   },
+   {
+    "file": "production/audio/kill_1_t-344f71.mp3",
+    "bytes": 12270,
+    "sha256": "38553b0be699e681e8596515ec37a880309fd5ed2fa06fa16122de463a9d1c2f",
+    "tier": "production",
+    "kind": "audio",
+    "id": "kill_1_t-344f71",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sound/UI/Battle/Medal/kill_1_t.wav",
+     "guid": "344f71e2b1f8cc146a2059c0a2b751e7",
+     "sha256": "a55e24ef7dd33eb54b710aa1d8826e1f6d23e49c70febbd4fc65c633c456147b"
+    }
+   },
+   {
+    "file": "production/audio/kill_2_t-d84714.mp3",
+    "bytes": 13837,
+    "sha256": "61723d57c44680fd639b901287111568393204fcddbd3252589dae6d3ff8a0f1",
+    "tier": "production",
+    "kind": "audio",
+    "id": "kill_2_t-d84714",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sound/UI/Battle/Medal/kill_2_t.wav",
+     "guid": "d84714171207409438b000a49ab66988",
+     "sha256": "50a179668104fabd1a8678d2cc654050048da4249cc29da3b4e01aa0a76ea341"
+    }
+   },
+   {
+    "file": "production/audio/kill_3_t-14d78c.mp3",
+    "bytes": 21047,
+    "sha256": "e21d7416eb2de26b6a0b82578518516df4528504a6a15bcfe12ffd298c74c5bf",
+    "tier": "production",
+    "kind": "audio",
+    "id": "kill_3_t-14d78c",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sound/UI/Battle/Medal/kill_3_t.wav",
+     "guid": "14d78c1326eb0df43915478874fcdb55",
+     "sha256": "abf6f60cde0d64d63b712a4d1acf2d87fe249f7a3cf63b8f00df619e1d649805"
+    }
+   },
+   {
+    "file": "production/audio/kill_4_t-9095d7.mp3",
+    "bytes": 16345,
+    "sha256": "f94ef1d2970fb2174ea030230bda081c5eb98c24d225309d507a59da25d7059b",
+    "tier": "production",
+    "kind": "audio",
+    "id": "kill_4_t-9095d7",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sound/UI/Battle/Medal/kill_4_t.wav",
+     "guid": "9095d7e1ef7ef194ea73a906dcbed9df",
+     "sha256": "d56f4a17d2e5f68a8f844aea72c226d00349d63fcf3410601f5d65fa9a7a8be2"
+    }
+   },
+   {
+    "file": "production/audio/Tanker_Footstep1-425744.mp3",
+    "bytes": 15405,
+    "sha256": "fa2e378098512fa34ceb76f89f6ae10d202a9d909eedf5ceaf4aacfd2e88903e",
+    "tier": "production",
+    "kind": "audio",
+    "id": "Tanker_Footstep1-425744",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/ManhKD/Zom_Crasher/CrasherSoundFinal/Tanker_Footstep1.mp3",
+     "guid": "4257446de792a104594bed5b7eaa118f",
+     "sha256": "ce3096a5473f26bf35be6103d178bce1c025bc9b88d9b3f058badd6fa77cdee6"
+    }
+   },
+   {
+    "file": "production/audio/Tanker_Pain1-cc22d3.mp3",
+    "bytes": 14301,
+    "sha256": "88a69d3bace6625614b0d4820efd4c903fac6249668a968a0e83417545acd89f",
+    "tier": "production",
+    "kind": "audio",
+    "id": "Tanker_Pain1-cc22d3",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/ManhKD/Zom_Crasher/CrasherSoundFinal/Tanker_Pain1.mp3",
+     "guid": "cc22d32cf09aefb4986904c84789cf3b",
+     "sha256": "8610dae4b26072b7c84e62aab58f643921a4bdfead736c31dc97db2c38ca80e0"
+    }
+   },
+   {
+    "file": "production/audio/Tanker_Roar-6f4bc5.mp3",
+    "bytes": 37974,
+    "sha256": "8a06f9bf7befeeea32f31f13953b37e16cbd6ef883225e09b9ccbb3d8c529171",
+    "tier": "production",
+    "kind": "audio",
+    "id": "Tanker_Roar-6f4bc5",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/ManhKD/Zom_Crasher/CrasherSoundFinal/Tanker_Roar.mp3",
+     "guid": "6f4bc53a02e31264ea1fae0818b591a6",
+     "sha256": "2d8c8bfc28f00ee8c52ec4f5b334382b304ae82a1b7c23857bc1eafd5b262458"
+    }
+   },
+   {
+    "file": "production/audio/you_got-6efaa3.mp3",
+    "bytes": 6941,
+    "sha256": "93019c95f4f9d03c3d23a6a6612576584e8c12a655d10da0b6ad98bfc77dfa4e",
+    "tier": "production",
+    "kind": "audio",
+    "id": "you_got-6efaa3",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sound/ChestSound/you got.ogg",
+     "guid": "6efaa33a6124db2419165808968ce7eb",
+     "sha256": "bb52696f346a2fe4ddd390f3fc555f531aa1f69ff135866a4e36b416b403c929"
+    }
+   }
+  ],
+  "playable2-hand": [
+   {
+    "file": "ui/production/p2_hand.webp",
+    "bytes": 5244,
+    "sha256": "0d51f85f064cc98b682a85a2613ba1b8ffd2ac2368f9de811c28e785080e6485",
+    "tier": "production",
+    "kind": "ui",
+    "id": "p2_hand",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/Sprites/Tutoriall/HandTut.png (+ uiTapToPlayZombie.prefab layout)"
+    }
+   },
+   {
+    "file": "ui/production/p2_hold_zone.webp",
+    "bytes": 944,
+    "sha256": "5a2420bfd9ffb9a2b0d69f8211b505fc93cc1e6d3ea7d8b3f89a7ba3cf890541",
+    "tier": "production",
+    "kind": "ui",
+    "id": "p2_hold_zone",
+    "source": {
+     "project": "studio",
+     "path": "drawn (dotted hold zone of the reference tutorial)"
+    }
+   },
+   {
+    "file": "ui/production/p2_swipe_arrow.webp",
+    "bytes": 1796,
+    "sha256": "096dc53f5524a473a885fd0a7ef09276a2d5c57c5a9bf760fe2e9d2cde53e8e2",
+    "tier": "production",
+    "kind": "ui",
+    "id": "p2_swipe_arrow",
+    "source": {
+     "project": "studio",
+     "path": "drawn (curved swipe arrow of the reference tutorial)"
+    }
+   }
   ]
  },
  "totals": {
-  "lite": 21298328,
-  "original": 734086406,
-  "production": 39780219,
-  "data": 10642856,
-  "ad": 804585
+  "lite": 21959210,
+  "original": 753216617,
+  "production": 41074832,
+  "data": 10785688,
+  "ad": 924843
  }
 }

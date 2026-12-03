@@ -1,6 +1,10 @@
 // HUD of the reference screenshot (sample "Zombie Fire 3D", frame 412 x 915) as a studio-ui/1 document; editable in the studio's UI editor.
 // Design canvas 1080 wide: K = 1080 / 412 converts the measured sample pixels (docs/analysis/04_SAMPLE_AD.md section 3).
 import { defaultUiDoc, el } from '../shared/ui/doc.mjs';
+import { p2Scope } from './hud2scope.mjs';
+
+/** the classic HUD elements a playable-2 HUD keeps (everything else of the classic HUD is replaced by the scenario's `hudDoc.elements`) */
+const P2_KEEP = new Set(['crosshair', 'crossRing', 'healBtn', 'giftBtn', 'banner', 'lowHp']);
 
 // KICHBAN.md (WWZ/_Game/Playable): red FIRE button (fire_button.png), blinking "SWIPE TO KILL ZOMBIES" + hand, big red-outlined objective, rocket button (2 rockets,
 // then GET MORE -> store), gift button, end cards with the game name and a pulsing Replay / Play Now button that opens the store.
@@ -22,7 +26,10 @@ const K = 1080 / 412;
 const px = (v) => Math.round(v * K);
 const PANEL = 'rgba(0,0,0,0.55)';
 
-export function zhUiDoc() {
+/** `level` = the scenario being edited / exported / played: a scenario with `hud: 'p2'` and a `hudDoc` (elements + sprites + nine-slice, written by build.mjs kichban2() from hud2.mjs) gets that HUD
+ *  INSTEAD of the classic one, so its sprites ship only with it and the runtime carries none of its element code; no level (or any other) = the classic HUD, byte for byte what it was. */
+export function zhUiDoc(level) {
+  const hd = level && level.hud === 'p2' && level.hudDoc && Array.isArray(level.hudDoc.elements) ? level.hudDoc : null, p2 = !!hd;
   const base = defaultUiDoc();
   const hud = [
     // top-left: heart + HP bar
@@ -68,6 +75,8 @@ export function zhUiDoc() {
     el('roundText', 'text', { name: 'Đợt', anchor: 'tc', pivot: [0.5, 0], x: 0, y: px(86), w: 700, h: px(26), text: '{roundText}', font: 'main', size: px(16), color: '#ffffff', when: 'showRound' }),
     el('lowHp', 'image', { name: 'Viền đỏ máu thấp', anchor: 'mc', x: 0, y: 0, w: 4000, h: 6000, fill: 'rgba(160,0,0,0.22)', when: 'lowHp', anim: { idle: 'pulse' }, locked: true }),   // full screen: locked so a drag over it selects an area in the UI editor
   ];
+  // playable 2 (hud2.mjs): the shared elements (crosshair, gift button, banner, low-HP border ...) + the P2 ones, in place of the classic layout
+  if (p2) hud.splice(0, hud.length, ...hud.filter((e) => P2_KEEP.has(e.id)).flatMap((e) => (e.id === 'banner' ? [...hd.elements.map((x) => ({ ...x })), e] : [e])));
   for (const e of hud) if (e.anchor !== 'mc') e.safe = true;   // edge / corner HUD stays clear of notches and home bars (runtime `safe`, U3); centred items keep the full screen
   const start = [el('tapHint', 'text', { name: 'Chạm để chơi', anchor: 'mc', x: 0, y: px(120), w: 900, h: 120, text: '{texts.tap}', font: 'main', size: px(26), color: '#ffffff', stroke: 4, strokeColor: '#000000', anim: { idle: 'pulse' } })];
   // end cards (KICHBAN + reference Playable/Screenshot ... 11-45-35): the game name, the original YOU WIN / YOU LOSE art, then on a win the Laser Gun "UNLOCKED" teaser
@@ -93,13 +102,14 @@ export function zhUiDoc() {
     el('loadName', 'text', { name: 'Tên game', y: -120, w: 1000, h: 150, text: GAME_NAME, font: 'main', size: 120, color: '#ffffff', stroke: 10, strokeColor: '#b00000' }),
     el('loadText', 'text', { name: 'Đang tải', y: 70, w: 900, h: 90, text: 'LOADING...', font: 'main', size: 56, color: '#ffd34d', stroke: 4, strokeColor: '#000000', anim: { idle: 'blink' } }),
   ];
-  return { ...base, assets: { ...base.assets, ...HUD_ASSETS }, fonts: { main: { family: 'Oswald, Impact, "Arial Narrow", system-ui', fallback: 'Arial, sans-serif' } }, screens: { ...base.screens, hud, start, win: card(true), lose: card(false), loading } };
+  return { ...base, assets: { ...base.assets, ...HUD_ASSETS, ...(p2 ? hd.assets : {}) }, nineSlice: { ...base.nineSlice, ...(p2 ? hd.nineSlice : {}) }, fonts: { main: { family: 'Oswald, Impact, "Arial Narrow", system-ui', fallback: 'Arial, sans-serif' } }, screens: { ...base.screens, hud, start, win: card(true), lose: card(false), loading } };
 }
 
 export const WEAPON_NAMES = { w50: 'MINIGUN', w87: 'TWIN GUN', w114: 'PLASMA', w26: 'RIFLE', play_carbine: 'ASSAULT RIFLE', play_lmg: 'LMG', play_minigun: 'MINIGUN' };
 
 /** UI editor "Preview values" (view only): fake scope values per control, labels in the uiedit strings (ue.pv.<key>) */
 export const HUD_PREVIEW = [
+  { key: 'hudP2', type: 'bool' }, { key: 'tutHold', type: 'bool' }, { key: 'tutReload', type: 'bool' }, { key: 'tutRocketFz', type: 'bool' }, { key: 'dimOn', type: 'bool' }, { key: 'arOn', type: 'bool' }, { key: 'cutscene', type: 'bool' },
   { key: 'hpPct', type: 'range', min: 0, max: 1, step: 0.01, default: 0.8 },
   { key: 'tutSwipe', type: 'bool' }, { key: 'tutRocket', type: 'bool' }, { key: 'objShow', type: 'bool' },
   { key: 'missileOn', type: 'bool' }, { key: 'missileMore', type: 'bool' }, { key: 'giftCta', type: 'bool' },
@@ -108,20 +118,21 @@ export const HUD_PREVIEW = [
 
 /** HUD scope: what the document's templates and `when` read (snapshot + director state). */
 export function hudScope(snap, dir, C, settings) {
-  if (!snap) return { showCta: true, hpPct: 0.8, ammoText: '28/480', objective: 'KILL THEM ALL', weaponName: 'MINIGUN', buttonMode: true, canReload: true, tutSwipe: false, tutTap: false };
+  if (!snap) return { ...p2Scope({}, null, null, false), showCta: true, hpPct: 0.8, ammoText: '28/480', objective: 'KILL THEM ALL', weaponName: 'MINIGUN', buttonMode: true, canReload: true, tutSwipe: false, tutTap: false };
   const ammoText = snap.infinite ? '∞' : snap.reserve == null ? `${snap.ammo}/${snap.mag}` : `${snap.ammo}/${snap.reserve}`;
-  const M = C ? C.mech : {}, live = snap.phase !== 'end';   // the end card sits over the HUD: its buttons and tutorial stop
+  const M = C ? C.mech : {}, live = snap.phase !== 'end', p2 = !!(C && C.presentation && C.presentation.hud === 'p2'), P2 = p2Scope(snap, dir, C, p2);   // the end card sits over the HUD: its buttons and tutorial stop
   return {
+    ...P2,
     hpPct: snap.hpPct, ammoText, weaponName: WEAPON_NAMES[snap.weapon] || snap.weapon, reloading: snap.reloading,
     objective: (dir && dir.objective) || 'KILL THEM ALL',
     buttonMode: live && (C ? C.player.control === 'button' : true), canReload: live && !snap.infinite,
-    healOn: !!(M.healSupport && M.healSupport.enabled), missileOn: live && !!(M.missileSupport && M.missileSupport.enabled) && snap.missileUnlocked !== false && !snap.missileMore, missileMore: live && !!snap.missileMore,
-    tutRocket: !!(dir && dir.tut === 'rocket'), tutRocketText: (dir && dir.texts.rocket) || 'TAP TO LAUNCH A ROCKET', giftCta: live && !!snap.giftCta, objShow: snap.round === 0 && snap.time < 5,
+    healOn: !!(M.healSupport && M.healSupport.enabled), missileOn: live && !p2 && !!(M.missileSupport && M.missileSupport.enabled) && snap.missileUnlocked !== false && !snap.missileMore, missileMore: live && !p2 && !!snap.missileMore,
+    tutRocket: !!(dir && dir.tut === 'rocket'), tutRocketText: (dir && dir.texts.rocket) || 'TAP TO LAUNCH A ROCKET', giftCta: live && !!snap.giftCta, objShow: !p2 && snap.round === 0 && snap.time < 5,
     healLabel: snap.healCd > 0 ? Math.ceil(snap.healCd) : '+', missileLabel: snap.missileCd > 0 ? Math.ceil(snap.missileCd) : snap.missilesLeft != null ? `ROCKET x${snap.missilesLeft}` : 'ROCKET',
     tutSwipe: !!(dir && dir.tut === 'swipe'), tutTap: !!(dir && dir.tut === 'tap'),
     tutSwipeText: (dir && dir.texts.swipe) || 'SWIPE TO KILL ZOMBIES', tutTapText: (dir && dir.texts.tap) || 'TAP TO SHOOT',
     banner: (dir && dir.banner) || '', showRound: snap.rounds > 1, roundText: `ROUND ${snap.round + 1}/${snap.rounds}  ·  ${snap.kills}/${snap.total}`,
     lowHp: snap.lowHp, kills: snap.kills, total: snap.total,
-    showCta: !(settings && settings.ui && settings.ui.cta && settings.ui.cta.persistent === false),
+    showCta: !(settings && settings.ui && settings.ui.cta && settings.ui.cta.persistent === false), ctaP2: p2 && !(settings && settings.ui && settings.ui.cta && settings.ui.cta.persistent === false),
   };
 }

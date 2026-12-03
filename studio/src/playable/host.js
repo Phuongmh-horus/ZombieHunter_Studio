@@ -95,7 +95,7 @@ export class GenericPlayable {
 
   /** GameAdapter.ui: the document UI replaces the built-in tap hint / CTA / end card (kept hidden for the DOM contract) */
   async _buildDocUi() {
-    const doc = resolveUiDoc(this.adapter, this.settings);
+    const doc = resolveUiDoc(this.adapter, this.settings, this.level);
     if (!doc) return;
     for (const s of ['.pl-tap', '.pl-ctaw']) this.ui.querySelector(s).classList.add('pl-hide');
     this.docUi = createUi({ container: this.container, doc, bank: this.bank, onAction: (action, el, screen) => this._uiAction(action, el, screen) });

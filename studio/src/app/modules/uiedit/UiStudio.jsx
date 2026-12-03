@@ -34,7 +34,7 @@ const isTypingIn = (el) => el && (el.tagName === 'INPUT' || el.tagName === 'TEXT
 const scaleOf = (v) => [v.scaleX ?? v.scale ?? 1, v.scaleY ?? v.scale ?? 1];
 
 /** the document being edited: settings.uiDoc over the game's default */
-export const currentDoc = () => resolveUiDoc(editor.adapter, editor.settings || {}) || defaultUiDoc();
+export const currentDoc = () => resolveUiDoc(editor.adapter, editor.settings || {}, editor.level) || defaultUiDoc();
 /** one undo step per call, except `co` keys: edits with the same key within 900 ms merge (number scrubbing, typing) */
 export function saveUi(doc, label = t('ue.edit'), co) {
   editor.patch('settings', 'uiDoc', doc, co ? { label, coalesce: co } : { label });
@@ -75,7 +75,7 @@ async function imageSize(src) {
   } catch (e) { return null; }
 }
 /** the element with this id in the game's own default UI (what "reset" goes back to), or null for an element the user added */
-function defaultOf(id) { try { const d = editor.adapter.ui && editor.adapter.ui.defaultDoc; const hit = d && findElement(typeof d === 'function' ? d() : d, id); return hit ? hit.el : null; } catch (e) { return null; } }
+function defaultOf(id) { try { const d = editor.adapter.ui && editor.adapter.ui.defaultDoc; const hit = d && findElement(typeof d === 'function' ? d(editor.level) : d, id); return hit ? hit.el : null; } catch (e) { return null; } }
 const SIDE_KEY = 'templateproject.uiedit.side.v1';
 let clipboard = [];   // Ctrl+C / Ctrl+V between screens of this session (element snapshots)
 const ALIGN = [['left', '⇤'], ['hcenter', '↔'], ['right', '⇥'], ['top', '⤒'], ['vcenter', '↕'], ['bottom', '⤓']];   // layer column width: a studio preference
@@ -254,7 +254,7 @@ function ConditionPicker({ doc, value = '', onChange }) {
     for (const list of Object.values(d.screens)) walkElements(list, (e) => { if (e.when) keys.add(e.when); });
   };
   addKeys(doc);
-  addKeys(resolveUiDoc(editor.adapter, {}) || defaultUiDoc());
+  addKeys(resolveUiDoc(editor.adapter, {}, editor.level) || defaultUiDoc());
   const customOption = '@custom';
   return <div class="ue-col" data-ue="when">
     <Select value={custom ? customOption : value} options={[

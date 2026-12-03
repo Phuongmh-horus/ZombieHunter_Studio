@@ -40,7 +40,7 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
   const SHAKE_RANGE = Object.fromEntries((PLA.scene.weaponControllers || []).map((w) => [`w${String(w.weaponInfo).replace(/\D/g, '')}`, w.shootBasedOnGunDirection ? w.shakeCam : null]));
   let shake = null;   // { t, dur, mag, range, seed }: Euler(x, y) = Random(range) * magnitude, a new pick every frame (ShakeCamera)
 
-  const zombies = new Map(), rewards = new Map();
+  const zombies = new Map(), rewards = new Map(), props = new Map();
   const toThree = (p) => new THREE.Vector3(p[0], p[1], -p[2]);
 
   const api = {
@@ -61,6 +61,7 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
       if (camera) { const near = C.geo.near || CAMERA_DEFAULT.near; if (camera.near !== near) { camera.near = near; camera.updateProjectionMatrix(); } pose(C.geo.forwardYaw, C.geo.pitch0, 0, 0, C.geo.eye); }   // WWZ maps: FPCamera near 0.1 (PLA 0.28)
       for (const [, z] of zombies) z.dispose(); zombies.clear();
       for (const [, r] of rewards) root.remove(r.object); rewards.clear();
+      for (const [, q] of props) root.remove(q.object); props.clear(); cutFov = null;
       if (mode === 'scene') { drawEditOverlay(); sceneEntries(ctx && ctx.entries); }   // the Core's Flat view is a front elevation for grid games: nothing useful to draw there
     },
     update(dt, snap) {
@@ -86,6 +87,15 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
         rs.add(s.id);
       }
       for (const [id, r] of rewards) if (!rs.has(id)) { root.remove(r.object); rewards.delete(id); }
+      // playable 2: gas cylinders (a shot one is gone from the snapshot; the explosion is an event)
+      const ps = new Set();
+      for (const s of snap.props || []) {
+        let q = props.get(s.id);
+        if (!q) { q = assets.prop ? assets.prop() : null; if (!q) continue; root.add(q.object); props.set(s.id, q); }
+        q.object.position.copy(toThree(s.pos)); ps.add(s.id);
+      }
+      for (const [id, q] of props) if (!ps.has(id)) { root.remove(q.object); props.delete(id); }
+      if (camera && play) updateMarks(dt, snap);
       if (audio) audio.update(snap);
       if (!camera) return;
       // weapon swap and per-weapon view
@@ -103,7 +113,12 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
           fx('BigExplosion_Rocket', e.at); // Rocket._explosion in the PLA prefab
           shake = { t: 0, dur: 0.2, mag: 0.05, range: [-30, 30], seed: e.seq }; // RocketController (Map6_Zombie)
         }
-        else if (e.type === 'playerHit') { if (screen) screen.hit(e.seq); }
+        else if (e.type === 'propExplode') { fx('BigExplosion_Rocket', e.pos); shake = { t: 0, dur: 0.2, mag: 0.05, range: [-30, 30], seed: e.seq }; }   // gas cylinder: the PLA rocket blast (the reference plays its own prefab VFX, ADR 0013)
+        else if (e.type === 'bossHit' && C.mech.hitShake && C.mech.hitShake.enabled) shake = { t: 0, dur: 0.5, mag: 0.08, range: [-30, 30], seed: e.seq };   // ref EventAnim_BossZomSwat.ShakeCamera(0.5, 0.1)
+        else if (e.type === 'playerHit') {
+          if (screen) screen.hit(e.seq);
+          const H = C.mech.hitShake; if (H && H.enabled && !(shake && shake.dur >= H.dur)) shake = { t: 0, dur: H.dur, mag: H.mag, range: [-30, 30], seed: e.seq };   // playable 2: the camera shakes when the player is hit
+        }
         else if (e.type === 'lose') { if (screen) screen.lose(e.seq); }
         else if (e.type === 'hit' && e.chain) { const z = snap.zombies.find((q) => q.id === e.id); if (z) fx('Electric', [z.pos[0], z.pos[1] + 1, z.pos[2]]); }
       }
@@ -115,12 +130,14 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
         if (shake.t >= shake.dur) shake = null;
         else { const [a, b] = shake.range, r = (k) => { const x = Math.sin(shake.seed * 12.9898 + shake.n * 78.233 + k) * 43758.5453; return x - Math.floor(x); }; sx = (a + (b - a) * r(1)) * shake.mag; sy = (a + (b - a) * r(2)) * shake.mag; }
       }
-      pose(snap.camYaw, snap.pitch, sx, sy, snap.eye);
+      if (snap.cutscene) { const c = cutscenePose(snap); pose(c.yaw, c.pitch, sx + c.sx, sy + c.sy, c.eye); setFov(c.fov); }   // boss cutscene (ref CutSceneCam.MoveFromAToB + a light shake)
+      else { pose(snap.camYaw, snap.pitch, sx, sy, snap.eye); if (cutFov != null) setFov(null); }
       if (screen) screen.update(dt);
     },
     resize(w, h) { if (camera) { camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix(); } api.viewport = { w, h }; },
     gameCamera: () => ({ projection: 'perspective', position: C ? C.geo.eye.slice() : [0, 1.6, 0], rotation: [C ? -(C.geo.pitch0 || 0) : 0, C ? C.geo.forwardYaw : 0, 0], fov: (C && C.presentation && C.presentation.camera.fov) || CAMERA_DEFAULT.fov, near: (C && C.geo.near) || CAMERA_DEFAULT.near, far: CAMERA_DEFAULT.far }),
     dispose() {
+      for (const k of ['tut', 'weak']) if (marks[k]) root.remove(marks[k]);
       for (const h of effects) h.dispose();
       if (screen) screen.dispose();
       lighting.dispose();
@@ -160,6 +177,55 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
     if (e.hit === 'world' || !e.from) return;
     const d = e.dir, at = [e.from[0] + d[0] * e.dist, e.from[1] + d[1] * e.dist, e.from[2] + d[2] * e.dist];
     fx(e.hit === 'zombie' ? 'BloodEffectZom' : e.hit === 'concrete' ? 'ConcreteImpact' : 'MetalImpact', at, [0, 0, 0, 1]);   // BulletAndEffect.EffectBullet[0 | 2 | 1]; Effect.Init(pos) sets the position only
+  }
+
+  // ---- playable 2: the camera of the boss cutscene, the red target rings
+  let cutFov = null;
+  function setFov(f) {   // the cutscene widens the lens a little (ref: MoveFromAToB(0, 1, 2.5, 70)); null = back to the level's lens
+    if (!camera) return;
+    const base = (C && C.presentation && C.presentation.camera.fov) || CAMERA_DEFAULT.fov, want = f == null ? base : f;
+    if (Math.abs(camera.fov - want) > 1e-3) { camera.fov = want; camera.updateProjectionMatrix(); const k = Math.tan((want * D2R) / 2) / Math.tan((CAMERA_DEFAULT.fov * D2R) / 2); weaponRoot.scale.set(k, k, 1); }
+    cutFov = f;
+  }
+  function cutscenePose(snap) {
+    const c = snap.cutscene, u = Math.min(1, c.t / c.dur), ease = (x) => x * x * (3 - 2 * x);
+    const k = u < 0.7 ? ease(u / 0.7) : 1 - ease((u - 0.7) / 0.3) * 0.0;   // glide to the boss, then hold on it until the sim hands the camera back
+    const bz = snap.zombies.find((z) => z.id === c.id), t = bz ? [bz.pos[0], bz.pos[1] + 1.4, bz.pos[2]] : c.target;   // the camera follows the boss while it walks in
+    const eye = snap.eye, dx = t[0] - eye[0], dy = t[1] - eye[1], dz = t[2] - eye[2];
+    const yaw = Math.atan2(dx, dz) / D2R, pitch = Math.atan2(dy, Math.hypot(dx, dz)) / D2R;
+    const lerpA = (a, b, x) => a + (((b - a + 540) % 360) - 180) * x;
+    const j = (n) => { const v = Math.sin(snap.time * 91.7 + n * 12.9) * 43758.5453; return v - Math.floor(v) - 0.5; };
+    return { yaw: lerpA(snap.camYaw, yaw, k), pitch: snap.pitch + (pitch - snap.pitch) * k, eye: [eye[0] + dx * 0.3 * k, eye[1], eye[2] + dz * 0.3 * k], fov: 37 - 8 * k, sx: j(1) * 1.2 * k, sy: j(2) * 1.2 * k };
+  }
+  // the target mark: PLA's Detector art (p2_target_outer_red = the spiky outer ring, p2_target_inner_red = the inner ring; bank, pipeline/unity/convert-playable2-ui.mjs); a drawn ring when the bank lacks them
+  const marks = { tut: null, weak: null }, ringTex = {};
+  const ringTexture = (key) => {
+    if (ringTex[key]) return ringTex[key];
+    const t = ringTex[key] = own(new THREE.Texture()); t.colorSpace = THREE.SRGBColorSpace;
+    const doc = C && C.presentation && C.presentation.targetRing;
+    const drawn = () => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d'); g.strokeStyle = '#ff2020'; g.lineWidth = key === 'outer' ? 7 : 6; g.beginPath(); g.arc(64, 64, key === 'outer' ? 58 : 38, 0, Math.PI * 2); g.stroke(); t.image = cv; t.needsUpdate = true; };
+    if (typeof doc === 'string' && bank && bank.has && bank.has(doc)) {
+      bank.json(doc).then((j) => bank.url(`unity/${j.files[key].file}`)).then((u) => new THREE.TextureLoader().loadAsync(u)).then((l) => { t.image = l.image; t.needsUpdate = true; }).catch(drawn);
+    } else drawn();
+    return t;
+  };
+  function ringSprite() {   // two sprites that turn against each other
+    const g = new THREE.Group(), mk = (key, k) => { const sp = new THREE.Sprite(own(new THREE.SpriteMaterial({ map: ringTexture(key), transparent: true, depthTest: false, depthWrite: false }))); sp.renderOrder = 950; sp.scale.setScalar(k); g.add(sp); return sp; };
+    g.userData.outer = mk('outer', 1); g.userData.inner = mk('inner', 0.62); g.visible = false; root.add(g); return g;
+  }
+  const spinRing = (g, a) => { g.userData.outer.material.rotation += a; g.userData.inner.material.rotation -= a * 1.4; };
+  function updateMarks(dt, snap) {   // red rotating ring on the tutorial target zombie; red ring on the boss's exposed weak point
+    const tid = snap.dir && snap.dir.target, tz = tid != null ? snap.zombies.find((z) => z.id === tid) : null;
+    if (tz) {
+      const sp = marks.tut || (marks.tut = ringSprite()), p = toThree([tz.pos[0], tz.pos[1] + 1.25, tz.pos[2]]);
+      sp.position.copy(p); sp.scale.setScalar(Math.max(0.85, Math.hypot(tz.pos[0] - snap.eye[0], tz.pos[2] - snap.eye[2]) * 0.05));   // about the same size on screen near and far
+      spinRing(sp, dt * 2.6); sp.visible = true;
+    } else if (marks.tut) marks.tut.visible = false;
+    const bz = snap.zombies.find((z) => z.boss && z.boss.weak);
+    if (bz) {
+      const sp = marks.weak || (marks.weak = ringSprite());
+      sp.position.copy(toThree(bz.boss.weak.pos)); sp.scale.setScalar(0.7 + 0.12 * Math.sin(snap.time * 12)); spinRing(sp, -dt * 3); sp.visible = true;
+    } else if (marks.weak) marks.weak.visible = false;
   }
 
   // Scene view: one picking root per adapter.scene entry (userData.sceneKey = 'kind:id'), rebuilt on every level change

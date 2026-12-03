@@ -24,6 +24,9 @@ Mục tiêu: Zombie Hunter Playable Ads Studio (Three.js + Preact, một file HT
 - Asset: `settings.assetGlobal` (fx.js `effectivePref`: chỉnh riêng > chung; chỉ file `assetManifest` của kịch bản đang mở).
 - Lệch lõi mới ghi trong `core-deviations.json` (bank index, layout.css tab, ui runtime align/fit...).
 
+## 2026-12-03 (phiên playable 2, ADR 0013)
+- Màn 3 = KICHBAN 2 (dựng lại playable `html_ZH14_op4_Playable_Tutorial_Manh.html`): `hud: 'p2'`, công tắc `medals / gasProps / activeReload / reloadTutorial / bossFight / hitShake`; phân tích `docs/analysis/PLAYABLE2_REF.md`. HUD P2 thay HUD cũ theo màn (`zhUiDoc(level)`), nên màn 1–2 không gánh ảnh P2. Boss BigHand là đồ thế chỗ. Map 6 vượt 5 MB (BUDGET); màn 1 còn 741 B dưới giới hạn (script runtime nhúng thô: mỗi byte mã tính; HUD P2 là dữ liệu `hudDoc` của màn 3, xem FeatureProgress mục 4).
+
 ## Bố cục
 - `docs/`: `HUONG_DAN.md` (hướng dẫn), `GAMEPLAY.md` (luật + nguồn C#), `SCENARIOS.md`, `ASSETS_UNITY.md` (agent trích xuất), `VERIFICATION.md`, `CONTRACTS.md`, `PHASE1_TONG_HOP.md`, `analysis/`, `img/`.
 - `studio/`: game `src/game/` (sim, render, engine Unity, HUD, director), module `src/app/modules/scenario/`, `pipeline/{gameplay,unity,scenarios,pack}`, `data/{levels,gameplay,unity}`, `tools/zh_*.mjs`.

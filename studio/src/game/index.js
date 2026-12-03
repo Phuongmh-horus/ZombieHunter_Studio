@@ -10,7 +10,7 @@ import { createZhRenderer } from './render/view.js';
 import { zhUiDoc, hudScope, HUD_PREVIEW } from './hud.mjs';
 import { registerUnityAssets } from './render/assets.js';
 import { createUnityAssets, unityFilesFor, prefabsFor, vfxFor } from './engine/provider.js';
-import { audioFilesFor, soundsFor, AUDIO_EVENTS } from './engine/audio.js';
+import { audioFilesFor, soundsFor, AUDIO_EVENTS, SOUNDS } from './engine/audio.js';
 import { zmeshCodec } from './engine/zmesh-modelopt.js';
 
 registerUnityAssets(({ bank, map, mode, settings }) => createUnityAssets({ bank, map, mode, tier: (settings && settings.quality && settings.quality.assetTier) || undefined }));
@@ -23,7 +23,7 @@ export function compileLevel(json) {
   C.cols = g.Columns || 1; C.rows = g.Rows || 1; C.cell = g.CellSize || 1;
   C.bounds = { minX: -C.cols * C.cell / 2, maxX: C.cols * C.cell / 2, minY: -C.rows * C.cell, maxY: 0 };
   if (json && json.StageId != null) C.id = json.StageId;
-  C.presentation = { tutorial: json && json.tutorial, fx: json && json.fx, objective: json && json.objective, camera: { fov: C.geo.fov || 37, ...((json && json.camera) || {}) } };   // WWZ maps: the LocalPlayer camera fov (60) unless the scenario sets one
+  C.presentation = { hud: json && json.hud, targetRing: json && json.targetRing, tutorial: json && json.tutorial, fx: json && json.fx, objective: json && json.objective, camera: { fov: C.geo.fov || 37, ...((json && json.camera) || {}) } };   // WWZ maps: the LocalPlayer camera fov (60) unless the scenario sets one
   return C;
 }
 
@@ -33,7 +33,16 @@ export function createSim(C, { seed = 1 } = {}) {
   const step = sim.step, input = sim.input, snapshot = sim.snapshot;
   sim.step = (dt) => { step(dt); dir.update(sim, dt); };
   sim.input = (e) => input(e && e.type !== 'ui' ? { ...e, aspect: viewport.w / Math.max(1, viewport.h) } : e);
-  sim.snapshot = () => { const s = snapshot(); s.events = sim.eventsSince(Math.max(0, s.evSeq - 60)); s.dir = { tut: dir.tut, banner: dir.banner, objective: dir.objective, texts: dir.texts }; return s; };
+  const ringKills = (C.presentation && C.presentation.tutorial && C.presentation.tutorial.enabled !== false && C.presentation.tutorial.ringKills) | 0;   // playable 2: a red ring marks the nearest zombie for the first kills
+  sim.snapshot = () => {
+    const s = snapshot(); s.events = sim.eventsSince(Math.max(0, s.evSeq - 60)); s.dir = { tut: dir.tut, banner: dir.banner, objective: dir.objective, texts: dir.texts };
+    if (ringKills && s.totalKills < ringKills && !s.frozen && !s.cutscene && s.phase === 'play') {
+      let best = null, bd = Infinity;
+      for (const z of s.zombies) { if (z.state === 'dead' || z.state === 'gone' || z.hidden || z.boss) continue; const d = Math.hypot(z.pos[0] - s.eye[0], z.pos[2] - s.eye[2]); if (d < bd) { bd = d; best = z; } }
+      if (best) s.dir.target = best.id;
+    }
+    return s;
+  };
   sim.director = dir;
   return sim;
 }
@@ -50,12 +59,19 @@ export async function assetManifest(C, settings = {}, { bank } = {}) {
   if (!bank) return { files: [], reasons: {} };
   const tier = (settings.quality && settings.quality.assetTier) || 'ad';
   const music = !(settings.audio && settings.audio.bgm === false);
-  const files = [...new Set([...await unityFilesFor(bank, C.map, tier, prefabsFor(C), vfxFor(C)), ...(await audioFilesFor(bank, tier, soundsFor(C))).filter((p) => music || !/Background_BH1/.test(p))])].sort();
+  const tr = C.presentation && C.presentation.targetRing, ringDoc = typeof tr === 'string' && bank.has(tr) ? await bank.json(tr) : null;
+  const marks = ringDoc ? [tr, ...Object.values(ringDoc.files).map((f) => `unity/${f.file}`)].filter((f) => bank.has(f)) : [];   // the red target rings of the renderer (view.js): a document naming the files, as fxui.json does
+  const files = [...new Set([...marks, ...await unityFilesFor(bank, C.map, tier, prefabsFor(C), vfxFor(C)), ...(await audioFilesFor(bank, tier, soundsFor(C))).filter((p) => music || !/Background_BH1/.test(p))])].sort();
   // the map's scene json goes in slimmed: provenance the runtime never reads (WWZ house lists + prop colliders, already compiled into the map gameplay,
   // baked-off lights, per-object TRS duplicates of the matrix)
   const replace = {};
   for (const p of files) if (p.startsWith('unity/scenes/')) replace[p] = slimScene(await bank.json(p));
+  if (files.includes('unity/audio.json')) replace['unity/audio.json'] = slimAudio(await bank.json('unity/audio.json'), new Set(soundsFor(C).flatMap((k) => SOUNDS[k].clips)), tier);
   return { files, replace, reasons: Object.fromEntries(files.map((p) => [p, `Unity ${tier}: map ${C.map} + playable prefabs`])) };
+}
+/** the audio index goes in slimmed: only the clips this scenario plays, only the tier it ships (the runtime reads `id` and `tiers[tier].file`; sources, importer settings, usedBy stay in the studio) */
+function slimAudio(meta, ids, tier) {
+  return { format: meta.format, version: meta.version, clips: meta.clips.filter((c) => ids.has(c.id)).map((c) => ({ id: c.id, duration: c.duration, tiers: Object.fromEntries(Object.entries(c.tiers).filter(([k]) => k === tier).map(([k, v]) => [k, { file: v.file }])) })) };
 }
 function slimScene(j) {
   const { colliders, mapConfig, ...gameplay } = j.gameplay || {};
@@ -219,7 +235,7 @@ export const zhAdapter = {
   // the camera is the Unity pose of each map (+ the scenario's fov, ObjectInspector 'player'): one project-wide settings.camera cannot fit every map,
   // so the studio only looks through it (renderer.gameCamera) and never writes it (docs/adr/0002)
   camera: { readOnly: true },
-  ui: { defaultDoc: zhUiDoc, hud: (snap, game) => hudScope(snap, snap && snap.dir, game && game.compiled, game && game.settings), sample: hudScope(null), preview: HUD_PREVIEW },
+  ui: { defaultDoc: (level) => zhUiDoc(level), hud: (snap, game) => hudScope(snap, snap && snap.dir, game && game.compiled, game && game.settings), sample: hudScope(null), preview: HUD_PREVIEW },
   playtestStats: (snap) => [
     { icon: 'target', label: 'Kills', value: `${snap.kills}/${snap.total}` },
     { icon: 'heart', label: 'HP', value: `${Math.round(snap.hp)}/${snap.hpMax}` },
