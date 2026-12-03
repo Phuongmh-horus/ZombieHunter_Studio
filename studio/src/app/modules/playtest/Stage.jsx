@@ -41,7 +41,7 @@ export function DeviceStage({ host, box, kind, ar, frame, pad = 48, loading, ins
   }, [ar, dkey]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { host.resize(); }, [size.w, size.h]);        // eslint-disable-line react-hooks/exhaustive-deps
   const s = size.s || 1, px = (v) => v * s + 'px';
-  const screen = { ref: box, class: 'pt-screen', 'data-pt': `${kind}-screen`, ...(kind === 'tab' ? { 'data-fs': 'playtest-screen', 'data-inst': inst || 'playtest' } : {}), ...(dv ? { style: { borderRadius: px(dv.radius) } } : {}) };   // data-fs: the stable hook other modules select the frame by
+  const screen = { ref: box, class: 'pt-screen', 'data-pt': `${kind}-screen`, ...(kind === 'tab' ? { 'data-fs': 'playtest-screen', 'data-inst': inst || 'playtest' } : {}), ...(dv ? { style: { borderRadius: px(dv.radius), '--su-safe-top': px(dv.safe[0]), '--su-safe-right': px(dv.safe[1]), '--su-safe-bottom': px(dv.safe[2]), '--su-safe-left': px(dv.safe[3]) } } : {}) };   // the ad's `safe` elements see the device insets   // data-fs: the stable hook other modules select the frame by
   return (
     <div class={'pt-stage' + (dv && device.scale !== 'fit' ? ' scroll' : '')} ref={stage} data-pt="stage">
       <div class={'pt-device' + ((ar || size.w / size.h) > 1 ? ' land' : '') + (dv ? ' dev' : '')} data-frame={frame} style={{ width: size.w + 20 + 'px', height: size.h + 20 + 'px', ...(dv ? { borderRadius: px(dv.radius + 10) } : {}) }}>

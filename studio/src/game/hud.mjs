@@ -2,6 +2,16 @@
 // Design canvas 1080 wide: K = 1080 / 412 converts the measured sample pixels (docs/analysis/04_SAMPLE_AD.md section 3).
 import { defaultUiDoc, el } from '../shared/ui/doc.mjs';
 
+// KICHBAN.md (WWZ/_Game/Playable): red FIRE button (fire_button.png), blinking "SWIPE TO KILL ZOMBIES" + hand, big red-outlined objective, rocket button (2 rockets,
+// then GET MORE -> store), gift button, end cards with the game name and a pulsing Replay / Play Now button that opens the store.
+// The supplied fire button and pointing hand are converted by pipeline/unity/convert-playable-ui.mjs. Reload uses Unity's battle atlas sprite.
+export const HUD_ASSETS = {
+  fire: 'unity/ui/production/playable_fire_button.webp',
+  hand: 'unity/ui/production/Deco_tutorial_9-cbbd45.webp', // also used by saved UI documents
+  pointingHand: 'unity/ui/production/playable_hand_pointing.webp',
+  reload: 'unity/ui/production/UI_BattleAtlas1_Portrait_19-f21ede.webp',
+};
+const GAME_NAME = 'ZOMBIE HUNTER';
 const K = 1080 / 412;
 const px = (v) => Math.round(v * K);
 const PANEL = 'rgba(0,0,0,0.55)';
@@ -16,7 +26,7 @@ export function zhUiDoc() {
     // objective panel
     el('objBg', 'image', { name: 'Khung nhiệm vụ', anchor: 'tl', pivot: [0, 0], x: px(7), y: px(33), w: px(221), h: px(41), fill: PANEL }),
     el('avatar', 'image', { name: 'Avatar', anchor: 'tl', pivot: [0, 0], x: px(16), y: px(37), w: px(32), h: px(32), fill: '#c9a227', radius: px(16) }),
-    el('objText', 'text', { name: 'Nhiệm vụ', anchor: 'tl', pivot: [0, 0], x: px(54), y: px(41), w: px(168), h: px(24), text: '{objective}', font: 'main', size: px(17), color: '#ffffff' }),
+    el('objText', 'text', { name: 'Nhiệm vụ', anchor: 'tl', pivot: [0, 0], x: px(54), y: px(41), w: px(168), h: px(24), text: '{objective}', font: 'main', size: px(17), color: '#ffffff', stroke: 2, strokeColor: '#9a0000' }),
     // top-right: weapon + ammo
     el('ammoBg', 'image', { name: 'Khung đạn', anchor: 'tr', pivot: [1, 0], x: -px(7), y: px(7), w: px(128), h: px(68), fill: PANEL }),
     el('weaponName', 'text', { name: 'Tên súng', anchor: 'tr', pivot: [1, 0], x: -px(14), y: px(14), w: px(110), h: px(30), text: '{weaponName}', font: 'main', size: px(15), color: '#ffffff' }),
@@ -26,20 +36,25 @@ export function zhUiDoc() {
     // crosshair: red dot, slightly above centre (sample: centre 206, ~437 of 915)
     el('crosshair', 'image', { name: 'Tâm ngắm', anchor: 'mc', x: 0, y: -px(20), w: px(10), h: px(10), fill: '#ff2a2a', radius: px(5) }),
     el('crossRing', 'image', { name: 'Vòng ngắm', anchor: 'mc', x: 0, y: -px(20), w: px(34), h: px(34), fill: 'rgba(0,0,0,0)', radius: px(17) }),
-    // fire button (visual only: the game reads presses in its zone so it can be HELD) + reload button
-    el('fireRing', 'image', { name: 'Vòng nút bắn', anchor: 'br', pivot: [0.5, 0.5], x: -px(78), y: -px(71), w: px(132), h: px(132), fill: 'rgba(255,255,255,0.10)', radius: px(66), when: 'buttonMode' }),
-    el('fireBtn', 'image', { name: 'Nút bắn', anchor: 'br', pivot: [0.5, 0.5], x: -px(78), y: -px(71), w: px(110), h: px(110), fill: 'rgba(255,255,255,0.28)', radius: px(55), when: 'buttonMode' }),
-    el('fireIcon', 'text', { name: 'Biểu tượng bắn', anchor: 'br', pivot: [0.5, 0.5], x: -px(78), y: -px(71), w: px(110), h: px(110), text: '✸', font: 'main', size: px(40), color: '#ffffff', when: 'buttonMode' }),
-    el('reloadBtn', 'button', { name: 'Nạp đạn', anchor: 'bc', pivot: [0.5, 0.5], x: px(22), y: -px(65), w: px(40), h: px(40), fill: 'rgba(120,120,120,0.55)', radius: px(20), text: 'R', font: 'main', size: px(18), color: '#ffffff', action: 'reload', when: 'canReload' }),
-    // supports (WWZ switches): shown only when enabled
+    // fire button (visual only: the game reads presses in its zone so it can be HELD): the red FIRE button of the brief, same centre / size as the sample ring
+    el('fireBtn', 'image', { name: 'Nút bắn', anchor: 'br', pivot: [0.5, 0.5], x: -px(78), y: -px(71), w: px(132), h: px(132), fill: 'fire', when: 'buttonMode' }),
+    el('reloadBtn', 'button', { name: 'Nạp đạn', anchor: 'bc', pivot: [0.5, 0.5], x: px(22), y: -px(65), w: px(40), h: px(40), fill: 'reload', fit: 'contain', action: 'reload', when: 'canReload' }),
+    // supports (WWZ switches): shown only when enabled; the rocket appears when round 2 unlocks it, and becomes GET MORE (store) once both rockets are gone
     el('healBtn', 'button', { name: 'Hồi máu', anchor: 'bl', pivot: [0.5, 0.5], x: px(40), y: -px(190), w: px(52), h: px(52), fill: 'rgba(40,160,80,0.75)', radius: px(26), text: '{healLabel}', font: 'main', size: px(14), color: '#ffffff', action: 'heal', when: 'healOn' }),
-    el('missileBtn', 'button', { name: 'Tên lửa', anchor: 'bl', pivot: [0.5, 0.5], x: px(40), y: -px(130), w: px(52), h: px(52), fill: 'rgba(200,90,30,0.8)', radius: px(26), text: '{missileLabel}', font: 'main', size: px(14), color: '#ffffff', action: 'missile', when: 'missileOn' }),
-    // tutorial (sample): step 1 swipe, step 2 tap to shoot
+    el('missileBtn', 'button', { name: 'Tên lửa', anchor: 'bl', pivot: [0.5, 0.5], x: px(56), y: -px(150), w: px(88), h: px(60), fill: 'rgba(214,92,24,0.92)', radius: px(14), text: '{missileLabel}', font: 'main', size: px(16), color: '#ffffff', stroke: 3, strokeColor: '#000000', action: 'missile', when: 'missileOn' }),
+    el('missileMore', 'button', { name: 'Thêm tên lửa (store)', anchor: 'bl', pivot: [0.5, 0.5], x: px(62), y: -px(150), w: px(100), h: px(60), fill: '#22b24c', radius: px(14), text: 'GET MORE', font: 'main', size: px(16), color: '#ffffff', stroke: 3, strokeColor: '#000000', action: 'cta', when: 'missileMore', anim: { in: 'pop', idle: 'pulse' } }),
+    el('giftBtn', 'button', { name: 'Nhận quà (store)', anchor: 'tc', pivot: [0.5, 0], x: 0, y: px(150), w: px(250), h: px(60), fill: '#e11d1d', radius: px(30), text: 'CLAIM YOUR GIFT!', font: 'main', size: px(24), color: '#ffffff', stroke: 3, strokeColor: '#000000', action: 'cta', when: 'giftCta', anim: { in: 'pop', idle: 'pulse' } }),
+    // tutorial: 1) a blinking hand + "SWIPE TO KILL ZOMBIES" until the first swipe, 2) the rocket guide when round 2 unlocks it
     el('tutBand', 'image', { name: 'Nền hướng dẫn', anchor: 'mc', x: 0, y: -px(90), w: 1080, h: px(65), fill: 'rgba(0,0,0,0.45)', when: 'tutSwipe' }),
-    el('tutSwipe', 'text', { name: 'Hướng dẫn vuốt', anchor: 'mc', x: 0, y: -px(90), w: 1000, h: px(50), text: '{tutSwipeText}', font: 'main', size: px(24), color: '#ffffff', when: 'tutSwipe', anim: { idle: 'pulse' } }),
+    el('tutSwipe', 'text', { name: 'Hướng dẫn vuốt', anchor: 'mc', x: 0, y: -px(90), w: 1000, h: px(50), text: '{tutSwipeText}', font: 'main', size: px(24), color: '#ffffff', stroke: 3, strokeColor: '#000000', when: 'tutSwipe', anim: { idle: 'blink' } }),
     el('tutArrows', 'text', { name: 'Mũi tên', anchor: 'mc', x: 0, y: px(20), w: 900, h: px(60), text: '‹‹          ››', font: 'main', size: px(40), color: '#c8f0ff', when: 'tutSwipe', anim: { idle: 'float' } }),
+    el('tutHand', 'image', { name: 'Bàn tay hướng dẫn', anchor: 'mc', pivot: [0.04, 0.02], x: 0, y: px(150), w: px(64), h: px(64), fill: 'pointingHand', fit: 'contain', when: 'tutSwipe', anim: { idle: 'blink' } }),
     el('tutTap', 'text', { name: 'Hướng dẫn bắn', anchor: 'br', pivot: [0.5, 0.5], x: -px(122), y: -px(219), w: 760, h: px(44), text: '{tutTapText}', font: 'main', size: px(28), color: '#ffffff', stroke: 3, strokeColor: '#000000', when: 'tutTap', anim: { idle: 'pulse' } }),
     el('tutTapArrow', 'text', { name: 'Mũi tên bắn', anchor: 'br', pivot: [0.5, 0.5], x: -px(100), y: -px(160), w: px(60), h: px(50), text: '▼', font: 'main', size: px(30), color: '#72B2CD', when: 'tutTap', anim: { idle: 'float' } }),
+    el('tutRocketText', 'text', { name: 'Hướng dẫn tên lửa', anchor: 'bl', pivot: [0, 0.5], x: px(12), y: -px(222), w: px(300), h: px(40), text: '{tutRocketText}', font: 'main', size: px(20), color: '#ffffff', stroke: 3, strokeColor: '#000000', align: 'left', when: 'tutRocket', anim: { idle: 'blink' } }),
+    el('tutRocketHand', 'image', { name: 'Tay chỉ tên lửa', anchor: 'bl', pivot: [0.04, 0.02], x: px(62), y: -px(128), w: px(56), h: px(56), fill: 'pointingHand', fit: 'contain', when: 'tutRocket', anim: { idle: 'blink' } }),
+    // the objective, big with a red outline for the first seconds (KICHBAN: "the objective appears big, red outline for clarity")
+    el('objBig', 'text', { name: 'Mục tiêu (to)', anchor: 'mc', x: 0, y: -px(250), w: 1000, h: px(70), text: '{objective}', font: 'main', size: px(46), color: '#ffffff', stroke: 9, strokeColor: '#d40000', when: 'objShow', anim: { in: 'zoom' } }),
     // persistent CTA (Publish > Ad > persistent CTA, on by default): compact, out of the fire / aim areas
     el('cta', 'button', { name: 'CTA', anchor: 'bl', pivot: [0, 1], x: px(10), y: -px(14), w: px(120), h: px(38), fill: '#ffb200', radius: px(19), text: '{texts.cta}', font: 'main', size: px(17), color: '#1a1a1a', action: 'cta', when: 'showCta', anim: { idle: 'pulse' } }),
     // banners (events -> director): booster, few left, round, low HP
@@ -47,23 +62,46 @@ export function zhUiDoc() {
     el('roundText', 'text', { name: 'Đợt', anchor: 'tc', pivot: [0.5, 0], x: 0, y: px(86), w: 700, h: px(26), text: '{roundText}', font: 'main', size: px(16), color: '#ffffff', when: 'showRound' }),
     el('lowHp', 'image', { name: 'Viền đỏ máu thấp', anchor: 'mc', x: 0, y: 0, w: 4000, h: 6000, fill: 'rgba(160,0,0,0.22)', when: 'lowHp', anim: { idle: 'pulse' }, locked: true }),   // full screen: locked so a drag over it selects an area in the UI editor
   ];
+  for (const e of hud) if (e.anchor !== 'mc') e.safe = true;   // edge / corner HUD stays clear of notches and home bars (runtime `safe`, U3); centred items keep the full screen
   const start = [el('tapHint', 'text', { name: 'Chạm để chơi', anchor: 'mc', x: 0, y: px(120), w: 900, h: 120, text: '{texts.tap}', font: 'main', size: px(26), color: '#ffffff', stroke: 4, strokeColor: '#000000', anim: { idle: 'pulse' } })];
-  return { ...base, fonts: { main: { family: 'Oswald, Impact, "Arial Narrow", system-ui', fallback: 'Arial, sans-serif' } }, screens: { ...base.screens, hud, start } };
+  // end cards (KICHBAN): game name + result + a pulsing button that opens the store (Replay after a loss, Play Now after a win)
+  const card = (win) => [
+    el(win ? 'winDim' : 'loseDim', 'image', { name: 'Dim', w: 4000, h: 6000, fill: win ? 'rgba(6,8,14,0.6)' : 'rgba(30,0,0,0.68)', anim: { in: 'fade' }, locked: true }),
+    el(win ? 'winName' : 'loseName', 'text', { name: 'Tên game', anchor: 'tc', pivot: [0.5, 0], y: 230, w: 1000, h: 150, text: GAME_NAME, font: 'main', size: 120, color: '#ffffff', stroke: 10, strokeColor: '#b00000', anim: { in: 'slideDown' } }),
+    el(win ? 'winTitle' : 'loseTitle', 'text', { name: win ? 'Thắng' : 'Thua', y: -120, w: 1000, h: 200, text: win ? '{texts.win}' : '{texts.lose}', font: 'main', size: 170, color: win ? '#ffd34d' : '#ff5a4a', stroke: 10, strokeColor: '#000000', anim: { in: 'zoom' } }),
+    el(win ? 'winCta' : 'loseCta', 'button', { name: win ? 'Play Now' : 'Replay', y: 260, w: 700, h: 200, fill: '#e11d1d', radius: 100, text: win ? 'PLAY NOW' : 'REPLAY', font: 'main', size: 96, color: '#ffffff', stroke: 6, strokeColor: '#5a0000', action: 'cta', anim: { in: 'pop', delay: 0.3, idle: 'pulse' } }),
+  ];
+  // loading page (UI editor page "Loading", src/playable/loading.js): drawn over the boot element while the asset pack unzips. No background element on purpose: the boot colour
+  // or the poster of Publish > Ad stays visible behind it. Only colours / text here (the pack is not readable yet).
+  const loading = [
+    el('loadName', 'text', { name: 'Tên game', y: -120, w: 1000, h: 150, text: GAME_NAME, font: 'main', size: 120, color: '#ffffff', stroke: 10, strokeColor: '#b00000' }),
+    el('loadText', 'text', { name: 'Đang tải', y: 70, w: 900, h: 90, text: 'LOADING...', font: 'main', size: 56, color: '#ffd34d', stroke: 4, strokeColor: '#000000', anim: { idle: 'blink' } }),
+  ];
+  return { ...base, assets: { ...base.assets, ...HUD_ASSETS }, fonts: { main: { family: 'Oswald, Impact, "Arial Narrow", system-ui', fallback: 'Arial, sans-serif' } }, screens: { ...base.screens, hud, start, win: card(true), lose: card(false), loading } };
 }
 
-export const WEAPON_NAMES = { w50: 'MINIGUN', w87: 'TWIN GUN', w114: 'PLASMA', w26: 'RIFLE' };
+export const WEAPON_NAMES = { w50: 'MINIGUN', w87: 'TWIN GUN', w114: 'PLASMA', w26: 'RIFLE', play_carbine: 'ASSAULT RIFLE', play_lmg: 'LMG', play_minigun: 'MINIGUN' };
+
+/** UI editor "Preview values" (view only): fake scope values per control, labels in the uiedit strings (ue.pv.<key>) */
+export const HUD_PREVIEW = [
+  { key: 'hpPct', type: 'range', min: 0, max: 1, step: 0.01, default: 0.8 },
+  { key: 'tutSwipe', type: 'bool' }, { key: 'tutRocket', type: 'bool' }, { key: 'objShow', type: 'bool' },
+  { key: 'missileOn', type: 'bool' }, { key: 'missileMore', type: 'bool' }, { key: 'giftCta', type: 'bool' },
+  { key: 'lowHp', type: 'bool' }, { key: 'reloading', type: 'bool' },
+];
 
 /** HUD scope: what the document's templates and `when` read (snapshot + director state). */
 export function hudScope(snap, dir, C, settings) {
   if (!snap) return { showCta: true, hpPct: 0.8, ammoText: '28/480', objective: 'KILL THEM ALL', weaponName: 'MINIGUN', buttonMode: true, canReload: true, tutSwipe: false, tutTap: false };
   const ammoText = snap.infinite ? '∞' : snap.reserve == null ? `${snap.ammo}/${snap.mag}` : `${snap.ammo}/${snap.reserve}`;
-  const M = C ? C.mech : {};
+  const M = C ? C.mech : {}, live = snap.phase !== 'end';   // the end card sits over the HUD: its buttons and tutorial stop
   return {
     hpPct: snap.hpPct, ammoText, weaponName: WEAPON_NAMES[snap.weapon] || snap.weapon, reloading: snap.reloading,
     objective: (dir && dir.objective) || 'KILL THEM ALL',
-    buttonMode: C ? C.player.control === 'button' : true, canReload: !snap.infinite,
-    healOn: !!(M.healSupport && M.healSupport.enabled), missileOn: !!(M.missileSupport && M.missileSupport.enabled),
-    healLabel: snap.healCd > 0 ? Math.ceil(snap.healCd) : '+', missileLabel: snap.missileCd > 0 ? Math.ceil(snap.missileCd) : '✈',
+    buttonMode: live && (C ? C.player.control === 'button' : true), canReload: live && !snap.infinite,
+    healOn: !!(M.healSupport && M.healSupport.enabled), missileOn: live && !!(M.missileSupport && M.missileSupport.enabled) && snap.missileUnlocked !== false && !snap.missileMore, missileMore: live && !!snap.missileMore,
+    tutRocket: !!(dir && dir.tut === 'rocket'), tutRocketText: (dir && dir.texts.rocket) || 'TAP TO LAUNCH A ROCKET', giftCta: live && !!snap.giftCta, objShow: snap.round === 0 && snap.time < 5,
+    healLabel: snap.healCd > 0 ? Math.ceil(snap.healCd) : '+', missileLabel: snap.missileCd > 0 ? Math.ceil(snap.missileCd) : snap.missilesLeft != null ? `ROCKET x${snap.missilesLeft}` : 'ROCKET',
     tutSwipe: !!(dir && dir.tut === 'swipe'), tutTap: !!(dir && dir.tut === 'tap'),
     tutSwipeText: (dir && dir.texts.swipe) || 'SWIPE TO KILL ZOMBIES', tutTapText: (dir && dir.texts.tap) || 'TAP TO SHOOT',
     banner: (dir && dir.banner) || '', showRound: snap.rounds > 1, roundText: `ROUND ${snap.round + 1}/${snap.rounds}  ·  ${snap.kills}/${snap.total}`,

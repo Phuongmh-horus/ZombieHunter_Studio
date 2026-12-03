@@ -64,7 +64,7 @@ export function TopBar() {
       <Logo />
       <div class="divider v" />
       <Button size="sm" icon="folder" onClick={openLevelBrowser} tip={t('top.openLevel')} kbd="ctrl+o">{t('top.openLevel')}</Button>
-      <Button size="sm" variant="ghost" icon="wand" onClick={() => editor.run('generate.open')} tip={t('top.newLevel')}>{t('top.newLevel')}</Button>
+      {typeof editor.adapter?.newLevel === 'function' && <Button size="sm" variant="ghost" icon="wand" onClick={() => editor.run('generate.open')} data-lb="new" tip={t('top.newLevel')}>{t('top.newLevel')}</Button>}
       <IconButton icon="chevDown" size="sm" tip={t('top.project')} onClick={projectMenu} />
       <div class="divider v" />
       <div class="lvname" data-tip={t('top.levelName')}>

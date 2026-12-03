@@ -51,7 +51,7 @@
 * { box-sizing: border-box; }
 html, body, #root, #app { margin: 0; padding: 0; height: 100%; }
 body {
-  background: var(--bg-0); color: var(--tx); font: 13px/1.42 var(--font-ui); -webkit-font-smoothing: antialiased; overflow: hidden;
+  background: var(--bg-0); color: var(--tx); font: 15px/1.42 var(--font-ui); -webkit-font-smoothing: antialiased; overflow: hidden;
   text-rendering: optimizeLegibility; user-select: none; -webkit-user-select: none;
 }
 input, textarea, select, button { font: inherit; color: inherit; }
@@ -69,7 +69,7 @@ a { color: var(--acc); }
 .display { font-family: var(--font-display); letter-spacing: .02em; }
 .muted { color: var(--tx-3); }
 .tx2 { color: var(--tx-2); }
-.mono { font-family: var(--font-mono); font-size: 12px; }
+.mono { font-family: var(--font-mono); font-size: 14px; }
 .grow { flex: 1 1 auto; min-width: 0; }
 .row { display: flex; align-items: center; gap: 8px; }
 .col { display: flex; flex-direction: column; gap: 8px; }

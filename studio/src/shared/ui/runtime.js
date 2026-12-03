@@ -19,13 +19,14 @@ const CSS = `
 @keyframes su-wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
 @keyframes su-tap{0%{transform:scale(1)}66%{transform:scale(1.2)}100%{transform:scale(1)}}
 @keyframes su-shine{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25)}}
+@keyframes su-blink{0%,100%{opacity:1}50%{opacity:.18}}
 @keyframes su-in-pop{0%{transform:scale(0)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
 @keyframes su-in-zoom{0%{transform:scale(2.2);opacity:0}100%{transform:scale(1);opacity:1}}
 @keyframes su-in-fade{0%{opacity:0}100%{opacity:1}}
 @keyframes su-in-slideDown{0%{transform:translateY(-120%);opacity:0}100%{transform:none;opacity:1}}
 @keyframes su-in-slideUp{0%{transform:translateY(120%);opacity:0}100%{transform:none;opacity:1}}
 .su-idle-pulse{animation:su-pulse 1.2s ease-in-out infinite}.su-idle-float{animation:su-float 2s ease-in-out infinite}.su-idle-wiggle{animation:su-wiggle 1.4s ease-in-out infinite}
-.su-idle-tap{animation:su-tap 1.05s ease-in-out infinite}.su-idle-shine{animation:su-shine 1.6s ease-in-out infinite}
+.su-idle-tap{animation:su-tap 1.05s ease-in-out infinite}.su-idle-shine{animation:su-shine 1.6s ease-in-out infinite}.su-idle-blink{animation:su-blink .9s ease-in-out infinite}
 .su-ed .su-el{pointer-events:auto}
 `;
 
@@ -144,6 +145,7 @@ export function createUi({ container, doc: rawDoc, bank, onAction = () => {}, ed
     const w = e.w * u, h = e.h * u, [ax, ay] = anchorOf(e.anchor), [px, py] = pivotOf(e.pivot);
     let cx, cy;
     if (parentRec) { const pe = resolved(parentRec.el, sz); cx = ax * pe.w * parentRec.u + (e.x || 0) * u; cy = ay * pe.h * parentRec.u + (e.y || 0) * u; }
+    else if (e.safe && sz.safe) { const [st, sr, sb, sl] = sz.safe; cx = sl + ax * (sz.w - sl - sr) + (e.x || 0) * u; cy = st + ay * (sz.h - st - sb) + (e.y || 0) * u; }   // anchored to the device safe area
     else { cx = ax * sz.w + (e.x || 0) * u; cy = ay * sz.h + (e.y || 0) * u; }
     n.style.width = w + 'px'; n.style.height = h + 'px'; n.style.transformOrigin = `${px * 100}% ${py * 100}%`;
     n.style.transform = `translate(${cx - w * px}px,${cy - h * py}px) rotate(${e.rot || 0}deg) scale(${e.scaleX ?? e.scale ?? 1},${e.scaleY ?? e.scale ?? 1})`;
@@ -164,10 +166,24 @@ export function createUi({ container, doc: rawDoc, bank, onAction = () => {}, ed
     const anim = e.anim || {};
     rec.inner.className = 'su-in' + (anim.idle && anim.idle !== 'none' && !editable ? ' su-idle-' + anim.idle : '');
   }
+  /** [top, right, bottom, left] px of env(safe-area-inset-*) (a studio frame overrides them with --su-safe-*); null while no element asks for `safe` */
+  let probe = null;
+  function safeInsets() {
+    if (!Object.values(doc.screens).some((l) => l.some((e) => e.safe))) return null;
+    if (!probe) {
+      probe = document.createElement('div');
+      probe.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;'
+        + 'padding:var(--su-safe-top,env(safe-area-inset-top,0px)) var(--su-safe-right,env(safe-area-inset-right,0px)) var(--su-safe-bottom,env(safe-area-inset-bottom,0px)) var(--su-safe-left,env(safe-area-inset-left,0px))';
+      root.appendChild(probe);
+    }
+    const c = getComputedStyle(probe);
+    return [c.paddingTop, c.paddingRight, c.paddingBottom, c.paddingLeft].map((v) => parseFloat(v) || 0);
+  }
   function layout() {
     const r = container.getBoundingClientRect();
     size = { w: Math.max(1, r.width), h: Math.max(1, r.height) };
     size.u = Math.min(size.w / doc.design.w, size.h / doc.design.h);
+    size.safe = safeInsets();
     for (const list of Object.values(doc.screens)) walkElements(list, (e, parent) => { const rec = nodes.get(e.id); if (rec) place(rec, parent && nodes.get(parent.id)); });
     paint();
   }
@@ -188,7 +204,7 @@ export function createUi({ container, doc: rawDoc, bank, onAction = () => {}, ed
       const e = rec.el;
       if (rec.text) { const v = bindText(e.text, scope); if (rec.text.textContent !== v) rec.text.textContent = v; }
       if (rec.fill) paintFill(rec);
-      const disp = e.visible === false || (e.when && !editable && !shownOf(readPath(scope, e.when))) ? 'none' : '';
+      const disp = e.visible === false || (e.when && (!editable || scope.__applyWhen) && !shownOf(readPath(scope, e.when))) ? 'none' : '';
       if (rec.node.style.display !== disp) rec.node.style.display = disp;
     }
   }
@@ -229,6 +245,7 @@ export function createUi({ container, doc: rawDoc, bank, onAction = () => {}, ed
      *  follows the size. The live DOM is untouched. Canvases a game put in a node (minimap) are scaled with the node. For PlayTest copies and the Recorder's HUD. */
     mirror(clone, w, h) {
       const sz = { w: Math.max(1, w), h: Math.max(1, h) }; sz.u = Math.min(sz.w / doc.design.w, sz.h / doc.design.h);
+      if (size.safe) sz.safe = size.safe.map((v) => v * (sz.h / size.h));   // the copy is the same device, scaled
       const view = new Map();
       for (const [id, rec] of nodes) {
         const n = clone.querySelector(`.su-el[data-id="${id.replace(/["\\]/g, '\\$&')}"]`), inner = n && n.querySelector(':scope>.su-in');

@@ -193,6 +193,13 @@ async function exportOnce({ level, settings = {}, ad = {}, network = 'generic', 
     exportSettings.ui = { ...(exportSettings.ui || {}), muteButton: false };      // nothing to unmute
     warnings.push({ code: 'SETTINGS_ADJUSTED', message: 'audio is disabled: the mute button was hidden and no sound is shipped' });
   }
+  // an uploaded BGM (settings.audio.bgmData, base64 inside the config json) of music that is switched off is dead bytes: leave it out of the file
+  const au = exportSettings.audio;
+  if (au && (au.enabled === false || au.bgm === false) && (au.bgmData || au.bgmName)) {
+    const n = typeof au.bgmData === 'string' ? au.bgmData.length : 0;
+    delete au.bgmData; delete au.bgmName;
+    if (n) warnings.push({ code: 'SETTINGS_ADJUSTED', message: `music is off: the uploaded BGM (${n} characters of config) was left out of the file` });
+  }
   const col = await collectAssets({ level: levelJson, settings: exportSettings, bank: B, prune: O.pruneDocs && !O.packAll });
   for (const m of col.missing) {
     const code = m.code || 'BANK_MISSING_ASSET';

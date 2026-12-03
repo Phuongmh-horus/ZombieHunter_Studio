@@ -203,5 +203,185 @@
   "id": "pla-0d301c0f0ea2-8433102424218004842",
   "kind": "weapon",
   "label": "Weapon87 · FP_Skin"
+ },
+ {
+  "id": "play_carbine-base",
+  "kind": "weapon",
+  "label": "play_carbine · base"
+ },
+ {
+  "id": "play_carbine-scope",
+  "kind": "weapon",
+  "label": "play_carbine · scope"
+ },
+ {
+  "id": "play_carbine-lens",
+  "kind": "weapon",
+  "label": "play_carbine · lens"
+ },
+ {
+  "id": "play_carbine-lid",
+  "kind": "weapon",
+  "label": "play_carbine · lid"
+ },
+ {
+  "id": "play_carbine-handle",
+  "kind": "weapon",
+  "label": "play_carbine · handle"
+ },
+ {
+  "id": "play_carbine-handle2",
+  "kind": "weapon",
+  "label": "play_carbine · handle2"
+ },
+ {
+  "id": "play_carbine-bolt",
+  "kind": "weapon",
+  "label": "play_carbine · bolt"
+ },
+ {
+  "id": "play_carbine-boltcatch",
+  "kind": "weapon",
+  "label": "play_carbine · boltcatch"
+ },
+ {
+  "id": "play_carbine-release",
+  "kind": "weapon",
+  "label": "play_carbine · release"
+ },
+ {
+  "id": "play_carbine-clip",
+  "kind": "weapon",
+  "label": "play_carbine · clip"
+ },
+ {
+  "id": "play_carbine-bullet",
+  "kind": "weapon",
+  "label": "play_carbine · bullet"
+ },
+ {
+  "id": "play_carbine-trigger",
+  "kind": "weapon",
+  "label": "play_carbine · trigger"
+ },
+ {
+  "id": "play_carbine-armmesh",
+  "kind": "weapon",
+  "label": "play_carbine · armmesh"
+ },
+ {
+  "id": "play_lmg-armMesh",
+  "kind": "weapon",
+  "label": "play_lmg · armMesh"
+ },
+ {
+  "id": "play_lmg-mag",
+  "kind": "weapon",
+  "label": "play_lmg · mag"
+ },
+ {
+  "id": "play_lmg-bullet1",
+  "kind": "weapon",
+  "label": "play_lmg · bullet1"
+ },
+ {
+  "id": "play_lmg-bullet3",
+  "kind": "weapon",
+  "label": "play_lmg · bullet3"
+ },
+ {
+  "id": "play_lmg-bullet4",
+  "kind": "weapon",
+  "label": "play_lmg · bullet4"
+ },
+ {
+  "id": "play_lmg-bullet5",
+  "kind": "weapon",
+  "label": "play_lmg · bullet5"
+ },
+ {
+  "id": "play_lmg-bullet6",
+  "kind": "weapon",
+  "label": "play_lmg · bullet6"
+ },
+ {
+  "id": "play_lmg-bullet7",
+  "kind": "weapon",
+  "label": "play_lmg · bullet7"
+ },
+ {
+  "id": "play_lmg-bullet2",
+  "kind": "weapon",
+  "label": "play_lmg · bullet2"
+ },
+ {
+  "id": "play_lmg-bullet8",
+  "kind": "weapon",
+  "label": "play_lmg · bullet8"
+ },
+ {
+  "id": "play_lmg-bullet9",
+  "kind": "weapon",
+  "label": "play_lmg · bullet9"
+ },
+ {
+  "id": "play_lmg-maglid",
+  "kind": "weapon",
+  "label": "play_lmg · maglid"
+ },
+ {
+  "id": "play_lmg-trigger",
+  "kind": "weapon",
+  "label": "play_lmg · trigger"
+ },
+ {
+  "id": "play_lmg-lid",
+  "kind": "weapon",
+  "label": "play_lmg · lid"
+ },
+ {
+  "id": "play_lmg-bolt",
+  "kind": "weapon",
+  "label": "play_lmg · bolt"
+ },
+ {
+  "id": "play_lmg-base",
+  "kind": "weapon",
+  "label": "play_lmg · base"
+ },
+ {
+  "id": "play_minigun-base",
+  "kind": "weapon",
+  "label": "play_minigun · base"
+ },
+ {
+  "id": "play_minigun-barrels",
+  "kind": "weapon",
+  "label": "play_minigun · barrels"
+ },
+ {
+  "id": "play_minigun-lid",
+  "kind": "weapon",
+  "label": "play_minigun · lid"
+ },
+ {
+  "id": "play_minigun-button",
+  "kind": "weapon",
+  "label": "play_minigun · button"
+ },
+ {
+  "id": "play_minigun-mag",
+  "kind": "weapon",
+  "label": "play_minigun · mag"
+ },
+ {
+  "id": "play_minigun-bullet",
+  "kind": "weapon",
+  "label": "play_minigun · bullet"
+ },
+ {
+  "id": "play_minigun-arms",
+  "kind": "weapon",
+  "label": "play_minigun · arms"
  }
 ]

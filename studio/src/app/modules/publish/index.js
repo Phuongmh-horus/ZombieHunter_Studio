@@ -1,10 +1,11 @@
 // Publish module (feature 011): the Publish studio (modal), a compact dock panel and the commands that open / export. Registered by src/app/modules/index.js.
 import { registerPanel, registerCommand, registerTopbar } from '../../core/registry.js';
 import { editor } from '../../core/editor.js';
+import { saveCurrent } from '../../core/persist.js';
 import { t } from '../../core/i18n.js';
 import { Button } from '../../ui/kit.jsx';
 import { openModal } from '../../ui/overlay.jsx';
-import '../strings.js';                                    // shared strings (panel.publish, top.export, gen.todo ...)
+import '../strings.js';                                    // shared strings (panel.publish, top.export ...)
 import './strings.js';                                     // pub.* (vi + en)
 import './publish.css';
 import { PublishStudio } from './PublishStudio.jsx';
@@ -33,7 +34,13 @@ export function register() {
   registerCommand({ id: 'module.publish.open', roles: FOR_ADS, label: 'cmd.openPublish', icon: 'download', group: 'publish', run: () => editor.setUi({ dockOpen: true, dockTab: 'publish' }) });
   registerCommand({ id: 'publish.exportNow', roles: FOR_ADS, label: 'pub.cmd.exportNow', icon: 'download', group: 'publish', when: () => S.hasLevel(), run: () => { S.exportNow(); } });
   registerCommand({ id: 'publish.exportAll', roles: FOR_ADS, label: 'pub.cmd.exportAll', icon: 'download', group: 'publish', when: () => S.hasLevel(), run: () => { S.exportEveryNetwork(); } });
-  registerCommand({ id: 'generate.open', label: 'cmd.generate', icon: 'wand', group: 'publish', run: () => editor.toast(t('gen.todo'), { kind: 'info' }) });
+  registerCommand({ id: 'generate.open', label: 'top.newLevel', icon: 'wand', group: 'app', when: () => typeof editor.adapter?.newLevel === 'function', run: async () => {
+    if (editor.dirty) await saveCurrent();
+    const level = editor.adapter.newLevel();
+    if (!level) return;
+    editor.loadLevel({ ...level, DraftName: t('top.newLevel') }, { settings: null, ad: null });
+    editor.markDirty();
+  } });
   editor.provide('publish', {
     open: openStudio, exportNow: S.exportNow, exportAll: S.exportEveryNetwork, measure: S.measure, measureEvery: S.measureEvery,
     selectNetwork: S.selectNetwork, state: S.state, options: S.options, effectiveAd: S.effectiveAd, exportSettings: S.exportSettings,

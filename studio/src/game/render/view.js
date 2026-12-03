@@ -5,6 +5,7 @@
 import { loadGameAssets } from './assets.js';
 import { createGameAudio } from '../engine/audio.js';
 import { createScreenFx } from './screenfx.js';
+import { createLighting } from './lighting.js';
 import PLA from '../../../data/gameplay/pla.json' with { type: 'json' };
 
 const D2R = Math.PI / 180;
@@ -22,6 +23,7 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
   const camera = mode !== 'scene' ? new THREE.PerspectiveCamera(CAMERA_DEFAULT.fov, 9 / 16, CAMERA_DEFAULT.near, CAMERA_DEFAULT.far) : null;
   if (camera) { camera.rotation.order = 'YXZ'; scene.add(camera); }
   scene.fog = null;
+  const lighting = createLighting({ THREE, root, useExposure: !!camera });   // doc.lighting: brightness pass, ambient on the dynamic objects, movable lights (the Scene view has no camera: it shows the objects, not the exposure)
 
   // ---- weapon layer: child of the camera, drawn last after a depth clear (Unity: WeaponCamera depth 1)
   const weaponRoot = new THREE.Group(); weaponRoot.name = 'weapon';
@@ -50,9 +52,10 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
       if (assets.world && !assets.world.parent) root.add(assets.world);
       if (assets.fog) scene.fog = assets.fog;
       if (assets.lights) for (const l of assets.lights) if (!l.parent) root.add(l);
+      lighting.apply(C.lighting, assets.lights);
       if (camera && play) {
         weaponRoot.children.filter((c) => c !== depthClear).forEach((c) => weaponRoot.remove(c));
-        const w = assets.weaponView(C.player.weapon);
+        const w = assets.weaponView(C.player.weapon, C.weaponView && C.weaponView[C.player.weapon]);
         weaponRoot.add(w.object); api._weapon = w;
       }
       if (camera) { const near = C.geo.near || CAMERA_DEFAULT.near; if (camera.near !== near) { camera.near = near; camera.updateProjectionMatrix(); } pose(C.geo.forwardYaw, C.geo.pitch0, 0, 0, C.geo.eye); }   // WWZ maps: FPCamera near 0.1 (PLA 0.28)
@@ -86,7 +89,7 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
       if (audio) audio.update(snap);
       if (!camera) return;
       // weapon swap and per-weapon view
-      if (api._weapon && api._weapon.id !== snap.weapon) { weaponRoot.remove(api._weapon.object); api._weapon = assets.weaponView(snap.weapon); weaponRoot.add(api._weapon.object); }
+      if (api._weapon && api._weapon.id !== snap.weapon) { weaponRoot.remove(api._weapon.object); api._weapon = assets.weaponView(snap.weapon, C.weaponView && C.weaponView[snap.weapon]); weaponRoot.add(api._weapon.object); }
       if (api._weapon) api._weapon.update(dt, snap);
       // sim events since the last frame: what PLA plays for each
       const evs = snap.events || [];
@@ -94,8 +97,12 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
         if (e.seq <= lastSeq) continue;
         if (e.type === 'shot') { playShotFx(e); const r = SHAKE_RANGE[snap.weapon]; if (r) shake = { t: 0, dur: 0.1, mag: 0.05, range: r, seed: e.seq }; }   // WeaponController.ShakeCamera(0.1, 0.05)
         else if (e.type === 'explode') fx('BomberExplotion_1', e.pos);
+        else if (e.type === 'rewardCollect') fx(e.reward, e.pos); // PowerUpDisplay.CollectedEffect, by reward prefab
         else if (e.type === 'weakBurst') fx('BloodExplotionHead', e.pos);   // WeaknessExplosionController.explosionVFX (bot_zom_bighand)
-        else if (e.type === 'missileBlast') shake = { t: 0, dur: 0.2, mag: 0.05, range: [-30, 30], seed: e.seq };   // RocketController (Map6_Zombie): duration 0.2, magnitude 0.05, +-30
+        else if (e.type === 'missileBlast') {
+          fx('BigExplosion_Rocket', e.at); // Rocket._explosion in the PLA prefab
+          shake = { t: 0, dur: 0.2, mag: 0.05, range: [-30, 30], seed: e.seq }; // RocketController (Map6_Zombie)
+        }
         else if (e.type === 'playerHit') { if (screen) screen.hit(e.seq); }
         else if (e.type === 'lose') { if (screen) screen.lose(e.seq); }
         else if (e.type === 'hit' && e.chain) { const z = snap.zombies.find((q) => q.id === e.id); if (z) fx('Electric', [z.pos[0], z.pos[1] + 1, z.pos[2]]); }
@@ -116,6 +123,7 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
     dispose() {
       for (const h of effects) h.dispose();
       if (screen) screen.dispose();
+      lighting.dispose();
       for (const [, z] of zombies) z.dispose();
       scene.remove(root); if (camera) scene.remove(camera);
       for (const d of disposables) d.dispose && d.dispose();
@@ -165,8 +173,10 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
       holder.position.copy(toThree(e.pos));
       const vis = e.kind === 'reward' ? assets.reward(REWARD_KEY[e.type] || e.type).object
         : e.kind === 'spawn' ? new THREE.Mesh(own(new THREE.CylinderGeometry(0.3, 0.3, 1.8, 10)), own(new THREE.MeshBasicMaterial({ color: 0xff5a4a, transparent: true, opacity: 0.45, depthWrite: false })))
+          : e.kind === 'waypoint' ? new THREE.Mesh(own(new THREE.SphereGeometry(0.22, 12, 8)), own(new THREE.MeshBasicMaterial({ color: 0x5ad1ff, transparent: true, opacity: 0.8, depthTest: false })))
           : new THREE.Mesh(own(new THREE.ConeGeometry(0.25, 0.6, 12)), own(new THREE.MeshBasicMaterial({ color: 0x4ade80, wireframe: true })));
       if (e.kind === 'spawn') vis.position.y = 0.9;
+      if (e.kind === 'waypoint') { vis.position.y = 0.2; vis.renderOrder = 800; }
       if (e.kind === 'player') { vis.rotation.x = -Math.PI / 2; holder.rotation.set(-(e.rot[0]) * D2R, -e.rot[1] * D2R, 0, 'YXZ'); }
       vis.traverse((o) => { o.userData.sceneKey = holder.userData.sceneKey; });
       holder.add(vis); entryRoot.add(holder);

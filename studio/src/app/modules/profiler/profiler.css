@@ -1,6 +1,6 @@
 /* profiler module: the "Hiệu năng" card of the Publish Export tab (frame: the host's .pb-card). Selectors start with .pf. Tokens: ui/theme.css. */
-.pf { font-size: 12px; }
-.pf h4 { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 12px 0 4px; font-size: 12.5px; }
+.pf { font-size: 14px; }
+.pf h4 { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 12px 0 4px; font-size: 14.5px; }
 .pf-attach { display: grid; gap: 2px; padding: 6px 8px; margin: 6px 0; border-radius: 8px; border: 1px dashed var(--line, rgba(255, 255, 255, 0.15)); }
 .pf-attach.on { border: 1px solid #ffcc33; background: rgba(255, 204, 51, 0.08); }
 .pf-attach.on .pb-sub { color: var(--warn); }
@@ -24,8 +24,8 @@
 .pf-flag.none { color: var(--tx-3); }
 .pf-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 6px; }
 .pf-stat { display: grid; gap: 1px; padding: 5px 8px; border-radius: 8px; background: var(--bg-3, rgba(255, 255, 255, 0.03)); }
-.pf-stat b { font-size: 14px; font-weight: 650; }
-.pf-g { justify-self: start; font-size: 10.5px; padding: 0 6px; border-radius: 9px; line-height: 16px; font-weight: 600; }
+.pf-stat b { font-size: 16px; font-weight: 650; }
+.pf-g { justify-self: start; font-size: 12.5px; padding: 0 6px; border-radius: 9px; line-height: 16px; font-weight: 600; }
 .pf-g.pass { background: rgba(102, 187, 106, 0.18); color: var(--ok); }
 .pf-g.warn { background: rgba(255, 183, 77, 0.18); color: var(--warn); }
 .pf-g.fail { background: rgba(229, 83, 75, 0.18); color: var(--err, #e5534b); }

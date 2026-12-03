@@ -13,7 +13,7 @@ function Body() {
       <div style="grid-column:1/-1" class="hint row"><Icon name="info" size={15} />{t('help.panTip')}</div>
       {[...groups].map(([g, list]) => (
         <div key={g}>
-          <div class="muted" style="font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;margin-bottom:6px">{hasString('group.' + g) ? t('group.' + g) : g}</div>
+          <div class="muted" style="font-size:12.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;margin-bottom:6px">{hasString('group.' + g) ? t('group.' + g) : g}</div>
           {list.map((c) => (
             <div class="row" key={c.id} style="height:26px"><Icon name={c.icon || 'dots'} size={14} /><span class="grow">{t(c.label, c.labelArgs)}</span>
               {String(c.shortcut).split('|').map((s) => <span class="kbd" key={s}>{shortcutLabel(s)}</span>)}</div>

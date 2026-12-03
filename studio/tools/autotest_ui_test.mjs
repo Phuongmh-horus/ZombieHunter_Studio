@@ -32,7 +32,7 @@ try {
   // ---- registration, role, layout
   ok(await s.ev(() => { const p = __studio.registry.panels.get('autotest'); return !!p && p.slot === 'dock' && JSON.stringify(p.roles) === '["ua","dev"]' && typeof p.when === 'function'; }), 'panel `autotest`: slot dock, roles ua + dev, with a `when`');
   ok(await s.ev(() => { const c = __studio.registry.commands.get('autotest.open'); return !!c && JSON.stringify(c.roles) === '["ua","dev"]'; }), 'command autotest.open for ua + dev');
-  ok(await s.ev(() => __layout.get().zones.bottom.tabs.join()) === 'publish,assets,autotest' && (await s.ev(() => [...document.querySelectorAll('[data-zone-el=bottom] .dock-head [data-tab]')].map((b) => b.getAttribute('data-tab')).join())) === 'publish,assets,autotest','Dev: the bottom band holds Publish, Assets and Auto Test (in that order)');
+  ok(await s.ev(() => __layout.get().zones.bottom.tabs.join()) === 'publish,assets,autotest,optimize' && (await s.ev(() => [...document.querySelectorAll('[data-zone-el=bottom] .dock-head [data-tab]')].map((b) => b.getAttribute('data-tab')).join())) === 'publish,assets,autotest,optimize','Dev: the bottom band holds Publish, Assets, Auto Test and Optimize (in that order)');
   ok(await s.ev(() => __studio.service('autotest').available() === true), 'the mock sim has setBot: the module is available with a level open');
   await s.ev(() => __studio.run('autotest.open')); await page.waitForSelector('[data-at=panel]'); await s.settle(200);
   ok(await s.ev(() => __layout.get().zones.bottom.active) === 'autotest', 'the command shows the tab');

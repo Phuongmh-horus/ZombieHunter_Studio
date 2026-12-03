@@ -46,7 +46,9 @@ const originals = new Map();   // path -> original bytes
 const cache = new Map();       // key -> processed bytes
 let seq = 0, dirty = false;
 /** version bumps when the bank changed; errors[path] = why the last edit of a file could not be applied (the file then keeps its original bytes) */
-export const fx = { version: 0, errors: {} };
+export const fx = { version: 0, errors: {}, pick: null, busy: 0 };
+/** another panel (Optimize) asks the Assets panel to open one file: kept in fx.pick until the panel mounts / reads it, and announced as the topic 'assets.pick' */
+export function selectAsset(path) { fx.pick = path; editor.emit('assets.pick', { path }); }
 
 /** original bytes of a bank file (before any edit) */
 export async function originalOf(path) {
@@ -132,6 +134,10 @@ async function make(path, orig, pref) {
 
 /** put the edited bytes of every settings.assetPrefs entry into the bank (and the originals back for entries that were removed) */
 export async function syncAssetPrefs() {
+  fx.busy++; editor.emit('assetfx.busy', { busy: fx.busy });      // fx.busy > 0 while the bank is being rewritten: a size measured now would mix old and new bytes (Optimize waits)
+  try { await syncRun(); } finally { fx.busy--; editor.emit('assetfx.busy', { busy: fx.busy }); }
+}
+async function syncRun() {
   const bank = editor.assets && editor.assets.bank;
   if (!bank) return;
   const my = ++seq, used = await usedFiles();

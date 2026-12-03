@@ -119,7 +119,7 @@ function makeRun({ s, M, tex, additive, tint }, group) {
   });
   const mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false; mesh.renderOrder = 10; group.add(mesh);
   const P = [];
-  const delay = curve(I.startDelay ?? s.startDelay, 0, rnd()), dur = s.duration || 1;
+  const delay = (s.triggerDelay || 0) + curve(I.startDelay ?? s.startDelay, 0, rnd()), dur = s.duration || 1;
   let t = 0, acc = 0; const burstDone = new Map();
   const nodeQ = new THREE.Quaternion(), nodeP = new THREE.Vector3(), nodeS = new THREE.Vector3(); M.decompose(nodeP, nodeQ, nodeS);
   const shapeQ = Sh ? new THREE.Quaternion().setFromEuler(new THREE.Euler(...(Sh.m_Rotation || [0, 0, 0]).map((d) => d * Math.PI / 180), 'YXZ')) : new THREE.Quaternion();

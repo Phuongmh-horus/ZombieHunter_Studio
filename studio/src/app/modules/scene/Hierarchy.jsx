@@ -38,6 +38,7 @@ export function HierarchyPanel() {
   const match = (e) => !s || String(e.label).toLowerCase().includes(s) || String(e.id).toLowerCase() === s || String(e.group || '').toLowerCase().includes(s);
   const groups = new Map();
   for (const e of entries) { const g = e.group || t('scn.h.all'); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(e); }
+  for (const [id, rows] of groups) if (!(id in closed) && rows[0].collapsed) closed[id] = true;   // a long group the game wants folded at first (entry.collapsed): the user's choice wins afterwards
   const shown = [...groups].map(([id, rows]) => ({ id, rows: rows.filter(match) })).filter((g) => g.rows.length);
   const order = [];   // visible rows top to bottom (filtered, open groups): the Shift range runs over this list
   for (const g of shown) if (!closed[g.id]) for (const e of g.rows) order.push({ kind: e.kind, id: e.id });

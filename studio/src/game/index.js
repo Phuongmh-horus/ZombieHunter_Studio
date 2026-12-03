@@ -1,12 +1,13 @@
 // THE registration point of Zombie Hunter (imported by src/app/main.jsx and by the exported ad runtime src/playable/entry.js).
 // A level of this studio is a scenario document `zh-scenario/1` (docs/CONTRACTS.md section 3); there is no grid: the Core's frame falls back to its default.
 import { registerGameAdapter } from '../shared/game-adapter.mjs';
-import { compileScenario, plaBaseScenario, MECHANICS, registerMap, registeredMap } from './sim/scenario.mjs';
+import { compileScenario, plaBaseScenario, MECHANICS, registerMap, registeredMap, MAX_LIGHTS, LIGHT_DEFAULT } from './sim/scenario.mjs';
+import { setWaypoint, addWaypoint, removeWaypoint, copyRoute, MIN_WAYPOINTS } from './sim/routes.mjs';
 import PLA from '../../data/gameplay/pla.json' with { type: 'json' };
 import { createZhSim } from './sim/sim.mjs';
 import { createDirector } from './director.mjs';
 import { createZhRenderer } from './render/view.js';
-import { zhUiDoc, hudScope } from './hud.mjs';
+import { zhUiDoc, hudScope, HUD_PREVIEW } from './hud.mjs';
 import { registerUnityAssets } from './render/assets.js';
 import { createUnityAssets, unityFilesFor, prefabsFor, vfxFor } from './engine/provider.js';
 import { audioFilesFor, soundsFor, AUDIO_EVENTS } from './engine/audio.js';
@@ -101,6 +102,14 @@ const sceneSeam = {
     const used = [...new Set((level.rounds || []).flatMap((r) => (r.bots || []).filter((b) => !b.off).map((b) => b.botType)))].filter((ty) => C.geo.paths[ty]);
     let n = 0;
     for (const ty of used) C.geo.paths[ty].forEach((route, i) => { n++; const src = route.src ?? i; out.push({ kind: 'spawn', id: n, type: ty, route: src, label: `${BOT_LABEL[ty] || ty} · đường ${typeof src === 'string' ? `+${+src.slice(1) + 1}` : src + 1}`, group: 'Điểm ra zombie', pos: route.points[0].slice(), rot: [0, 0, 0], scale: [1, 1, 1], size: [0.6, 1.8, 0.6], offset: [0, 0.9, 0], scalable: false, color: '#ff5a4a', removable: C.geo.paths[ty].length > 1 }); });
+    // zombie waypoints: the points a route walks after its spawn point (moving / adding / removing one writes level.layout.routePoints, sim/routes.mjs)
+    let w = 0;
+    for (const ty of used) C.geo.paths[ty].forEach((route, i) => {
+      const src = route.src ?? i, name = `${BOT_LABEL[ty] || ty} · đường ${typeof src === 'string' ? `+${+src.slice(1) + 1}` : src + 1}`;
+      route.points.slice(1).forEach((p, k) => { w++; out.push({ kind: 'waypoint', id: w, type: ty, route: src, index: k + 1, count: route.points.length - 1, label: `${name} · điểm ${k + 1}`, group: 'Điểm đường đi', collapsed: true, pos: p.slice(), rot: [0, 0, 0], scale: [1, 1, 1], size: [0.4, 0.4, 0.4], offset: [0, 0.2, 0], scalable: false, color: '#5ad1ff', removable: route.points.length - 1 > MIN_WAYPOINTS }); });
+    });
+    // movable lights (doc.lighting.lights, render/lighting.js): realtime point lights for the zombies, the gun and the pickups
+    C.lighting && C.lighting.lights.forEach((l, i) => out.push({ kind: 'light', id: i + 1, label: `Đèn ${i + 1}`, group: 'Ánh sáng', pos: l.pos.slice(), rot: [0, 0, 0], scale: [1, 1, 1], size: [0.4, 0.4, 0.4], offset: [0, 0, 0], scalable: false, color: l.color, removable: true }));
     out.push({ kind: 'player', id: 0, label: 'Camera người chơi (cố định theo scene Unity)', group: 'Người chơi', pos: C.geo.eye.slice(), rot: [-C.geo.pitch0, C.geo.forwardYaw, 0], scale: [1, 1, 1], size: [0.4, 0.4, 0.6], offset: [0, 0, 0], scalable: false, color: '#4ade80' });
     return out;
   },
@@ -112,6 +121,16 @@ const sceneSeam = {
       level.layout = level.layout || {};
       if (typeof e.route === 'string') { const add = level.layout.routesAdd[e.type].map((r) => ({ ...r })); add[+e.route.slice(1)].start = patch.pos.slice(); level.layout.routesAdd = { ...level.layout.routesAdd, [e.type]: add }; }
       else level.layout.spawns = { ...(level.layout.spawns || {}), [`${e.type}:${e.route}`]: patch.pos.slice() };
+      return;
+    }
+    if (kind === 'waypoint' && patch.pos) {
+      const e = sceneSeam.entries(level).find((x) => x.kind === 'waypoint' && x.id === +id);
+      if (e) setWaypoint(level, e.type, e.route, e.index, patch.pos);
+      return;
+    }
+    if (kind === 'light' && patch.pos) {
+      const l = level.lighting && level.lighting.lights && level.lighting.lights[+id - 1];
+      if (l) l.pos = patch.pos.slice();
       return;
     }
     if (kind !== 'reward' || !patch.pos) return;
@@ -130,6 +149,8 @@ const sceneSeam = {
       level.layout.routesOff = [...new Set([...(level.layout.routesOff || []), `${e.type}:${e.route}`])];
       return true;
     }
+    if (e.kind === 'waypoint') return removeWaypoint(level, e.type, e.route, e.index);
+    if (e.kind === 'light') { level.lighting.lights.splice(e.id - 1, 1); return true; }
     if (e.kind === 'reward') {
       for (const r of level.rounds || []) for (const b of r.rewards || []) if (rewardTypeOf(b.reward) === e.type) b.off = true;
       return true;
@@ -139,12 +160,24 @@ const sceneSeam = {
   /** a spawn: a new route that copies this one and starts 1.5 m to its side; returns the new entry key or null */
   duplicate(level, key) {
     const e = sceneSeam.entries(level).find((x) => `${x.kind}:${x.id}` === key);
+    if (e && e.kind === 'waypoint') {   // a new waypoint right after this one
+      const at = addWaypoint(level, e.type, e.route, e.index);
+      const ne = at && sceneSeam.entries(level).find((x) => x.kind === 'waypoint' && x.type === e.type && x.route === e.route && x.index === at);
+      return ne ? `waypoint:${ne.id}` : null;
+    }
+    if (e && e.kind === 'light') {   // a copy 1.5 m to the side
+      const L = level.lighting.lights, src = L[e.id - 1];
+      if (!src || L.length >= MAX_LIGHTS) return null;
+      L.push({ ...src, pos: [src.pos[0] + 1.5, src.pos[1], src.pos[2]] });
+      return `light:${L.length}`;
+    }
     if (!e || e.kind !== 'spawn') return null;
     level.layout = level.layout || {};
     const add = { ...(level.layout.routesAdd || {}) }, list = [...(add[e.type] || [])];
     const from = typeof e.route === 'string' ? list[+e.route.slice(1)].from : e.route;
     list.push({ from, start: [e.pos[0] + 1.5, e.pos[1], e.pos[2]] });
     add[e.type] = list; level.layout.routesAdd = add;
+    copyRoute(level, e.type, e.route, `a${list.length - 1}`);   // the copy keeps the waypoints the source route has been given
     const ne = sceneSeam.entries(level).find((x) => x.kind === 'spawn' && x.type === e.type && x.route === `a${list.length - 1}`);
     return ne ? `spawn:${ne.id}` : null;
   },
@@ -164,6 +197,15 @@ const sceneSeam = {
     const e = sceneSeam.entries(level).find((x) => x.kind === 'reward' && x.type === rewardTypeOf(rewardKey));
     return e ? `reward:${e.id}` : null;
   },
+  /** a new movable light between the player and the first zombie spawn point, 2 m up; returns its entry key or null (the limit is MAX_LIGHTS) */
+  addLight(level) {
+    const C = compileScenario(level), L = (level.lighting && level.lighting.lights) || [];
+    if (L.length >= MAX_LIGHTS) return null;
+    const first = Object.values(C.geo.paths).flat()[0], to = first ? first.points[0] : [C.geo.eye[0], C.geo.eye[1], C.geo.eye[2] + 10];
+    const pos = [(C.geo.eye[0] + to[0]) / 2, C.geo.eye[1] + 0.5, (C.geo.eye[2] + to[2]) / 2].map((v) => +v.toFixed(2));
+    level.lighting = { ...(level.lighting || {}), lights: [...L, { pos, color: LIGHT_DEFAULT.color, intensity: LIGHT_DEFAULT.intensity, range: LIGHT_DEFAULT.range }] };
+    return `light:${level.lighting.lights.length}`;
+  },
   groundY: 0,
 };
 
@@ -177,7 +219,7 @@ export const zhAdapter = {
   // the camera is the Unity pose of each map (+ the scenario's fov, ObjectInspector 'player'): one project-wide settings.camera cannot fit every map,
   // so the studio only looks through it (renderer.gameCamera) and never writes it (docs/adr/0002)
   camera: { readOnly: true },
-  ui: { defaultDoc: zhUiDoc, hud: (snap, game) => hudScope(snap, snap && snap.dir, game && game.compiled, game && game.settings), sample: hudScope(null) },
+  ui: { defaultDoc: zhUiDoc, hud: (snap, game) => hudScope(snap, snap && snap.dir, game && game.compiled, game && game.settings), sample: hudScope(null), preview: HUD_PREVIEW },
   playtestStats: (snap) => [
     { icon: 'target', label: 'Kills', value: `${snap.kills}/${snap.total}` },
     { icon: 'heart', label: 'HP', value: `${Math.round(snap.hp)}/${snap.hpMax}` },
@@ -188,7 +230,7 @@ export const zhAdapter = {
   audioEvents: AUDIO_EVENTS,
   // Model Lab (src/shared/modelopt): settings.modelDetail reduces the production meshes of the ad / production tiers; the studio adds models() (src/game/studio.js)
   modelOptimize: { codec: zmeshCodec, resolve: async (bank, id) => `unity/production/meshes/${id}.zmesh`, budgets: { zombie: { tris: 6000 }, weapon: { tris: 8000 }, pickup: { tris: 4000 }, map: { tris: 12000 } } },
-  hasItem: (level, kind, id) => (kind === 'spawn' ? sceneSeam.entries(level).some((e) => e.kind === 'spawn' && e.id === +id)
+  hasItem: (level, kind, id) => (kind === 'light' ? !!(level.lighting && level.lighting.lights && level.lighting.lights[+id - 1]) : kind === 'spawn' || kind === 'waypoint' ? sceneSeam.entries(level).some((e) => e.kind === kind && e.id === +id)
     : kind !== 'reward' || +id >= 1 && +id <= Object.keys(compileScenario(level).geo.rewardPoints).length),
   newLevel: () => plaBaseScenario(),
 };

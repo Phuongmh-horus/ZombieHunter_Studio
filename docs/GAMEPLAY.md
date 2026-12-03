@@ -39,8 +39,13 @@ Nguyên tắc: **luật = PLA_ZombieHunter** (playable Luna đang đóng gói, s
 | Còn ít zombie | WWZ `fewEnemiesWarning` | ≤ 6 |
 | Chậm dần kill cuối | WWZ slowmotion | timeScale 0,3 trong 5 s (studio gắn vào kill cuối) |
 | Nút hồi máu | WWZ support 1 | +50 %, hồi chiêu 5 s, khoá khi đầy máu |
-| Nút tên lửa | WWZ support 2 | 50 sát thương, bán kính 5 m, tìm mục tiêu 15 m, hồi chiêu 5 s |
+| Nút tên lửa | WWZ support 2 | 50 sát thương, bán kính 5 m, tìm mục tiêu 15 m, hồi chiêu 5 s. Thêm (2026-12-02, KICHBAN, **giá trị studio**): `count` (số quả, rỗng = vô hạn), `unlockRound` (nút hiện từ đợt này, kèm sự kiện `missileUnlock`), `getMore` (hết quả: sự kiện `getMore`, HUD đổi nút thành GET MORE → store) |
 | Giật điện lan | PLA `CanPlayEffectGiatDien` (wwz02 = 0) | 70 % sát thương, bán kính 1 m |
+| Quà súng sau một đợt (`roundGift`) | KICHBAN.md (**studio**) | hết đợt `afterRound` rơi một vật phẩm đổi súng (`reward`); bắn trúng hoặc tự nhặt sau `timeout` 6 s thì đổi sang `weapon`, sự kiện `giftDrop` / `giftTaken`, nút store `ctaSec` 5 s, đợt kế bắt đầu sau 2,5 s. Vật phẩm đổi súng thường vẫn chuyển sang Weapon87 (`CHANGE_GUN`) |
+
+### Súng cầm tay có tay (gói `WWZ/_Game/Playable`, 2026-12-02)
+
+Không có ScriptableObject đi kèm các gói này, nên số liệu là **giá trị studio** (`PLAYABLE_WEAPONS` trong `scenario.mjs`, sửa được trong Kịch bản › Nhịp độ › Vũ khí; tag nguồn trong từng dòng): `play_carbine` (assault rifle) 30 dmg, băng 30, nạp 1 s, nhịp 0,1 s; `play_lmg` 50 dmg, băng 100, nạp 2 s, nhịp 0,08 s; `play_minigun` = `Weapon50.asset` của PLA (100 dmg, băng 80, nạp 2 s, quay nòng). Mô hình / hoạt ảnh: `docs/PLAYABLE_GUNS.md`. Âm thanh bắn: carbine `SN_SCAR_FIRE`, LMG `weapon_M249_new` (thư viện `_Game/Sound/Weapon/FP/Shot`, **chọn tạm**, chờ đường dẫn đúng của bạn), minigun clip `Firing loop w50` của PLA; âm lượng 0,85 (KICHBAN: tiếng đạn to, rõ).
 
 ## 3. Đính chính so với báo cáo giai đoạn 1
 

@@ -5,6 +5,6 @@
 .pr-head{justify-content:flex-end;margin:-2px 0 4px}
 .pr-xyz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .pr-xyz.two{grid-template-columns:repeat(2,minmax(0,1fr))}
-.pr-sub{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;opacity:.7;margin:10px 0 2px}
+.pr-sub{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;opacity:.7;margin:10px 0 2px}
 .pr-bgprev{height:44px;border-radius:6px;border:1px solid var(--line,#2a3647);margin:6px 0}
 .pr-panel input[type=color]{width:48px;height:26px;padding:0;border:1px solid var(--line,#2a3647);border-radius:4px;background:none}

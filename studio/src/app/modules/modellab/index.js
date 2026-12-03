@@ -12,10 +12,11 @@ import { ModelLab } from './ModelLab.jsx';
 
 const supported = () => !!(editor.adapter && editor.adapter.modelOptimize);
 let open = false;
-export function openModelLab() {
+/** `id` = the model to show first (the Optimize panel opens a mesh row here) */
+export function openModelLab(id) {
   if (open || !supported()) return Promise.resolve();
   open = true;
-  return openModal(ModelLab, {}, { size: 'lg', title: t('ml.title') }).finally(() => { open = false; });
+  return openModal(ModelLab, { id: typeof id === 'string' ? id : undefined }, { size: 'lg', title: t('ml.title') }).finally(() => { open = false; });
 }
 
 const TopButton = () => (supported() ? <Button size="sm" variant="ghost" icon="cube" onClick={() => editor.run('modellab.open')} data-ml="topbar">{t('ml.top')}</Button> : null);

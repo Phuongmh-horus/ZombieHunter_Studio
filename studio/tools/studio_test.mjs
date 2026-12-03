@@ -19,7 +19,7 @@ export async function openStudio({ file = 'dist/TemplateProject.html', w = 1440,
   if (lang) await page.addInitScript((l) => { try { localStorage.setItem('zombie_hunter.ui.v1', JSON.stringify({ lang: l })); } catch (e) { /* ignore */ } }, lang);
   await page.addInitScript(([m, r]) => { try { localStorage.setItem('zombie_hunter.uimode.v1', m); localStorage.setItem('zombie_hunter.role.v1', r); } catch (e) { /* ignore */ } }, [uimode, role || (uimode === 'basic' ? 'ua' : 'dev')]);
   if (init) await page.addInitScript(init);
-  const url = pathToFileURL(path.resolve(file)).href + (query ? '?' + query : '');
+  const url = (/^https?:/.test(file) ? file : pathToFileURL(path.resolve(file)).href) + (query ? '?' + query : '');
   const t0 = Date.now();
   await page.goto(url, { waitUntil: 'load' });
   await page.waitForFunction(() => window.__studio && window.__studio.ready, null, { timeout }).catch(async (e) => {

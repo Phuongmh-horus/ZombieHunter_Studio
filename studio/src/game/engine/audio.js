@@ -4,13 +4,17 @@ const C = (id) => id;   // clip ids of data/unity/audio.json
 export const SOUNDS = {
   bgm: { clips: [C('Background_BH1-064124')], loop: true, vol: 0.5, music: true, src: 'AudioEndGame.gameThemeClip' },
   shot: { clips: [C('Firing_loop_w50_Userper-669afa')], vol: 0.4, src: 'WeaponInfo.audioClip (Weapon50/87), WeaponController.volume 0.4' },
+  // KICHBAN.md ("hear the gunfire loud and clear"): the first-person packs are louder than PLA's 0.4. Clips: the player weapon library (WWZ _Game/Sound/Weapon/FP/Shot), see pipeline/unity/convert-audio-extra.mjs
+  shotCarbine: { clips: [C('SN_SCAR_FIRE-58a42f')], vol: 0.85, src: 'KICHBAN: assault rifle shot (WWZ Weapon/FP/Shot/SN_SCAR_FIRE; no WeaponInfo asset for the pack)' },
+  shotLmg: { clips: [C('weapon_M249_new-0bde0f')], vol: 0.85, src: 'KICHBAN: LMG shot (WWZ Weapon/FP/Shot/weapon_M249_new)' },
+  shotMinigun: { clips: [C('Firing_loop_w50_Userper-669afa')], vol: 0.85, src: 'PLA Weapon50 firing clip, louder than WeaponController.volume 0.4 (KICHBAN)' },
   spinOn: { clips: [C('MiniGunStart-06e4ee')], vol: 0.4, src: 'WeaponInfo.AudioStartBarrel' },
   spinOff: { clips: [C('MinigunEnd-140e68')], vol: 0.4, src: 'WeaponInfo.AudioEndBarrel' },
   reloadIn: { clips: [C('Clip_in_reload_w_50_user-93c690')], vol: 0.8, src: 'WeaponInfo.AudioReloadIn' },
   reloadOut: { clips: [C('Close_reload_w_50_user-c6d6b9')], vol: 0.8, src: 'WeaponInfo.AudioReloadOut' },
   rewardHit: { clips: [C('Vehicle-Hit-1-6ee388'), C('Vehicle-Hit-2-3a87f2'), C('Vehicle-Hit-3-7a2610'), C('Vehicle-Hit-4-7e2172')], vol: 0.5, src: 'AudioManager.AttackSounds' },
   rewardSpawn: { clips: [C('KilledOccultBoss-5e4b2f')], vol: 0.7, src: 'PowerUpDisplay.Start: audioClips[0] (every pickup prefab: KilledOccultBoss)' },
-  rewardCollect: { clips: [C('AirDrop_1-f41055')], vol: 0.8, src: 'PowerUpDisplay collect coroutine, 0.2 s after the hit: audioClips[1] (AirDrop 1; Powerup_Lazer: SFX_PopupPowerUP)' },
+  rewardCollect: { clips: [C('AirDrop_1-f41055'), C('SFX_PopupPowerUP-89be2c')], vol: 0.8, src: 'PowerUpDisplay collect coroutine, 0.2 s after the hit: audioClips[1] (AirDrop 1; Powerup_Lazer: SFX_PopupPowerUP)' },
   zombieAttack: { clips: [C('zom_attack-d003c0'), C('zom_dead_woman2-24212d')], vol: 0.7, src: 'botZomNorsuitAttackState.listSoundAttack' },
   zombieDeath: { clips: [C('zom_dead_woman1-ffe4cc'), C('zom_dead_woman2-24212d')], vol: 0.3, src: 'botZomNorsuitDeadState.listSounDead (volume 0.2-0.3)' },
   explode: { clips: [C('Tanker_WeaknessExplode-79077c')], vol: 0.9, src: 'BomberExplotion AudioSource' },
@@ -25,6 +29,8 @@ export const SOUNDS = {
   endWin: { clips: [C('1_2.End_Win-c84e2a')], loop: true, vol: 0.75, music: true, src: 'AudioEndGame.endGameClip on the music AudioSource (volume 0.75, loop)' },
   endLose: { clips: [C('1_3.End_Loss-2fa016')], loop: true, vol: 0.75, music: true, src: 'AudioEndGame.gameOverClip on the music AudioSource (volume 0.75, loop)' },
 };
+/** which SOUNDS key a weapon's shots play (PLA guns: the one WeaponInfo clip) */
+export const SHOT_SOUND = { w50: 'shot', w87: 'shot', w114: 'shot', w26: 'shot', play_carbine: 'shotCarbine', play_lmg: 'shotLmg', play_minigun: 'shotMinigun' };
 export const AUDIO_EVENTS = Object.keys(SOUNDS).map((id) => ({ id, label: id }));
 const TIER = { ad: 'ad', production: 'production', lite: 'lite' };   // ad: MP3 mono 64 kbps = luna.json sound rule of the shipped PLA ad
 
@@ -36,6 +42,10 @@ export function soundsFor(C) {
   if (!z.some((q) => q.weakness)) { skip.add('weakBurst'); skip.add('bighandDeath'); }
   if (!z.some((q) => /nurse/.test(q.key))) { skip.add('zombieAttack'); skip.add('zombieDeath'); }
   if (!Object.keys(C.rewards).length) { skip.add('rewardSpawn'); skip.add('rewardCollect'); }
+  const guns = new Set([C.player.weapon, ...(C.mech.roundGift && C.mech.roundGift.enabled ? [C.mech.roundGift.weapon] : []), ...(C.mech.softLose && C.mech.softLose.enabled ? [C.mech.softLose.gift] : []), ...(Object.values(C.rewards).some((r) => r.type === 'ChangeMachineGun') ? ['w87'] : [])]);
+  if (![...guns].some((g) => SHOT_SOUND[g] === 'shot')) skip.add('shot');   // PLA weapons only
+  for (const k of ['shotCarbine', 'shotLmg', 'shotMinigun']) if (![...guns].some((g) => SHOT_SOUND[g] === k)) skip.add(k);
+  if (!guns.has('w50') && !guns.has('play_minigun')) { skip.add('spinOn'); skip.add('spinOff'); }
   if (!(C.mech.missileSupport && C.mech.missileSupport.enabled)) { skip.add('missile'); skip.add('missileBoom'); }
   return Object.keys(SOUNDS).filter((k) => !skip.has(k));
 }
@@ -85,11 +95,11 @@ export function createGameAudio({ bank, settings = {}, tier = 'ad' }) {
         if (e.seq <= lastSeq) continue;
         n++;
         switch (e.type) {
-          case 'shot': weapon('shot'); if (e.hit === 'reward' || e.hit === 'metal') play('rewardHit', n); break;   // PlayRandomAttackSound on reward / tank-layer hits
+          case 'shot': weapon(SHOT_SOUND[snap.weapon] || 'shot'); if (e.hit === 'reward' || e.hit === 'metal') play('rewardHit', n); break;   // PlayRandomAttackSound on reward / tank-layer hits
           case 'spin': weapon(e.on ? 'spinOn' : 'spinOff'); break;
           case 'reload': if (e.phase === 'in') play('reloadIn'); else if (e.phase === 'out') play('reloadOut'); break;
           case 'rewardSpawn': play('rewardSpawn'); break;
-          case 'rewardCollect': play('rewardCollect'); break;
+          case 'rewardApply': play('rewardCollect', e.reward === 'Powerup_Lazer' ? 1 : 0); break;
           case 'zombieAttack': if (n % 2 === 0) play('zombieAttack', n >> 1); break;   // AttackState: 50 % chance of a voice
           case 'death': if (/nurse/.test(e.zombie)) play('zombieDeath', n); else if (burst.has(e.id)) play('bighandDeath'); break;
           case 'weakBurst': burst.add(e.id); play('weakBurst'); break;   // BotBomberDeadState plays no voice

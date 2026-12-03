@@ -38,7 +38,7 @@ function Body({ close }) {
         {list.map((c, i) => (
           <button type="button" key={c.id} class={i === sel ? 'on' : ''} onMouseEnter={() => setSel(i)} onClick={() => run(c)}>
             <Icon name={c.icon || 'dots'} size={16} /><span class="grow ellipsis">{t(c.label, c.labelArgs)}</span>
-            {c.group && <span class="muted" style="font-size:11px">{hasString('group.' + c.group) ? t('group.' + c.group) : c.group}</span>}
+            {c.group && <span class="muted" style="font-size:13px">{hasString('group.' + c.group) ? t('group.' + c.group) : c.group}</span>}
             {c.shortcut && String(c.shortcut).split('|')[0] && <span class="kbd">{shortcutLabel(String(c.shortcut).split('|')[0])}</span>}
           </button>
         ))}

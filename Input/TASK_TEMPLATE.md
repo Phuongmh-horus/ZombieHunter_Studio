@@ -82,13 +82,4 @@ Hãy làm một sản phẩm studio phải khiến người xem wow, vượt cá
 - Các skill trong `skills`, MCPUnity của dự án, Pipeline + workflow hiện tại
 - Bạn có thể dựa vào `similar_projects` để tiếp tục phát triển một bản hoàn toàn mới và tốt hơn tất cả các bản Studio trước.
 - UnityMCP : http://127.0.0.1:8082
-## 7. Source
 
-- D:\QuangVu\Project\pirate-wars\CONTEXT.md
-
-## 8. Thông tin bổ sung
-
-Thông tin bổ sung để bạn có thể nhanh chóng trong việc trích xuất và làm game:
-
-- Tài liệu của game có thể có ích: D:\QuangVu\Project\pirate-wars\CONTEXT.md
--

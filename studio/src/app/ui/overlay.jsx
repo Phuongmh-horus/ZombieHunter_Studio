@@ -175,7 +175,7 @@ export function confirmDialog({ title, message, confirm, cancel, danger } = {}) 
     useEffect(() => { const k = (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); close(true); } }; addEventListener('keydown', k, true); return () => removeEventListener('keydown', k, true); }, []);   // Enter confirms
     return (
     <div style="padding:18px 20px">
-      <div style="margin-bottom:18px;white-space:pre-line;color:var(--tx-2);font-size:13.5px">{message}</div>
+      <div style="margin-bottom:18px;white-space:pre-line;color:var(--tx-2);font-size:15.5px">{message}</div>
       <div class="row" style="justify-content:flex-end">
         <Button onClick={() => close(false)}>{cancel || t('common.cancel')}</Button>
         <Button variant={danger ? 'danger' : 'primary'} onClick={() => close(true)}>{confirm || t('common.ok')} <kbd>Enter</kbd></Button>

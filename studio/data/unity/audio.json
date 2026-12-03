@@ -1687,6 +1687,76 @@
      "bytes": 10258
     }
    }
+  },
+  {
+   "id": "SN_SCAR_FIRE-58a42f",
+   "source": "Assets/_Game/Sound/Weapon/FP/Shot/SN_SCAR_FIRE.wav",
+   "guid": "58a42f10684669546943c41bc7a2d503",
+   "channels": 1,
+   "sampleRate": 44100,
+   "duration": 0.867,
+   "importer": {},
+   "usedBy": [
+    {
+     "from": "KICHBAN.md (studio choice)",
+     "script": null,
+     "field": "play_carbine shot (assault rifle: SCAR fire)"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/SN_SCAR_FIRE-58a42f.wav",
+     "bytes": 77958
+    },
+    "production": {
+     "file": "production/audio/SN_SCAR_FIRE-58a42f.mp3",
+     "bytes": 11329
+    },
+    "ad": {
+     "file": "ad/audio/SN_SCAR_FIRE-58a42f.mp3",
+     "bytes": 7567
+    },
+    "lite": {
+     "file": "lite/audio/SN_SCAR_FIRE-58a42f.mp3",
+     "bytes": 5869
+    }
+   },
+   "project": "WWZ"
+  },
+  {
+   "id": "weapon_M249_new-0bde0f",
+   "source": "Assets/_Game/Sound/Weapon/FP/Shot/weapon_M249_new.ogg",
+   "guid": "0bde0fde41c3c5842aa5c632069db181",
+   "channels": 1,
+   "sampleRate": 32000,
+   "duration": 0.51,
+   "importer": {},
+   "usedBy": [
+    {
+     "from": "KICHBAN.md (studio choice)",
+     "script": null,
+     "field": "play_lmg shot (M249)"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/weapon_M249_new-0bde0f.ogg",
+     "bytes": 15502
+    },
+    "production": {
+     "file": "production/audio/weapon_M249_new-0bde0f.mp3",
+     "bytes": 7389
+    },
+    "ad": {
+     "file": "ad/audio/weapon_M249_new-0bde0f.mp3",
+     "bytes": 4941
+    },
+    "lite": {
+     "file": "lite/audio/weapon_M249_new-0bde0f.mp3",
+     "bytes": 3675
+    }
+   },
+   "project": "WWZ"
   }
  ]
 }

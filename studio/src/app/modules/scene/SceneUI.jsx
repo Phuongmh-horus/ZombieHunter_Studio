@@ -141,7 +141,12 @@ function SceneRoot() {
   }, [help]);
   return (
     <div class={'sc-root' + (on ? '' : ' off')} data-sc="root">
-      {S.hierarchy && on && <aside class="sc-hier" style={{ flexBasis: clampHierW(S.hierW) + 'px' }}><HierarchyPanel /><div class="sc-hsplit" data-sc="hier-split" onPointerDown={dragHierW} onDblClick={() => setS({ hierW: 248 })} /></aside>}
+      {S.hierarchy && on && <aside class="sc-hier" style={{ flexBasis: clampHierW(S.hierW) + 'px' }}>
+        <HierarchyPanel />
+        <div class="sc-hsplit" data-sc="hier-split" role="separator" tabIndex={0} aria-orientation="vertical" aria-label={t('scn.hier.resize')}
+          aria-valuemin={160} aria-valuemax={560} aria-valuenow={clampHierW(S.hierW)}
+          onKeyDown={resizeHierKey} onPointerDown={dragHierW} onDblClick={() => setS({ hierW: 248 })} />
+      </aside>}
       <div class="sc-stage">
         <div class="sc-host" ref={host} />
         {on && <><TopBar /><ToolRail /><StatusLine /></>}
@@ -156,12 +161,34 @@ function SceneRoot() {
 /** registered as a viewport HUD (anchor 'tr'): the mode switch in the flat view + the portal of the scene over the whole viewport */
 const clampHierW = (w) => Math.max(160, Math.min(560, +w || 248));
 /** drag the Hierarchy's right edge: the width follows the pointer live, saved once on release (double-click = default) */
-function dragHierW(e) {
-  const aside = e.currentTarget.parentElement, x0 = e.clientX, w0 = aside.getBoundingClientRect().width;
-  e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId);
-  const move = (m) => { aside.style.flexBasis = clampHierW(w0 + m.clientX - x0) + 'px'; };
-  const up = (u) => { e.target.removeEventListener('pointermove', move); e.target.removeEventListener('pointerup', up); setS({ hierW: clampHierW(w0 + u.clientX - x0) }); };
-  e.target.addEventListener('pointermove', move); e.target.addEventListener('pointerup', up);
+function resizeHierKey(ev) {
+  const width = clampHierW(S.hierW);
+  const next = { ArrowLeft: width - 16, ArrowRight: width + 16, Home: 160, End: 560 }[ev.key];
+  if (next === undefined) return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  setS({ hierW: clampHierW(next) });
+}
+function dragHierW(ev) {
+  if (ev.button !== 0) return;
+  const handle = ev.currentTarget, aside = handle.parentElement;
+  const x0 = ev.clientX, w0 = aside.getBoundingClientRect().width;
+  const widthAt = (p) => clampHierW(w0 + p.clientX - x0);
+  ev.preventDefault();
+  handle.focus();
+  handle.setPointerCapture(ev.pointerId);
+  const move = (p) => { if (p.pointerId === ev.pointerId) aside.style.flexBasis = widthAt(p) + 'px'; };
+  const finish = (p) => {
+    if (p.pointerId !== ev.pointerId) return;
+    handle.removeEventListener('pointermove', move);
+    handle.removeEventListener('pointerup', finish);
+    handle.removeEventListener('lostpointercapture', finish);
+    if (p.type === 'pointerup') setS({ hierW: widthAt(p) });
+    else aside.style.flexBasis = clampHierW(S.hierW) + 'px';
+  };
+  handle.addEventListener('pointermove', move);
+  handle.addEventListener('pointerup', finish);
+  handle.addEventListener('lostpointercapture', finish);
 }
 
 export function SceneMount() {

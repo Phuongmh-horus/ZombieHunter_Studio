@@ -1,0 +1,39 @@
+// Extra audio clips for the playable brief (KICHBAN.md), appended to data/unity/audio.json (convert-audio.mjs rebuilds that file from the PLA scene closure
+// and does not know them: run this AFTER it). Same tiers as convert-audio.mjs. Idempotent.
+//   node pipeline/unity/convert-audio-extra.mjs
+// Choice of clips (ASSUMPTION, no WeaponInfo asset exists for the new guns): the shots of the player weapon library `_Game/Sound/Weapon/FP/Shot`.
+import fs from 'fs';
+import path from 'path';
+import { execFileSync } from 'child_process';
+import { ctx, OUT, Manifest, writeJson, relOf } from './lib/context.mjs';
+
+const c = ctx('WWZ');
+const EXTRA = [
+  { rel: 'Assets/_Game/Sound/Weapon/FP/Shot/SN_SCAR_FIRE.wav', use: 'play_carbine shot (assault rifle: SCAR fire)' },
+  { rel: 'Assets/_Game/Sound/Weapon/FP/Shot/weapon_M249_new.ogg', use: 'play_lmg shot (M249)' },
+];
+const file = path.join(OUT, 'audio.json'), j = JSON.parse(fs.readFileSync(file, 'utf8'));
+const manifest = new Manifest('audio-extra');
+for (const x of EXTRA) {
+  const src = path.join(c.root, x.rel), name = path.basename(src).replace(/\.[^.]+$/, '').replace(/[^\w.-]+/g, '_'), id = `${name}-${c.project.guidOf(src).slice(0, 6)}`;
+  const probe = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=channels,sample_rate,duration', '-of', 'json', src]).toString()).streams[0];
+  const tiers = {};
+  const orig = path.join(OUT, 'original/audio', `${id}${path.extname(src).toLowerCase()}`);
+  fs.mkdirSync(path.dirname(orig), { recursive: true }); fs.copyFileSync(src, orig);
+  manifest.add(orig, { tier: 'original', kind: 'audio', id, source: Manifest.source(c, src) });
+  tiers.original = { file: path.relative(OUT, orig), bytes: fs.statSync(orig).size };
+  for (const [tier, args] of [['production', ['-ac', '1', '-b:a', '96k']], ['ad', ['-ac', '1', '-b:a', '64k']], ['lite', ['-ac', '1', '-ar', '22050', '-b:a', '48k']]]) {
+    const f = path.join(OUT, tier, 'audio', `${id}.mp3`);
+    fs.mkdirSync(path.dirname(f), { recursive: true });
+    execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', src, ...args, '-codec:a', 'libmp3lame', '-map_metadata', '-1', f]);
+    manifest.add(f, { tier, kind: 'audio', id, source: Manifest.source(c, src) });
+    tiers[tier] = { file: path.relative(OUT, f), bytes: fs.statSync(f).size };
+  }
+  const entry = { id, source: relOf(c, src), guid: c.project.guidOf(src), channels: Number(probe.channels), sampleRate: Number(probe.sample_rate), duration: +Number(probe.duration).toFixed(3), importer: {}, usedBy: [{ from: 'KICHBAN.md (studio choice)', script: null, field: x.use }], tiers, project: 'WWZ' };
+  const i = j.clips.findIndex((q) => q.id === id);
+  if (i >= 0) j.clips[i] = entry; else j.clips.push(entry);
+  console.log(`${id}: ${tiers.original.bytes} B -> ad ${tiers.ad.bytes} B`);
+}
+writeJson(file, j, true);
+manifest.add(file, { tier: 'data', kind: 'audio-index' });
+manifest.save();

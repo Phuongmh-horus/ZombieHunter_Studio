@@ -41,6 +41,7 @@ Mục tiêu: Zombie Hunter Playable Ads Studio (Three.js + Preact, một file HT
 - `src/game/studio.js` và module `scenario` chạy cả trong build test của game mock → chỉ hoạt động khi adapter là `zombie-hunter`.
 - Level phải giữ `StageId`, `DraftName`, `Grid` và tên số `1..N.json` (lõi + suite mock đọc).
 - `export-cli --all` ghi đè kịch bản ở các mạng tên file cố định (`index.html`) → release xuất từng kịch bản một thư mục.
+- Bản một-file (`build`/`build:fast`) **không có catalog map**: số đo kích thước màn 2–6 và ảnh map trên thẻ chỉ đúng ở chế độ máy chủ (`build:server` + `PORT=5192 node tools/studio-server.mjs`, rồi `node tools/optimize_report.mjs http://127.0.0.1:5192/`). Đừng `pkill -f` theo tên lệnh trong cùng lệnh Bash (tự giết shell): tắt theo cổng.
 - Scene Unity: áp culling mask của MainCamera (vật thể layer vũ khí), dự án Gamma.
 
 ## Thời gian thực

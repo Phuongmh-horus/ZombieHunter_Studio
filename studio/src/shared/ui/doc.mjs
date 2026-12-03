@@ -15,13 +15,14 @@ const LEGACY_FORMATS = ['jelly-ui/1'];
 export const ANCHORS = ['tl', 'tc', 'tr', 'ml', 'mc', 'mr', 'bl', 'bc', 'br'];
 export const ELEMENT_TYPES = ['image', 'text', 'button', 'progress', 'group'];
 export const SCALE_MODES = ['fit', 'fill', 'width', 'height'];   // per element unit: min / max of the screen-to-design ratios, or one axis (absent = the parent's / the screen fit)
-export const IDLE_ANIMS = ['none', 'pulse', 'float', 'wiggle', 'tap', 'shine'];
+export const IDLE_ANIMS = ['none', 'pulse', 'float', 'wiggle', 'tap', 'shine', 'blink'];
 export const IN_ANIMS = ['none', 'pop', 'fade', 'slideDown', 'slideUp', 'zoom'];
 export const ACTIONS = ['none', 'cta', 'retry'];
 export const TEXT_ALIGNS = ['left', 'center', 'right'];
 export const IMAGE_FITS = ['stretch', 'contain', 'cover'];   // `fit` of an image / button fill: stretch to the box (default), keep aspect inside, keep aspect and crop
-// screens the generic host drives: hud (always), start (until the first tap), win / lose (end card). A game may add more and show them itself (ui.show(name)).
-export const SCREENS = ['hud', 'start', 'win', 'lose'];
+// screens the generic host drives: hud (always), start (until the first tap), win / lose (end card), loading (src/playable/loading.js: over the boot element until the first frame; it
+// runs before the asset pack is unzipped, so only colours, text and images stored in the document draw there). A game may add more and show them itself (ui.show(name)).
+export const SCREENS = ['hud', 'start', 'win', 'lose', 'loading'];
 export const isColor = (v) => typeof v === 'string' && /^(rgba?\(|#)/.test(v);
 
 export const el = (id, type, o = {}) => ({ id, type, name: o.name || id, anchor: 'mc', x: 0, y: 0, w: 100, h: 100, rot: 0, scale: 1, opacity: 1, visible: true, ...o });
@@ -50,6 +51,7 @@ export function defaultUiDoc() {
         btn('loseCta', { name: 'Install', y: 0, text: '{texts.cta}', anim: { in: 'pop', delay: 0.2, idle: 'pulse' } }),
         btn('loseRetry', { name: 'Retry', y: 210, w: 380, h: 120, size: 48, fill: '#ffffff', action: 'retry', when: 'canRetry', text: '{texts.retry}', anim: { in: 'fade', delay: 0.4 } }),
       ],
+      loading: [],   // empty = the boot element keeps its plain spinner (an export without loading elements is unchanged)
     },
   };
 }

@@ -22,9 +22,14 @@ export const MECHANICS = {
   fewLeft: { enabled: false, threshold: 6, origin: 'WWZ fewEnemiesWarning threshold 6' },
   slowMoKill: { enabled: false, timeScale: 0.3, seconds: 5, origin: 'WWZ slowmotion timeScale 0.3, 5 s' },
   healSupport: { enabled: false, healPct: 50, cooldown: 5, origin: 'WWZ support ticket 1 Healing' },
-  missileSupport: { enabled: false, damage: 50, radius: 5, findRadius: 15, cooldown: 5, origin: 'WWZ support ticket 2 Ballistic Missile' },
+  missileSupport: { enabled: false, damage: 50, radius: 5, findRadius: 15, cooldown: 5, count: null, unlockRound: 0, getMore: false, origin: 'WWZ support ticket 2 Ballistic Missile; count / unlockRound / getMore: KICHBAN.md (2 rockets from round 2, then a GET MORE store button)' },
   chainLightning: { enabled: false, pct: 70, radius: 1, origin: 'PLA GamePlayManager.CanPlayEffectGiatDien (0 in wwz02)' },
+  // KICHBAN.md (2026-12-02): clearing round `afterRound` drops a gun pickup (`reward`, a ChangeMachineGun pickup); taking it (shot, or `timeout` s later) equips `weapon`
+  // and shows the store button for `ctaSec`. Plain pickups of the same type keep switching to `changeGun.weapon`.
+  roundGift: { enabled: false, afterRound: 0, reward: 'Powerup_Lazer', weapon: 'play_minigun', timeout: 6, ctaSec: 5, origin: 'KICHBAN.md (playable brief): round 1 clear -> new gun drops -> store' },
 };
+/** the gun a plain ChangeMachineGun pickup switches to (WeaponEvent.OnChangeWeapon: Weapon87) */
+export const CHANGE_GUN = { weapon: 'w87' };
 
 const clone = (v) => JSON.parse(JSON.stringify(v));
 
@@ -63,9 +68,18 @@ export function mapGeometry(map, inline = null) {
   return { placeholder: false, head: m.head, camOffset: m.camOffset, pitch0: m.camPitch0, forwardYaw: m.camYaw0, eye: [m.head[0] + m.camOffset[0], m.head[1] + m.camOffset[1], m.head[2] + m.camOffset[2]], paths: m.paths, rewardPoints: rp, spawnCount: m.spawnCount, occluders: m.occluders || [], fov: m.fov || null, near: m.near || (m.camera && m.camera.near) || null };
 }
 
-function zombieType(key) {
+/** per-scenario zombie numbers, same shape as the weapon overrides: doc.zombieStats[zombieKey] = { health, damage, moveSpeed, timeReload } (Kịch bản › Người chơi › Zombie).
+ *  Shared by every zombie of that kind; a missing / invalid / non-positive value keeps the PLA number, so a scenario without the key compiles byte for byte as before. */
+export const ZOMBIE_TUNABLE = ['health', 'damage', 'moveSpeed', 'timeReload'];
+export const zombieSource = (key) => PLA.zombies[key];
+export function zombieType(key, stats) {
   const z = PLA.zombies[key];
   if (!z) throw new Error(`unknown zombie ${key}`);
+  const out = zombieBase(key, z), o = stats && stats[key];
+  for (const k of ZOMBIE_TUNABLE) if (o && Number.isFinite(o[k]) && o[k] > 0) out[k] = o[k];
+  return out;
+}
+function zombieBase(key, z) {
   return { key, behaviour: z.behaviour, health: z.health, damage: z.damage, moveSpeed: z.moveSpeed, timeReload: z.timeReload, weakScale: z.damageScales.weakness ?? 1, normalScale: z.damageScales.normal ?? 1,
     healthThreshold: z.HealthThreshold, canImmortal: !!z.isCanImmortal, moveStart: z.moveIndexList ? z.moveIndexList[1] : (z.moveIndexStart || 0), haveStart: !!z.haveStart, start: z.start || null,
     rotationSpeed: z.rotationSpeed ?? 10, rotationThreshold: z.rotationThreshold ?? 5, hideAfter: z.attack?.hideAfter ?? 2, lookRotationSpeed: z.attack?.lookRotationSpeed ?? 5,
@@ -83,14 +97,38 @@ export function rewardOf(key, stats) {
   for (const k of REWARD_TUNABLE) if (o && Number.isFinite(o[k]) && o[k] >= 0) out[k] = o[k];
   return out;
 }
+/** Weapons that only exist as first-person packs of `WWZ/_Game/Playable` (KICHBAN.md): no ScriptableObject ships with them, so the numbers are
+ *  studio values (typical assault rifle / LMG values, KICHBAN: "set values suited to the weapon type"); the minigun is the PLA Weapon50 SO.
+ *  Same field names as PLA.weapons. Editable per scenario like any weapon (Kịch bản › Nhịp độ › Vũ khí). */
+export const PLAYABLE_WEAPONS = {
+  play_carbine: { source: 'studio value (assault rifle)', damage: 30, FireRate: 0.1, inaccuracy: 0.012, recoilAmount: 0.008, bulletCount: 30, reloadTime: 1, infiniteBullet: 0, WaitToShoot: 0, MaxSpeedRotaBarrel: 0, TimeMinSpeed: 0, MinSpeedRotaBarrel: 0, isGatlingGun: 0 },
+  play_lmg: { source: 'studio value (light machine gun)', damage: 50, FireRate: 0.08, inaccuracy: 0.015, recoilAmount: 0.01, bulletCount: 100, reloadTime: 2, infiniteBullet: 0, WaitToShoot: 0, MaxSpeedRotaBarrel: 0, TimeMinSpeed: 0, MinSpeedRotaBarrel: 0, isGatlingGun: 0 },
+  play_minigun: { source: 'PLA Weapon50.asset (minigun)', damage: 100, FireRate: 0.1, inaccuracy: 0.01, recoilAmount: 0.008, bulletCount: 80, reloadTime: 2, infiniteBullet: 0, WaitToShoot: 0.5, MaxSpeedRotaBarrel: 850, TimeMinSpeed: 1, MinSpeedRotaBarrel: 0, isGatlingGun: 1 },
+};
+export const WEAPON_IDS = ['w50', 'w87', 'w114', 'w26', ...Object.keys(PLAYABLE_WEAPONS)];
+export const weaponSource = (id) => PLA.weapons[id] || PLAYABLE_WEAPONS[id];
 export const WEAPON_TUNABLE = ['damage', 'mag', 'fireRate', 'reloadTime'];   // per-scenario overrides: doc.weapons[id] (Kịch bản › Nhịp độ › Vũ khí)
 export function weapon(id, over) {
-  const w = PLA.weapons[id];
+  const w = weaponSource(id);
   if (!w) throw new Error(`unknown weapon ${id}`);
   const base = { id, damage: w.damage, fireRate: w.FireRate, inaccuracy: w.inaccuracy, recoil: w.recoilAmount, mag: w.bulletCount, reloadTime: w.reloadTime, infinite: !!w.infiniteBullet, waitToShoot: w.WaitToShoot, gatling: !!w.isGatlingGun, maxSpin: w.MaxSpeedRotaBarrel, spinDown: w.TimeMinSpeed || 1 };
   for (const k of WEAPON_TUNABLE) if (over && Number.isFinite(over[k]) && over[k] > 0) base[k] = k === 'mag' ? Math.round(over[k]) : over[k];
   if (over && typeof over.infinite === 'boolean') base.infinite = over.infinite;
   return base;
+}
+
+/** scenario lighting `doc.lighting` = { brightness, ambient, lights: [{ pos, color, intensity, range }] } (Kịch bản › Bản đồ › Ánh sáng, render/lighting.js).
+ *  brightness: exposure of the whole picture (1 = the Unity look); ambient: the light that falls on what is not baked into the map (zombies, gun, pickups);
+ *  lights: movable realtime point lights that light only those same dynamic objects (the map's own lights are baked into its lightmaps and cannot move).
+ *  Never read by the sim. A scenario without the key compiles exactly as before (no `lighting` in the compiled level). */
+export const LIGHTING_DEFAULT = Object.freeze({ brightness: 1, ambient: 1 });
+export const MAX_LIGHTS = 8;
+export const LIGHT_DEFAULT = Object.freeze({ color: '#ffffff', intensity: 3, range: 12 });
+const clampNum = (v, d, lo, hi) => (Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d);
+export function lightingOf(l) {
+  const lights = (Array.isArray(l && l.lights) ? l.lights : []).filter((x) => x && Array.isArray(x.pos) && x.pos.length === 3 && x.pos.every(Number.isFinite)).slice(0, MAX_LIGHTS)
+    .map((x) => ({ pos: x.pos.slice(), color: /^#[0-9a-f]{6}$/i.test(x.color) ? x.color.toLowerCase() : LIGHT_DEFAULT.color, intensity: clampNum(x.intensity, LIGHT_DEFAULT.intensity, 0, 20), range: clampNum(x.range, LIGHT_DEFAULT.range, 1, 200) }));
+  return { brightness: clampNum(l && l.brightness, 1, 0.5, 2), ambient: clampNum(l && l.ambient, 1, 0, 3), lights };
 }
 
 /** scenario layout: added spawn routes `routesAdd{type:[{from, start}]}` (a copy of route `from` that starts at `start`) and removed ones `routesOff["type:src"]`.
@@ -112,6 +150,20 @@ export function editRoutes(paths, layout) {
   return out;
 }
 
+const isPoint = (p) => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite);
+/** scenario layout: the waypoints a zombie walks after its first point. `routePoints["type:src"] = [[x,y,z], ...]` replaces points[1..] of that route
+ *  (the first point stays the spawn point of `spawns` / `routesAdd`). An entry that is empty or has a bad point is ignored; without the key the paths are
+ *  returned untouched (an old scenario compiles byte for byte as before). */
+export function applyRoutePoints(paths, layout) {
+  const rp = layout && layout.routePoints;
+  if (!rp || !Object.keys(rp).length) return paths;
+  const out = {};
+  for (const [type, list] of Object.entries(paths)) {
+    out[type] = list.map((r, i) => { const tail = rp[`${type}:${r.src ?? i}`]; return Array.isArray(tail) && tail.length && tail.every(isPoint) ? { ...r, points: [r.points[0], ...tail.map((p) => p.slice())] } : r; });
+  }
+  return out;
+}
+
 /** Resolve a scenario document (+ optional extracted map data) into the compiled level. Deterministic, never mutates its input. */
 export function compileScenario(doc) {
   const d = doc && doc.format === 'zh-scenario' ? doc : plaBaseScenario();
@@ -125,22 +177,23 @@ export function compileScenario(doc) {
     if (!route || !Array.isArray(pt) || pt.length !== 3) continue;
     geo.paths = { ...geo.paths, [type]: geo.paths[type].map((r, j) => (j === +i ? { ...r, points: [pt.slice(), ...r.points.slice(1)] } : r)) };
   }
-  geo.paths = editRoutes(geo.paths, d.layout);
+  geo.paths = applyRoutePoints(editRoutes(geo.paths, d.layout), d.layout);
   const zombies = {}, rewards = {};
   const rounds = (d.rounds || []).map((r) => ({
-    bots: (r.bots || []).filter((b) => !b.off).map((b) => { zombies[b.zombie] ||= zombieType(b.zombie); return { zombie: b.zombie, botType: b.botType || PLA.enums.botType[PLA.zombies[b.zombie].botType], quantity: b.quantity | 0, interval: +b.interval || 0, wait: +b.wait || 0, onKill: b.onKill ?? null, notCount: !!b.notCount }; }),
+    bots: (r.bots || []).filter((b) => !b.off).map((b) => { zombies[b.zombie] ||= zombieType(b.zombie, d.zombieStats); return { zombie: b.zombie, botType: b.botType || PLA.enums.botType[PLA.zombies[b.zombie].botType], quantity: b.quantity | 0, interval: +b.interval || 0, wait: +b.wait || 0, onKill: b.onKill ?? null, notCount: !!b.notCount }; }),
     rewards: (r.rewards || []).filter((b) => !b.off).map((b) => { const R = PLA.rewards[b.reward]; rewards[b.reward] ||= rewardOf(b.reward, d.rewardStats); return { reward: b.reward, quantity: b.quantity | 0, interval: +b.interval || 0, wait: +b.wait || 0, onKill: b.onKill ?? null }; }),
     lookAt: r.lookAt || null,
   }));
+  if (mech.roundGift.enabled) rewards[mech.roundGift.reward] ||= rewardOf(mech.roundGift.reward, d.rewardStats);   // the dropped gun pickup is not in any round's list
   const p = d.player || {}, v = p.view || {};
-  const wo = d.weapons || {}, weapons = { w50: weapon('w50', wo.w50), w87: weapon('w87', wo.w87), w114: weapon('w114', wo.w114), w26: weapon('w26', wo.w26) };
+  const wo = d.weapons || {}, weapons = Object.fromEntries(WEAPON_IDS.map((id) => [id, weapon(id, wo[id])]));
   return {
     id: d.id || 'scenario', name: d.name || d.id, cols: 1, rows: 1, cell: 1, bounds: { minX: -0.5, maxX: 0.5, minY: -1, maxY: 0 },
     map: d.map || 'wwz02', geo,
     player: { hp: p.hp ?? PLA.scene.player.HPMax, startHpPct: p.startHpPct ?? 100, weapon: p.weapon || 'w50', reserve: p.reserve ?? null, control: p.control || 'hold',
       fireZone: { x: -205, y: -186, r: 190, ...(p.fireZone || {}) },   // design px from the bottom-right corner (HUD fireBtn: sample 412x915 frame centre 334,844, r 66 -> x2.62)
       view: { sensitivity: v.sensitivity ?? 1, slerp: v.slerp ?? 20, yaw: v.yaw || [-37, 37], pitch: v.pitch || [-30, 30], init: v.init || [0, 0], axis: PLA.scene.inputAxisSensitivity, refWidth: 1080 } },
-    weapons, zombies, rewards, rounds, mech,
+    weapons, zombies, rewards, rounds, mech, weaponView: d.weaponView || {}, ...(d.lighting ? { lighting: lightingOf(d.lighting) } : {}),   // per weapon id { pos:[x,y,z], eulerDeg:[x,y,z], scale }: first-person pack pose override (Player camera inspector)
     turnEnd: rounds.length,
     swap: PLA.scene.weaponEvent || { posWeaponDefaultEnd: -0.306, posWeaponChangeEnd: -0.24, transitionTime: 0.25 },
     damageTick: 0.1, roundGap: 1,   // PlayerHP queue 0.1 s; GamePlayManager.TurnDelay 1 s (ClearPreviousBots 1 s runs in parallel)

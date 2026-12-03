@@ -10,6 +10,7 @@ import { PlayableGame } from './game-hook.js';
 import { fromBase85 } from '../export/encode.js';
 import { createAdapter } from './ads.js';
 import { resolveAd } from './adcfg.js';
+import { mountLoading } from './loading.js';
 
 const w = window;
 const d = document;
@@ -198,6 +199,7 @@ async function main() {
   if (pol && pol.domAfterSdkReady && adapter.sdkReady) { try { await adapter.sdkReady; } catch (e) { /* never rejects; be safe */ } }
   d.addEventListener('visibilitychange', applyPause);
   injectStyle();
+  mountLoading({ boot: d.getElementById('pl-boot'), settings: cfg.settings });   // UI editor "Loading" page over the CSS boot element (no loading elements = unchanged)
   const root = d.getElementById('app') || d.body.appendChild(Object.assign(d.createElement('div'), { id: 'app' }));
   // static page behaviour: no scroll / zoom / context menu
   const stop = (e) => { if (e.cancelable) e.preventDefault(); };

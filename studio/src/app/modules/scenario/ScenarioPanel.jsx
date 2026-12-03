@@ -1,30 +1,30 @@
 // Scenario editor (dock Right, tab "Kịch bản"): edits the open zh-scenario document with undoable editor.patch calls.
-// Tabs: Library (built-in scenarios + own presets), Pacing (rounds timeline + bot check), Player (controls, camera), Mechanics (switches),
+// Tabs: Library (built-in scenarios + own presets), Pacing (rounds timeline + bot check), Player (controls, camera, weapon and zombie numbers), Mechanics (switches),
 // Events (tutorial + event -> effect rules), Ending (end card timing, soft lose, store link). Only existing mechanics; presentation never changes the sim.
 import { useState, useEffect } from 'preact/hooks';
 import { t } from '../../core/i18n.js';
 import { editor } from '../../core/editor.js';
 import { useTopic } from '../../core/hooks.js';
 import { Section, Field, Slider, NumberField, TextField, Select, Toggle, Check, Segmented, Tabs, Button, IconButton, Chip, Badge, Empty } from '../../ui/kit.jsx';
-import { MECHANICS, compileScenario, plaBaseScenario, STEP, weapon as weaponOf } from '../../../game/sim/scenario.mjs';
+import { MECHANICS, WEAPON_IDS, weaponSource, compileScenario, plaBaseScenario, STEP, weapon as weaponOf, zombieType, lightingOf, MAX_LIGHTS } from '../../../game/sim/scenario.mjs';
 import { createZhSim } from '../../../game/sim/sim.mjs';
 import { WEAPON_NAMES } from '../../../game/hud.mjs';
 import PLA from '../../../../data/gameplay/pla.json' with { type: 'json' };
 import MAP from '../../../../data/gameplay/maps/wwz02.json' with { type: 'json' };
-import { loadPresets, savePreset, deletePreset, renamePreset, updatePreset, duplicatePreset, freeName, downloadJson, readJsonFile } from './presets.js';
+import { loadPresets, savePreset, deletePreset, renamePreset, updatePreset, duplicatePreset, freeName, downloadJson, readJsonFile, SCENARIO_KEYS, hasSampleOverride, saveSampleOverride, clearSampleOverride } from './presets.js';
 import { showMenu, openModal, confirmDialog } from '../../ui/overlay.jsx';
 
 // zombies and pickups with a converted Unity model (data/unity/models); the others exist in PLA data but would render as placeholders
 export const ZOMBIES = [
-  { value: 'bot_zombie_nor_nurse', label: 'Nurse (đi bộ, 100 HP)' },
-  { value: 'bot_zom_dog_suicide', label: 'Chó tự sát (800 HP, nhanh)' },
+  { value: 'bot_zombie_nor_nurse', label: 'Nurse (đi bộ, 300 HP)' },
+  { value: 'bot_zom_dog_suicide', label: 'Chó (nhanh, 100 HP)' },
   { value: 'bot_zom_bomber', label: 'Bomber (3000 HP, nổ)' },
-  { value: 'bot_zom_bighand', label: 'Big Hand (800 HP, điểm yếu ×1,5, vỡ ở 600)' },
+  { value: 'bot_zom_bighand', label: 'Big Hand (1000 HP, điểm yếu ×1,5, vỡ ở 600)' },
 ];
 export const REWARDS = [{ value: 'powerup_reward_hitable', label: 'Bắn nhanh (RapidFire)' }, { value: 'Powerup_Lazer', label: 'Đổi súng Twin Gun' }];
 const PATHS = Object.entries(MAP.paths).map(([k, v]) => ({ value: k, label: `${k} · ${v.length}` }));
-const WEAPONS = ['w50', 'w87', 'w114', 'w26'].map((w) => ({ value: w, label: `${WEAPON_NAMES[w]} · ${PLA.weapons[w].damage} dmg · ${PLA.weapons[w].bulletCount} viên` }));
-export const EVENTS = ['roundStart', 'roundClear', 'spawn', 'kill', 'multiKill', 'lastZombie', 'hit', 'booster', 'rewardSpawn', 'playerHit', 'hpLow', 'undying', 'playerDown', 'respawn', 'softLose', 'explode', 'fewLeft', 'slowMo', 'support', 'missileBlast', 'reload', 'aimMove', 'shot', 'win', 'lose'];
+const WEAPONS = WEAPON_IDS.map((w) => ({ value: w, label: `${WEAPON_NAMES[w]} · ${weaponSource(w).damage} dmg · ${weaponSource(w).bulletCount} viên` }));
+export const EVENTS = ['roundStart', 'roundClear', 'spawn', 'kill', 'multiKill', 'lastZombie', 'hit', 'booster', 'rewardSpawn', 'playerHit', 'hpLow', 'undying', 'playerDown', 'respawn', 'softLose', 'explode', 'fewLeft', 'slowMo', 'support', 'missileBlast', 'missileUnlock', 'getMore', 'giftDrop', 'giftTaken', 'reload', 'aimMove', 'shot', 'win', 'lose'];
 const EV = EVENTS.map((e) => ({ value: e, label: e }));
 const FX_KINDS = ['banner'];   // ADR 0005: screen effects are PLA's own (renderer), a rule only shows text
 const FX_PARAMS = { banner: { text: 'NICE!', dur: 1.5 } };
@@ -53,7 +53,7 @@ export function ScenarioPanel() {
     <div class="sc-panel" data-sc="panel">
       <Tabs tabs={tabs} value={tab} onChange={setTab} icons class="sc-tabs" />
       <div class="sc-body" data-sc-tab={tab}>
-        {tab === 'map' && <MapPicker />}{tab === 'lib' && <Library />}{tab === 'pace' && <Pacing />}{tab === 'player' && <Player />}
+        {tab === 'map' && <><MapPicker /><LightingSection /></>}{tab === 'lib' && <Library />}{tab === 'pace' && <Pacing />}{tab === 'player' && <Player />}
         {tab === 'mech' && <Mechanics />}{tab === 'fx' && <Events />}{tab === 'end' && <Ending />}
       </div>
     </div>
@@ -61,14 +61,12 @@ export function ScenarioPanel() {
 }
 
 // ------------------------------------------------------------------------------------------------ library
-const SCENARIO_KEYS = ['map', 'weapons', 'rewardStats', 'player', 'rounds', 'mechanics', 'tutorial', 'fx', 'objective', 'camera', 'endcard'];
 function contentOf(doc) { const o = {}; for (const k of SCENARIO_KEYS) if (doc[k] !== undefined) o[k] = clone(doc[k]); return o; }
 export function applyScenario(doc, name, source = null) {
   const cur = L(), next = { ...cur };
   for (const k of SCENARIO_KEYS) delete next[k];
   Object.assign(next, contentOf(doc));
   if (source) next.presetSource = source; else delete next.presetSource;   // { id, name } of "my preset" it came from: Library offers to save changes back (stripped on export)
-  next.id = doc.id || cur.id;
   editor.replaceLevel(next, `Áp dụng kịch bản: ${name}`);
   if (doc.endcard && typeof doc.endcard.afterSeconds === 'number') editor.patch('ad', 'endCardAfterSeconds', doc.endcard.afterSeconds, { label: 'end card timer' });
   editor.toast(t('sc.lib.applied', { name }), { kind: 'ok' });
@@ -82,47 +80,71 @@ function Library() {
   const [mine, setMine] = useState(loadPresets());
   const [name, setName] = useState('');
   const [builtins, setBuiltins] = useState(null);
+  const [maps, setMaps] = useState(null);
+  const [tick, setTick] = useState(0);   // bumped when a sample override is saved / removed: the samples are read again (assets.templateJson returns the saved version)
   useEffect(() => {
     let live = true;
     Promise.all(editor.assets.templates().map(async (tp) => { try { return { id: tp.id, doc: await editor.assets.templateJson(tp.id) }; } catch { return null; } }))
       .then((l) => { if (live) setBuiltins(l.filter((x) => x && isScenario(x.doc))); });
     return () => { live = false; };
-  }, []);
-  const refresh = () => setMine(loadPresets());
+  }, [tick]);
+  useEffect(() => { let live = true; loadCatalog().then((l) => live && setMaps(l)); return () => { live = false; }; }, []);
+  const refresh = (saved) => {
+    if (!saved) { editor.toast(t('sc.lib.writeFail'), { kind: 'error' }); return false; }
+    setMine(loadPresets());
+    return true;
+  };
   const diff = diffFromBase(L());
-  const src = L().presetSource, srcP = src && mine.find((p) => p.id === src.id);
+  // the scenario open came from a preset of mine or from a shipped sample (`sample:<id>`): both can take the changes back
+  const src = L().presetSource, sampleId = src && /^sample:/.test(src.id) ? src.id.slice(7) : null;
+  const sample = sampleId != null && (builtins || []).find((b) => String(b.id) === sampleId);
+  const srcP = sampleId != null ? (sample ? { id: src.id, name: src.name, doc: sample.doc, sample: true } : null) : src && mine.find((p) => p.id === src.id);
   const srcDirty = srcP && JSON.stringify(contentOf(L())) !== JSON.stringify(contentOf(srcP.doc));
   const saveNew = async () => {
     const n = name.trim() || L().DraftName || 'preset', old = mine.find((p) => p.name === n);
     if (old && !await confirmDialog({ title: t('sc.lib.overwrite.t'), message: t('sc.lib.overwrite', { name: n }), confirm: t('sc.lib.overwrite.ok'), danger: true })) return;
-    savePreset(n, contentOf(L())); refresh(); setName(''); editor.toast(t('sc.lib.saved', { name: n }), { kind: 'ok' });
+    if (!refresh(savePreset(n, contentOf(L())))) return;
+    setName(''); editor.toast(t('sc.lib.saved', { name: n }), { kind: 'ok' });
   };
-  const applyBack = (p) => { updatePreset(p.id, contentOf(L())); refresh(); editor.toast(t('sc.lib.updated', { name: p.name }), { kind: 'ok' }); };
+  const applyBack = (p) => {
+    if (p.sample) {   // the sample opens with these changes from now on (the original stays restorable)
+      if (!saveSampleOverride(sampleId, contentOf(L()))) { editor.toast(t('sc.lib.writeFail'), { kind: 'error' }); return; }
+      setTick((n) => n + 1); editor.toast(t('sc.lib.sampleSaved', { name: p.name }), { kind: 'ok' }); return;
+    }
+    if (!refresh(updatePreset(p.id, contentOf(L())))) return; editor.toast(t('sc.lib.updated', { name: p.name }), { kind: 'ok' });
+  };
+  const restoreSample = async (id, name) => {
+    if (!await confirmDialog({ title: t('sc.lib.restore'), message: t('sc.lib.restore.q', { name }), confirm: t('sc.lib.restore'), danger: true })) return;
+    clearSampleOverride(id); setTick((n) => n + 1); editor.toast(t('sc.lib.restored', { name }), { kind: 'ok' });
+  };
   const myMenu = (e, p) => showMenu(e.currentTarget, [
     { label: t('sc.lib.apply'), icon: 'check', onClick: () => applyScenario(p.doc, p.name, { id: p.id, name: p.name }) },
     { label: t('sc.lib.update'), icon: 'save', onClick: () => applyBack(p) },
     { divider: true },
-    { label: t('sc.lib.rename'), onClick: async () => { const n = await askName(t('sc.lib.rename'), p.name); if (n && n !== p.name) { renamePreset(p.id, freeName(n)); refresh(); } } },
-    { label: t('sc.lib.duplicate'), icon: 'copy', onClick: () => { const c = duplicatePreset(p.id); refresh(); if (c) editor.toast(t('sc.lib.saved', { name: c.name }), { kind: 'ok' }); } },
+    { label: t('sc.lib.rename'), onClick: async () => { const n = await askName(t('sc.lib.rename'), p.name); if (n && n !== p.name) { refresh(renamePreset(p.id, freeName(n))); } } },
+    { label: t('sc.lib.duplicate'), icon: 'copy', onClick: () => { const c = duplicatePreset(p.id); if (refresh(c)) editor.toast(t('sc.lib.saved', { name: c.name }), { kind: 'ok' }); } },
     { label: t('sc.lib.export'), icon: 'download', onClick: () => downloadJson(`${p.name}.zhpreset.json`, { format: 'zh-scenario', version: 1, name: p.name, ...p.doc }) },
     { divider: true },
-    { label: t('sc.lib.delete'), icon: 'trash', danger: true, onClick: async () => { if (await confirmDialog({ title: t('sc.lib.delete'), message: t('sc.lib.delete.q', { name: p.name }), confirm: t('sc.lib.delete'), danger: true })) { deletePreset(p.id); refresh(); } } },
+    { label: t('sc.lib.delete'), icon: 'trash', danger: true, onClick: async () => { if (await confirmDialog({ title: t('sc.lib.delete'), message: t('sc.lib.delete.q', { name: p.name }), confirm: t('sc.lib.delete'), danger: true })) { refresh(deletePreset(p.id)); } } },
   ], { align: 'right' });
-  const builtinMenu = (e, doc) => showMenu(e.currentTarget, [
-    { label: t('sc.lib.apply'), icon: 'check', onClick: () => applyScenario(doc, doc.DraftName || doc.name) },
-    { label: t('sc.lib.toMine'), icon: 'copy', onClick: () => { const c = duplicatePreset(null, contentOf(doc), doc.DraftName || doc.name || 'preset'); refresh(); if (c) editor.toast(t('sc.lib.saved', { name: c.name }), { kind: 'ok' }); } },
+  const sampleSrc = (id, doc) => ({ id: `sample:${id}`, name: doc.DraftName || doc.name });
+  const builtinMenu = (e, id, doc) => showMenu(e.currentTarget, [
+    { label: t('sc.lib.apply'), icon: 'check', onClick: () => applyScenario(doc, doc.DraftName || doc.name, sampleSrc(id, doc)) },
+    { label: t('sc.lib.toMine'), icon: 'copy', onClick: () => { const c = duplicatePreset(null, contentOf(doc), doc.DraftName || doc.name || 'preset'); if (refresh(c)) editor.toast(t('sc.lib.saved', { name: c.name }), { kind: 'ok' }); } },
+    ...(hasSampleOverride(id) ? [{ divider: true }, { label: t('sc.lib.restore'), icon: 'undo', danger: true, onClick: () => restoreSample(id, doc.DraftName || doc.name) }] : []),
   ], { align: 'right' });
   const more = (fn) => <IconButton icon="dots" size="sm" tip={t('sc.lib.more')} onClick={fn} data-sc="preset-more" />;
   return (
     <div>
       <div class="sc-diff">{diff.length ? <>{t('sc.lib.diff')}: {diff.map((k) => <Chip key={k} on>{k}</Chip>)} <Button size="sm" onClick={() => applyScenario(plaBaseScenario(), 'PLA')}>{t('sc.lib.reset')}</Button></> : <Badge kind="ok">{t('sc.lib.same')}</Badge>}</div>
-      {srcP && <div class="sc-diff" data-sc="preset-source">{t('sc.lib.from', { name: srcP.name })}{srcDirty
-        ? <><Badge kind="warn">{t('sc.lib.changed')}</Badge><Button size="sm" variant="primary" icon="save" onClick={() => applyBack(srcP)}>{t('sc.lib.update')}</Button><Button size="sm" onClick={() => applyScenario(srcP.doc, srcP.name, src)}>{t('sc.lib.revert')}</Button></>
-        : <Badge kind="ok">{t('sc.lib.unchanged')}</Badge>}</div>}
+      {srcP && <div class="sc-diff" data-sc="preset-source">{t(srcP.sample ? 'sc.lib.fromSample' : 'sc.lib.from', { name: srcP.name })}{srcDirty
+        ? <><Badge kind="warn">{t('sc.lib.changed')}</Badge><Button size="sm" variant="primary" icon="save" onClick={() => applyBack(srcP)} data-sc="source-save">{t(srcP.sample ? 'sc.lib.updateSample' : 'sc.lib.update')}</Button><Button size="sm" onClick={() => applyScenario(srcP.doc, srcP.name, src)}>{t('sc.lib.revert')}</Button></>
+        : <Badge kind="ok">{t('sc.lib.unchanged')}</Badge>}
+        {srcP.sample && hasSampleOverride(sampleId) && <Button size="sm" variant="ghost" icon="undo" onClick={() => restoreSample(sampleId, srcP.name)} data-sc="source-restore">{t('sc.lib.restore')}</Button>}</div>}
       <Section id="sc-lib-builtin" title={t('sc.lib.builtin')} icon="star">
         <div class="hint">{t('sc.lib.builtin.hint')}</div>
         <div class="sc-cards">
-          {(builtins || []).map(({ id, doc }) => <PresetCard key={id} doc={doc} onApply={() => applyScenario(doc, doc.DraftName || doc.name)} extra={more((e) => builtinMenu(e, doc))} />)}
+          {(builtins || []).map(({ id, doc }) => <PresetCard key={id} doc={doc} maps={maps} edited={hasSampleOverride(id)} current={sampleId === String(id)} sampleId={id} onApply={() => applyScenario(doc, doc.DraftName || doc.name, sampleSrc(id, doc))} extra={more((e) => builtinMenu(e, id, doc))} />)}
         </div>
       </Section>
       <Section id="sc-lib-mine" title={t('sc.lib.mine')} icon="save">
@@ -132,14 +154,15 @@ function Library() {
         </div>
         {!mine.length && <div class="hint">{t('sc.lib.mine.empty')}</div>}
         <div class="sc-cards">
-          {mine.map((p) => <PresetCard key={p.id} doc={{ ...p.doc, name: p.name }} current={src && src.id === p.id} onApply={() => applyScenario(p.doc, p.name, { id: p.id, name: p.name })} extra={more((e) => myMenu(e, p))} />)}
+          {mine.map((p) => <PresetCard key={p.id} doc={{ ...p.doc, name: p.name }} maps={maps} current={src && src.id === p.id} onApply={() => applyScenario(p.doc, p.name, { id: p.id, name: p.name })} extra={more((e) => myMenu(e, p))} />)}
         </div>
         <div class="sc-row">
           <label class="btn sm"><input type="file" accept=".json,application/json" style="display:none" onChange={async (e) => {
             const f = e.currentTarget.files[0]; if (!f) return;
+            e.currentTarget.value = '';
             const doc = await readJsonFile(f);
             if (!isScenario(doc)) { editor.toast(t('sc.lib.importBad'), { kind: 'error' }); return; }
-            savePreset(freeName(doc.name || f.name), contentOf(doc)); refresh();
+            refresh(savePreset(freeName(doc.name || f.name), contentOf(doc)));
           }} />{t('sc.lib.import')}</label>
           <Button size="sm" icon="download" onClick={() => downloadJson(`${L().DraftName || 'scenario'}.zhpreset.json`, { format: 'zh-scenario', version: 1, name: L().DraftName, ...contentOf(L()) })}>{t('sc.lib.export')}</Button>
         </div>
@@ -161,12 +184,14 @@ function askName(title, value) {
   };
   return openModal(Body, {}, { title, size: 'sm' });
 }
-function PresetCard({ doc, onApply, extra, current }) {
+function PresetCard({ doc, onApply, extra, current, maps, edited, sampleId }) {
   const rounds = doc.rounds || [], n = rounds.reduce((s, r) => s + (r.bots || []).filter((b) => !b.off).reduce((a, b) => a + (b.quantity | 0), 0), 0);
   const on = Object.entries(doc.mechanics || {}).filter(([, v]) => v && v.enabled).map(([k]) => t(`sc.m.${k}`));
+  const map = (maps || []).find((m) => m.id === (doc.map || 'wwz02')), en = /^en/.test(document.documentElement.lang || '');
   return (
-    <div class={'sc-card' + (current ? ' cur' : '')} data-sc="preset">
-      <div class="sc-card-h"><b>{doc.DraftName || doc.name}</b><span class="tx3">{rounds.length} đợt · {n} zombie</span></div>
+    <div class={'sc-card' + (current ? ' cur' : '')} data-sc="preset" data-sample={sampleId != null ? String(sampleId) : undefined}>
+      {map && <div class="sc-card-img" data-sc="preset-map" title={(en && map.nameEn) || map.name}><MapThumb m={map} /><span>{(en && map.nameEn) || map.name}</span></div>}
+      <div class="sc-card-h"><b>{doc.DraftName || doc.name}{edited && <span data-sc="sample-edited"> <Badge kind="warn">{t('sc.lib.edited')}</Badge></span>}</b><span class="tx3">{rounds.length} đợt · {n} zombie</span></div>
       <div class="sc-card-tags">{on.map((x) => <Chip key={x}>{x}</Chip>)}</div>
       <div class="sc-row end">{extra}<Button size="sm" variant="primary" onClick={onApply}>{t('sc.lib.apply')}</Button></div>
     </div>
@@ -181,7 +206,6 @@ function Pacing() {
   const setRounds = (next, label) => P('rounds', next, label);
   return (
     <div>
-      <WeaponPacing />
       {rounds.map((r, i) => <Round key={i} r={r} i={i} n={rounds.length} setRounds={setRounds} rounds={rounds} />)}
       <div class="sc-row"><Button icon="plus" onClick={() => setRounds([...rounds, { bots: [{ zombie: 'bot_zombie_nor_nurse', botType: 'zombieNornurse', quantity: 4, wait: 0.5, interval: 0.8, onKill: null, notCount: false, off: false }], rewards: [] }], t('sc.pace.addRound'))}>{t('sc.pace.addRound')}</Button></div>
       <Section id="sc-check" title={t('sc.pace.check')} icon="activity">
@@ -214,7 +238,7 @@ function Round({ r, i, n, rounds, setRounds }) {
   const counted = bots.filter((b) => !b.off && !b.notCount).reduce((s, b) => s + (b.quantity | 0), 0);
   const last = Math.max(0, ...bots.filter((b) => b.onKill == null).map(spanOf));
   const maxT = Math.max(4, last + 1, ...rewards.map((w) => (w.wait || 0) + 1));
-  const move = (d) => { const a = rounds.slice(); [a[i], a[i + d]] = [a[i + d], a[i]]; setRounds(a, 'move round'); };
+  const move = (d) => { const a = rounds.slice();[a[i], a[i + d]] = [a[i + d], a[i]]; setRounds(a, 'move round'); };
   return (
     <Section id={`sc-round-${i}`} title={t('sc.pace.round', { n: i + 1 })} icon="wave" actions={<>
       <IconButton icon="duplicate" tip={t('sc.pace.dupRound')} onClick={() => setRounds([...rounds.slice(0, i + 1), clone(r), ...rounds.slice(i + 1)], t('sc.pace.dupRound'))} />
@@ -283,12 +307,14 @@ function Player() {
         <Field label={t('sc.pl.fov')} tip={t('sc.pl.fov.tip')}><Slider value={cam.fov ?? editor.compiled?.presentation?.camera?.fov ?? 37} min={25} max={70} step={1} unit="°" onInput={(x) => P('camera.fov', x, 'fov', 'fov')} /></Field>
       </Section>
       <Section id="sc-pl-stats" title={t('sc.pl.hp')} icon="heart">
-        <Field label={t('sc.pl.hp')}><NumberField value={p.hp ?? 1000} min={1} max={100000} step={50} onChange={(x) => P('player.hp', x, 'max hp')} /></Field>
+        <Field label={t('sc.pl.hp')}><NumberField value={p.hp ?? 500} min={1} max={100000} step={50} onChange={(x) => P('player.hp', x, 'max hp')} /></Field>
         <Field label={t('sc.pl.startHp')} tip={t('sc.pl.startHp.tip')}><Slider value={p.startHpPct ?? 100} min={5} max={100} step={1} unit="%" onInput={(x) => P('player.startHpPct', x, 'start hp', 'shp')} /></Field>
         <Field label={t('sc.pl.weapon')} stack><Select value={p.weapon || 'w50'} options={WEAPONS} onChange={(x) => P('player.weapon', x, 'weapon')} /></Field>
         <Field label={t('sc.pl.objective')} stack><TextField value={L().objective || 'KILL THEM ALL'} onChange={(x) => P('objective', x, 'objective')} /></Field>
         <Field label={t('sc.pl.map')}><span class="tx2">{L().map || 'wwz02'}</span> <Button size="sm" onClick={() => openScenarioTab('map')}>{t('sc.map.change')}</Button></Field>
       </Section>
+      <WeaponStats />
+      <ZombieStats />
     </div>
   );
 }
@@ -307,9 +333,11 @@ function Mechanics() {
               <b class="grow">{t(`sc.m.${k}`)}</b><span title={def.origin}><Badge kind={origin === 'studio' ? 'warn' : 'info'}>{t(`sc.m.origin.${origin}`)}</Badge></span></div>
             {cur.enabled && <div class="sc-grid3">{Object.entries(def).filter(([p]) => !['enabled', 'origin'].includes(p)).map(([p, dv]) => (
               <Field key={p} label={t(`sc.m.p.${p}`)} stack>
-                {p === 'gift' ? <Select value={cur.gift} options={WEAPONS} onChange={(x) => P(`mechanics.${k}`, { ...cur, gift: x }, 'gift')} />
-                  : typeof dv === 'boolean' ? <Toggle value={cur[p]} onChange={(x) => P(`mechanics.${k}`, { ...cur, [p]: x }, p)} />
-                    : <NumberField value={cur[p]} min={0} max={100000} step={dv < 1 ? 0.05 : 1} precision={dv < 1 ? 2 : 0} onChange={(x) => P(`mechanics.${k}`, { ...cur, [p]: x }, p)} />}
+                {p === 'gift' || p === 'weapon' ? <Select value={cur[p]} options={WEAPONS} onChange={(x) => P(`mechanics.${k}`, { ...cur, [p]: x }, p)} />
+                  : p === 'reward' ? <Select value={cur.reward} options={REWARDS} onChange={(x) => P(`mechanics.${k}`, { ...cur, reward: x }, p)} />
+                    : p === 'count' ? <div class="sc-row"><Check value={cur.count == null} label={t('sc.m.p.unlimited')} onChange={(x) => P(`mechanics.${k}`, { ...cur, count: x ? null : 2 }, p)} />{cur.count != null && <NumberField value={cur.count} min={1} max={99} step={1} onChange={(x) => P(`mechanics.${k}`, { ...cur, count: x }, p)} />}</div>
+                      : typeof dv === 'boolean' ? <Toggle value={cur[p]} onChange={(x) => P(`mechanics.${k}`, { ...cur, [p]: x }, p)} />
+                        : <NumberField value={cur[p]} min={0} max={100000} step={dv < 1 ? 0.05 : 1} precision={dv < 1 ? 2 : 0} onChange={(x) => P(`mechanics.${k}`, { ...cur, [p]: x }, p)} />}
               </Field>))}</div>}
           </div>
         );
@@ -411,15 +439,46 @@ export function loadCatalog() {
 /** one undo step: switch the map, take its camera FOV, drop pickup / spawn points moved on the old map */
 export function applyMap(m) {
   const cur = L(), next = { ...cur, map: m.id };
-  if (next.layout) { next.layout = { ...next.layout }; delete next.layout.rewardPoints; delete next.layout.spawns; delete next.layout.routesAdd; delete next.layout.routesOff; if (!Object.keys(next.layout).length) delete next.layout; }   // points moved / routes added or removed on the old map mean nothing on the new one
+  if (next.layout && next.map !== (cur.map || 'wwz02')) {
+    next.layout = { ...next.layout };
+    for (const key of ['rewardPoints', 'spawns', 'routesAdd', 'routesOff', 'routePoints']) delete next.layout[key];
+    if (!Object.keys(next.layout).length) delete next.layout;
+  }   // points moved / routes added or removed on the old map mean nothing on the new one
+  if (next.lighting && next.lighting.lights && next.map !== (cur.map || 'wwz02')) { const { lights, ...rest } = next.lighting; next.lighting = Object.keys(rest).length ? rest : undefined; if (!next.lighting) delete next.lighting; }   // movable lights were placed on the old map
   if (m.camera && m.camera.fov) next.camera = { ...(cur.camera || {}), fov: m.camera.fov };
   editor.replaceLevel(next, `Bản đồ: ${m.name || m.id}`);
   setTimeout(() => { const sc = editor.service('scene'); if (sc && sc.frame) sc.frame(); }, 400);   // the new map is somewhere else: show it whole
   editor.toast(t('sc.map.applied', { name: m.name || m.id }), { kind: 'ok' });
 }
+/** lighting of the open scenario (doc.lighting, render/lighting.js): exposure of the picture, the light on zombies / gun / pickups, and the movable lights (Scene view) */
+function LightingSection() {
+  const lv = L(), raw = lv.lighting || {}, cur = lightingOf(raw);
+  const write = (patch, label, coalesce) => {
+    const next = { ...raw, ...patch };
+    for (const k of ['brightness', 'ambient']) if (next[k] === 1 || next[k] === undefined) delete next[k];
+    if (!next.lights || !next.lights.length) delete next.lights;
+    P('lighting', Object.keys(next).length ? next : undefined, label, coalesce);
+  };
+  const addLight = () => {
+    const A = editor.adapter && editor.adapter.scene, next = clone(lv), key = A && A.addLight && A.addLight(next);
+    if (!key) { editor.toast(t('sc.light.max', { n: MAX_LIGHTS }), { kind: 'warn' }); return; }
+    editor.replaceLevel(next, t('sc.light.add'));
+    const [kind, id] = key.split(':'); editor.selectItems([{ kind, id: +id }], 'set');
+  };
+  const changed = cur.brightness !== 1 || cur.ambient !== 1;
+  return (
+    <Section id="sc-light" class="sc-sec-light" title={t('sc.light.title')} icon="sparkle" actions={changed ? <Button size="sm" onClick={() => write({ brightness: undefined, ambient: undefined }, t('sc.light.reset'))} data-sc="light-reset">{t('sc.light.reset')}</Button> : null}>
+      <div class="hint">{t('sc.light.hint')}</div>
+      <Field label={t('sc.light.brightness')} tip={t('sc.light.brightness.tip')}><Slider value={cur.brightness} min={0.5} max={2} step={0.05} onInput={(x) => write({ brightness: x }, t('sc.light.brightness'), 'lt-b')} /></Field>
+      <Field label={t('sc.light.ambient')} tip={t('sc.light.ambient.tip')}><Slider value={cur.ambient} min={0} max={3} step={0.05} onInput={(x) => write({ ambient: x }, t('sc.light.ambient'), 'lt-a')} /></Field>
+      <div class="sc-row"><Button size="sm" icon="plus" onClick={addLight} disabled={cur.lights.length >= MAX_LIGHTS} data-sc="light-add">{t('sc.light.add')}</Button><span class="tx3">{t('sc.light.count', { n: cur.lights.length, max: MAX_LIGHTS })}</span></div>
+      <div class="hint">{t('sc.light.moveHint')}</div>
+    </Section>
+  );
+}
 function MapThumb({ m }) {
   const [src, setSrc] = useState(null);
-  useEffect(() => { let live = true; if (m.thumb) editor.assets.url(m.thumb).then((u) => live && setSrc(u)).catch(() => {}); return () => { live = false; }; }, [m.thumb]);
+  useEffect(() => { let live = true; if (m.thumb) editor.assets.url(m.thumb).then((u) => live && setSrc(u)).catch(() => { }); return () => { live = false; }; }, [m.thumb]);
   return src ? <img src={src} alt="" loading="lazy" /> : <div class="sc-map-ph">{m.mapNo ? `M${m.mapNo}` : m.id}</div>;
 }
 function MapPicker() {
@@ -446,7 +505,7 @@ function MapPicker() {
   );
 }
 
-// ------------------------------------------------------------------------------------------------ weapons (pacing)
+// ------------------------------------------------------------------------------------------------ weapons + zombies (Player tab)
 const WFIELDS = [
   { k: 'damage', min: 1, max: 5000, step: 5, precision: 0 },
   { k: 'mag', min: 1, max: 999, step: 1, precision: 0 },
@@ -456,10 +515,11 @@ const WFIELDS = [
 function usedWeapons(doc) {
   const m = doc.mechanics || {}, out = [(doc.player && doc.player.weapon) || 'w50'];
   if (m.softLose && m.softLose.enabled && m.softLose.gift) out.push(m.softLose.gift);
+  if (m.roundGift && m.roundGift.enabled && m.roundGift.weapon) out.push(m.roundGift.weapon);
   if ((doc.rounds || []).some((r) => (r.rewards || []).some((w) => !w.off && w.reward === 'Powerup_Lazer'))) out.push('w87');
   return [...new Set(out)];
 }
-function WeaponPacing() {
+function WeaponStats() {
   const doc = L(), used = usedWeapons(doc);
   const [id, setId] = useState(used[0]);
   const wid = WEAPONS.some((w) => w.value === id) ? id : used[0];
@@ -473,7 +533,7 @@ function WeaponPacing() {
   };
   const p = doc.player || {}, dps = cur.damage / cur.fireRate, nurse = 100;
   return (
-    <Section id="sc-weapons" title={t('sc.w.title')} icon="target" actions={Object.keys(over).length ? <Button size="sm" onClick={() => setOver(Object.fromEntries(Object.keys(over).map((k) => [k, undefined])), t('sc.w.reset'))}>{t('sc.w.reset')}</Button> : null}>
+    <Section id="sc-weapons" class="sc-sec-weapons" title={t('sc.w.title')} icon="target" actions={Object.keys(over).length ? <Button size="sm" onClick={() => setOver(Object.fromEntries(Object.keys(over).map((k) => [k, undefined])), t('sc.w.reset'))}>{t('sc.w.reset')}</Button> : null}>
       <div class="sc-row wrap">{WEAPONS.map((w) => <Chip key={w.value} on={w.value === wid} onClick={() => setId(w.value)} data-sc-weapon={w.value}>{WEAPON_NAMES[w.value]}{used.includes(w.value) ? ' •' : ''}{doc.weapons && doc.weapons[w.value] ? ' ✎' : ''}</Chip>)}</div>
       <div class="sc-grid2">
         {WFIELDS.map((f) => (
@@ -487,6 +547,49 @@ function WeaponPacing() {
           {p.reserve != null && <NumberField value={p.reserve} min={0} max={9999} step={10} onChange={(x) => P('player.reserve', x, 'reserve')} />}</div>
       </Field>
       <div class="sc-sum" data-sc="weaponStats">{t('sc.w.stats', { dps: Math.round(dps), shots: Math.ceil(nurse / cur.damage), mag: cur.infinite ? '∞' : cur.mag, magT: cur.infinite ? '∞' : (cur.mag * cur.fireRate).toFixed(1) })}</div>
+    </Section>
+  );
+}
+
+const ZFIELDS = [
+  { k: 'health', min: 1, max: 100000, step: 10, precision: 0 },
+  { k: 'damage', min: 1, max: 1000, step: 1, precision: 0 },
+  { k: 'moveSpeed', min: 0.1, max: 20, step: 0.1, precision: 1, unit: 'm/s' },
+  { k: 'timeReload', min: 0.1, max: 20, step: 0.1, precision: 1, unit: 's' },
+];
+/** zombie kinds the scenario spawns (rounds, not switched off), first the ones in use, then the other kinds the studio has a model for */
+function usedZombies(doc) {
+  const out = [];
+  for (const r of doc.rounds || []) for (const b of r.bots || []) if (!b.off && !out.includes(b.zombie)) out.push(b.zombie);
+  return out;
+}
+/** numbers of one zombie kind, same pattern as the weapon numbers: stored in doc.zombieStats[kind], only what differs from the PLA value */
+function ZombieStats() {
+  const doc = L(), used = usedZombies(doc), all = ZOMBIES.map((z) => z.value), list = [...used, ...all.filter((z) => !used.includes(z))];
+  const [id, setId] = useState(list[0]);
+  const zid = list.includes(id) ? id : list[0];
+  const stats = doc.zombieStats || {}, over = stats[zid] || {}, base = zombieType(zid), cur = zombieType(zid, stats);
+  const setOver = (patch, label) => {
+    const o = { ...over, ...patch };
+    for (const k of Object.keys(o)) if (o[k] === undefined || o[k] === base[k]) delete o[k];
+    const next = { ...stats };
+    if (Object.keys(o).length) next[zid] = o; else delete next[zid];
+    P('zombieStats', Object.keys(next).length ? next : undefined, label);
+  };
+  const wid = (doc.player && doc.player.weapon) || 'w50', dmg = weaponOf(wid, (doc.weapons || {})[wid]).damage;
+  const name = (z) => (ZOMBIES.find((x) => x.value === z) || { label: z }).label.replace(/ \(.*/, '');
+  const total = (doc.rounds || []).reduce((n, r) => n + (r.bots || []).filter((b) => !b.off && b.zombie === zid).reduce((m, b) => m + (b.quantity | 0), 0), 0);
+  return (
+    <Section id="sc-zombies" class="sc-sec-zombies" title={t('sc.z.title')} icon="skull" actions={Object.keys(over).length ? <Button size="sm" onClick={() => setOver(Object.fromEntries(Object.keys(over).map((k) => [k, undefined])), t('sc.z.reset'))}>{t('sc.z.reset')}</Button> : null}>
+      <div class="sc-row wrap">{list.map((z) => <Chip key={z} on={z === zid} onClick={() => setId(z)} data-sc-zombie={z}>{name(z)}{used.includes(z) ? ' •' : ''}{stats[z] ? ' ✎' : ''}</Chip>)}</div>
+      <div class="hint">{t('sc.z.hint')}</div>
+      <div class="sc-grid2">
+        {ZFIELDS.map((f) => (
+          <Field key={f.k} stack label={<>{t(`sc.z.${f.k}`)}{over[f.k] !== undefined && <span class="sc-changed" title={t('sc.w.orig', { v: base[f.k] })}> ●</span>}</>} tip={t(`sc.z.${f.k}.tip`)}>
+            <NumberField value={cur[f.k]} min={f.min} max={f.max} step={f.step} precision={f.precision} unit={f.unit} onChange={(v) => setOver({ [f.k]: v }, `${zid} ${f.k}`)} />
+          </Field>))}
+      </div>
+      <div class="sc-sum" data-sc="zombieStats">{t('sc.z.stats', { shots: Math.ceil(cur.health / dmg), weapon: WEAPON_NAMES[wid] || wid, n: total, hp: Math.round(cur.health * total) })}</div>
     </Section>
   );
 }

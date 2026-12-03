@@ -22,7 +22,7 @@ export function IconButton({ icon, size, on, tip, kbd, onClick, disabled, danger
   return (
     <button type="button" class={cx('iconbtn', size, on && 'on', danger && 'danger', c)} disabled={disabled} onClick={onClick} {...tipAttrs(tip, kbd)} {...rest}>
       <Icon name={icon} size={iconSize || (size === 'sm' ? 15 : size === 'lg' ? 22 : 18)} />
-      {badge != null && badge !== false && <span class="badge acc" style="position:absolute;top:-4px;right:-4px;min-width:15px;height:15px;font-size:9.5px">{badge}</span>}
+      {badge != null && badge !== false && <span class="badge acc" style="position:absolute;top:-4px;right:-4px;min-width:15px;height:15px;font-size:11.5px">{badge}</span>}
     </button>
   );
 }
@@ -248,7 +248,7 @@ export function ColorField({ value, onChange, alpha, disabled }) {
 export function Stat({ label, value, sub, color, icon }) {
   return (
     <div class="card" style="padding:9px 11px;flex:1;min-width:0">
-      <div class="muted ellipsis" style="font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;font-weight:650;display:flex;gap:5px;align-items:center">{icon && <Icon name={icon} size={12} />}{label}</div>
+      <div class="muted ellipsis" style="font-size:12.5px;letter-spacing:.05em;text-transform:uppercase;font-weight:650;display:flex;gap:5px;align-items:center">{icon && <Icon name={icon} size={12} />}{label}</div>
       <div class="display" style={{ fontSize: 24, lineHeight: 1.05, color: color || 'var(--tx)' }}>{value}</div>
       {sub && <div class="hint ellipsis">{sub}</div>}
     </div>

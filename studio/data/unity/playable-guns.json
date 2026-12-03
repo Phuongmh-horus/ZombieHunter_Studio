@@ -1,0 +1,2805 @@
+{
+ "format": "zh-playable-guns",
+ "version": 1,
+ "generator": "pipeline/unity/convert-playable-guns.mjs",
+ "textureMax": 512,
+ "textureQuality": {
+  "production": {
+   "color": 85,
+   "orm": 85,
+   "normal": 90
+  },
+  "lite": {
+   "color": 70,
+   "orm": 70,
+   "normal": 80
+  }
+ },
+ "liteMeshRatio": 0.6,
+ "clipBounds": {
+  "production": {
+   "position": 0.0002,
+   "quaternion": 0.001,
+   "scale": 0.0005
+  },
+  "lite": {
+   "position": 0.001,
+   "quaternion": 0.004,
+   "scale": 0.002
+  }
+ },
+ "guns": {
+  "play_carbine": {
+   "source": {
+    "project": "WWZ",
+    "path": "Assets/_Game/Playable/fps-animated-carbine/source/arms@carbine.fbx",
+    "guid": "4aeb2ddcd10bbd47cbc21fa9470a996b",
+    "sha256": "5f781dec17c1088aee1c346afa73da61154d5952a3a9ee29816d88731c1333b1"
+   },
+   "modelJson": {
+    "file": "models/play_carbine.json",
+    "bytes": 33296,
+    "gzip": 8839,
+    "sha256": "7ba6d7acb2fe1350b1c9d60fc292b31622a9f0f4b78fca2546ecee8511cda157"
+   },
+   "tiers": {
+    "original": {
+     "all": {
+      "files": 25,
+      "bytes": 27961498,
+      "gzip": 26239765
+     },
+     "meshes": {
+      "files": 13,
+      "bytes": 957984,
+      "gzip": 556790
+     },
+     "textures": {
+      "files": 7,
+      "bytes": 25474437,
+      "gzip": 25441039
+     },
+     "clips": {
+      "files": 4,
+      "bytes": 1495781,
+      "gzip": 233097
+     },
+     "modelJson": {
+      "bytes": 33296,
+      "gzip": 8839
+     }
+    },
+    "production": {
+     "all": {
+      "files": 24,
+      "bytes": 861717,
+      "gzip": 522768
+     },
+     "meshes": {
+      "files": 13,
+      "bytes": 469136,
+      "gzip": 263409
+     },
+     "textures": {
+      "files": 7,
+      "bytes": 209854,
+      "gzip": 210065
+     },
+     "clips": {
+      "files": 3,
+      "bytes": 149431,
+      "gzip": 40455
+     },
+     "modelJson": {
+      "bytes": 33296,
+      "gzip": 8839
+     }
+    },
+    "lite": {
+     "all": {
+      "files": 24,
+      "bytes": 543094,
+      "gzip": 344646
+     },
+     "meshes": {
+      "files": 13,
+      "bytes": 295912,
+      "gzip": 182681
+     },
+     "textures": {
+      "files": 7,
+      "bytes": 132110,
+      "gzip": 132296
+     },
+     "clips": {
+      "files": 3,
+      "bytes": 81776,
+      "gzip": 20830
+     },
+     "modelJson": {
+      "bytes": 33296,
+      "gzip": 8839
+     }
+    },
+    "ad": {
+     "files": 24,
+     "bytes": 783973,
+     "gzip": 444999
+    }
+   },
+   "nodes": 67,
+   "bones": 48,
+   "meshes": 13,
+   "verts": 19566,
+   "tris": 25111,
+   "named": {
+    "Idle": "play_carbine-Idle",
+    "Fire": "play_carbine-Fire",
+    "Reload": "play_carbine-Reload"
+   },
+   "clips": {
+    "play_carbine-Idle": {
+     "name": "Idle",
+     "duration": 0.733334,
+     "loop": true,
+     "fps": 30,
+     "source": {
+      "project": "WWZ",
+      "path": "Assets/_Game/Playable/fps-animated-carbine/source/arms@carbine_carbine_Idle_Baked.anim",
+      "guid": "a3a628e513b0377e7ac2133d38aee582",
+      "sha256": "10353c58b821d242924e33b8b3faf9267733970e96f93db8e3b7a10f8cf5c451"
+     },
+     "maxBakeError": {
+      "value": 0.00114,
+      "note": "dense 120 Hz bake vs Hermite at mid points (rad for rotation, m for position)"
+     },
+     "denseKeys": 2278,
+     "tiers": {
+      "original": {
+       "file": "original/clips/play_carbine-Idle.json",
+       "bytes": 105568,
+       "gzip": 28518,
+       "tracks": 25,
+       "keys": 2278
+      },
+      "production": {
+       "file": "production/clips/play_carbine-Idle.json",
+       "bytes": 7960,
+       "gzip": 2836,
+       "tracks": 21,
+       "keys": 189,
+       "error": {
+        "position_m": 0.0000041,
+        "rotation_rad": 0.00113,
+        "rotation_deg": 0.065,
+        "scale": 0,
+        "bounds": {
+         "position": 0.0002,
+         "quaternion": 0.001,
+         "scale": 0.0005
+        }
+       }
+      },
+      "lite": {
+       "file": "lite/clips/play_carbine-Idle.json",
+       "bytes": 4262,
+       "gzip": 1538,
+       "tracks": 21,
+       "keys": 107,
+       "error": {
+        "position_m": 0.000846,
+        "rotation_rad": 0.004,
+        "rotation_deg": 0.229,
+        "scale": 0,
+        "bounds": {
+         "position": 0.001,
+         "quaternion": 0.004,
+         "scale": 0.002
+        }
+       }
+      }
+     },
+     "loopSeam": 0.0087
+    },
+    "play_carbine-Fire": {
+     "name": "Fire",
+     "duration": 0.2,
+     "loop": false,
+     "fps": 30,
+     "source": {
+      "project": "WWZ",
+      "path": "Assets/_Game/Playable/fps-animated-carbine/source/arms@carbine_carbine_Fire_Baked.anim",
+      "guid": "c7951d2092d445543b5516b9551f291b",
+      "sha256": "8b2ad488ff0587a72c92b8ba722e4f44f574423e7ed638b8ac2efc8b4fa5eb48"
+     },
+     "maxBakeError": {
+      "value": 0.01127,
+      "note": "dense 120 Hz bake vs Hermite at mid points (rad for rotation, m for position)"
+     },
+     "denseKeys": 3952,
+     "tiers": {
+      "original": {
+       "file": "original/clips/play_carbine-Fire.json",
+       "bytes": 105794,
+       "gzip": 6227,
+       "tracks": 152,
+       "keys": 3952
+      },
+      "production": {
+       "file": "production/clips/play_carbine-Fire.json",
+       "bytes": 5421,
+       "gzip": 1839,
+       "tracks": 13,
+       "keys": 144,
+       "error": {
+        "position_m": 0.00000821,
+        "rotation_rad": 0.000995,
+        "rotation_deg": 0.057,
+        "scale": 0,
+        "bounds": {
+         "position": 0.0002,
+         "quaternion": 0.001,
+         "scale": 0.0005
+        }
+       }
+      },
+      "lite": {
+       "file": "lite/clips/play_carbine-Fire.json",
+       "bytes": 3214,
+       "gzip": 1096,
+       "tracks": 13,
+       "keys": 95,
+       "error": {
+        "position_m": 0.0000303,
+        "rotation_rad": 0.00401,
+        "rotation_deg": 0.23,
+        "scale": 0,
+        "bounds": {
+         "position": 0.001,
+         "quaternion": 0.004,
+         "scale": 0.002
+        }
+       }
+      }
+     },
+     "loopSeam": 0.0066
+    },
+    "play_carbine-Reload": {
+     "name": "Reload",
+     "duration": 4.3,
+     "loop": false,
+     "fps": 30,
+     "source": {
+      "project": "WWZ",
+      "path": "Assets/_Game/Playable/fps-animated-carbine/source/arms@carbine_carbine_Reload_Baked.anim",
+      "guid": "24f6c40bb08b92e3babddaf776cb8102",
+      "sha256": "6a01acc5fdf99b857fcf449f69b015ca4ee081b4ee9fc0a02511945ed955ed6d"
+     },
+     "maxBakeError": {
+      "value": 0.01723,
+      "note": "dense 120 Hz bake vs Hermite at mid points (rad for rotation, m for position)"
+     },
+     "denseKeys": 21800,
+     "tiers": {
+      "original": {
+       "file": "original/clips/play_carbine-Reload.json",
+       "bytes": 970796,
+       "gzip": 135382,
+       "tracks": 42,
+       "keys": 21800
+      },
+      "production": {
+       "file": "production/clips/play_carbine-Reload.json",
+       "bytes": 136050,
+       "gzip": 35780,
+       "tracks": 36,
+       "keys": 3439,
+       "error": {
+        "position_m": 0.000202,
+        "rotation_rad": 0.00119,
+        "rotation_deg": 0.068,
+        "scale": 0,
+        "bounds": {
+         "position": 0.0002,
+         "quaternion": 0.001,
+         "scale": 0.0005
+        }
+       }
+      },
+      "lite": {
+       "file": "lite/clips/play_carbine-Reload.json",
+       "bytes": 74300,
+       "gzip": 18196,
+       "tracks": 36,
+       "keys": 2092,
+       "error": {
+        "position_m": 0.000981,
+        "rotation_rad": 0.00408,
+        "rotation_deg": 0.234,
+        "scale": 0,
+        "bounds": {
+         "position": 0.001,
+         "quaternion": 0.004,
+         "scale": 0.002
+        }
+       }
+      }
+     },
+     "loopSeam": 0.0082
+    },
+    "play_carbine-Inspect": {
+     "name": "Inspect",
+     "duration": 1.500001,
+     "loop": false,
+     "fps": 30,
+     "source": {
+      "project": "WWZ",
+      "path": "Assets/_Game/Playable/fps-animated-carbine/source/arms@carbine_carbine_Inspect_Baked.anim",
+      "guid": "174a1e378277b8bd686ecbc9d0d77410",
+      "sha256": "18309d8bd1e69a245464d15c0820de39ed8999654bcd8ca109e6edb628a511c9"
+     },
+     "maxBakeError": {
+      "value": 0.01337,
+      "note": "dense 120 Hz bake vs Hermite at mid points (rad for rotation, m for position)"
+     },
+     "denseKeys": 6849,
+     "tiers": {
+      "original": {
+       "file": "original/clips/play_carbine-Inspect.json",
+       "bytes": 313623,
+       "gzip": 62970,
+       "tracks": 37,
+       "keys": 6849
+      }
+     },
+     "loopSeam": 0.0889
+    }
+   },
+   "warnings": [
+    "1 bone node(s) not referenced by the skin: Joint"
+   ]
+  },
+  "play_lmg": {
+   "source": {
+    "project": "WWZ",
+    "path": "Assets/_Game/Playable/lmg-animated/source/arms@lmg.fbx",
+    "guid": "2893db1c8b9d7361fa561ddd0938a37f",
+    "sha256": "e4498f82e2aca1351447f816fb6a75df77a4812ca17261cdbbb6900151bc98d6"
+   },
+   "modelJson": {
+    "file": "models/play_lmg.json",
+    "bytes": 32997,
+    "gzip": 7468,
+    "sha256": "6240b8911732d23038cdc27907c5903726dbf0dd54aa4d03df4488f40668be32"
+   },
+   "tiers": {
+    "original": {
+     "all": {
+      "files": 27,
+      "bytes": 33227658,
+      "gzip": 31218171
+     },
+     "meshes": {
+      "files": 16,
+      "bytes": 795584,
+      "gzip": 458320
+     },
+     "textures": {
+      "files": 6,
+      "bytes": 30527941,
+      "gzip": 30480580
+     },
+     "clips": {
+      "files": 4,
+      "bytes": 1871136,
+      "gzip": 271803
+     },
+     "modelJson": {
+      "bytes": 32997,
+      "gzip": 7468
+     }
+    },
+    "production": {
+     "all": {
+      "files": 26,
+      "bytes": 862982,
+      "gzip": 517528
+     },
+     "meshes": {
+      "files": 16,
+      "bytes": 394092,
+      "gzip": 218453
+     },
+     "textures": {
+      "files": 6,
+      "bytes": 235054,
+      "gzip": 235257
+     },
+     "clips": {
+      "files": 3,
+      "bytes": 200839,
+      "gzip": 56350
+     },
+     "modelJson": {
+      "bytes": 32997,
+      "gzip": 7468
+     }
+    },
+    "lite": {
+     "all": {
+      "files": 26,
+      "bytes": 540484,
+      "gzip": 337905
+     },
+     "meshes": {
+      "files": 16,
+      "bytes": 246488,
+      "gzip": 156835
+     },
+     "textures": {
+      "files": 6,
+      "bytes": 142436,
+      "gzip": 142599
+     },
+     "clips": {
+      "files": 3,
+      "bytes": 118563,
+      "gzip": 31003
+     },
+     "modelJson": {
+      "bytes": 32997,
+      "gzip": 7468
+     }
+    },
+    "ad": {
+     "files": 26,
+     "bytes": 770364,
+     "gzip": 424870
+    }
+   },
+   "nodes": 66,
+   "bones": 46,
+   "meshes": 16,
+   "verts": 16511,
+   "tris": 21445,
+   "named": {
+    "Idle": "play_lmg-Idle",
+    "Fire": "play_lmg-Fire",
+    "Reload": "play_lmg-Reload"
+   },
+   "clips": {
+    "play_lmg-Idle": {
+     "name": "Idle",
+     "duration": 0.833334,
+     "loop": true,
+     "fps": 30,
+     "source": {
+      "project": "WWZ",
+      "path": "Assets/_Game/Playable/lmg-animated/source/arms@lmg_lmg_Idle_Baked.anim",
+      "guid": "f9c1196edbe184acdbb1f7d0f894de72",
+      "sha256": "6c64b1a594484af3e269c2f0db541427ac42daf16e1486daaa8995e7b28af28b"
+     },
+     "maxBakeError": {
+      "value": 0.00112,
+      "note": "dense 120 Hz bake vs Hermite at mid points (rad for rotation, m for position)"
+     },
+     "denseKeys": 3492,
+     "tiers": {
+      "original": {
+       "file": "original/clips/play_lmg-Idle.json",
+       "bytes": 164086,
+       "gzip": 49398,
+       "tracks": 34,
+       "keys": 3492
+      },
+      "production": {
+       "file": "production/clips/play_lmg-Idle.json",
+       "bytes": 10844,
+       "gzip": 3846,
+       "tracks": 32,
+       "keys": 262,
+       "error": {
+        "position_m": 0.000005,
+        "rotation_rad": 0.00109,
+        "rotation_deg": 0.062,
+        "scale": 0,
+        "bounds": {
+         "position": 0.0002,
+         "quaternion": 0.001,
+         "scale": 0.0005
+        }
+       }
+      },
+      "lite": {
+       "file": "lite/clips/play_lmg-Idle.json",
+       "bytes": 5748,
+       "gzip": 2014,
+       "tracks": 32,
+       "keys": 148,
+       "error": {
+        "position_m": 0.00066,
+        "rotation_rad": 0.00402,
+        "rotation_deg": 0.23,
+        "scale": 0,
+        "bounds": {
+         "position": 0.001,
+         "quaternion": 0.004,
+         "scale": 0.002
+        }
+       }
+      }
+     },
+     "loopSeam": 0.2624
+    },
+    "play_lmg-Fire": {
+     "name": "Fire",
+     "duration": 0.133333,
+     "loop": false,
+     "fps": 30,
+     "source": {
+      "project": "WWZ",
+      "path": "Assets/_Game/Playable/lmg-animated/source/arms@lmg_lmg_Fire_Baked.anim",
+      "guid": "d553b76d075e4dabe9d82159559586fd",
+      "sha256": "ae61e11a3a5326411d6aebb56fb288798c821b745ee882bd3683a3db029b9435"
+     },
+     "maxBakeError": {
+      "value": 0.00507,
+      "note": "dense 120 Hz bake vs Hermite at mid points (rad for rotation, m for position)"
+     },
+     "denseKeys": 3168,
+     "tiers": {
+      "original": {
+       "file": "original/clips/play_lmg-Fire.json",
+       "bytes": 90536,
+       "gzip": 7698,
+       "tracks": 176,
+       "keys": 3168
+      },
+      "production": {
+       "file": "production/clips/play_lmg-Fire.json",
+       "bytes": 5756,
+       "gzip": 1923,
+       "tracks": 29,
+       "keys": 154,
+       "error": {
+        "position_m": 0.0000049,
+        "rotation_rad": 0.00114,
+        "rotation_deg": 0.065,
+        "scale": 0,
+        "bounds": {
+         "position": 0.0002,
+         "quaternion": 0.001,
+         "scale": 0.0005
+        }
+       }
+      },
+      "lite": {
+       "file": "lite/clips/play_lmg-Fire.json",
+       "bytes": 3902,
+       "gzip": 1295,
+       "tracks": 28,
+       "keys": 111,
+       "error": {
+        "position_m": 0.0000473,
+        "rotation_rad": 0.004,
+        "rotation_deg": 0.229,
+        "scale": 0,
+        "bounds": {
+         "position": 0.001,
+         "quaternion": 0.004,
+         "scale": 0.002
+        }
+       }
+      }
+     },
+     "loopSeam": 0.5776
+    },
+    "play_lmg-Reload": {
+     "name": "Reload",
+     "duration": 3.3,
+     "loop": false,
+     "fps": 30,
+     "source": {
+      "project": "WWZ",
+      "path": "Assets/_Game/Playable/lmg-animated/source/arms@lmg_lmg_Reload_Baked.anim",
+      "guid": "3d57265877abb72bbbab37872d25438e",
+      "sha256": "00e7f6c08e2a207acd5932c3dd8aaf3b58e5cf49273515369f79c42dc9b03897"
+     },
+     "maxBakeError": {
+      "value": 0.06084,
+      "note": "dense 120 Hz bake vs Hermite at mid points (rad for rotation, m for position)"
+     },
+     "denseKeys": 26121,
+     "tiers": {
+      "original": {
+       "file": "original/clips/play_lmg-Reload.json",
+       "bytes": 1130724,
+       "gzip": 149078,
+       "tracks": 65,
+       "keys": 26121
+      },
+      "production": {
+       "file": "production/clips/play_lmg-Reload.json",
+       "bytes": 184239,
+       "gzip": 50581,
+       "tracks": 64,
+       "keys": 4888,
+       "error": {
+        "position_m": 0.000196,
+        "rotation_rad": 0.00122,
+        "rotation_deg": 0.07,
+        "scale": 0,
+        "bounds": {
+         "position": 0.0002,
+         "quaternion": 0.001,
+         "scale": 0.0005
+        }
+       }
+      },
+      "lite": {
+       "file": "lite/clips/play_lmg-Reload.json",
+       "bytes": 108913,
+       "gzip": 27694,
+       "tracks": 64,
+       "keys": 3199,
+       "error": {
+        "position_m": 0.00102,
+        "rotation_rad": 0.00408,
+        "rotation_deg": 0.234,
+        "scale": 0,
+        "bounds": {
+         "position": 0.001,
+         "quaternion": 0.004,
+         "scale": 0.002
+        }
+       }
+      }
+     },
+     "loopSeam": 1.5148
+    },
+    "play_lmg-Inspect": {
+     "name": "Inspect",
+     "duration": 1.400001,
+     "loop": false,
+     "fps": 30,
+     "source": {
+      "project": "WWZ",
+      "path": "Assets/_Game/Playable/lmg-animated/source/arms@lmg_lmg_Inspect_Baked.anim",
+      "guid": "0ba60a4aefd7ab927bf51a4f58530c1b",
+      "sha256": "ddce38287414226179e0cb2632b09d15bccfb2946b0fc279a200d3fb13b22233"
+     },
+     "maxBakeError": {
+      "value": 0.02704,
+      "note": "dense 120 Hz bake vs Hermite at mid points (rad for rotation, m for position)"
+     },
+     "denseKeys": 11273,
+     "tiers": {
+      "original": {
+       "file": "original/clips/play_lmg-Inspect.json",
+       "bytes": 485790,
+       "gzip": 65629,
+       "tracks": 65,
+       "keys": 11273
+      }
+     },
+     "loopSeam": 0.1446
+    }
+   },
+   "warnings": []
+  },
+  "play_minigun": {
+   "source": {
+    "project": "WWZ",
+    "path": "Assets/_Game/Playable/minigun-animated/source/arms@minigun.fbx",
+    "guid": "fc08e608076cd018d82604eefb52c86f",
+    "sha256": "301527e2471a563fec43e9849320d079453691a07e4f10cac54548979dde1724"
+   },
+   "modelJson": {
+    "file": "models/play_minigun.json",
+    "bytes": 27838,
+    "gzip": 7606,
+    "sha256": "21d66871840a41977cc922ee2493f24d8012ea84b0ddfa3d5562781a04c523c6"
+   },
+   "tiers": {
+    "original": {
+     "all": {
+      "files": 18,
+      "bytes": 37146374,
+      "gzip": 34920535
+     },
+     "meshes": {
+      "files": 7,
+      "bytes": 726756,
+      "gzip": 391021
+     },
+     "textures": {
+      "files": 6,
+      "bytes": 34371497,
+      "gzip": 34327639
+     },
+     "clips": {
+      "files": 4,
+      "bytes": 2020283,
+      "gzip": 194269
+     },
+     "modelJson": {
+      "bytes": 27838,
+      "gzip": 7606
+     }
+    },
+    "production": {
+     "all": {
+      "files": 17,
+      "bytes": 676411,
+      "gzip": 414093
+     },
+     "meshes": {
+      "files": 7,
+      "bytes": 360160,
+      "gzip": 178648
+     },
+     "textures": {
+      "files": 6,
+      "bytes": 201102,
+      "gzip": 201285
+     },
+     "clips": {
+      "files": 3,
+      "bytes": 87311,
+      "gzip": 26554
+     },
+     "modelJson": {
+      "bytes": 27838,
+      "gzip": 7606
+     }
+    },
+    "lite": {
+     "all": {
+      "files": 17,
+      "bytes": 430747,
+      "gzip": 272879
+     },
+     "meshes": {
+      "files": 7,
+      "bytes": 229288,
+      "gzip": 127434
+     },
+     "textures": {
+      "files": 6,
+      "bytes": 123084,
+      "gzip": 123242
+     },
+     "clips": {
+      "files": 3,
+      "bytes": 50537,
+      "gzip": 14597
+     },
+     "modelJson": {
+      "bytes": 27838,
+      "gzip": 7606
+     }
+    },
+    "ad": {
+     "files": 17,
+     "bytes": 598393,
+     "gzip": 336050
+    }
+   },
+   "nodes": 59,
+   "bones": 48,
+   "meshes": 7,
+   "verts": 15526,
+   "tris": 19908,
+   "named": {
+    "Idle": "play_minigun-Idle",
+    "Fire": "play_minigun-Fire",
+    "Reload": "play_minigun-Reload"
+   },
+   "clips": {
+    "play_minigun-Idle": {
+     "name": "Idle",
+     "duration": 1.666667,
+     "loop": true,
+     "fps": 30,
+     "source": {
+      "project": "WWZ",
+      "path": "Assets/_Game/Playable/minigun-animated/source/arms@minigun_minigun_Idle_Baked.anim",
+      "guid": "30985c64cab5b141f97719cc64720f1b",
+      "sha256": "819e3729fe2579a9e3a81b50fb3e9a62a65568769af0cbceda8a06ab4bc1296d"
+     },
+     "maxBakeError": {
+      "value": 0.00021,
+      "note": "dense 120 Hz bake vs Hermite at mid points (rad for rotation, m for position)"
+     },
+     "denseKeys": 16482,
+     "tiers": {
+      "original": {
+       "file": "original/clips/play_minigun-Idle.json",
+       "bytes": 568704,
+       "gzip": 48830,
+       "tracks": 82,
+       "keys": 16482
+      },
+      "production": {
+       "file": "production/clips/play_minigun-Idle.json",
+       "bytes": 5382,
+       "gzip": 2023,
+       "tracks": 17,
+       "keys": 126,
+       "error": {
+        "position_m": 0.000144,
+        "rotation_rad": 0.000971,
+        "rotation_deg": 0.056,
+        "scale": 0,
+        "bounds": {
+         "position": 0.0002,
+         "quaternion": 0.001,
+         "scale": 0.0005
+        }
+       }
+      },
+      "lite": {
+       "file": "lite/clips/play_minigun-Idle.json",
+       "bytes": 2967,
+       "gzip": 1148,
+       "tracks": 17,
+       "keys": 73,
+       "error": {
+        "position_m": 0.00101,
+        "rotation_rad": 0.00401,
+        "rotation_deg": 0.23,
+        "scale": 0,
+        "bounds": {
+         "position": 0.001,
+         "quaternion": 0.004,
+         "scale": 0.002
+        }
+       }
+      }
+     },
+     "loopSeam": 0.0455
+    },
+    "play_minigun-Fire": {
+     "name": "Fire",
+     "duration": 0.133333,
+     "loop": false,
+     "fps": 30,
+     "source": {
+      "project": "WWZ",
+      "path": "Assets/_Game/Playable/minigun-animated/source/arms@minigun_minigun_Fire_Baked.anim",
+      "guid": "ab1899fd367d466d4bb1176991f67e53",
+      "sha256": "c53ba53a2012b1e7d396faf2e3eb4a1576cf2d68d58ec13e5159d997db222946"
+     },
+     "maxBakeError": {
+      "value": 0.02351,
+      "note": "dense 120 Hz bake vs Hermite at mid points (rad for rotation, m for position)"
+     },
+     "denseKeys": 1476,
+     "tiers": {
+      "original": {
+       "file": "original/clips/play_minigun-Fire.json",
+       "bytes": 52013,
+       "gzip": 4973,
+       "tracks": 82,
+       "keys": 1476
+      },
+      "production": {
+       "file": "production/clips/play_minigun-Fire.json",
+       "bytes": 2611,
+       "gzip": 1017,
+       "tracks": 14,
+       "keys": 61,
+       "error": {
+        "position_m": 0.00000344,
+        "rotation_rad": 0.000782,
+        "rotation_deg": 0.045,
+        "scale": 0,
+        "bounds": {
+         "position": 0.0002,
+         "quaternion": 0.001,
+         "scale": 0.0005
+        }
+       }
+      },
+      "lite": {
+       "file": "lite/clips/play_minigun-Fire.json",
+       "bytes": 1255,
+       "gzip": 594,
+       "tracks": 6,
+       "keys": 30,
+       "error": {
+        "position_m": 0.0009,
+        "rotation_rad": 0.00373,
+        "rotation_deg": 0.214,
+        "scale": 0,
+        "bounds": {
+         "position": 0.001,
+         "quaternion": 0.004,
+         "scale": 0.002
+        }
+       }
+      }
+     },
+     "loopSeam": 0.6754
+    },
+    "play_minigun-Reload": {
+     "name": "Reload",
+     "duration": 2.266667,
+     "loop": false,
+     "fps": 30,
+     "source": {
+      "project": "WWZ",
+      "path": "Assets/_Game/Playable/minigun-animated/source/arms@minigun_minigun_Reload_Baked.anim",
+      "guid": "8f5e688e2314a0216988931a2d8cff7b",
+      "sha256": "679fca542f15c8837a550291f3f2a3429223a5c41dd757effb98f0657c6c1449"
+     },
+     "maxBakeError": {
+      "value": 0.0287,
+      "note": "dense 120 Hz bake vs Hermite at mid points (rad for rotation, m for position)"
+     },
+     "denseKeys": 22482,
+     "tiers": {
+      "original": {
+       "file": "original/clips/play_minigun-Reload.json",
+       "bytes": 797172,
+       "gzip": 94212,
+       "tracks": 82,
+       "keys": 22482
+      },
+      "production": {
+       "file": "production/clips/play_minigun-Reload.json",
+       "bytes": 79318,
+       "gzip": 23514,
+       "tracks": 36,
+       "keys": 1982,
+       "error": {
+        "position_m": 0.000194,
+        "rotation_rad": 0.0012,
+        "rotation_deg": 0.069,
+        "scale": 0,
+        "bounds": {
+         "position": 0.0002,
+         "quaternion": 0.001,
+         "scale": 0.0005
+        }
+       }
+      },
+      "lite": {
+       "file": "lite/clips/play_minigun-Reload.json",
+       "bytes": 46315,
+       "gzip": 12855,
+       "tracks": 35,
+       "keys": 1285,
+       "error": {
+        "position_m": 0.00104,
+        "rotation_rad": 0.00405,
+        "rotation_deg": 0.232,
+        "scale": 0,
+        "bounds": {
+         "position": 0.001,
+         "quaternion": 0.004,
+         "scale": 0.002
+        }
+       }
+      }
+     },
+     "loopSeam": 0.0086
+    },
+    "play_minigun-Inspect": {
+     "name": "Inspect",
+     "duration": 1.733334,
+     "loop": false,
+     "fps": 30,
+     "source": {
+      "project": "WWZ",
+      "path": "Assets/_Game/Playable/minigun-animated/source/arms@minigun_minigun_Inspect_Baked.anim",
+      "guid": "dc01758b974db5a919d2377f6e0fdf4e",
+      "sha256": "85ffbfc6505a45cfe1f4cbbf66a27adc9533596becf1a7aed3ea0d35e61a4d29"
+     },
+     "maxBakeError": {
+      "value": 0.00849,
+      "note": "dense 120 Hz bake vs Hermite at mid points (rad for rotation, m for position)"
+     },
+     "denseKeys": 17228,
+     "tiers": {
+      "original": {
+       "file": "original/clips/play_minigun-Inspect.json",
+       "bytes": 602394,
+       "gzip": 46254,
+       "tracks": 82,
+       "keys": 17228
+      }
+     },
+     "loopSeam": 0.0081
+    }
+   },
+   "warnings": [
+    "1 bone node(s) not referenced by the skin: root"
+   ]
+  }
+ },
+ "files": [
+  {
+   "file": "lite/clips/play_carbine-Fire.json",
+   "bytes": 3214,
+   "gzip": 1096,
+   "sha256": "cb0facd015f6840b36791da690848aa24d2a3dc4d27fe0126fcf13b0ed076ed5",
+   "tier": "lite",
+   "kind": "clip",
+   "id": "play_carbine-Fire"
+  },
+  {
+   "file": "lite/clips/play_carbine-Idle.json",
+   "bytes": 4262,
+   "gzip": 1538,
+   "sha256": "95c3139a398ca5a55d94f8cfff5d11ed5a21a19863cf467e6ce344f1d9930809",
+   "tier": "lite",
+   "kind": "clip",
+   "id": "play_carbine-Idle"
+  },
+  {
+   "file": "lite/clips/play_carbine-Reload.json",
+   "bytes": 74300,
+   "gzip": 18196,
+   "sha256": "fbb62b331ebf9af97b97eaa6cfb69dc76df793fac1ffde0f5ba02e6a5a5e31a0",
+   "tier": "lite",
+   "kind": "clip",
+   "id": "play_carbine-Reload"
+  },
+  {
+   "file": "lite/clips/play_lmg-Fire.json",
+   "bytes": 3902,
+   "gzip": 1295,
+   "sha256": "8007c4b1920172ee904c749aa3d423d7b9fd0b8f0599430643f9dfc627bd57a2",
+   "tier": "lite",
+   "kind": "clip",
+   "id": "play_lmg-Fire"
+  },
+  {
+   "file": "lite/clips/play_lmg-Idle.json",
+   "bytes": 5748,
+   "gzip": 2014,
+   "sha256": "d70352d9103a96cdbf64a8f225586ddc3c7607144d5f8b1012c2f296803b5156",
+   "tier": "lite",
+   "kind": "clip",
+   "id": "play_lmg-Idle"
+  },
+  {
+   "file": "lite/clips/play_lmg-Reload.json",
+   "bytes": 108913,
+   "gzip": 27694,
+   "sha256": "9c6d25db18d0e3a978ce39b238d568b656906d82225091420562d6425c032ecb",
+   "tier": "lite",
+   "kind": "clip",
+   "id": "play_lmg-Reload"
+  },
+  {
+   "file": "lite/clips/play_minigun-Fire.json",
+   "bytes": 1255,
+   "gzip": 594,
+   "sha256": "30e71572c16a543887dd74b83f01fb9f35ce219a3998b4b55d2be04c817cc85d",
+   "tier": "lite",
+   "kind": "clip",
+   "id": "play_minigun-Fire"
+  },
+  {
+   "file": "lite/clips/play_minigun-Idle.json",
+   "bytes": 2967,
+   "gzip": 1148,
+   "sha256": "1ff1f32f8a59a1e4e04df52fd06e6c889690c7c56ecaa4e8b70441bb53e45a4b",
+   "tier": "lite",
+   "kind": "clip",
+   "id": "play_minigun-Idle"
+  },
+  {
+   "file": "lite/clips/play_minigun-Reload.json",
+   "bytes": 46315,
+   "gzip": 12855,
+   "sha256": "b64c5336ae72929a2ea51d91eff9a2e573ea37009590cf03a44c4256c06a9556",
+   "tier": "lite",
+   "kind": "clip",
+   "id": "play_minigun-Reload"
+  },
+  {
+   "file": "lite/meshes/play_carbine-armmesh.zmesh",
+   "bytes": 145184,
+   "gzip": 86097,
+   "sha256": "a222ac89c09130b77d6088546ed56a16f88d873bc989d137310fa1013ff4f797",
+   "tier": "lite",
+   "kind": "mesh",
+   "id": "play_carbine-armmesh"
+  },
+  {
+   "file": "lite/meshes/play_carbine-base.zmesh",
+   "bytes": 99568,
+   "gzip": 63681,
+   "sha256": "728e0d0b82cf947e07cd8bf5012e730f0e064715c89ef4a2f11e98600689fe57",
+   "tier": "lite",
+   "kind": "mesh",
+   "id": "play_carbine-base"
+  },
+  {
+   "file": "lite/meshes/play_carbine-bolt.zmesh",
+   "bytes": 1224,
+   "gzip": 899,
+   "sha256": "8461c18340c4805d1a22a39d8624e3eb6296d569459528ccf725cb990e36fefa",
+   "tier": "lite",
+   "kind": "mesh",
+   "id": "play_carbine-bolt"
+  },
+  {
+   "file": "lite/meshes/play_carbine-boltcatch.zmesh",
+   "bytes": 2044,
+   "gzip": 1483,
+   "sha256": "4d212aa57b933979f0145bde741d694c951e0445fa8a9de507d6c0b98320f168",
+   "tier": "lite",
+   "kind": "mesh",
+   "id": "play_carbine-boltcatch"
+  },
+  {
+   "file": "lite/meshes/play_carbine-bullet.zmesh",
+   "bytes": 3688,
+   "gzip": 2230,
+   "sha256": "04d85894a1ccc02e8653484443a0312d4a39d4691ed4fb716cb59b8f51946a09",
+   "tier": "lite",
+   "kind": "mesh",
+   "id": "play_carbine-bullet"
+  },
+  {
+   "file": "lite/meshes/play_carbine-clip.zmesh",
+   "bytes": 10692,
+   "gzip": 6847,
+   "sha256": "9cb08419293279fec18fee5241594e07c6b8af57bb8f3c9df46cf5bb8ef64ccd",
+   "tier": "lite",
+   "kind": "mesh",
+   "id": "play_carbine-clip"
+  },
+  {
+   "file": "lite/meshes/play_carbine-handle.zmesh",
+   "bytes": 4464,
+   "gzip": 2909,
+   "sha256": "9ef254428be6eb46d16f3338ce7c4c75a1349243e79d4b302a724f0efd966dbd",
+   "tier": "lite",
+   "kind": "mesh",
+   "id": "play_carbine-handle"
+  },
+  {
+   "file": "lite/meshes/play_carbine-handle2.zmesh",
+   "bytes": 1456,
+   "gzip": 967,
+   "sha256": "5585a4c7917c65513ea52ee719dc86a75f3a58e43a9c6f8931c4f713b75a0cd3",
+   "tier": "lite",
+   "kind": "mesh",
+   "id": "play_carbine-handle2"
+  },
+  {
+   "file": "lite/meshes/play_carbine-lens.zmesh",
+   "bytes": 844,
+   "gzip": 548,
+   "sha256": "aaf3cd01ab112e98fb8fff10e5bde9f1984a11d71f1324516dc37e9f3899a1d1",
+   "tier": "lite",
+   "kind": "mesh",
+   "id": "play_carbine-lens"
+  },
+  {
+   "file": "lite/meshes/play_carbine-lid.zmesh",
+   "bytes": 1796,
+   "gzip": 1256,
+   "sha256": "76d60a01060df674d487edca279da8695e978d7a87cb3d781a357ce0e1f6a42a",
+   "tier": "lite",
+   "kind": "mesh",
+   "id": "play_carbine-lid"
+  },
+  {
+   "file": "lite/meshes/play_carbine-release.zmesh",
+   "bytes": 2116,
+   "gzip": 1434,
+   "sha256": "f04195725bc05a90ff656065d0a15db6036b576975bf23d7066cf2a9e195b0c5",
+   "tier": "lite",
+   "kind": "mesh",
+   "id": "play_carbine-release"
+  },
+  {
+   "file": "lite/meshes/play_carbine-scope.zmesh",
+   "bytes": 21268,
+   "gzip": 13235,
+   "sha256": "dfe73a254e8afd60ca4c380dbc179730314bcb405ec1b056a98b59286e6546e1",
+   "tier": "lite",
+   "kind": "mesh",
+   "id": "play_carbine-scope"
+  },
+  {
+   "file": "lite/meshes/play_carbine-trigger.zmesh",
+   "bytes": 1568,
+   "gzip": 1095,
+   "sha256": "4b244d5f0c0cdf59382c0a90c2d01d1050e0bb798835aa324f2b12cef4344c5c",
+   "tier": "lite",
+   "kind": "mesh",
+   "id": "play_carbine-trigger"
+  },
+  {
+   "file": "lite/meshes/play_lmg-armMesh.zmesh",
+   "bytes": 107864,
+   "gzip": 70120,
+   "sha256": "d1bcea31689431a62a8c1e188d34b32a482123b6df9b2f6aca433c78dc34a84e",
+   "tier": "lite",
+   "kind": "mesh",
+   "id": "play_lmg-armMesh"
+  },
+  {
+   "file": "lite/meshes/play_lmg-base.zmesh",
+   "bytes": 72988,
+   "gzip": 46680,
+   "sha256": "3c47a3cbf88f228db396f6997f227c0b0b4bcb594a3876a8b5a3775238e8ca4e",
+   "tier": "lite",
+   "kind": "mesh",
+   "id": "play_lmg-base"
+  },
+  {
+   "file": "lite/meshes/play_lmg-bolt.zmesh",
+   "bytes": 2216,
+   "gzip": 1629,
+   "sha256": "e4d5045e236ed911f248ca93f35b05de86d9ac3adf0388aba078ad460ac4f026",
+   "tier": "lite",
+   "kind": "mesh",
+   "id": "play_lmg-bolt"
+  },
+  {
+   "file": "lite/meshes/play_lmg-bullet1.zmesh",
+   "bytes": 5228,
+   "gzip": 3107,
+   "sha256": "abf0df9c9cb9b028abcebae83dbba35f2cbcbc89bfb33e7fb248d2aeb1f16cb3",
+   "tier": "lite",
+   "kind": "mesh",
+   "id": "play_lmg-bullet1"
+  },
+  {
+   "file": "lite/meshes/play_lmg-bullet2.zmesh",
+   "bytes": 5228,
+   "gzip": 3123,
+   "sha256": "4cde71a710d5d9cb8f384c9cd131c1433423915ec1a3035992be9b094ecaa7ce",
+   "tier": "lite",
+   "kind": "mesh",
+   "id": "play_lmg-bullet2"
+  },
+  {
+   "file": "lite/meshes/play_lmg-bullet3.zmesh",
+   "bytes": 5228,
+   "gzip": 3097,
+   "sha256": "56727a0e7b9886939bc67ebc10a7c3e073163234ee05e89623dad4407f639f08",
+   "tier": "lite",
+   "kind": "mesh",
+   "id": "play_lmg-bullet3"
+  },
+  {
+   "file": "lite/meshes/play_lmg-bullet4.zmesh",
+   "bytes": 5228,
+   "gzip": 3097,
+   "sha256": "c606bd8aeb1e5d4702262c3f2a47c604e72e510d84353e2e00d58748465ed865",
+   "tier": "lite",
+   "kind": "mesh",
+   "id": "play_lmg-bullet4"
+  },
+  {
+   "file": "lite/meshes/play_lmg-bullet5.zmesh",
+   "bytes": 5228,
+   "gzip": 3107,
+   "sha256": "5fa345ef5f9aba8d19c401d4db38a1d0d0806bb73ac1a114a3a51abbd7171160",
+   "tier": "lite",
+   "kind": "mesh",
+   "id": "play_lmg-bullet5"
+  },
+  {
+   "file": "lite/meshes/play_lmg-bullet6.zmesh",
+   "bytes": 5228,
+   "gzip": 3091,
+   "sha256": "9ee4e8c94ff7953bdaea9bef570182a52e6190e5e1f25e3b845d82eac620cb7c",
+   "tier": "lite",
+   "kind": "mesh",
+   "id": "play_lmg-bullet6"
+  },
+  {
+   "file": "lite/meshes/play_lmg-bullet7.zmesh",
+   "bytes": 5228,
+   "gzip": 3115,
+   "sha256": "cb303a661366033bfc69fb2d21d3c2636de1982617b2669f6310c5d442d37530",
+   "tier": "lite",
+   "kind": "mesh",
+   "id": "play_lmg-bullet7"
+  },
+  {
+   "file": "lite/meshes/play_lmg-bullet8.zmesh",
+   "bytes": 5228,
+   "gzip": 3149,
+   "sha256": "563c5d4bf7d7fa9a78639221e69aaa8f5e8384e6515001944ffc8b48ad62c82c",
+   "tier": "lite",
+   "kind": "mesh",
+   "id": "play_lmg-bullet8"
+  },
+  {
+   "file": "lite/meshes/play_lmg-bullet9.zmesh",
+   "bytes": 5228,
+   "gzip": 3097,
+   "sha256": "e804214fbf5d7fee612a1ffb2c016244ef1e143efd6bdf771b0ab394dfcbccf2",
+   "tier": "lite",
+   "kind": "mesh",
+   "id": "play_lmg-bullet9"
+  },
+  {
+   "file": "lite/meshes/play_lmg-lid.zmesh",
+   "bytes": 6880,
+   "gzip": 4269,
+   "sha256": "7306182d68cbe8bef825f78b51a669070c8719cf88d056c4ac0c91c67297bf77",
+   "tier": "lite",
+   "kind": "mesh",
+   "id": "play_lmg-lid"
+  },
+  {
+   "file": "lite/meshes/play_lmg-mag.zmesh",
+   "bytes": 6560,
+   "gzip": 4092,
+   "sha256": "2f81dc2f324c777461d7fdc87c741279e56fb6cef9accbc82feb7ee1d24f7a06",
+   "tier": "lite",
+   "kind": "mesh",
+   "id": "play_lmg-mag"
+  },
+  {
+   "file": "lite/meshes/play_lmg-maglid.zmesh",
+   "bytes": 868,
+   "gzip": 589,
+   "sha256": "36e58433812be07c8e011c3cab56172388684a269fba01158f989d1eaac5d8e1",
+   "tier": "lite",
+   "kind": "mesh",
+   "id": "play_lmg-maglid"
+  },
+  {
+   "file": "lite/meshes/play_lmg-trigger.zmesh",
+   "bytes": 2060,
+   "gzip": 1473,
+   "sha256": "44dd902dba7d0c730a3259ca3f93555eb088e1eddf6890301ad238f1176ba3de",
+   "tier": "lite",
+   "kind": "mesh",
+   "id": "play_lmg-trigger"
+  },
+  {
+   "file": "lite/meshes/play_minigun-arms.zmesh",
+   "bytes": 87300,
+   "gzip": 57319,
+   "sha256": "ef152648f038c83c706b22569b9e79150b4bad6fde292c1b103e3901e7ab5591",
+   "tier": "lite",
+   "kind": "mesh",
+   "id": "play_minigun-arms"
+  },
+  {
+   "file": "lite/meshes/play_minigun-barrels.zmesh",
+   "bytes": 46408,
+   "gzip": 18654,
+   "sha256": "c7d1939c954de42be611283d21a01dee992d0a1b1768b76f0078b7a81ba58626",
+   "tier": "lite",
+   "kind": "mesh",
+   "id": "play_minigun-barrels"
+  },
+  {
+   "file": "lite/meshes/play_minigun-base.zmesh",
+   "bytes": 76780,
+   "gzip": 40200,
+   "sha256": "c53a0d15e4ec4ff83d9edcfd301206e210aeb34e200d7dc1333aa9809a80aab2",
+   "tier": "lite",
+   "kind": "mesh",
+   "id": "play_minigun-base"
+  },
+  {
+   "file": "lite/meshes/play_minigun-bullet.zmesh",
+   "bytes": 3736,
+   "gzip": 2155,
+   "sha256": "8984e34e7b4c371d4922647e8c0e370da3d38606748d746c1b9c073fa52cbbe5",
+   "tier": "lite",
+   "kind": "mesh",
+   "id": "play_minigun-bullet"
+  },
+  {
+   "file": "lite/meshes/play_minigun-button.zmesh",
+   "bytes": 2652,
+   "gzip": 1454,
+   "sha256": "7a5410650a9f26e056110298fdf8fbc5ee08b991b6a25865c6e37c7d90d926c6",
+   "tier": "lite",
+   "kind": "mesh",
+   "id": "play_minigun-button"
+  },
+  {
+   "file": "lite/meshes/play_minigun-lid.zmesh",
+   "bytes": 2132,
+   "gzip": 1386,
+   "sha256": "8a5100dde5cc899e0eb79834ffb56384d2af0bb25d1a9c31fc0500befca079ad",
+   "tier": "lite",
+   "kind": "mesh",
+   "id": "play_minigun-lid"
+  },
+  {
+   "file": "lite/meshes/play_minigun-mag.zmesh",
+   "bytes": 10280,
+   "gzip": 6266,
+   "sha256": "c4d6740937cf7dd5c2796ecf5a85066077f7ce4d1a75d46ac00b4fd50ae82a10",
+   "tier": "lite",
+   "kind": "mesh",
+   "id": "play_minigun-mag"
+  },
+  {
+   "file": "lite/textures/play_carbine-arms-color.webp",
+   "bytes": 2280,
+   "gzip": 2303,
+   "sha256": "5453c2fd193e433ba35c9ce0a7bbae924591b4922996cabc2265c80682fc5b9c",
+   "tier": "lite",
+   "kind": "texture",
+   "id": "play_carbine-arms-color"
+  },
+  {
+   "file": "lite/textures/play_carbine-arms-normal.webp",
+   "bytes": 27654,
+   "gzip": 27682,
+   "sha256": "99f8b995bc954659be9b0819f2408ecadb0b399e810fd7b31eff2999d0fe445f",
+   "tier": "lite",
+   "kind": "texture",
+   "id": "play_carbine-arms-normal"
+  },
+  {
+   "file": "lite/textures/play_carbine-arms-orm.webp",
+   "bytes": 8510,
+   "gzip": 8533,
+   "sha256": "56fb5aea062c80907f4f892961c8424817ec07965a881b0c71e52c6c3c3b601c",
+   "tier": "lite",
+   "kind": "texture",
+   "id": "play_carbine-arms-orm"
+  },
+  {
+   "file": "lite/textures/play_carbine-carbine-color.webp",
+   "bytes": 12840,
+   "gzip": 12863,
+   "sha256": "fccf71bdddd57163804b61a24626dd7f4b47c413a79e14f3bcc096eb68e502de",
+   "tier": "lite",
+   "kind": "texture",
+   "id": "play_carbine-carbine-color"
+  },
+  {
+   "file": "lite/textures/play_carbine-carbine-normal.webp",
+   "bytes": 33928,
+   "gzip": 33961,
+   "sha256": "e888821ecd790b09362836b47982a6bca489b6314b6e2a27725d235d865fbe6c",
+   "tier": "lite",
+   "kind": "texture",
+   "id": "play_carbine-carbine-normal"
+  },
+  {
+   "file": "lite/textures/play_carbine-carbine-orm.webp",
+   "bytes": 43172,
+   "gzip": 43205,
+   "sha256": "54ec064e3c2eb772b56d00dcb424a3f5a524fe4ff16fb9f874140abdef8ac66f",
+   "tier": "lite",
+   "kind": "texture",
+   "id": "play_carbine-carbine-orm"
+  },
+  {
+   "file": "lite/textures/play_carbine-lens-color.webp",
+   "bytes": 3726,
+   "gzip": 3749,
+   "sha256": "526756221f856d311086ebcd47b7ca3475c1f252b6f852b0e7f62d8f9b636d91",
+   "tier": "lite",
+   "kind": "texture",
+   "id": "play_carbine-lens-color"
+  },
+  {
+   "file": "lite/textures/play_lmg-arms-color.webp",
+   "bytes": 15190,
+   "gzip": 15213,
+   "sha256": "c59dedd6e3d4063baae1e4b743958d58e900781e1fe48b812e2b8a7e989aaef0",
+   "tier": "lite",
+   "kind": "texture",
+   "id": "play_lmg-arms-color"
+  },
+  {
+   "file": "lite/textures/play_lmg-arms-normal.webp",
+   "bytes": 22118,
+   "gzip": 22146,
+   "sha256": "3f490e951c767165c8075835a75f1fc81cfc3afa9e92442e94d9ef26e5a412fc",
+   "tier": "lite",
+   "kind": "texture",
+   "id": "play_lmg-arms-normal"
+  },
+  {
+   "file": "lite/textures/play_lmg-arms-orm.webp",
+   "bytes": 20326,
+   "gzip": 20354,
+   "sha256": "30c09b1c4f39d1f0a82025ea41a3ed1735ad8f5baabbfea9e8b5fd78a4380733",
+   "tier": "lite",
+   "kind": "texture",
+   "id": "play_lmg-arms-orm"
+  },
+  {
+   "file": "lite/textures/play_lmg-lmg-color.webp",
+   "bytes": 21106,
+   "gzip": 21134,
+   "sha256": "8e768cf624bed95a8cd5322828dd86ba36f48673aec77453b3be416fb675dd32",
+   "tier": "lite",
+   "kind": "texture",
+   "id": "play_lmg-lmg-color"
+  },
+  {
+   "file": "lite/textures/play_lmg-lmg-normal.webp",
+   "bytes": 32758,
+   "gzip": 32786,
+   "sha256": "869212912b744cecc0dd0ee51816e66625f485f328feec7006744e2ba61ef0bb",
+   "tier": "lite",
+   "kind": "texture",
+   "id": "play_lmg-lmg-normal"
+  },
+  {
+   "file": "lite/textures/play_lmg-lmg-orm.webp",
+   "bytes": 30938,
+   "gzip": 30966,
+   "sha256": "2bdd95ae3aa2fe8df2cbda8cc30e81efc94d52c96ae4d0cf956999c7f17780db",
+   "tier": "lite",
+   "kind": "texture",
+   "id": "play_lmg-lmg-orm"
+  },
+  {
+   "file": "lite/textures/play_minigun-arms-color.webp",
+   "bytes": 14420,
+   "gzip": 14443,
+   "sha256": "87e462fa744e79c9eb38d004e69715b2dd5309f26ee001309132561836c035e4",
+   "tier": "lite",
+   "kind": "texture",
+   "id": "play_minigun-arms-color"
+  },
+  {
+   "file": "lite/textures/play_minigun-arms-normal.webp",
+   "bytes": 25492,
+   "gzip": 25520,
+   "sha256": "54870551d3625ce2bcc5994897ddfc6e03ca1182d958b9ebfb23d23bfcf635af",
+   "tier": "lite",
+   "kind": "texture",
+   "id": "play_minigun-arms-normal"
+  },
+  {
+   "file": "lite/textures/play_minigun-arms-orm.webp",
+   "bytes": 10298,
+   "gzip": 10321,
+   "sha256": "ca4ef3d6328f2e0cdfc6d06cda5d103f9adeb8298ac98505fefbc0b6a9c53d48",
+   "tier": "lite",
+   "kind": "texture",
+   "id": "play_minigun-arms-orm"
+  },
+  {
+   "file": "lite/textures/play_minigun-minigun-color.webp",
+   "bytes": 8710,
+   "gzip": 8733,
+   "sha256": "76a70ade406bf0390c7dade30c20a80a86f4d562bfe420380a0d2d63b950d277",
+   "tier": "lite",
+   "kind": "texture",
+   "id": "play_minigun-minigun-color"
+  },
+  {
+   "file": "lite/textures/play_minigun-minigun-normal.webp",
+   "bytes": 26052,
+   "gzip": 26080,
+   "sha256": "218fdf9f75e8d9f6f2d1dc6104d72bc4572ac1e5235987311b6d6c18f4359499",
+   "tier": "lite",
+   "kind": "texture",
+   "id": "play_minigun-minigun-normal"
+  },
+  {
+   "file": "lite/textures/play_minigun-minigun-orm.webp",
+   "bytes": 38112,
+   "gzip": 38145,
+   "sha256": "777cc142ad41e8c3dbcb682e72689ca858f1997cb960ac633bad85ba4ea799d1",
+   "tier": "lite",
+   "kind": "texture",
+   "id": "play_minigun-minigun-orm"
+  },
+  {
+   "file": "models/play_carbine.json",
+   "bytes": 33296,
+   "gzip": 8839,
+   "sha256": "7ba6d7acb2fe1350b1c9d60fc292b31622a9f0f4b78fca2546ecee8511cda157",
+   "tier": "data",
+   "kind": "model",
+   "id": "play_carbine"
+  },
+  {
+   "file": "models/play_lmg.json",
+   "bytes": 32997,
+   "gzip": 7468,
+   "sha256": "6240b8911732d23038cdc27907c5903726dbf0dd54aa4d03df4488f40668be32",
+   "tier": "data",
+   "kind": "model",
+   "id": "play_lmg"
+  },
+  {
+   "file": "models/play_minigun.json",
+   "bytes": 27838,
+   "gzip": 7606,
+   "sha256": "21d66871840a41977cc922ee2493f24d8012ea84b0ddfa3d5562781a04c523c6",
+   "tier": "data",
+   "kind": "model",
+   "id": "play_minigun"
+  },
+  {
+   "file": "original/clips/play_carbine-Fire.json",
+   "bytes": 105794,
+   "gzip": 6227,
+   "sha256": "492e5ff8c36fcc6179ae0d0a7342a0a285c3d4e10da43169355c5b2e2368307c",
+   "tier": "original",
+   "kind": "clip",
+   "id": "play_carbine-Fire"
+  },
+  {
+   "file": "original/clips/play_carbine-Idle.json",
+   "bytes": 105568,
+   "gzip": 28518,
+   "sha256": "efcb6abe43b0400076f3e9421cc8dc5176fc56af63b0d1d9ec26bb55ec98721d",
+   "tier": "original",
+   "kind": "clip",
+   "id": "play_carbine-Idle"
+  },
+  {
+   "file": "original/clips/play_carbine-Inspect.json",
+   "bytes": 313623,
+   "gzip": 62970,
+   "sha256": "f87a52179ec98b6d629d67b2819e1cb704ae16166b2894a239f92ef817cfdf6a",
+   "tier": "original",
+   "kind": "clip",
+   "id": "play_carbine-Inspect"
+  },
+  {
+   "file": "original/clips/play_carbine-Reload.json",
+   "bytes": 970796,
+   "gzip": 135382,
+   "sha256": "853c3dc882ffc80c9a945a0b0bd4a95cfd07e6af549a7a69b30329b8a5d45a74",
+   "tier": "original",
+   "kind": "clip",
+   "id": "play_carbine-Reload"
+  },
+  {
+   "file": "original/clips/play_lmg-Fire.json",
+   "bytes": 90536,
+   "gzip": 7698,
+   "sha256": "06288a029e7855a4f6ceb63bfcaeaa0442b76e75caf6e85ad1bf2e5d55e05c6b",
+   "tier": "original",
+   "kind": "clip",
+   "id": "play_lmg-Fire"
+  },
+  {
+   "file": "original/clips/play_lmg-Idle.json",
+   "bytes": 164086,
+   "gzip": 49398,
+   "sha256": "78869fb6eb9dec359b62752aa79c9203f0e83fd47d87f1737c5c96935a3e18f3",
+   "tier": "original",
+   "kind": "clip",
+   "id": "play_lmg-Idle"
+  },
+  {
+   "file": "original/clips/play_lmg-Inspect.json",
+   "bytes": 485790,
+   "gzip": 65629,
+   "sha256": "3ef770bb16b09fa18dedc1ec56793b9d1fdc215bac25702d5a27adbbc9304dd1",
+   "tier": "original",
+   "kind": "clip",
+   "id": "play_lmg-Inspect"
+  },
+  {
+   "file": "original/clips/play_lmg-Reload.json",
+   "bytes": 1130724,
+   "gzip": 149078,
+   "sha256": "971cb9febe87d35b9d2384304f94b3bf1bed7d64c2bac6ce4ee4097850f81ba1",
+   "tier": "original",
+   "kind": "clip",
+   "id": "play_lmg-Reload"
+  },
+  {
+   "file": "original/clips/play_minigun-Fire.json",
+   "bytes": 52013,
+   "gzip": 4973,
+   "sha256": "7400df35f93d28e080f6088e9bd18d9e282a04da8d69f006255f0665a211688f",
+   "tier": "original",
+   "kind": "clip",
+   "id": "play_minigun-Fire"
+  },
+  {
+   "file": "original/clips/play_minigun-Idle.json",
+   "bytes": 568704,
+   "gzip": 48830,
+   "sha256": "7d191165b7867fc8b0798f2479fe4879c393d410a31d9ec0fe8a7557597c912b",
+   "tier": "original",
+   "kind": "clip",
+   "id": "play_minigun-Idle"
+  },
+  {
+   "file": "original/clips/play_minigun-Inspect.json",
+   "bytes": 602394,
+   "gzip": 46254,
+   "sha256": "19fbe80c7e2bd238ed76f11aa4346b323e84597cba7cae475945b28c6dff1693",
+   "tier": "original",
+   "kind": "clip",
+   "id": "play_minigun-Inspect"
+  },
+  {
+   "file": "original/clips/play_minigun-Reload.json",
+   "bytes": 797172,
+   "gzip": 94212,
+   "sha256": "436db495c03582c0e0c097e4c62570cf731aa0e817d771e98a8d8a297673ae42",
+   "tier": "original",
+   "kind": "clip",
+   "id": "play_minigun-Reload"
+  },
+  {
+   "file": "original/meshes/play_carbine-armmesh.zmesh",
+   "bytes": 498900,
+   "gzip": 326520,
+   "sha256": "edee39eee20702dee2ac2529ad7a1c5489564db1621f8a2065ad196480694b3e",
+   "tier": "original",
+   "kind": "mesh",
+   "id": "play_carbine-armmesh"
+  },
+  {
+   "file": "original/meshes/play_carbine-base.zmesh",
+   "bytes": 308428,
+   "gzip": 156389,
+   "sha256": "0f0f589fdb5f33e0045979a93cdb6efbde84574e4c04997559bac68191e7fce4",
+   "tier": "original",
+   "kind": "mesh",
+   "id": "play_carbine-base"
+  },
+  {
+   "file": "original/meshes/play_carbine-bolt.zmesh",
+   "bytes": 2384,
+   "gzip": 1393,
+   "sha256": "a91093649f227860aadf584ed66186ab90705585981a1d3ad5e57c04b5264e1d",
+   "tier": "original",
+   "kind": "mesh",
+   "id": "play_carbine-bolt"
+  },
+  {
+   "file": "original/meshes/play_carbine-boltcatch.zmesh",
+   "bytes": 5260,
+   "gzip": 3480,
+   "sha256": "5fb52ab12d3dcc63ce232f5e6d65827b0e8ccc61dfb823d4da5e7c020c821194",
+   "tier": "original",
+   "kind": "mesh",
+   "id": "play_carbine-boltcatch"
+  },
+  {
+   "file": "original/meshes/play_carbine-bullet.zmesh",
+   "bytes": 10540,
+   "gzip": 4788,
+   "sha256": "f523864fd66402e4bbfb8cdc562ecb52f9e54bf644bf351211e60516ff67103a",
+   "tier": "original",
+   "kind": "mesh",
+   "id": "play_carbine-bullet"
+  },
+  {
+   "file": "original/meshes/play_carbine-clip.zmesh",
+   "bytes": 32740,
+   "gzip": 14238,
+   "sha256": "1249418fc8e86a82597fdb6d89093ae1b075d6ff47583dc826997db309eba2b8",
+   "tier": "original",
+   "kind": "mesh",
+   "id": "play_carbine-clip"
+  },
+  {
+   "file": "original/meshes/play_carbine-handle.zmesh",
+   "bytes": 13528,
+   "gzip": 6472,
+   "sha256": "ca43eab59aa415e4c32cf05a8684da46c2c07180e617a4fc14cf6281927ad5cf",
+   "tier": "original",
+   "kind": "mesh",
+   "id": "play_carbine-handle"
+  },
+  {
+   "file": "original/meshes/play_carbine-handle2.zmesh",
+   "bytes": 3324,
+   "gzip": 1644,
+   "sha256": "37ec849efcaeb833d115a0da2b9cd9121aa8d5005ef095661914ffa6b8e76bb3",
+   "tier": "original",
+   "kind": "mesh",
+   "id": "play_carbine-handle2"
+  },
+  {
+   "file": "original/meshes/play_carbine-lens.zmesh",
+   "bytes": 1548,
+   "gzip": 856,
+   "sha256": "2695689474e9dab34e5a177ac6c7795593e1c2a5bbcdc91c3e0060551fab889a",
+   "tier": "original",
+   "kind": "mesh",
+   "id": "play_carbine-lens"
+  },
+  {
+   "file": "original/meshes/play_carbine-lid.zmesh",
+   "bytes": 4856,
+   "gzip": 2614,
+   "sha256": "e4358f7f82c38fe8bc054b5d0618d32783ce9d89943fd9fff5e8d5768033faec",
+   "tier": "original",
+   "kind": "mesh",
+   "id": "play_carbine-lid"
+  },
+  {
+   "file": "original/meshes/play_carbine-release.zmesh",
+   "bytes": 4860,
+   "gzip": 2336,
+   "sha256": "9e6b07fef35ade9ab0d33f38d73ad370ee26d862d851bde05f436cbf794fee85",
+   "tier": "original",
+   "kind": "mesh",
+   "id": "play_carbine-release"
+  },
+  {
+   "file": "original/meshes/play_carbine-scope.zmesh",
+   "bytes": 67800,
+   "gzip": 34069,
+   "sha256": "3b0ba973550d83ceda39e41ebd08f01223d0b9fb3bef7d7a39e47aeb969492b4",
+   "tier": "original",
+   "kind": "mesh",
+   "id": "play_carbine-scope"
+  },
+  {
+   "file": "original/meshes/play_carbine-trigger.zmesh",
+   "bytes": 3816,
+   "gzip": 1991,
+   "sha256": "780b51efe63a1d07ec3aa16287cfdb3c01d90293edc20b0e1a80a6386a5ad22a",
+   "tier": "original",
+   "kind": "mesh",
+   "id": "play_carbine-trigger"
+  },
+  {
+   "file": "original/meshes/play_lmg-armMesh.zmesh",
+   "bytes": 374684,
+   "gzip": 248186,
+   "sha256": "24e3d574478b0f4a85689df820fe50767c6fa32e8284a1ff48f5d06429301560",
+   "tier": "original",
+   "kind": "mesh",
+   "id": "play_lmg-armMesh"
+  },
+  {
+   "file": "original/meshes/play_lmg-base.zmesh",
+   "bytes": 223888,
+   "gzip": 122087,
+   "sha256": "7b718cbd94e11cdb7a0c32a52437b45751c1e7ca9b08c438f7205f8e41ca9ad3",
+   "tier": "original",
+   "kind": "mesh",
+   "id": "play_lmg-base"
+  },
+  {
+   "file": "original/meshes/play_lmg-bolt.zmesh",
+   "bytes": 6340,
+   "gzip": 3144,
+   "sha256": "82df8e427d119e70d58cc71c9d73e5d5abd9f5110e8bf6190c3829dbfcb4e122",
+   "tier": "original",
+   "kind": "mesh",
+   "id": "play_lmg-bolt"
+  },
+  {
+   "file": "original/meshes/play_lmg-bullet1.zmesh",
+   "bytes": 15988,
+   "gzip": 7144,
+   "sha256": "feee114fe27e75d3437ef5002b38e28ca1b9306ca98ac84f076fdefae1845c2b",
+   "tier": "original",
+   "kind": "mesh",
+   "id": "play_lmg-bullet1"
+  },
+  {
+   "file": "original/meshes/play_lmg-bullet2.zmesh",
+   "bytes": 15988,
+   "gzip": 7122,
+   "sha256": "51cc67abe9ee3bad70071d0b251c5c94457e09ca7eba8b9a53656775721d436d",
+   "tier": "original",
+   "kind": "mesh",
+   "id": "play_lmg-bullet2"
+  },
+  {
+   "file": "original/meshes/play_lmg-bullet3.zmesh",
+   "bytes": 15988,
+   "gzip": 7156,
+   "sha256": "7d049aebd1e3816a5b72b1513ab6afa2151247828ee7f89368d3b5b92d992df6",
+   "tier": "original",
+   "kind": "mesh",
+   "id": "play_lmg-bullet3"
+  },
+  {
+   "file": "original/meshes/play_lmg-bullet4.zmesh",
+   "bytes": 15988,
+   "gzip": 7052,
+   "sha256": "d51f3f6ef64bcd57f63c05eb1fa5b6a588b83d9195ec73d5300dd6db1e89652c",
+   "tier": "original",
+   "kind": "mesh",
+   "id": "play_lmg-bullet4"
+  },
+  {
+   "file": "original/meshes/play_lmg-bullet5.zmesh",
+   "bytes": 15988,
+   "gzip": 7058,
+   "sha256": "9a462c7138a871e803254e4af306c4de105fc527bbbc85b86ebccc25a602c2a4",
+   "tier": "original",
+   "kind": "mesh",
+   "id": "play_lmg-bullet5"
+  },
+  {
+   "file": "original/meshes/play_lmg-bullet6.zmesh",
+   "bytes": 15988,
+   "gzip": 7047,
+   "sha256": "479aacc5ddf5e3da471cf0977a35249af0a50651e581848a094f6f59c9472f51",
+   "tier": "original",
+   "kind": "mesh",
+   "id": "play_lmg-bullet6"
+  },
+  {
+   "file": "original/meshes/play_lmg-bullet7.zmesh",
+   "bytes": 15988,
+   "gzip": 7025,
+   "sha256": "afc403cc78d06b4f093beea012fe34137a7d9fd6badad9e56c215f3cf6a60bdb",
+   "tier": "original",
+   "kind": "mesh",
+   "id": "play_lmg-bullet7"
+  },
+  {
+   "file": "original/meshes/play_lmg-bullet8.zmesh",
+   "bytes": 15988,
+   "gzip": 7063,
+   "sha256": "9ca43d3ab77ae6228fbb0624eb8b35d642f141b5b7eb72853cf567053f018ae1",
+   "tier": "original",
+   "kind": "mesh",
+   "id": "play_lmg-bullet8"
+  },
+  {
+   "file": "original/meshes/play_lmg-bullet9.zmesh",
+   "bytes": 15988,
+   "gzip": 7054,
+   "sha256": "fab0ec6b565568398e31e4c048d17d7afa57b368da1a30916c0fb72827784c9e",
+   "tier": "original",
+   "kind": "mesh",
+   "id": "play_lmg-bullet9"
+  },
+  {
+   "file": "original/meshes/play_lmg-lid.zmesh",
+   "bytes": 21236,
+   "gzip": 9453,
+   "sha256": "60b24f2165ee4351f321d535f1ff4dd846e6bcad0be0fcf3aa9d219fab541fde",
+   "tier": "original",
+   "kind": "mesh",
+   "id": "play_lmg-lid"
+  },
+  {
+   "file": "original/meshes/play_lmg-mag.zmesh",
+   "bytes": 19100,
+   "gzip": 8316,
+   "sha256": "79da34445f0d2a5532729a852effb430c6093496010723cd8519607c0e8bd346",
+   "tier": "original",
+   "kind": "mesh",
+   "id": "play_lmg-mag"
+  },
+  {
+   "file": "original/meshes/play_lmg-maglid.zmesh",
+   "bytes": 1332,
+   "gzip": 658,
+   "sha256": "c32701b2c803b55edd6a253af4f0136b7bda39f39b0717370c86bc1cc673c841",
+   "tier": "original",
+   "kind": "mesh",
+   "id": "play_lmg-maglid"
+  },
+  {
+   "file": "original/meshes/play_lmg-trigger.zmesh",
+   "bytes": 5112,
+   "gzip": 2755,
+   "sha256": "72d82b90e6f5a0ea2e53952acccbc118de334b2e57df0d5f64617691cb81a825",
+   "tier": "original",
+   "kind": "mesh",
+   "id": "play_lmg-trigger"
+  },
+  {
+   "file": "original/meshes/play_minigun-arms.zmesh",
+   "bytes": 299836,
+   "gzip": 168995,
+   "sha256": "51a5d6c3e4c86a9c3ac28c539559ab744fb5fbd1477efca84a14bddc6c79df7e",
+   "tier": "original",
+   "kind": "mesh",
+   "id": "play_minigun-arms"
+  },
+  {
+   "file": "original/meshes/play_minigun-barrels.zmesh",
+   "bytes": 145584,
+   "gzip": 85847,
+   "sha256": "f74e1ed39955f0a78ce8d50326292a276f4e70698f7a1983861be16d4dafd862",
+   "tier": "original",
+   "kind": "mesh",
+   "id": "play_minigun-barrels"
+  },
+  {
+   "file": "original/meshes/play_minigun-base.zmesh",
+   "bytes": 229064,
+   "gzip": 109435,
+   "sha256": "e7943f1717ac56eaf7887b450691f8048e13254dc1ac655c95c5d4c3c39ea6c2",
+   "tier": "original",
+   "kind": "mesh",
+   "id": "play_minigun-base"
+  },
+  {
+   "file": "original/meshes/play_minigun-bullet.zmesh",
+   "bytes": 10924,
+   "gzip": 5141,
+   "sha256": "cff687d8c2827f9c5942b4ae60c980d2c3f819942e41e2c36d94fcbcf0c0feae",
+   "tier": "original",
+   "kind": "mesh",
+   "id": "play_minigun-bullet"
+  },
+  {
+   "file": "original/meshes/play_minigun-button.zmesh",
+   "bytes": 4940,
+   "gzip": 2858,
+   "sha256": "e95509cf45bd2d442687a76fa71a23275791668cbe65d784f37fe1c3dfd796f5",
+   "tier": "original",
+   "kind": "mesh",
+   "id": "play_minigun-button"
+  },
+  {
+   "file": "original/meshes/play_minigun-lid.zmesh",
+   "bytes": 4876,
+   "gzip": 2795,
+   "sha256": "7fab2a7b05b02ca70799127d7e23911976471f9f2bc5f73828e4806f205b279e",
+   "tier": "original",
+   "kind": "mesh",
+   "id": "play_minigun-lid"
+  },
+  {
+   "file": "original/meshes/play_minigun-mag.zmesh",
+   "bytes": 31532,
+   "gzip": 15950,
+   "sha256": "05d8f888f43793383d7885807b7a6611e5bb416fda22ec0c8542d813cdde2ae8",
+   "tier": "original",
+   "kind": "mesh",
+   "id": "play_minigun-mag"
+  },
+  {
+   "file": "original/textures/play_carbine-arms-color.png",
+   "bytes": 1935987,
+   "gzip": 1931732,
+   "sha256": "ecd4a0b809ef19314d4a8d3b4da2084985f89f9a31609a7060f443b112fcd628",
+   "tier": "original",
+   "kind": "texture",
+   "id": "play_carbine-arms-color"
+  },
+  {
+   "file": "original/textures/play_carbine-arms-normal.png",
+   "bytes": 3544394,
+   "gzip": 3541708,
+   "sha256": "1d39afb2c5a0ac10e275211bbc2d4dba5f795db4eb16ea6e7eebdef18551f8fa",
+   "tier": "original",
+   "kind": "texture",
+   "id": "play_carbine-arms-normal"
+  },
+  {
+   "file": "original/textures/play_carbine-arms-orm.png",
+   "bytes": 4018018,
+   "gzip": 4017552,
+   "sha256": "2804d9ca8296d12cc44463c78bf502ed8882955247f3b7baedc8600d83c11fcb",
+   "tier": "original",
+   "kind": "texture",
+   "id": "play_carbine-arms-orm"
+  },
+  {
+   "file": "original/textures/play_carbine-carbine-color.png",
+   "bytes": 3891962,
+   "gzip": 3892326,
+   "sha256": "694c1c9c30a7da55d33148bb94bfa1997d047d78b8439e94a288293919ec41ee",
+   "tier": "original",
+   "kind": "texture",
+   "id": "play_carbine-carbine-color"
+  },
+  {
+   "file": "original/textures/play_carbine-carbine-normal.png",
+   "bytes": 3340803,
+   "gzip": 3341834,
+   "sha256": "52470225ec0f83f6e67ec41c1dd483bb49880bdafbeead81a67a0ca9f9f6527f",
+   "tier": "original",
+   "kind": "texture",
+   "id": "play_carbine-carbine-normal"
+  },
+  {
+   "file": "original/textures/play_carbine-carbine-orm.png",
+   "bytes": 8735713,
+   "gzip": 8709121,
+   "sha256": "b349baa7946d123c8e1b5ba65bfde3e4cabe82db8009a08d4cae7798485266e1",
+   "tier": "original",
+   "kind": "texture",
+   "id": "play_carbine-carbine-orm"
+  },
+  {
+   "file": "original/textures/play_carbine-lens-color.png",
+   "bytes": 7560,
+   "gzip": 6766,
+   "sha256": "41095f3a0c4fc4050f1061b9eb16c32b4f756e6a18c0a2b4d041b4a8547e0c78",
+   "tier": "original",
+   "kind": "texture",
+   "id": "play_carbine-lens-color"
+  },
+  {
+   "file": "original/textures/play_lmg-arms-color.png",
+   "bytes": 5842674,
+   "gzip": 5842271,
+   "sha256": "f7b9012c09634f1c09fe5a2c6089d78b15390bf32e9e60b73c47195f9e9357b1",
+   "tier": "original",
+   "kind": "texture",
+   "id": "play_lmg-arms-color"
+  },
+  {
+   "file": "original/textures/play_lmg-arms-normal.png",
+   "bytes": 1752348,
+   "gzip": 1747135,
+   "sha256": "308415edd24797faae6e48bffa6eaaed5a51d35eb89bd1085291fa1ac0aa46b6",
+   "tier": "original",
+   "kind": "texture",
+   "id": "play_lmg-arms-normal"
+  },
+  {
+   "file": "original/textures/play_lmg-arms-orm.png",
+   "bytes": 4138406,
+   "gzip": 4128076,
+   "sha256": "a71f1478a001485b48e8093f3a84a28e35d69fdfff5a28670e74792758603248",
+   "tier": "original",
+   "kind": "texture",
+   "id": "play_lmg-arms-orm"
+  },
+  {
+   "file": "original/textures/play_lmg-lmg-color.png",
+   "bytes": 6494034,
+   "gzip": 6495818,
+   "sha256": "f170745a37475167fec21a80cff7159e82223bebf70cdea92b90785c7904d8eb",
+   "tier": "original",
+   "kind": "texture",
+   "id": "play_lmg-lmg-color"
+  },
+  {
+   "file": "original/textures/play_lmg-lmg-normal.png",
+   "bytes": 3618142,
+   "gzip": 3619175,
+   "sha256": "b11efad751d51f5acc2895f94607413e1bd4ce9914b6b837198895ad427dc70d",
+   "tier": "original",
+   "kind": "texture",
+   "id": "play_lmg-lmg-normal"
+  },
+  {
+   "file": "original/textures/play_lmg-lmg-orm.png",
+   "bytes": 8682337,
+   "gzip": 8648105,
+   "sha256": "e391121bafdc779d0943d95368e30e4552199bf7fa84f738e8804a899e90f572",
+   "tier": "original",
+   "kind": "texture",
+   "id": "play_lmg-lmg-orm"
+  },
+  {
+   "file": "original/textures/play_minigun-arms-color.png",
+   "bytes": 4964221,
+   "gzip": 4958434,
+   "sha256": "a9cef4f74a0a58e1b7a0fe0a524ca2d4423fdfd23689e523944c216da106ae4a",
+   "tier": "original",
+   "kind": "texture",
+   "id": "play_minigun-arms-color"
+  },
+  {
+   "file": "original/textures/play_minigun-arms-normal.png",
+   "bytes": 5218473,
+   "gzip": 5220086,
+   "sha256": "3496db9fc685e73551b35cd7c07a557a2f5c7d5fb238b1b6382499381a07e3d0",
+   "tier": "original",
+   "kind": "texture",
+   "id": "play_minigun-arms-normal"
+  },
+  {
+   "file": "original/textures/play_minigun-arms-orm.png",
+   "bytes": 5144508,
+   "gzip": 5106902,
+   "sha256": "a7242a0125ef2ef0391d03eb8f1c55185547d0ee3ccce1b29c765f020e20276d",
+   "tier": "original",
+   "kind": "texture",
+   "id": "play_minigun-arms-orm"
+  },
+  {
+   "file": "original/textures/play_minigun-minigun-color.png",
+   "bytes": 5251603,
+   "gzip": 5252684,
+   "sha256": "586b6e8c25721bd52e17ef87396895fb796934f75f1fa5e4e34e3b0446656302",
+   "tier": "original",
+   "kind": "texture",
+   "id": "play_minigun-minigun-color"
+  },
+  {
+   "file": "original/textures/play_minigun-minigun-normal.png",
+   "bytes": 3864385,
+   "gzip": 3865583,
+   "sha256": "5ead64ca08a69759dead834e5801361bb2d09bbc74c29499efe11174e0d761cc",
+   "tier": "original",
+   "kind": "texture",
+   "id": "play_minigun-minigun-normal"
+  },
+  {
+   "file": "original/textures/play_minigun-minigun-orm.png",
+   "bytes": 9928307,
+   "gzip": 9923950,
+   "sha256": "35463ea2fcfe109d439bc03fa3a034bf7510e6c01ff8ce1f00756e42c1f79ca3",
+   "tier": "original",
+   "kind": "texture",
+   "id": "play_minigun-minigun-orm"
+  },
+  {
+   "file": "production/clips/play_carbine-Fire.json",
+   "bytes": 5421,
+   "gzip": 1839,
+   "sha256": "a0595542607c42ecb356be77ac20727984e3dcddb127d789f72962942485d52d",
+   "tier": "production",
+   "kind": "clip",
+   "id": "play_carbine-Fire"
+  },
+  {
+   "file": "production/clips/play_carbine-Idle.json",
+   "bytes": 7960,
+   "gzip": 2836,
+   "sha256": "854b35384de40b4d2bf55b97d6b27b00c3df58cfe955e8394024bca83f121fef",
+   "tier": "production",
+   "kind": "clip",
+   "id": "play_carbine-Idle"
+  },
+  {
+   "file": "production/clips/play_carbine-Reload.json",
+   "bytes": 136050,
+   "gzip": 35780,
+   "sha256": "2386d63d3694b68cc7405330ee88b037033d00e8629d87cbe97e5300a0e1da1f",
+   "tier": "production",
+   "kind": "clip",
+   "id": "play_carbine-Reload"
+  },
+  {
+   "file": "production/clips/play_lmg-Fire.json",
+   "bytes": 5756,
+   "gzip": 1923,
+   "sha256": "9f02744be76f3fab6211af03bb9756e74292375a2c3d054b565c5e09e1e2daec",
+   "tier": "production",
+   "kind": "clip",
+   "id": "play_lmg-Fire"
+  },
+  {
+   "file": "production/clips/play_lmg-Idle.json",
+   "bytes": 10844,
+   "gzip": 3846,
+   "sha256": "d7828a029ed64269e9409681ecae6676c82083c8ed013527c564efb288263935",
+   "tier": "production",
+   "kind": "clip",
+   "id": "play_lmg-Idle"
+  },
+  {
+   "file": "production/clips/play_lmg-Reload.json",
+   "bytes": 184239,
+   "gzip": 50581,
+   "sha256": "dcd905b60253c18b2c25871d3687861b42b50c7624ea257660f6e29b9ca80112",
+   "tier": "production",
+   "kind": "clip",
+   "id": "play_lmg-Reload"
+  },
+  {
+   "file": "production/clips/play_minigun-Fire.json",
+   "bytes": 2611,
+   "gzip": 1017,
+   "sha256": "cfe4c61b9ae8cd324d95a35cf87b2ac92bc722b0899d7672e88e945af8ca6c4f",
+   "tier": "production",
+   "kind": "clip",
+   "id": "play_minigun-Fire"
+  },
+  {
+   "file": "production/clips/play_minigun-Idle.json",
+   "bytes": 5382,
+   "gzip": 2023,
+   "sha256": "1feb784f5dbdf8aeef18b7256bf326fb07d5123b3db8d002413abcc4020c9f5c",
+   "tier": "production",
+   "kind": "clip",
+   "id": "play_minigun-Idle"
+  },
+  {
+   "file": "production/clips/play_minigun-Reload.json",
+   "bytes": 79318,
+   "gzip": 23514,
+   "sha256": "fe4f8beb4a3342b793cd2ea84a530e98d6f386c5282a8a03063431f0e3714919",
+   "tier": "production",
+   "kind": "clip",
+   "id": "play_minigun-Reload"
+  },
+  {
+   "file": "production/meshes/play_carbine-armmesh.zmesh",
+   "bytes": 238796,
+   "gzip": 127740,
+   "sha256": "f1b189b3415085f532844767e8badcef02fc6e178e6c1778941424f854774c15",
+   "tier": "production",
+   "kind": "mesh",
+   "id": "play_carbine-armmesh"
+  },
+  {
+   "file": "production/meshes/play_carbine-base.zmesh",
+   "bytes": 153040,
+   "gzip": 90732,
+   "sha256": "e6a9bbe6dee6c382bec74ccb9825801dc43f1bb40a6f63f52e830296ccf5d754",
+   "tier": "production",
+   "kind": "mesh",
+   "id": "play_carbine-base"
+  },
+  {
+   "file": "production/meshes/play_carbine-bolt.zmesh",
+   "bytes": 1428,
+   "gzip": 1033,
+   "sha256": "cbd5baef991d72c419b19e9c85089f12cf788eadf34d937a4745c0992564eb1c",
+   "tier": "production",
+   "kind": "mesh",
+   "id": "play_carbine-bolt"
+  },
+  {
+   "file": "production/meshes/play_carbine-boltcatch.zmesh",
+   "bytes": 2920,
+   "gzip": 2023,
+   "sha256": "fbdbded5c056d64f4c9bd49e8ef96ed3e17a651a13f844a8bef5dc085a3ec51b",
+   "tier": "production",
+   "kind": "mesh",
+   "id": "play_carbine-boltcatch"
+  },
+  {
+   "file": "production/meshes/play_carbine-bullet.zmesh",
+   "bytes": 5576,
+   "gzip": 2967,
+   "sha256": "e2b032db2d0f0f79327cccf0abd6ec51462ed538b0695be2fead2b44ba772805",
+   "tier": "production",
+   "kind": "mesh",
+   "id": "play_carbine-bullet"
+  },
+  {
+   "file": "production/meshes/play_carbine-clip.zmesh",
+   "bytes": 16088,
+   "gzip": 9399,
+   "sha256": "a6da038dce739eb77509c83ffbaa551aaa4ad68cd9173804f3f9ec8e97cd6cd8",
+   "tier": "production",
+   "kind": "mesh",
+   "id": "play_carbine-clip"
+  },
+  {
+   "file": "production/meshes/play_carbine-handle.zmesh",
+   "bytes": 6908,
+   "gzip": 4161,
+   "sha256": "609491becef0fa5a712f67ae0511da331b6f5b8ee05a35080483c0d33685a94f",
+   "tier": "production",
+   "kind": "mesh",
+   "id": "play_carbine-handle"
+  },
+  {
+   "file": "production/meshes/play_carbine-handle2.zmesh",
+   "bytes": 1872,
+   "gzip": 1173,
+   "sha256": "a7bcbd8b132e03cad1f52df02c49ed115c30d341393dbbd43b0c00ac636955b0",
+   "tier": "production",
+   "kind": "mesh",
+   "id": "play_carbine-handle2"
+  },
+  {
+   "file": "production/meshes/play_carbine-lens.zmesh",
+   "bytes": 1044,
+   "gzip": 641,
+   "sha256": "f8bafdd89332b23402eabe730862835f40f791527b388b337824eb90dc646e6a",
+   "tier": "production",
+   "kind": "mesh",
+   "id": "play_carbine-lens"
+  },
+  {
+   "file": "production/meshes/play_carbine-lid.zmesh",
+   "bytes": 2644,
+   "gzip": 1612,
+   "sha256": "46d92cc0e3b8d187f8a55f94f590905e0d84343df9b2eb314e49a967d8fb9212",
+   "tier": "production",
+   "kind": "mesh",
+   "id": "play_carbine-lid"
+  },
+  {
+   "file": "production/meshes/play_carbine-release.zmesh",
+   "bytes": 2612,
+   "gzip": 1702,
+   "sha256": "14499382bee054cb6f05ea147451cd211ff018df1505adf7c504fccb4e2fb24b",
+   "tier": "production",
+   "kind": "mesh",
+   "id": "play_carbine-release"
+  },
+  {
+   "file": "production/meshes/play_carbine-scope.zmesh",
+   "bytes": 34072,
+   "gzip": 18824,
+   "sha256": "68eda7c4c6b4fabeb9a56f81d87b96b878a05dd428d34965718940142794968b",
+   "tier": "production",
+   "kind": "mesh",
+   "id": "play_carbine-scope"
+  },
+  {
+   "file": "production/meshes/play_carbine-trigger.zmesh",
+   "bytes": 2136,
+   "gzip": 1402,
+   "sha256": "03e7ea6e4489a36e88032f1f6392226204336ee631d77255d57d6bd608ae6ce7",
+   "tier": "production",
+   "kind": "mesh",
+   "id": "play_carbine-trigger"
+  },
+  {
+   "file": "production/meshes/play_lmg-armMesh.zmesh",
+   "bytes": 177652,
+   "gzip": 101518,
+   "sha256": "1710a9262a82a3e98dfab6228d9cff47f6fe909ed98b1d0398cddf32205ed654",
+   "tier": "production",
+   "kind": "mesh",
+   "id": "play_lmg-armMesh"
+  },
+  {
+   "file": "production/meshes/play_lmg-base.zmesh",
+   "bytes": 114504,
+   "gzip": 64002,
+   "sha256": "1c8749a75245d11e52a2d3b705c0a7750a17896bffea909cc820ae66aa93379f",
+   "tier": "production",
+   "kind": "mesh",
+   "id": "play_lmg-base"
+  },
+  {
+   "file": "production/meshes/play_lmg-bolt.zmesh",
+   "bytes": 3368,
+   "gzip": 2336,
+   "sha256": "e83f66176e626c2a4e450414db60a54b518485e4090ece7bc1f54776a2106c28",
+   "tier": "production",
+   "kind": "mesh",
+   "id": "play_lmg-bolt"
+  },
+  {
+   "file": "production/meshes/play_lmg-bullet1.zmesh",
+   "bytes": 8288,
+   "gzip": 4155,
+   "sha256": "48f95143edbfffc5b8928efb62252af6d9a80a625ce6445322d408348da5d7b3",
+   "tier": "production",
+   "kind": "mesh",
+   "id": "play_lmg-bullet1"
+  },
+  {
+   "file": "production/meshes/play_lmg-bullet2.zmesh",
+   "bytes": 8288,
+   "gzip": 4159,
+   "sha256": "d1bb0a8ed8ebcb36ac06c45519b2fadb7fc14d1c6d77c4df6db78d6f681bc9d4",
+   "tier": "production",
+   "kind": "mesh",
+   "id": "play_lmg-bullet2"
+  },
+  {
+   "file": "production/meshes/play_lmg-bullet3.zmesh",
+   "bytes": 8288,
+   "gzip": 4151,
+   "sha256": "7973e77c289c41d056026b1e783cba0bb2cf08fd36be74d75377386bbe778be5",
+   "tier": "production",
+   "kind": "mesh",
+   "id": "play_lmg-bullet3"
+  },
+  {
+   "file": "production/meshes/play_lmg-bullet4.zmesh",
+   "bytes": 8288,
+   "gzip": 4146,
+   "sha256": "0357b9f291f4a487e978f3355e05dbb2a5243bed5ba2142bd9e0ecdb1e04c98b",
+   "tier": "production",
+   "kind": "mesh",
+   "id": "play_lmg-bullet4"
+  },
+  {
+   "file": "production/meshes/play_lmg-bullet5.zmesh",
+   "bytes": 8288,
+   "gzip": 4147,
+   "sha256": "273509d0c25830b32094645239efec8b7726083e2948e5f3bced2012ee6f4451",
+   "tier": "production",
+   "kind": "mesh",
+   "id": "play_lmg-bullet5"
+  },
+  {
+   "file": "production/meshes/play_lmg-bullet6.zmesh",
+   "bytes": 8288,
+   "gzip": 4140,
+   "sha256": "41497dbcb9566d1f22732e9fe2e37155be33b52d00d6da0a488ab223d5e6baa4",
+   "tier": "production",
+   "kind": "mesh",
+   "id": "play_lmg-bullet6"
+  },
+  {
+   "file": "production/meshes/play_lmg-bullet7.zmesh",
+   "bytes": 8288,
+   "gzip": 4140,
+   "sha256": "7827ca450cdd207cc06fdc5c1704a2d87793b28943ad6ce9db54512c9f4651fb",
+   "tier": "production",
+   "kind": "mesh",
+   "id": "play_lmg-bullet7"
+  },
+  {
+   "file": "production/meshes/play_lmg-bullet8.zmesh",
+   "bytes": 8288,
+   "gzip": 4145,
+   "sha256": "5329605422b9da69c958d410893a597fd2963ea53bb1f741dc8105d6197bc572",
+   "tier": "production",
+   "kind": "mesh",
+   "id": "play_lmg-bullet8"
+  },
+  {
+   "file": "production/meshes/play_lmg-bullet9.zmesh",
+   "bytes": 8288,
+   "gzip": 4147,
+   "sha256": "44db53434474f0c25ba22905066dcb88f57bec96b0d7ed2528bda3cdc4daf1aa",
+   "tier": "production",
+   "kind": "mesh",
+   "id": "play_lmg-bullet9"
+  },
+  {
+   "file": "production/meshes/play_lmg-lid.zmesh",
+   "bytes": 10704,
+   "gzip": 5651,
+   "sha256": "882e66febded9f247bfccae9235ade2a702e05294ef5b2bb0db6416656a4a0a1",
+   "tier": "production",
+   "kind": "mesh",
+   "id": "play_lmg-lid"
+  },
+  {
+   "file": "production/meshes/play_lmg-mag.zmesh",
+   "bytes": 9656,
+   "gzip": 5138,
+   "sha256": "64039aae06dbc1759740da8aa23c64e8f1cf5b223e5b2ad9516e2aed1e632150",
+   "tier": "production",
+   "kind": "mesh",
+   "id": "play_lmg-mag"
+  },
+  {
+   "file": "production/meshes/play_lmg-maglid.zmesh",
+   "bytes": 868,
+   "gzip": 589,
+   "sha256": "36e58433812be07c8e011c3cab56172388684a269fba01158f989d1eaac5d8e1",
+   "tier": "production",
+   "kind": "mesh",
+   "id": "play_lmg-maglid"
+  },
+  {
+   "file": "production/meshes/play_lmg-trigger.zmesh",
+   "bytes": 2748,
+   "gzip": 1889,
+   "sha256": "f321e4a9df58628cc72332fedbb68d07fd83931b3e2e04a16e4ee8a3922445da",
+   "tier": "production",
+   "kind": "mesh",
+   "id": "play_lmg-trigger"
+  },
+  {
+   "file": "production/meshes/play_minigun-arms.zmesh",
+   "bytes": 141088,
+   "gzip": 82237,
+   "sha256": "746a4cb2442c321b0c73434da8ebf88dafa4bbf96e819db142ee6b6659484ed2",
+   "tier": "production",
+   "kind": "mesh",
+   "id": "play_minigun-arms"
+  },
+  {
+   "file": "production/meshes/play_minigun-barrels.zmesh",
+   "bytes": 75488,
+   "gzip": 27030,
+   "sha256": "0469b0a5e03820b8773186fc7682076e04d825b2df2547df6a9e52f76224ebfc",
+   "tier": "production",
+   "kind": "mesh",
+   "id": "play_minigun-barrels"
+  },
+  {
+   "file": "production/meshes/play_minigun-base.zmesh",
+   "bytes": 116144,
+   "gzip": 54780,
+   "sha256": "8fd266f6e092736abbd647fec976f34cbe5cad145579e74d7cc1b89c860df4f9",
+   "tier": "production",
+   "kind": "mesh",
+   "id": "play_minigun-base"
+  },
+  {
+   "file": "production/meshes/play_minigun-bullet.zmesh",
+   "bytes": 5732,
+   "gzip": 2892,
+   "sha256": "a1842995d91fd3cd350757e1670e986c2bf2ff642763fa13464f8a58e4768a26",
+   "tier": "production",
+   "kind": "mesh",
+   "id": "play_minigun-bullet"
+  },
+  {
+   "file": "production/meshes/play_minigun-button.zmesh",
+   "bytes": 2904,
+   "gzip": 1599,
+   "sha256": "9574eaac89bf118d558969194850bd67a3341cc7ecc7274479d4140b78c93cec",
+   "tier": "production",
+   "kind": "mesh",
+   "id": "play_minigun-button"
+  },
+  {
+   "file": "production/meshes/play_minigun-lid.zmesh",
+   "bytes": 2588,
+   "gzip": 1642,
+   "sha256": "2f98d724b1867d345334639e4aac8a2ae634d0a100f7917a502a634d1be3bf6f",
+   "tier": "production",
+   "kind": "mesh",
+   "id": "play_minigun-lid"
+  },
+  {
+   "file": "production/meshes/play_minigun-mag.zmesh",
+   "bytes": 16216,
+   "gzip": 8468,
+   "sha256": "703956254d33e05d6fa7f64ec5e225141e4672b862a92a2dc48a5ee66c77ea36",
+   "tier": "production",
+   "kind": "mesh",
+   "id": "play_minigun-mag"
+  },
+  {
+   "file": "production/textures/play_carbine-arms-color.webp",
+   "bytes": 3800,
+   "gzip": 3823,
+   "sha256": "777024250386fb92a80b5b7af48bf5d978f1e13d8d93010432e5d5d31f900450",
+   "tier": "production",
+   "kind": "texture",
+   "id": "play_carbine-arms-color"
+  },
+  {
+   "file": "production/textures/play_carbine-arms-normal.webp",
+   "bytes": 46582,
+   "gzip": 46615,
+   "sha256": "d53fe66ecbf14396e57e92f8418df32be80c5fa0eefcb1374409aeb7a4f618bc",
+   "tier": "production",
+   "kind": "texture",
+   "id": "play_carbine-arms-normal"
+  },
+  {
+   "file": "production/textures/play_carbine-arms-orm.webp",
+   "bytes": 14614,
+   "gzip": 14637,
+   "sha256": "f60501d80979f33dafae67628cc864f8492488f165f6e46afd90c470576c766a",
+   "tier": "production",
+   "kind": "texture",
+   "id": "play_carbine-arms-orm"
+  },
+  {
+   "file": "production/textures/play_carbine-carbine-color.webp",
+   "bytes": 22732,
+   "gzip": 22760,
+   "sha256": "2077ebaee136304141d84308a12972a23a8479fc3c843816f463f46624629e5f",
+   "tier": "production",
+   "kind": "texture",
+   "id": "play_carbine-carbine-color"
+  },
+  {
+   "file": "production/textures/play_carbine-carbine-normal.webp",
+   "bytes": 51734,
+   "gzip": 51772,
+   "sha256": "0bab290caca210ffa7355c5903e726d9bbefb56c763d41fc577cdd8726e28ba5",
+   "tier": "production",
+   "kind": "texture",
+   "id": "play_carbine-carbine-normal"
+  },
+  {
+   "file": "production/textures/play_carbine-carbine-orm.webp",
+   "bytes": 66040,
+   "gzip": 66083,
+   "sha256": "9467a2ade96896b124f0813ca2cf58405a5d86e250aff9f64e6503114b909ec5",
+   "tier": "production",
+   "kind": "texture",
+   "id": "play_carbine-carbine-orm"
+  },
+  {
+   "file": "production/textures/play_carbine-lens-color.webp",
+   "bytes": 4352,
+   "gzip": 4375,
+   "sha256": "adb3637129c0fd823ea125ef06be225591361ca16774f94c4d46400ae5c7b094",
+   "tier": "production",
+   "kind": "texture",
+   "id": "play_carbine-lens-color"
+  },
+  {
+   "file": "production/textures/play_lmg-arms-color.webp",
+   "bytes": 26868,
+   "gzip": 26896,
+   "sha256": "13a488b1c9c74512bad15c28c3258aa16ca49d266c95ab1a95fed8ddded2a0ee",
+   "tier": "production",
+   "kind": "texture",
+   "id": "play_lmg-arms-color"
+  },
+  {
+   "file": "production/textures/play_lmg-arms-normal.webp",
+   "bytes": 35670,
+   "gzip": 35703,
+   "sha256": "fdc090df21dc27722ce198b0283c2a16e71757dabd67e099f1f63d02d0a82a42",
+   "tier": "production",
+   "kind": "texture",
+   "id": "play_lmg-arms-normal"
+  },
+  {
+   "file": "production/textures/play_lmg-arms-orm.webp",
+   "bytes": 34186,
+   "gzip": 34219,
+   "sha256": "e90fd480bb020c6b7b2a475d864386618029b467867c03543949b19c5fc42274",
+   "tier": "production",
+   "kind": "texture",
+   "id": "play_lmg-arms-orm"
+  },
+  {
+   "file": "production/textures/play_lmg-lmg-color.webp",
+   "bytes": 38216,
+   "gzip": 38249,
+   "sha256": "0cc12551a2eb69df1c728a55a2631f1a9c46f6df3213733b74071e769a56a1ff",
+   "tier": "production",
+   "kind": "texture",
+   "id": "play_lmg-lmg-color"
+  },
+  {
+   "file": "production/textures/play_lmg-lmg-normal.webp",
+   "bytes": 50796,
+   "gzip": 50834,
+   "sha256": "f98794c90f033938a9cff83be15514ebad8d65275d225d8722a0b5ab07fd1854",
+   "tier": "production",
+   "kind": "texture",
+   "id": "play_lmg-lmg-normal"
+  },
+  {
+   "file": "production/textures/play_lmg-lmg-orm.webp",
+   "bytes": 49318,
+   "gzip": 49356,
+   "sha256": "5756d235ee7f732a97e02cfdb8c41cce3943889de6988b03755f01b18a524aaa",
+   "tier": "production",
+   "kind": "texture",
+   "id": "play_lmg-lmg-orm"
+  },
+  {
+   "file": "production/textures/play_minigun-arms-color.webp",
+   "bytes": 25514,
+   "gzip": 25542,
+   "sha256": "c8fe4f53849edc2712f126eb923e1c02838530342267bfc743b92fb292edfb46",
+   "tier": "production",
+   "kind": "texture",
+   "id": "play_minigun-arms-color"
+  },
+  {
+   "file": "production/textures/play_minigun-arms-normal.webp",
+   "bytes": 43086,
+   "gzip": 43119,
+   "sha256": "3bf27f77e9f7397f6acf02c59b07d5b152632a32a5d989fed4ba699cd95b1c2c",
+   "tier": "production",
+   "kind": "texture",
+   "id": "play_minigun-arms-normal"
+  },
+  {
+   "file": "production/textures/play_minigun-arms-orm.webp",
+   "bytes": 17774,
+   "gzip": 17802,
+   "sha256": "d1d77697a0e653ade1a482739410a44a44a363fce37933a57d8824d2aba42191",
+   "tier": "production",
+   "kind": "texture",
+   "id": "play_minigun-arms-orm"
+  },
+  {
+   "file": "production/textures/play_minigun-minigun-color.webp",
+   "bytes": 15764,
+   "gzip": 15787,
+   "sha256": "acb37a472c9e630e04dbfee365d5f18d6417ad411be8b4e3449cf167a57ab3f9",
+   "tier": "production",
+   "kind": "texture",
+   "id": "play_minigun-minigun-color"
+  },
+  {
+   "file": "production/textures/play_minigun-minigun-normal.webp",
+   "bytes": 39834,
+   "gzip": 39867,
+   "sha256": "d01379a9bf2d88a8e2bfabca6a334d6a3aa40ecf90b957bdad9e0e3469570d32",
+   "tier": "production",
+   "kind": "texture",
+   "id": "play_minigun-minigun-normal"
+  },
+  {
+   "file": "production/textures/play_minigun-minigun-orm.webp",
+   "bytes": 59130,
+   "gzip": 59168,
+   "sha256": "fd869770f7ace4ddbd8947fd471cbdaa7788c466a981d6873cccb2dc23c5b9dc",
+   "tier": "production",
+   "kind": "texture",
+   "id": "play_minigun-minigun-orm"
+  }
+ ]
+}

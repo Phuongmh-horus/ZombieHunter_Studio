@@ -234,8 +234,10 @@ export function AssetLabPanel() {
   useTopic('settings', 'assetfx');
   useTopic('level');
   // server mode lists every map's files: show only what the open scenario ships by default
-  const [kind, setKind] = useState('image'), [sel, setSel] = useState(null), [q, setQ] = useState(''), [onlyUsed, setOnlyUsed] = useState(() => !!(editor.assets && editor.assets.bank && editor.assets.bank.index)), [used, setUsed] = useState(new Set());
+  const [kind, setKind] = useState(() => (fx.pick && isAudio(fx.pick) ? 'audio' : 'image')), [sel, setSel] = useState(() => fx.pick || null), [q, setQ] = useState(''), [onlyUsed, setOnlyUsed] = useState(() => !!(editor.assets && editor.assets.bank && editor.assets.bank.index)), [used, setUsed] = useState(new Set());
   const bank = editor.assets && editor.assets.bank;
+  // the Optimize panel opens a file here (fx.selectAsset): read what was asked before this panel existed, then follow new requests
+  useEffect(() => { fx.pick = null; return editor.on('assets.pick', (e) => { if (e && e.path) { setKind(isAudio(e.path) ? 'audio' : 'image'); setSel(e.path); fx.pick = null; } }); }, []);
   useEffect(() => { let live = true; usedFiles().then((u) => live && setUsed(u)); return () => { live = false; }; }, [editor.rev, editor.level && editor.level.map, JSON.stringify(editor.settings.quality || null)]);   // eslint-disable-line react-hooks/exhaustive-deps
   const all = useMemo(() => (bank ? bank.paths().filter(kind === 'image' ? isImage : isAudio) : []), [kind, bank]);
   const prefs = editor.settings.assetPrefs || {}, g = globalOf(kind);

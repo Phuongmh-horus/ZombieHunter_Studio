@@ -4,23 +4,38 @@ Kho lưu trữ mẫu (Template Repository) chuẩn hóa kiến trúc sản xuấ
 
 ---
 
-Danh sách chức năng, tiến độ và bằng chứng: [FEATURE_PROGRESS.md](FEATURE_PROGRESS.md).
+Danh sách chức năng, tiến độ và bằng chứng: [FeatureProgress.md](FeatureProgress.md).
 
 ## 1. Cấu Trúc Dự Án
 
 ```text
-TemplateProject_v1/
+ZombieHunter_Studio/
 ├── .gitmodules                             # Khai báo Submodule liên kết StudioCore_source
-├── .gitignore                              # Cấu hình lọc bỏ rác build và dependencies
-├── README.md                               # Tài liệu hướng dẫn vận hành
-├── workflow/                               # Phân hệ hợp đồng quy trình 12 stages & Validation Matrix
-├── pipeline/                               # Trình điều phối Pipeline Runner, Self-Correction & KPI Engine
-├── template-project/                       # Trình khởi tạo, công cụ WebP/Gameplay/3D & Studio derived workspace
+├── README.md                               # [BẠN ĐANG ĐỌC] Hướng dẫn vận hành
+├── AGENTS.md, NOTES.md                     # Quy tắc cho AI agent; ghi chú đọc trước tiên sau khi mất ngữ cảnh
+├── package.json                            # Lệnh gọi từ gốc: npm run build | build:studio | build:server | studio
+├── ZombieHunterStudio.sh / .cmd            # Mở studio chế độ máy chủ (127.0.0.1:5191) bằng một lần bấm
+├── Input/                                  # Giao việc: Task/<n>/task.md (mẫu Input/TASK_TEMPLATE.md), Images/ ảnh tham chiếu
+├── docs/                                   # Tài liệu dự án Zombie Hunter (xem mục 5)
+│   ├── adr/                                # Quyết định kiến trúc đã duyệt (0001 … 0007), đọc trước khi sửa lõi
+│   ├── _Docs/GameDocs/                     # GDD / tài liệu game gốc (trước đây `_Docs/GameDocs/` ở gốc repo)
+│   └── analysis/                           # Kết quả giai đoạn 1 (Human Gate 1)
+├── studio/                                 # Studio Three.js + game Zombie Hunter (trước 2026-12-02 nằm ở template-project/studio)
+│   ├── src/game/                           #   luật chơi (sim), renderer, HUD, engine Unity
+│   ├── src/app/modules/                    #   các module của studio (scenario, scene, playtest, uiedit, optimize ...)
+│   ├── data/                               #   dữ liệu: levels/, gameplay/, unity/ (production, lite; original không commit)
+│   ├── pipeline/ , tools/                  #   bộ chuyển đổi Unity → data, xuất 15 mạng, test
+│   └── core-deviations.json                #   mọi chỗ sửa lõi StudioCore, kèm lý do (ADR 0001 D1)
+├── release/                                # Thư mục giao hàng (không commit): studio một file + bản xuất từng mạng
+├── workflow/, pipeline/                    # Hợp đồng quy trình 12 stages, Pipeline Runner (Template v1)
+├── template-project/                       # Công cụ của template; `template-project/studio` là symlink → ../studio (ADR 0006)
 ├── skills/                                 # Lối tắt trỏ tới bộ Skills (nội dung thật ở OtherProject/SKILLs)
 └── OtherProject/
     ├── StudioCore_source/                  # Git Submodule trỏ về Upstream Source-of-Truth
     └── SKILLs/                             # Git Submodule bộ Skills (SKILL_ToolPLA/<tên>/SKILL.md)
 ```
+
+Nguồn Unity (chỉ đọc): `/mnt/DULIEU/GameGoc/WorldWarZ` (game gốc, thư mục `Assets/_Game/Playable` chứa kịch bản `KICHBAN.md`, ảnh tham chiếu và gói súng) và `/mnt/DULIEU/PLAYABLE/PLA_ZombieHunter` (playable PLA = luật chơi). Đường dẫn đầy đủ: `Input/Task/1/task.md`.
 
 ---
 
@@ -104,3 +119,25 @@ shares the template product's Saved Projects namespace. Display titles and
 See [storage isolation and recovery of existing projects](studio/docs/PROJECT_STORAGE.md).
 Old shared databases are preserved and require explicit, verified file import;
 they are not automatically adopted by the updated Studio.
+
+---
+
+## 5. Zombie Hunter: chạy studio, build, test, giao hàng
+
+Chạy từ gốc repo hoặc từ `studio/` (cùng lệnh):
+
+```bash
+npm run build            # studio một file (dist/ZombieHunter.html) + bản máy chủ (dist/ZombieHunter.server.html)
+npm run studio           # mở studio chế độ máy chủ, phục vụ data/ (đủ 16 map WWZ); hoặc ./ZombieHunterStudio.sh
+```
+
+```bash
+cd studio
+node pipeline/pack/studio-pack.mjs && npm run build && npm run build:server    # build đầy đủ (làm sau mỗi tác vụ, trước khi commit)
+CHROME_PATH=/usr/bin/google-chrome node tools/test_all.mjs --jobs 3             # toàn bộ test (cần `npm run build:fast` trước)
+node tools/zh_release.mjs                                                        # release/: studio + bản xuất 15 mạng cho các màn 1..6
+```
+
+Các màn giao kèm (`studio/data/levels`): 1 = bản gốc PLA; 2–6 = kịch bản `KICHBAN.md` trên 5 map (một kịch bản chung: đợt 1 zombie thường + vật phẩm bắn nhanh → rơi minigun → đợt 2 boss + tên lửa); 7–11 = preset S0–S4 cũ (thư viện, không giao hàng). Tài liệu: `docs/SCENARIOS.md`, `docs/GAMEPLAY.md`, `docs/CONTRACTS.md`, `docs/PLAYABLE_GUNS.md`, `docs/HUONG_DAN.md`.
+
+Mọi thay đổi lõi StudioCore phải ghi vào `studio/core-deviations.json` và (nếu quan trọng) một ADR trong `docs/adr/`.

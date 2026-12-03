@@ -22,18 +22,23 @@ export function createDirector(doc = {}) {
   const fx = doc.fx && Array.isArray(doc.fx.rules) ? doc.fx : DEFAULT_FX;
   const st = { tut: null, tutIdx: tut.enabled ? 0 : -1, banner: '', bannerT: 0, objective: doc.objective || 'KILL THEM ALL', texts: {}, counts: {}, fired: new Set() };
   for (const s of tut.steps || []) st.texts[s.id] = s.text;
-  if (st.tutIdx === 0 && tut.steps.length) st.tut = tut.steps[0].id;
+  if (st.tutIdx === 0 && tut.steps.length && !tut.steps[0].from) st.tut = tut.steps[0].id;
   let lastSeq = 0;
 
   /** feed the sim events since the last call; dt = host seconds (banners use real time) */
   st.update = (sim, dt) => {
-    if (sim.done || sim.phase === 'gift') st.tut = null;   // no tutorial over the end card / gift sequence
+    const quiet = sim.done || sim.phase === 'gift';
+    if (quiet) st.tut = null;   // no tutorial over the end card / gift sequence
     if (st.bannerT > 0) { st.bannerT -= dt; if (st.bannerT <= 0) st.banner = ''; }
     const evs = sim.eventsSince(lastSeq);
     if (evs.length) lastSeq = evs[evs.length - 1].seq;
     for (const e of evs) {
-      if (st.tutIdx >= 0 && st.tutIdx < tut.steps.length && e.type === tut.steps[st.tutIdx].until) {
-        st.tutIdx++; st.tut = st.tutIdx < tut.steps.length ? tut.steps[st.tutIdx].id : null;
+      // tutorial: steps run in order; a step shows once its `from` event has happened (none = at once) and ends on its `until` event
+      if (!quiet && st.tutIdx >= 0 && st.tutIdx < tut.steps.length) {
+        const cur = tut.steps[st.tutIdx];
+        if (st.tut === cur.id && e.type === cur.until) { st.tutIdx++; st.tut = null; }
+        const nx = tut.steps[st.tutIdx];
+        if (nx && !st.tut && (!nx.from || e.type === nx.from || st.counts[nx.from])) st.tut = nx.id;
       }
       const n = (st.counts[e.type] = (st.counts[e.type] || 0) + 1);
       fx.rules.forEach((r, i) => {

@@ -53,7 +53,14 @@ export async function collectAssets({ level, settings, bank, prune = true }) {
   if (typeof bg === 'string' && bg && !/^(data:|blob:|https?:)/.test(bg)) ui.set(bg, 'background image');
   const missing = [...(m.missing || [])];
   for (const p of ui.keys()) if (bank && bank.has && !bank.has(p)) { ui.delete(p); missing.push({ kind: 'ui', id: p, why: 'UI asset not in the bank', fatal: false }); }
-  const paths = [...new Set([...(m.files || []), ...Object.keys(docs), ...ui.keys()])].sort();
+  let paths = [...new Set([...(m.files || []), ...Object.keys(docs), ...ui.keys()])].sort();
+  // settings.audio.enabled === false promises "no sound is shipped" (exporter.js SETTINGS_ADJUSTED): sound files and the audio index leave the pack whatever the game's manifest says
+  // (a game keeps working: without its audio index it plays nothing). Music only (audio.bgm === false) stays the game's own decision.
+  if (settings && settings.audio && settings.audio.enabled === false) {
+    const gone = (p) => /\.(mp3|ogg|wav|m4a|opus|aac)$/i.test(p) || /(^|\/)audio\.json$/.test(p);
+    for (const p of paths) if (gone(p)) delete docs[p];
+    paths = paths.filter((p) => !gone(p));
+  }
   const reasons = new Map(paths.map((p) => [p, (m.reasons && m.reasons[p]) || ui.get(p) || 'asset manifest']));
   return { paths, docs, reasons, missing, warnings: m.warnings || [], used: m.used || {}, variants: m.variants || {}, lite: m.lite || null };
 }

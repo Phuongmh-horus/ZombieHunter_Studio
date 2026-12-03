@@ -37,7 +37,7 @@ try {
   await s.settle(400);
   // ---- 1. the start layout
   let l = await LY();
-  ok(l.bottom.tabs.join() === 'publish,assets,autotest' && l.bottom.active === 'publish' && l.bottom.open && l.right.open && l.right.tabs.join() === 'ctatrack,mock-feel', `start: Publish, Assets and Auto Test are the bottom band (Publish current), the right column holds only the CTA & Tracking panel once Properties is unregistered (${JSON.stringify(l.bottom)})`);
+  ok(l.bottom.tabs.join() === 'publish,assets,autotest,optimize' && l.bottom.active === 'publish' && l.bottom.open && l.right.open && l.right.tabs.join() === 'ctatrack,mock-feel', `start: Publish, Assets, Auto Test and Optimize are the bottom band (Publish current), the right column holds only the CTA & Tracking panel once Properties is unregistered (${JSON.stringify(l.bottom)})`);
   ok(await count('[data-zone-el="right"]:visible') === 1 && await count('[data-zone-el="left"]:visible') === 0, 'start: an empty column is not drawn (no blank left column), the right one has its panel');
   ok(await count('[data-testid=role][data-role=ua]') === 1 && await count('[data-role-opt]') === 3 && await s.ev(() => document.querySelector('.app').dataset.uimode === 'basic'), 'top bar: the role switch (VE / UA / Dev), here UA = Cơ bản');
   ok(await count('button[data-tip], .topbar .iconbtn') >= 1 && await s.ev(() => !!document.querySelector('.topbar [data-tip]')), 'top bar: the Window button');
@@ -51,7 +51,7 @@ try {
   await s.settle(500);
   l = await LY();
   ok(l.right.tabs.join() === 'ctatrack,mock-feel,tp.a' && l.right.open && l.left.tabs.filter((x) => x !== 'playtest').join() === 'tp.c' && l.left.open, 'registered: an inspector panel goes right, defaultDock left goes left');
-  ok(l.bottom.tabs.join() === 'publish,assets,autotest,tp.b', 'registered: a dock panel joins the bottom band after Publish, Assets and Auto Test');
+  ok(l.bottom.tabs.join() === 'publish,assets,autotest,optimize,tp.b', 'registered: a dock panel joins the bottom band after Publish, Assets, Auto Test and Optimize');
   ok(await count('[data-zone-el="right"]:visible') === 1 && await count('[data-zone-el="left"]:visible') === 1, 'registered: the right and the left columns appear');
   ok(await s.ev(() => document.querySelector('[data-zone-el="right"] .panel-host').textContent) === 'body of tp.a', 'registered: the panel component is rendered in its zone');
 

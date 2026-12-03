@@ -1,6 +1,36 @@
-# SCENARIOS — năm kịch bản đi kèm studio
+# SCENARIOS — các màn đi kèm studio
 
-Cập nhật 2026-12-01 (ADR 0005: luật chỉ còn banner; rung/loé/zoom tự đặt đã bỏ, hiệu ứng màn hình là của PLA). Sinh bằng `node pipeline/scenarios/build.mjs` (hàm thuần trên bản gốc PLA) → `data/levels/2..6.json`; `data/levels/1.json` là bản gốc PLA (`BotConfigGameZombie 1`, 18 zombie). Trong studio: panel **Kịch bản › Thư viện › Áp dụng**. Mọi kịch bản chỉ dùng cơ chế có thật (xem `docs/GAMEPLAY.md`), một link store chung.
+**Cập nhật 2026-12-02 (ADR 0008, `Playable/KICHBAN.md`).** Màn giao hàng (`data/levels`): **1** = bản gốc PLA (`BotConfigGameZombie 1`, 18 zombie); **2–6** = kịch bản KICHBAN trên năm map; **7–11** = preset S0–S4 cũ (bảng bên dưới, nay là thư viện, không giao hàng). Sinh bằng `node pipeline/scenarios/build.mjs` (hàm thuần trên bản gốc PLA; `--check` chạy bot).
+
+## KICHBAN — một kịch bản chung, năm map (màn 2–6)
+
+| Màn | Map | Ghi chú |
+|---|---|---|
+| 2 | `wwz01_s1` (Map 1) | |
+| 3 | `wwz03_s1` (Map 3) | |
+| 4 | `wwz05_s1` (Map 5) | |
+| 5 | `wwz06_s1` (Map 6) | |
+| 6 | `wwz08_s1` (Map 8) | trong nhà |
+
+Cùng một kịch bản, chỉ khác map và tên (test `tools/tests/zh_playable_test.mjs` kiểm hai màn khác nhau đúng ở `map`, `id`, `name`):
+
+1. **Đầu**: HUD như ảnh tham chiếu (thanh máu, "KILL THEM ALL" to có viền đỏ vài giây đầu, đạn `30/480`), súng **assault rifle (carbine) có tay**, nút **FIRE đỏ** bottom-right, chữ **"SWIPE TO KILL ZOMBIES" nhấp nháy** + **bàn tay nhấp nháy** hướng dẫn vuốt, nhạc nền, tiếng đạn to (0,85).
+2. **Đợt 1**: 5 Nurse + 4 zombie thường (HP 100), rơi **vật phẩm bắn nhanh** (RapidFire) ở giây 4.
+3. **Hết đợt 1**: rơi **súng mới (minigun)**; bắn trúng (hoặc tự nhặt sau 6 s) → đổi súng, hiện nút **"CLAIM YOUR GIFT!"** (mở store, 5 s); đợt 2 bắt đầu 2,5 s sau đó. Quay lại từ store thì chơi tiếp (host tạm dừng khi trang ẩn).
+4. **Đợt 2**: 2 **Big Hand** (boss to, 800 HP, chậm) + 4 Nurse; mở **nút tên lửa** kèm hướng dẫn nhấp nháy (chữ + bàn tay): **2 quả**, sát thương 220, bán kính 6 m, hồi 6 s; hết quả thì nút thành **GET MORE** (mở store).
+5. **Kết**: thua → tên game + "YOU DIED" + nút **REPLAY** (nhịp nhẹ) mở store; thắng → tên game + "YOU WIN" + nút **PLAY NOW** mở store.
+
+Điều khoản trung thực: tự mở store khi nhận súng **không** làm vì nhiều mạng cấm chuyển hướng không do chạm (`cta.autoAfterSec` bị khoá theo profile); thay bằng nút bấm. "Nhấp nháy" của hai nút kết là nhịp phóng to (`pulse`), chữ và bàn tay là nhấp nháy mờ (`blink`, idle mới của UI runtime). Chỉ số súng carbine / LMG là **giá trị studio** (xem `docs/GAMEPLAY.md`), minigun = `Weapon50` của PLA; kích thước sát thương tên lửa là giá trị studio. Bot kiểm tra: thắng 24–38 s, không mất máu (zombie đợt 1–2 yếu so với minigun 100 dmg); người đứng yên thua sau ~51–63 s.
+
+## Ánh sáng và số liệu (2026-12-02, ADR 0011)
+
+- Năm màn KICHBAN (2–6) mang `lighting: { brightness: 1.2, ambient: 1.8 }`: **chỉnh màu của studio** theo yêu cầu "map và súng quá tối" (ảnh render headless, chưa có ảnh Unity để so). Muốn đúng Unity: **Kịch bản › Bản đồ › Ánh sáng › Về mặc định**. Màn 1 và 7–11 không có khoá này.
+- **Kịch bản › Người chơi** có thêm hai phần **Vũ khí** và **Zombie** (trước đây Vũ khí nằm ở Nhịp độ). Số zombie (`zombieStats`): máu, sát thương mỗi lần đánh, tốc độ chạy, nghỉ giữa hai đòn; chung cho mọi zombie cùng loại.
+- **Thư viện**: thẻ màn mẫu có ảnh map; mở một màn mẫu rồi sửa thì có thể **Lưu thay đổi vào mẫu** (lưu trong trình duyệt, `Khôi phục mẫu gốc` bỏ đi). Tệp `data/levels/*.json` không bao giờ bị ghi.
+
+## Preset cũ S0–S4 (màn 7–11, bản đồ wwz02)
+
+Cập nhật 2026-12-01 (ADR 0005: luật chỉ còn banner; rung/loé/zoom tự đặt đã bỏ, hiệu ứng màn hình là của PLA). Mọi kịch bản chỉ dùng cơ chế có thật (xem `docs/GAMEPLAY.md`), một link store chung. Trong studio: panel **Kịch bản › Thư viện › Áp dụng**.
 
 | # | Tên | Ý tưởng | Cơ chế dùng | Trình bày (không đổi luật) |
 |---|---|---|---|---|

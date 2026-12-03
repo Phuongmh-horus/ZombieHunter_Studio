@@ -37,7 +37,7 @@
 .dz.dz-right > .splitter { left: -3px; }
 .dz.dz-bottom > .splitter { top: -3px; }
 .dz.dz-top > .splitter { bottom: -3px; }
-.dz-hint { padding: 12px; color: var(--tx-3); font-size: 12px; }
+.dz-hint { padding: 12px; color: var(--tx-3); font-size: 14px; }
 
 /* ---- floating windows */
 .float-layer { position: absolute; inset: 0; pointer-events: none; z-index: 50; }
@@ -48,7 +48,7 @@
 .fw-head { display: flex; align-items: center; gap: 6px; height: 36px; flex: none; padding: 0 6px 0 10px; cursor: move; user-select: none;
   background: linear-gradient(180deg, #161f31, var(--bg-2)); border-bottom: 1px solid var(--line-2); }
 .fw.min .fw-head { border-bottom: 0; }
-.fw-title { flex: 0 1 auto; min-width: 0; font-weight: 650; font-size: 12.5px; color: var(--tx); letter-spacing: .01em; }
+.fw-title { flex: 0 1 auto; min-width: 0; font-weight: 650; font-size: 14.5px; color: var(--tx); letter-spacing: .01em; }
 .fw-body { flex: 1 1 auto; min-height: 0; overflow: auto; position: relative; border-top: 0; }
 .fw-grip { position: absolute; right: 0; bottom: 0; width: 16px; height: 16px; cursor: nwse-resize; z-index: 2;
   background: linear-gradient(135deg, transparent 0 55%, var(--line-3) 55% 62%, transparent 62% 74%, var(--line-3) 74% 81%, transparent 81%); }
@@ -64,7 +64,7 @@
 .drop-layer .dz-edge.hot { background: rgba(70, 230, 255, .16); border-color: var(--acc); }
 .dz-hi { position: fixed; pointer-events: none; border: 2px solid var(--acc); background: rgba(70, 230, 255, .12); border-radius: var(--r-2); box-shadow: var(--glow); transition: all var(--t-fast); }
 .dz-ghost { position: fixed; pointer-events: none; display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: 8px; white-space: nowrap;
-  background: var(--bg-3); border: 1px solid var(--acc-line); color: var(--tx); font-size: 12.5px; font-weight: 600; box-shadow: var(--sh-2); }
+  background: var(--bg-3); border: 1px solid var(--acc-line); color: var(--tx); font-size: 14.5px; font-weight: 600; box-shadow: var(--sh-2); }
 .dz-ghost i { font-style: normal; font-weight: 500; color: var(--acc); }
 .dz-ghost.float { border-style: dashed; }
 

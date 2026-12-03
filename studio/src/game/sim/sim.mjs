@@ -2,6 +2,7 @@
 // Fixed step (host calls step(0.02)); seeded RNG only; no DOM, no THREE (runs in workers and node tests).
 // Every rule cites its C# source (PLA_ZombieHunter, read-only). Unity coordinates: x right, y up, z forward.
 import { mulberry32 } from '../../shared/rng.mjs';
+import { CHANGE_GUN } from './scenario.mjs';
 
 const D2R = Math.PI / 180, R2D = 180 / Math.PI;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -28,7 +29,7 @@ export function createZhSim(C, { seed = 1 } = {}) {
     hp: C.player.hp * (C.player.startHpPct ?? 100) / 100, hpMax: C.player.hp, queue: [], qT: 0, immortalT: 0,
     total: [V.init[0], V.init[1]], cur: [V.init[0], V.init[1]], held: false, fireHeld: false, lastX: 0, lastY: 0,
     respawns: 0, undyingRound: -1, down: false, lowHp: false,
-    healCd: 0, missileCd: 0, rapid: null, electric: false, swapT: -1, swapTo: null,
+    healCd: 0, missileCd: 0, missilesLeft: C.mech.missileSupport.count == null ? null : C.mech.missileSupport.count, giftCtaT: 0, rapid: null, electric: false, swapT: -1, swapTo: null,
   };
   // ---------------- weapon (WeaponController.cs)
   const W = { id: null, w: null, mag: 0, reserve: C.player.reserve, tsls: 0, shooting: false, canShoot: false, waitT: -1, reloadT: -1, reloadPhase: 0, spin: 0, shots: 0, spinning: false };
@@ -98,6 +99,7 @@ export function createZhSim(C, { seed = 1 } = {}) {
     pending.sort((a, b) => a.at - b.at);
     if (r.lookAt) emit('lookAt', { yaw: r.lookAt[0], pitch: r.lookAt[1] || 0 });
     emit('roundStart', { round: idx, total: roundTotal });
+    if (M.missileSupport.enabled && idx === M.missileSupport.unlockRound && M.missileSupport.unlockRound > 0) emit('missileUnlock', { left: P.missilesLeft });   // the rocket button appears (tutorial cue)
   }
   function onKillCount(n) {   // Spawn.BotKillOnSpawnReward: spawn configs whose BotkillSpawn equals the new kill count
     const r = C.rounds[sim.round];
@@ -221,11 +223,25 @@ export function createZhSim(C, { seed = 1 } = {}) {
   function collectHit(r, dmg) {   // RewardNetwork.TakeCollect
     if (r.collected) return;
     r.hp -= dmg;
-    if (r.hp <= 0) { r.collected = true; r.applyT = 0.2; r.goneT = 0.4; emit('rewardCollect', { id: r.id, reward: r.key, type: r.type }); }
+    if (r.hp <= 0) collectReward(r);
+  }
+  function collectReward(r) {
+    r.collected = true; r.applyT = 0.2; r.goneT = 0.4;
+    emit('rewardCollect', { id: r.id, reward: r.key, rewardType: r.type, pos: r.pos });
+  }
+  // KICHBAN roundGift: the gun that drops after a round (see MECHANICS.roundGift); `gift` is null until the round clears
+  let gift = null;
+  function takeGift() {
+    const g = M.roundGift;
+    if (W.id !== g.weapon && P.swapTo == null) { P.swapT = C.swap.transitionTime; P.swapTo = g.weapon; }
+    P.giftCtaT = g.ctaSec; emit('giftTaken', { weapon: g.weapon });
+    betweenT = C.roundGap + 1.5;   // the next round starts once the new gun is up and the store button has been seen
   }
   function applyReward(r) {   // PowerUpDisplay.OnSetEventPerRewardType after 0.2 s
+    emit('rewardApply', { id: r.id, reward: r.key });
     if (r.type === 'RapidFire') { P.rapid = r.value; P.electric = true; emit('booster', { kind: 'rapidFire', fireRate: r.value }); }
-    else if (r.type === 'ChangeMachineGun' && W.id !== 'w87' && P.swapTo == null) { P.swapT = C.swap.transitionTime; P.swapTo = 'w87'; /* WeaponEvent: lower the default gun over transitionTime, then switch */ emit('booster', { kind: 'changeGun', weapon: 'w87' }); }
+    else if (r.type === 'ChangeMachineGun' && gift && gift.state === 'drop' && r.id === gift.rewardId) { gift.state = 'taken'; takeGift(); }   // KICHBAN roundGift
+    else if (r.type === 'ChangeMachineGun' && W.id !== CHANGE_GUN.weapon && P.swapTo == null) { P.swapT = C.swap.transitionTime; P.swapTo = CHANGE_GUN.weapon; /* WeaponEvent: lower the default gun over transitionTime, then switch */ emit('booster', { kind: 'changeGun', weapon: CHANGE_GUN.weapon }); }
   }
   function startReload() {
     if (W.reloadT >= 0) return;
@@ -393,6 +409,7 @@ export function createZhSim(C, { seed = 1 } = {}) {
     if (b._react <= 0 && Math.abs(ty - P.cur[0]) < 2.5 && Math.abs(tp - P.cur[1]) < 2.5) b._engaged = true;   // a player keeps the trigger held while sweeping
     P.fireHeld = !!b._engaged;
     if (b.heal && M.healSupport.enabled && P.hp / P.hpMax < 0.4) useSupport('heal');
+    if (b.missile && M.missileSupport.enabled && target) useSupport('missile');   // a player taps the rocket button whenever it is ready
   }
 
   function occluded(p) {
@@ -407,11 +424,13 @@ export function createZhSim(C, { seed = 1 } = {}) {
     if (kind === 'heal' && M.healSupport.enabled && P.healCd <= 0 && P.hp < P.hpMax) {   // RepairKitSupport: blocked at full health
       P.hp = Math.min(P.hpMax, P.hp + P.hpMax * M.healSupport.healPct / 100); P.healCd = M.healSupport.cooldown; emit('support', { kind, hp: P.hp }); return true;
     }
-    if (kind === 'missile' && M.missileSupport.enabled && P.missileCd <= 0) {
+    if (kind === 'missile' && M.missileSupport.enabled && sim.round >= M.missileSupport.unlockRound) {
+      if (P.missilesLeft != null && P.missilesLeft <= 0) { if (M.missileSupport.getMore) emit('getMore', {}); return false; }   // out of rockets: the HUD button became GET MORE (store)
+      if (P.missileCd > 0) return false;
       let tz = null, bd = Infinity;
       for (const z of Z) { if (z.dead || z.state === 'gone' || z.hidden) continue; const dd = len(sub(z.pos, eye)); if (dd < bd && dd <= M.missileSupport.findRadius) { bd = dd; tz = z; } }
       if (!tz) return false;
-      P.missileCd = M.missileSupport.cooldown; sim.missiles.push({ at: tz.pos.slice(), t: 0.6 }); emit('support', { kind, at: tz.pos.slice() }); return true;
+      P.missileCd = M.missileSupport.cooldown; if (P.missilesLeft != null) P.missilesLeft--; sim.missiles.push({ at: tz.pos.slice(), t: 0.6 }); emit('support', { kind, at: tz.pos.slice(), left: P.missilesLeft }); return true;
     }
     return false;
   }
@@ -427,6 +446,7 @@ export function createZhSim(C, { seed = 1 } = {}) {
     tickView(dt);
     if (P.healCd > 0) P.healCd -= dt;
     if (P.missileCd > 0) P.missileCd -= dt;
+    if (P.giftCtaT > 0) P.giftCtaT -= dt;
     if (P.swapT > 0) { P.swapT -= dt; if (P.swapT <= 0) { equip(P.swapTo); P.swapTo = null; } }   // WeaponEvent.OnChangeWeapon: 1 s lower, then raise
     if (sim.phase === 'play') tickWeapon(dt);
     // spawning
@@ -452,11 +472,18 @@ export function createZhSim(C, { seed = 1 } = {}) {
       if (giftT >= 2 && W.id !== M.softLose.gift) equip(M.softLose.gift);
       if (giftT >= 2.5) { sim.giftReady = true; end('lost'); }
     } else if (sim.phase === 'play' && sim.round >= 0 && roundTotal >= 0) {
-      if (sim.kills >= roundTotal && betweenT < 0 && (roundTotal > 0 || !pending.length)) {
+      if (sim.kills >= roundTotal && betweenT < 0 && !gift && (roundTotal > 0 || !pending.length)) {
         if (sim.round + 1 >= C.turnEnd) end('won');                // GameResultManager: TurnCount == TurnEnd
+        else if (M.roundGift.enabled && sim.round === M.roundGift.afterRound) {   // the gun drops; the next round waits for it (or `timeout`)
+          emit('roundClear', { round: sim.round });
+          for (const q of R) q.collected = true;   // leftover boosters go, the gift is the only pickup
+          spawnReward({ reward: M.roundGift.reward });
+          gift = { state: 'drop', rewardId: R[R.length - 1].id, t: 0 }; emit('giftDrop', { weapon: M.roundGift.weapon });
+        }
         else { betweenT = C.roundGap; emit('roundClear', { round: sim.round }); }
       }
-      if (betweenT >= 0) { betweenT -= dt; if (betweenT < 0) { for (const r of R) r.collected = true; pathsUsed.clear(); startRound(sim.round + 1); } }
+      if (gift && gift.state === 'drop') { gift.t += dt; if (gift.t >= M.roundGift.timeout) { const r = R.find((q) => q.id === gift.rewardId); if (r && !r.collected) collectReward(r); } }
+      if (betweenT >= 0) { betweenT -= dt; if (betweenT < 0) { for (const r of R) r.collected = true; pathsUsed.clear(); gift = null; startRound(sim.round + 1); } }
     }
   };
 
@@ -497,8 +524,8 @@ export function createZhSim(C, { seed = 1 } = {}) {
     time: sim.time, evSeq: seq, phase: sim.phase, round: sim.round, rounds: C.turnEnd, kills: sim.kills, total: roundTotal, totalKills: sim.totalKills,
     hp: P.hp, hpMax: P.hpMax, hpPct: P.hp / P.hpMax, lowHp: P.lowHp, immortal: P.immortalT > 0, respawnsLeft: M.respawn.enabled ? M.respawn.max - P.respawns : 0,
     yaw: P.cur[0], pitch: camPitch(), camYaw: camYaw(), eye: camPos(),
-    weapon: W.id, ammo: W.mag, mag: W.w.mag, reserve: W.reserve, infinite: W.w.infinite, reloading: W.reloadT >= 0, reloadPhase: W.reloadPhase, firing: W.shooting && W.canShoot, spin: W.spin, shots: W.shots,
-    swapping: P.swapT > 0, swapT: P.swapT, rapid: P.rapid != null, electric: P.electric, healCd: Math.max(0, P.healCd), missileCd: Math.max(0, P.missileCd), timeScale: sim.timeScale,
+    weapon: W.id, reloadDuration: W.w.reloadTime, ammo: W.mag, mag: W.w.mag, reserve: W.reserve, infinite: W.w.infinite, reloading: W.reloadT >= 0, reloadPhase: W.reloadPhase, firing: W.shooting && W.canShoot, spin: W.spin, shots: W.shots,
+    swapping: P.swapT > 0, swapT: P.swapT, rapid: P.rapid != null, electric: P.electric, healCd: Math.max(0, P.healCd), missileCd: Math.max(0, P.missileCd), missilesLeft: P.missilesLeft, missileUnlocked: M.missileSupport.enabled && sim.round >= M.missileSupport.unlockRound, missileMore: M.missileSupport.enabled && M.missileSupport.getMore && P.missilesLeft != null && P.missilesLeft <= 0 && sim.missiles.length === 0, giftCta: P.giftCtaT > 0, giftDrop: !!gift && gift.state === 'drop', timeScale: sim.timeScale,
     zombies: Z.filter((z) => z.state !== 'gone').map((z) => ({ id: z.id, key: z.key, state: z.state, pos: z.pos, yaw: z.yaw, hp: z.hp, maxHp: z.maxHp, t: z.t, deadT: z.deadT, reloading: !!z.reloading, weakPct: z.T.weakness ? Math.min(1, z.weakDmg / z.T.weakness.threshold) : 0, hidden: !!z.hidden, frozen: z.frozen, hitAge: sim.time - z.lastHit, rotating: z.rotating })),
     rewards: R.filter((r) => !(r.collected && r.goneT <= 0)).map((r) => ({ id: r.id, key: r.key, type: r.type, pos: r.pos, spin: r.spin, collected: r.collected, hpPct: r.hp / r.maxHp })),
     missiles: sim.missiles.map((m) => ({ at: m.at, t: m.t })),

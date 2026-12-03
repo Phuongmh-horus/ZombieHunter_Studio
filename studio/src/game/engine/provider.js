@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { createVfxLibrary } from './particles.js';
 import PLA from '../../../data/gameplay/pla.json' with { type: 'json' };
+import { createFpsWeapon, FPS_WEAPON_IDS } from './fps-weapon.js';
 import { UnityAssets, createUnityModel, createUnityScene, createUnityRoot, createUnitySkybox, applyCullingMask } from './unity-model.js';
 
 const ZOMBIE_STATES = {   // sim state -> Animator state of the prefab's controller (data/unity/models/<id>.json animators[0])
@@ -12,10 +13,10 @@ const ZOMBIE_STATES = {   // sim state -> Animator state of the prefab's control
   bot_zom_bighand: { move: 'MoveStyle', attack: 'Shoot', reload: 'Reload', dead: 'DeathBlendTree', start: 'zom_nhayxuong', frozen: 'Reload' },
 };
 const WEAPON_MODEL = { w50: 'Weapon50', w87: 'Weapon87', w114: 'Weapon114' };
-// effects the game plays (WeaponController BulletAndEffect.EffectBullet[0..1], BomberExplotion, BotNetwork.vfxGiatDien, Weapon50 muzzle)
-// 'Electric' (BotNetwork.vfxGiatDien) is left out: its Unlit/Electric shader has no texture the player can draw, and chain lightning is off in wwz02
-export const VFX_USED = ['BloodEffectZom', 'MetalImpact', 'ConcreteImpact', 'BomberExplotion_1', 'Weapon50', 'Electric', 'BloodExplotionHead'];
-export const UNITY_PREFABS = ['bot_zombie_nor_nurse', 'bot_zom_dog_suicide', 'bot_zom_bomber', 'bot_zom_bighand', 'powerup_reward_hitable', 'Powerup_Lazer', 'Weapon50', 'Weapon87'];
+// Effects the renderer plays from PLA prefabs. vfxFor restricts exports to the effects a scenario can trigger.
+const PICKUP_VFX = ['powerup_reward_hitable', 'Powerup_Lazer', 'Powerup_MachineGun'];
+export const VFX_USED = ['BloodEffectZom', 'MetalImpact', 'ConcreteImpact', 'BomberExplotion_1', 'Weapon50', 'Electric', 'BloodExplotionHead', 'BigExplosion_Rocket', ...PICKUP_VFX];
+export const UNITY_PREFABS = ['bot_zombie_nor_nurse', 'bot_zom_dog_suicide', 'bot_zom_bomber', 'bot_zom_bighand', 'powerup_reward_hitable', 'Powerup_Lazer', 'Weapon50', 'Weapon87', ...FPS_WEAPON_IDS];
 const SCENE_OF_MAP = { wwz02: 'wwz02_section1' };   // rule for every other map: map id = scene id (wwz0N_sK, pipeline/unity/convert-wwz-maps.mjs, data/gameplay/maps/catalog.json)
 
 // asset tiers of an export / preview: geometry + clips tier and texture tier
@@ -81,7 +82,25 @@ export async function createUnityAssets({ bank, map, mode, tier = DEFAULT_TIER }
     return { object: holder(key).object };
   }
 
-  function weaponView(id) {
+  /** KICHBAN first-person packs (hands + gun, skinned, Idle / Fire / Reload clips from Unity): data/unity/models/play_*.json, engine/fps-weapon.js.
+   *  Swap (WeaponEvent): the old gun lowers over transitionTime (snap.swapping), the new one rises the same way. */
+  function fpsView(id, mount) {
+    const w = createFpsWeapon({ THREE, bank, id, tier, mount: mount || null }), ev = PLA.scene.weaponEvent || { transitionTime: 0.25 }, DROP = 0.35;   // lowered by 0.35 m at the bottom of the swap
+    let riseT = 0;
+    w.object.position.y = -DROP;
+    return {
+      id, object: w.object,
+      update(dt, s) {
+        riseT = Math.min(ev.transitionTime, riseT + dt);
+        w.object.position.y = s.swapping ? -DROP * (1 - s.swapT / ev.transitionTime) : -DROP * (1 - riseT / ev.transitionTime);
+        w.update(dt, s);
+      },
+      fxParent: () => w.fxParent(),
+    };
+  }
+
+  function weaponView(id, pose) {
+    if (FPS_WEAPON_IDS.includes(id)) return fpsView(id, pose);
     const mid = WEAPON_MODEL[id];
     const W = weapons.find((w) => (w.weaponInfo || '').endsWith(`Weapon${id.slice(1)}.asset`));
     if (!mid || !W) return null;
@@ -137,12 +156,13 @@ export async function createUnityAssets({ bank, map, mode, tier = DEFAULT_TIER }
 }
 
 /** Every bank file a map + the playable prefabs need at one tier (scene / model JSON + the tier files they reference). */
-const WEAPON_PREFAB = { w50: 'Weapon50', w87: 'Weapon87', w114: 'Weapon114' };
+const WEAPON_PREFAB = { w50: 'Weapon50', w87: 'Weapon87', w114: 'Weapon114', play_carbine: 'play_carbine', play_lmg: 'play_lmg', play_minigun: 'play_minigun' };
 /** prefabs a compiled scenario needs: its zombies and pickups, the start weapon, Weapon87 when a pickup or the soft-lose gift can switch to it */
 export function prefabsFor(C) {
   const w = new Set([C.player.weapon]);
-  if (Object.values(C.rewards).some((r) => r.type === 'ChangeMachineGun')) w.add('w87');
+  if (Object.values(C.rewards).some((r) => r.type === 'ChangeMachineGun' && !(C.mech.roundGift && C.mech.roundGift.enabled && r.key === C.mech.roundGift.reward))) w.add('w87');   // a plain pickup switches to Weapon87; the gift pickup to roundGift.weapon
   if (C.mech.softLose && C.mech.softLose.enabled) w.add(C.mech.softLose.gift);
+  if (C.mech.roundGift && C.mech.roundGift.enabled) w.add(C.mech.roundGift.weapon);   // KICHBAN: the gun that drops after a round
   return [...Object.keys(C.zombies), ...Object.keys(C.rewards), ...[...w].map((x) => WEAPON_PREFAB[x])].filter((id) => UNITY_PREFABS.includes(id));
 }
 /** effects a compiled scenario can play: suicide explosions only with dogs / bombers, pickup impacts only with pickups or metal walls */
@@ -151,6 +171,8 @@ export function vfxFor(C) {
   if (!Object.values(C.zombies).some((z) => z.behaviour === 'suicide')) out.delete('BomberExplotion_1'); else out.add('BomberExplotion_1');
   if (C.mech.chainLightning && C.mech.chainLightning.enabled) out.add('Electric');   // canPlayEffectGiatDien: the chain hit effect
   if (Object.values(C.zombies).some((z) => z.weakness)) out.add('BloodExplotionHead');   // bighand WeaknessExplosionController.explosionVFX
+  if (C.mech.missileSupport && C.mech.missileSupport.enabled) out.add('BigExplosion_Rocket');
+  for (const id of PICKUP_VFX) if (C.rewards[id]) out.add(id);
   return VFX_USED.filter((id) => out.has(id));
 }
 /** prefabs = the subset to ship (default every playable prefab: the studio offers them all); vfx likewise */

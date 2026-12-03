@@ -9335,6 +9335,22 @@
     }
    },
    {
+    "file": "lite/textures/pla-2020e1a6adef.webp",
+    "bytes": 1412,
+    "sha256": "8658f25b0d9bbf8967e93980d8f1a54cb533246dd3e826d291b4fe5b0485d257",
+    "tier": "lite",
+    "kind": "texture",
+    "id": "pla-2020e1a6adef",
+    "width": 256,
+    "height": 256,
+    "source": {
+     "project": "PLA",
+     "path": "Assets/Texture/blured_circle.png",
+     "guid": "2020e1a6adefa3b40aebbe590160b4b8",
+     "sha256": "b5a77fa4781c43c9bdf38aff0b745eed2ebedd0f70a517ae3ea2fb4f9e88268d"
+    }
+   },
+   {
     "file": "lite/textures/pla-20c65c973a3f.webp",
     "bytes": 16616,
     "sha256": "678ff0c2b3ccdcc716343de4ef2fb30a386a52bdb6d9d8c96ffa6f3c1666fd7f",
@@ -9591,6 +9607,22 @@
     }
    },
    {
+    "file": "lite/textures/pla-7cc7827e6eaa.webp",
+    "bytes": 13998,
+    "sha256": "f4fd41ef553c4f6967a668931d43677da6eecbca241c0df4df65fd0880adbcf9",
+    "tier": "lite",
+    "kind": "texture",
+    "id": "pla-7cc7827e6eaa",
+    "width": 128,
+    "height": 128,
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/Sprites/Imagematerial/Explosion 1.tif",
+     "guid": "7cc7827e6eaa72646b44e5bf2afb54d5",
+     "sha256": "067683cf280c90888f80fe07ec7817f372db5de7bbe969d738824c886dac9cdb"
+    }
+   },
+   {
     "file": "lite/textures/pla-8da848f862bf.webp",
     "bytes": 2330,
     "sha256": "4114dd881b69159b172ec5c2ad2e7f5d52073f5b229ca24f6ed2655ed2ef5827",
@@ -9604,6 +9636,38 @@
      "path": "Assets/ManhGV/Effects/Effect_ConcreteImpact/Textures/DirtBulletDecal2.png",
      "guid": "8da848f862bfa834bab0ba7610ac4e61",
      "sha256": "93bde11e5455b06303717b5c509837deac59395d3f665b61f0812ee0fb4f565a"
+    }
+   },
+   {
+    "file": "lite/textures/pla-b3997bef9dd5.webp",
+    "bytes": 6362,
+    "sha256": "c55cb477c86ed5ea193f201bac09ec1b285863a533ac5c93415e0d04c70abcb4",
+    "tier": "lite",
+    "kind": "texture",
+    "id": "pla-b3997bef9dd5",
+    "width": 256,
+    "height": 256,
+    "source": {
+     "project": "PLA",
+     "path": "Assets/Texture/cycle_2.png",
+     "guid": "b3997bef9dd597443b3ace8b91142f59",
+     "sha256": "76625fbf3d7472c24d20b263d8fef05065fd12967aac014b7bc460aa1afa4419"
+    }
+   },
+   {
+    "file": "lite/textures/pla-b7e9b9a1d7ba.webp",
+    "bytes": 848,
+    "sha256": "58f06a77b7bf0582ee038f189421b154e8592e8951b9a10bdd723f6b4274ccee",
+    "tier": "lite",
+    "kind": "texture",
+    "id": "pla-b7e9b9a1d7ba",
+    "width": 256,
+    "height": 256,
+    "source": {
+     "project": "PLA",
+     "path": "Assets/Texture/Point5.png",
+     "guid": "b7e9b9a1d7ba73a478e471b50ca511ca",
+     "sha256": "ccdb7deed94e96b9a600b0c733688b261a19cdf12988030e1766f3fc1e65e4ac"
     }
    },
    {
@@ -9636,6 +9700,20 @@
      "path": "Assets/_Game/ManhKD/Zom_Bomber/WaterSplash2.PNG",
      "guid": "f3193a0ffa1e99242a45a77b47439c52",
      "sha256": "b508c1b4e2db933f2ed01961c891b4fcb4d3106442317f3269b155219907a537"
+    }
+   },
+   {
+    "file": "lite/textures/unity-default-particle.webp",
+    "bytes": 2942,
+    "sha256": "6895269bf406d8f618ae5d3f8df53012684990b9d0e945cbee3a3a3c8a71531e",
+    "tier": "lite",
+    "kind": "texture",
+    "id": "unity-default-particle",
+    "source": {
+     "project": "Unity 2022.3.62f3",
+     "path": "Editor/Data/Resources/unity_builtin_extra",
+     "fileID": "10300",
+     "sha256": "cf8be0bca68382f44e6eed2edcec0af07ee813b97e65b306423f19780d6aaa8b"
     }
    },
    {
@@ -9754,6 +9832,22 @@
      "path": "Assets/Texture/T_FP_bullet.tga",
      "guid": "1e7c5c23cc6cd0348a9871aa713cd2ed",
      "sha256": "7b74bf4363bd654b621b47f680da5b1953add6ecebcc8f07e8ee3be4978e20ba"
+    }
+   },
+   {
+    "file": "original/textures/pla-2020e1a6adef.png",
+    "bytes": 13219,
+    "sha256": "4e38091548191ffc2242bdd36b07a2bdd81b99a6b8824dc82eca3f8ca6630955",
+    "tier": "original",
+    "kind": "texture",
+    "id": "pla-2020e1a6adef",
+    "width": 256,
+    "height": 256,
+    "source": {
+     "project": "PLA",
+     "path": "Assets/Texture/blured_circle.png",
+     "guid": "2020e1a6adefa3b40aebbe590160b4b8",
+     "sha256": "b5a77fa4781c43c9bdf38aff0b745eed2ebedd0f70a517ae3ea2fb4f9e88268d"
     }
    },
    {
@@ -10013,6 +10107,22 @@
     }
    },
    {
+    "file": "original/textures/pla-7cc7827e6eaa.png",
+    "bytes": 2633873,
+    "sha256": "29d52c42e2d1ad922c775ea127c331fb8e7fe4badb7929f9123d16a5604f85ef",
+    "tier": "original",
+    "kind": "texture",
+    "id": "pla-7cc7827e6eaa",
+    "width": 1706,
+    "height": 1706,
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/Sprites/Imagematerial/Explosion 1.tif",
+     "guid": "7cc7827e6eaa72646b44e5bf2afb54d5",
+     "sha256": "067683cf280c90888f80fe07ec7817f372db5de7bbe969d738824c886dac9cdb"
+    }
+   },
+   {
     "file": "original/textures/pla-8da848f862bf.png",
     "bytes": 20949,
     "sha256": "e6e767dc1d4516b31f55386bc2560b391e3d84400f998a881007343d182c9421",
@@ -10026,6 +10136,38 @@
      "path": "Assets/ManhGV/Effects/Effect_ConcreteImpact/Textures/DirtBulletDecal2.png",
      "guid": "8da848f862bfa834bab0ba7610ac4e61",
      "sha256": "93bde11e5455b06303717b5c509837deac59395d3f665b61f0812ee0fb4f565a"
+    }
+   },
+   {
+    "file": "original/textures/pla-b3997bef9dd5.png",
+    "bytes": 14408,
+    "sha256": "85bfc9a2dce0741f3a1e70c85cb8338ebb3c84c2eb9b4e6b74e44cb0f34f4bd0",
+    "tier": "original",
+    "kind": "texture",
+    "id": "pla-b3997bef9dd5",
+    "width": 256,
+    "height": 256,
+    "source": {
+     "project": "PLA",
+     "path": "Assets/Texture/cycle_2.png",
+     "guid": "b3997bef9dd597443b3ace8b91142f59",
+     "sha256": "76625fbf3d7472c24d20b263d8fef05065fd12967aac014b7bc460aa1afa4419"
+    }
+   },
+   {
+    "file": "original/textures/pla-b7e9b9a1d7ba.png",
+    "bytes": 12394,
+    "sha256": "5bad271ebb6079cb5e19d27f46eb334e9b27deec02541a4f86a2f9077b3f56c5",
+    "tier": "original",
+    "kind": "texture",
+    "id": "pla-b7e9b9a1d7ba",
+    "width": 256,
+    "height": 256,
+    "source": {
+     "project": "PLA",
+     "path": "Assets/Texture/Point5.png",
+     "guid": "b7e9b9a1d7ba73a478e471b50ca511ca",
+     "sha256": "ccdb7deed94e96b9a600b0c733688b261a19cdf12988030e1766f3fc1e65e4ac"
     }
    },
    {
@@ -10058,6 +10200,20 @@
      "path": "Assets/_Game/ManhKD/Zom_Bomber/WaterSplash2.PNG",
      "guid": "f3193a0ffa1e99242a45a77b47439c52",
      "sha256": "b508c1b4e2db933f2ed01961c891b4fcb4d3106442317f3269b155219907a537"
+    }
+   },
+   {
+    "file": "original/textures/unity-default-particle.png",
+    "bytes": 5471,
+    "sha256": "f21b04bcd5dad1e053cf67a9848cb501b6cf35e642ff13827706a472d586e258",
+    "tier": "original",
+    "kind": "texture",
+    "id": "unity-default-particle",
+    "source": {
+     "project": "Unity 2022.3.62f3",
+     "path": "Editor/Data/Resources/unity_builtin_extra",
+     "fileID": "10300",
+     "sha256": "cf8be0bca68382f44e6eed2edcec0af07ee813b97e65b306423f19780d6aaa8b"
     }
    },
    {
@@ -10176,6 +10332,22 @@
      "path": "Assets/Texture/T_FP_bullet.tga",
      "guid": "1e7c5c23cc6cd0348a9871aa713cd2ed",
      "sha256": "7b74bf4363bd654b621b47f680da5b1953add6ecebcc8f07e8ee3be4978e20ba"
+    }
+   },
+   {
+    "file": "production/textures/pla-2020e1a6adef.webp",
+    "bytes": 1412,
+    "sha256": "8658f25b0d9bbf8967e93980d8f1a54cb533246dd3e826d291b4fe5b0485d257",
+    "tier": "production",
+    "kind": "texture",
+    "id": "pla-2020e1a6adef",
+    "width": 256,
+    "height": 256,
+    "source": {
+     "project": "PLA",
+     "path": "Assets/Texture/blured_circle.png",
+     "guid": "2020e1a6adefa3b40aebbe590160b4b8",
+     "sha256": "b5a77fa4781c43c9bdf38aff0b745eed2ebedd0f70a517ae3ea2fb4f9e88268d"
     }
    },
    {
@@ -10435,6 +10607,22 @@
     }
    },
    {
+    "file": "production/textures/pla-7cc7827e6eaa.webp",
+    "bytes": 121826,
+    "sha256": "58224cde951b8e77a8f34e7a9109b3f01b605dce9d471db2328c4291a5f34464",
+    "tier": "production",
+    "kind": "texture",
+    "id": "pla-7cc7827e6eaa",
+    "width": 512,
+    "height": 512,
+    "source": {
+     "project": "PLA",
+     "path": "Assets/_Game/Sprites/Imagematerial/Explosion 1.tif",
+     "guid": "7cc7827e6eaa72646b44e5bf2afb54d5",
+     "sha256": "067683cf280c90888f80fe07ec7817f372db5de7bbe969d738824c886dac9cdb"
+    }
+   },
+   {
     "file": "production/textures/pla-8da848f862bf.webp",
     "bytes": 2330,
     "sha256": "4114dd881b69159b172ec5c2ad2e7f5d52073f5b229ca24f6ed2655ed2ef5827",
@@ -10448,6 +10636,38 @@
      "path": "Assets/ManhGV/Effects/Effect_ConcreteImpact/Textures/DirtBulletDecal2.png",
      "guid": "8da848f862bfa834bab0ba7610ac4e61",
      "sha256": "93bde11e5455b06303717b5c509837deac59395d3f665b61f0812ee0fb4f565a"
+    }
+   },
+   {
+    "file": "production/textures/pla-b3997bef9dd5.webp",
+    "bytes": 6362,
+    "sha256": "c55cb477c86ed5ea193f201bac09ec1b285863a533ac5c93415e0d04c70abcb4",
+    "tier": "production",
+    "kind": "texture",
+    "id": "pla-b3997bef9dd5",
+    "width": 256,
+    "height": 256,
+    "source": {
+     "project": "PLA",
+     "path": "Assets/Texture/cycle_2.png",
+     "guid": "b3997bef9dd597443b3ace8b91142f59",
+     "sha256": "76625fbf3d7472c24d20b263d8fef05065fd12967aac014b7bc460aa1afa4419"
+    }
+   },
+   {
+    "file": "production/textures/pla-b7e9b9a1d7ba.webp",
+    "bytes": 848,
+    "sha256": "58f06a77b7bf0582ee038f189421b154e8592e8951b9a10bdd723f6b4274ccee",
+    "tier": "production",
+    "kind": "texture",
+    "id": "pla-b7e9b9a1d7ba",
+    "width": 256,
+    "height": 256,
+    "source": {
+     "project": "PLA",
+     "path": "Assets/Texture/Point5.png",
+     "guid": "b7e9b9a1d7ba73a478e471b50ca511ca",
+     "sha256": "ccdb7deed94e96b9a600b0c733688b261a19cdf12988030e1766f3fc1e65e4ac"
     }
    },
    {
@@ -10481,6 +10701,35 @@
      "guid": "f3193a0ffa1e99242a45a77b47439c52",
      "sha256": "b508c1b4e2db933f2ed01961c891b4fcb4d3106442317f3269b155219907a537"
     }
+   },
+   {
+    "file": "production/textures/unity-default-particle.webp",
+    "bytes": 2942,
+    "sha256": "6895269bf406d8f618ae5d3f8df53012684990b9d0e945cbee3a3a3c8a71531e",
+    "tier": "production",
+    "kind": "texture",
+    "id": "unity-default-particle",
+    "source": {
+     "project": "Unity 2022.3.62f3",
+     "path": "Editor/Data/Resources/unity_builtin_extra",
+     "fileID": "10300",
+     "sha256": "cf8be0bca68382f44e6eed2edcec0af07ee813b97e65b306423f19780d6aaa8b"
+    }
+   },
+   {
+    "file": "vfx/BigExplosion_Rocket.json",
+    "bytes": 6183,
+    "sha256": "6335ae8e1110769ec74e80b6354b924e41ff02535695178fb8c041ad4da744eb",
+    "tier": "data",
+    "kind": "vfx",
+    "id": "BigExplosion_Rocket",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/SONTH/Prefabs/BigExplosion_Rocket.prefab",
+     "guid": "ddf5b48ba1da5964eb1420d449f4492a",
+     "sha256": "2f00717ab4c7670aca164abc493305c44e8f4e3458417b6a629ef12d176b0d57"
+    },
+    "systems": 1
    },
    {
     "file": "vfx/BloodEffectZom.json",
@@ -10599,6 +10848,51 @@
      "path": "Assets/Prefabs/MetalImpact.prefab",
      "guid": "52aa1f2e1567b6e47b50df0d054982a7",
      "sha256": "5f13ab084ca32cd44050c696a7fc0472de6b1859386d57b1ec9f929e8c938170"
+    },
+    "systems": 4
+   },
+   {
+    "file": "vfx/Powerup_Lazer.json",
+    "bytes": 19224,
+    "sha256": "57e7c824647a3399bb12a6e9faf16d7f1e2bcd78405450e7b9809f903805b907",
+    "tier": "data",
+    "kind": "vfx",
+    "id": "Powerup_Lazer",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/Resources/RewardPrefab/Powerup_Lazer.prefab",
+     "guid": "ea048ad8f1d9190449e87dec5e16f740",
+     "sha256": "26ed521f1f67056e4e8826e66f00cb51d1fd6e0ae880a91e3c6a5b64e95ec00b"
+    },
+    "systems": 4
+   },
+   {
+    "file": "vfx/Powerup_MachineGun.json",
+    "bytes": 18572,
+    "sha256": "e8a4b325df432a5ee7007c0dbd920dfc63074ae97d61a12c22856464478d6c5a",
+    "tier": "data",
+    "kind": "vfx",
+    "id": "Powerup_MachineGun",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/Resources/RewardPrefab/Powerup_MachineGun.prefab",
+     "guid": "d73e90a46f4e2454f9b58b29f844d2d5",
+     "sha256": "bc602f235925045b76b17e2275d45de4ecfa6182603e871c49ade72329d6c796"
+    },
+    "systems": 4
+   },
+   {
+    "file": "vfx/powerup_reward_hitable.json",
+    "bytes": 17960,
+    "sha256": "24311ec659c40b4978e907a3a83af72c25a7ecb244c0b0e2319023176b50ded0",
+    "tier": "data",
+    "kind": "vfx",
+    "id": "powerup_reward_hitable",
+    "source": {
+     "project": "PLA",
+     "path": "Assets/Resources/RewardPrefab/powerup_reward_hitable.prefab",
+     "guid": "4dd06d8c554c75843940b4dfdcbe9082",
+     "sha256": "f71e80ccd3bbacaa6edc02372ce393a946fc6ae950be844718c3c22e307ca4dc"
     },
     "systems": 4
    },
@@ -102532,13 +102826,192 @@
      "sha256": "5848793ec48af6a77f5aeacd5240a8e511f7b739c870007fe6b462329d88e837"
     }
    }
+  ],
+  "playable-ui": [
+   {
+    "file": "ui/original/playable_fire_button.png",
+    "bytes": 205573,
+    "sha256": "be787343ac30b3b70e305f3480ae44d486d3cf43a2a68b506737462ea45db64b",
+    "tier": "original",
+    "kind": "ui",
+    "id": "playable_fire_button",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Playable/fire_button.png",
+     "guid": "973d0a471dca0a43ead05b90726efdde",
+     "sha256": "be787343ac30b3b70e305f3480ae44d486d3cf43a2a68b506737462ea45db64b"
+    }
+   },
+   {
+    "file": "ui/original/playable_hand_pointing.png",
+    "bytes": 66161,
+    "sha256": "4ea97f61e74a31dfc74c4ec313ce6be68aef189b2561e86da5626948ca4b8ac1",
+    "tier": "original",
+    "kind": "ui",
+    "id": "playable_hand_pointing",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Playable/Hand Pointing.png",
+     "guid": null,
+     "sha256": "4ea97f61e74a31dfc74c4ec313ce6be68aef189b2561e86da5626948ca4b8ac1"
+    }
+   },
+   {
+    "file": "ui/production/playable_fire_button.webp",
+    "bytes": 17876,
+    "sha256": "8552c2dcb3d3f7863fb3188fd72d55fb19872b4e6b85ba1ce72ce48d4f6357db",
+    "tier": "production",
+    "kind": "ui",
+    "id": "playable_fire_button",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Playable/fire_button.png",
+     "guid": "973d0a471dca0a43ead05b90726efdde",
+     "sha256": "be787343ac30b3b70e305f3480ae44d486d3cf43a2a68b506737462ea45db64b"
+    }
+   },
+   {
+    "file": "ui/production/playable_hand_pointing.webp",
+    "bytes": 5000,
+    "sha256": "ca34b78fbbcce80ada455d014ea9146d44249af29c42e250373b81264cba49f0",
+    "tier": "production",
+    "kind": "ui",
+    "id": "playable_hand_pointing",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Playable/Hand Pointing.png",
+     "guid": null,
+     "sha256": "4ea97f61e74a31dfc74c4ec313ce6be68aef189b2561e86da5626948ca4b8ac1"
+    }
+   }
+  ],
+  "audio-extra": [
+   {
+    "file": "ad/audio/SN_SCAR_FIRE-58a42f.mp3",
+    "bytes": 7567,
+    "sha256": "58b0269747a2aeb657c80deac2a0278178c9a84fb2159837ec449272a5787379",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "SN_SCAR_FIRE-58a42f",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sound/Weapon/FP/Shot/SN_SCAR_FIRE.wav",
+     "guid": "58a42f10684669546943c41bc7a2d503",
+     "sha256": "44ad29add7c225c7ab806965a87b8e52fa475d3388e42321781d99c57945d1d2"
+    }
+   },
+   {
+    "file": "ad/audio/weapon_M249_new-0bde0f.mp3",
+    "bytes": 4941,
+    "sha256": "0e4ab3271f7fe599884af958a29cc7b16ecfa97f85900f81c4611094bd6c1233",
+    "tier": "ad",
+    "kind": "audio",
+    "id": "weapon_M249_new-0bde0f",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sound/Weapon/FP/Shot/weapon_M249_new.ogg",
+     "guid": "0bde0fde41c3c5842aa5c632069db181",
+     "sha256": "a987ad0fccba156743aefd1f11573084f3e768de2b54fc27b5d86fca83cc24c3"
+    }
+   },
+   {
+    "file": "audio.json",
+    "bytes": 41960,
+    "sha256": "4a6ad8469591caaa634e123c6e7202c1723ac512076e70e032b524c172ea1f76",
+    "tier": "data",
+    "kind": "audio-index"
+   },
+   {
+    "file": "lite/audio/SN_SCAR_FIRE-58a42f.mp3",
+    "bytes": 5869,
+    "sha256": "59755d5d097a9368631e7ecfdc58261b3d0cd1d31c29606f123976c1d7bebe96",
+    "tier": "lite",
+    "kind": "audio",
+    "id": "SN_SCAR_FIRE-58a42f",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sound/Weapon/FP/Shot/SN_SCAR_FIRE.wav",
+     "guid": "58a42f10684669546943c41bc7a2d503",
+     "sha256": "44ad29add7c225c7ab806965a87b8e52fa475d3388e42321781d99c57945d1d2"
+    }
+   },
+   {
+    "file": "lite/audio/weapon_M249_new-0bde0f.mp3",
+    "bytes": 3675,
+    "sha256": "eac4d4fc8220a65f599c1fcfd4b7094ac828388198f877b1016e95650d35382a",
+    "tier": "lite",
+    "kind": "audio",
+    "id": "weapon_M249_new-0bde0f",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sound/Weapon/FP/Shot/weapon_M249_new.ogg",
+     "guid": "0bde0fde41c3c5842aa5c632069db181",
+     "sha256": "a987ad0fccba156743aefd1f11573084f3e768de2b54fc27b5d86fca83cc24c3"
+    }
+   },
+   {
+    "file": "original/audio/SN_SCAR_FIRE-58a42f.wav",
+    "bytes": 77958,
+    "sha256": "44ad29add7c225c7ab806965a87b8e52fa475d3388e42321781d99c57945d1d2",
+    "tier": "original",
+    "kind": "audio",
+    "id": "SN_SCAR_FIRE-58a42f",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sound/Weapon/FP/Shot/SN_SCAR_FIRE.wav",
+     "guid": "58a42f10684669546943c41bc7a2d503",
+     "sha256": "44ad29add7c225c7ab806965a87b8e52fa475d3388e42321781d99c57945d1d2"
+    }
+   },
+   {
+    "file": "original/audio/weapon_M249_new-0bde0f.ogg",
+    "bytes": 15502,
+    "sha256": "a987ad0fccba156743aefd1f11573084f3e768de2b54fc27b5d86fca83cc24c3",
+    "tier": "original",
+    "kind": "audio",
+    "id": "weapon_M249_new-0bde0f",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sound/Weapon/FP/Shot/weapon_M249_new.ogg",
+     "guid": "0bde0fde41c3c5842aa5c632069db181",
+     "sha256": "a987ad0fccba156743aefd1f11573084f3e768de2b54fc27b5d86fca83cc24c3"
+    }
+   },
+   {
+    "file": "production/audio/SN_SCAR_FIRE-58a42f.mp3",
+    "bytes": 11329,
+    "sha256": "fa3338c55c387ea919a2b12ace3da6421fcc859e23a130d44058c8125aafa8d9",
+    "tier": "production",
+    "kind": "audio",
+    "id": "SN_SCAR_FIRE-58a42f",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sound/Weapon/FP/Shot/SN_SCAR_FIRE.wav",
+     "guid": "58a42f10684669546943c41bc7a2d503",
+     "sha256": "44ad29add7c225c7ab806965a87b8e52fa475d3388e42321781d99c57945d1d2"
+    }
+   },
+   {
+    "file": "production/audio/weapon_M249_new-0bde0f.mp3",
+    "bytes": 7389,
+    "sha256": "811e0f1afc42f6efe345244f78e0ee8649bedc37ad192c4ef304b556d8c17cae",
+    "tier": "production",
+    "kind": "audio",
+    "id": "weapon_M249_new-0bde0f",
+    "source": {
+     "project": "WWZ",
+     "path": "Assets/_Game/Sound/Weapon/FP/Shot/weapon_M249_new.ogg",
+     "guid": "0bde0fde41c3c5842aa5c632069db181",
+     "sha256": "a987ad0fccba156743aefd1f11573084f3e768de2b54fc27b5d86fca83cc24c3"
+    }
+   }
   ]
  },
  "totals": {
-  "lite": 21263222,
-  "original": 731041847,
-  "production": 39586931,
-  "data": 10538957,
-  "ad": 792077
+  "lite": 21298328,
+  "original": 734086406,
+  "production": 39761915,
+  "data": 10642856,
+  "ad": 804585
  }
 }

@@ -1,0 +1,218 @@
+{
+ "StageId": 10,
+ "DraftName": "S3 · Mưa đạn — Sảng khoái",
+ "Grid": {
+  "Columns": 11,
+  "Rows": 23,
+  "CellSize": 1
+ },
+ "format": "zh-scenario",
+ "version": 1,
+ "id": "s3-bullet-rain",
+ "name": "S3 · Mưa đạn — Sảng khoái",
+ "map": "wwz02",
+ "player": {
+  "hp": 1000,
+  "weapon": "w50",
+  "reserve": null,
+  "control": "hold",
+  "view": {
+   "sensitivity": 1,
+   "slerp": 20,
+   "yaw": [
+    -37,
+    37
+   ],
+   "pitch": [
+    -30,
+    30
+   ],
+   "init": [
+    0,
+    0
+   ]
+  }
+ },
+ "rounds": [
+  {
+   "bots": [
+    {
+     "zombie": "bot_zombie_nor_nurse",
+     "botType": "zombieNornurse",
+     "quantity": 12,
+     "wait": 0.3,
+     "interval": 0.3,
+     "onKill": null,
+     "notCount": false,
+     "off": false
+    },
+    {
+     "zombie": "bot_zombie_nor_nurse",
+     "botType": "zombieNorsuit",
+     "quantity": 12,
+     "wait": 2,
+     "interval": 0.35,
+     "onKill": null,
+     "notCount": false,
+     "off": false
+    },
+    {
+     "zombie": "bot_zom_bomber",
+     "botType": "ZombieSuicide",
+     "quantity": 1,
+     "wait": 7,
+     "interval": 0,
+     "onKill": null,
+     "notCount": false,
+     "off": false
+    }
+   ],
+   "rewards": [
+    {
+     "reward": "powerup_reward_hitable",
+     "quantity": 1,
+     "interval": 0,
+     "wait": 0.5,
+     "onKill": null,
+     "off": false
+    },
+    {
+     "reward": "Powerup_Lazer",
+     "quantity": 1,
+     "interval": 0,
+     "wait": 4,
+     "onKill": null,
+     "off": false
+    }
+   ]
+  }
+ ],
+ "mechanics": {
+  "softLose": {
+   "enabled": false,
+   "gift": "w87",
+   "freezeZombies": true,
+   "origin": "sample ad (Zombie Fire 3D): HP 0 -> weapon gift, zombies idle, CTA"
+  },
+  "lowHp": {
+   "enabled": false,
+   "pct": 30,
+   "origin": "WWZ lowHpWarningThreshold 0.3"
+  },
+  "undying": {
+   "enabled": false,
+   "atPct": 20,
+   "healPct": 30,
+   "origin": "WWZ UndyingRound (0 in every campaign level, -1 in the tutorial)"
+  },
+  "respawn": {
+   "enabled": false,
+   "max": 2,
+   "protectSec": 2,
+   "hpPct": 80,
+   "countdownSec": 15,
+   "origin": "WWZ Respawn: MaxRespawn 2, ProtectTime 2, Health 0.8, countdown 15 s"
+  },
+  "nearDeath": {
+   "enabled": false,
+   "maxPct": 50,
+   "minPct": 10,
+   "minDamagePct": 30,
+   "origin": "studio values: WWZ NearDeath formula exists but is null in all 72 levels"
+  },
+  "fewLeft": {
+   "enabled": false,
+   "threshold": 6,
+   "origin": "WWZ fewEnemiesWarning threshold 6"
+  },
+  "slowMoKill": {
+   "enabled": true,
+   "timeScale": 0.3,
+   "seconds": 5,
+   "origin": "WWZ slowmotion timeScale 0.3, 5 s"
+  },
+  "healSupport": {
+   "enabled": false,
+   "healPct": 50,
+   "cooldown": 5,
+   "origin": "WWZ support ticket 1 Healing"
+  },
+  "missileSupport": {
+   "enabled": false,
+   "damage": 50,
+   "radius": 5,
+   "findRadius": 15,
+   "cooldown": 5,
+   "count": null,
+   "unlockRound": 0,
+   "getMore": false,
+   "origin": "WWZ support ticket 2 Ballistic Missile; count / unlockRound / getMore: KICHBAN.md (2 rockets from round 2, then a GET MORE store button)"
+  },
+  "chainLightning": {
+   "enabled": true,
+   "pct": 70,
+   "radius": 1,
+   "origin": "PLA GamePlayManager.CanPlayEffectGiatDien (0 in wwz02)"
+  },
+  "roundGift": {
+   "enabled": false,
+   "afterRound": 0,
+   "reward": "Powerup_Lazer",
+   "weapon": "play_minigun",
+   "timeout": 6,
+   "ctaSec": 5,
+   "origin": "KICHBAN.md (playable brief): round 1 clear -> new gun drops -> store"
+  }
+ },
+ "camera": {
+  "fov": 40
+ },
+ "objective": "BULLET RAIN!",
+ "tutorial": {
+  "enabled": true,
+  "steps": [
+   {
+    "id": "swipe",
+    "text": "HOLD & SWIPE TO SHOOT",
+    "until": "shot"
+   }
+  ]
+ },
+ "fx": {
+  "rules": [
+   {
+    "on": "booster",
+    "do": [
+     {
+      "kind": "banner",
+      "text": "{kind}",
+      "dur": 1.8
+     }
+    ]
+   },
+   {
+    "on": "multiKill",
+    "do": [
+     {
+      "kind": "banner",
+      "text": "MULTI KILL x{n}!",
+      "dur": 1
+     }
+    ]
+   },
+   {
+    "on": "lastZombie",
+    "do": [
+     {
+      "kind": "banner",
+      "text": "CLEARED!",
+      "dur": 2
+     }
+    ]
+   }
+  ]
+ },
+ "endcard": {
+  "afterSeconds": 20
+ }
+}

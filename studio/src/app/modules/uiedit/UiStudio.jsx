@@ -10,13 +10,15 @@ import { t } from '../../core/i18n.js';
 import { useRole } from '../../core/role.js';
 import { previewBank, previewUiDoc } from '../../core/preview.js';
 import { useTopic } from '../../core/hooks.js';
-import { Button, IconButton, Field, NumberField, TextField, Select, Toggle, Segmented, Tabs, Section, Chip } from '../../ui/kit.jsx';
+import { Button, IconButton, Field, NumberField, TextField, Select, Toggle, Segmented, Tabs, Section, Chip, Slider } from '../../ui/kit.jsx';
+import { openModal } from '../../ui/overlay.jsx';
 import { Icon } from '../../ui/icons.jsx';
 import { createUi } from '../../../shared/ui/runtime.js';
-import { findElement, validateDoc, resolveUiDoc, defaultUiDoc, SCALE_MODES, IDLE_ANIMS, IN_ANIMS, ACTIONS, TEXT_ALIGNS, IMAGE_FITS, isColor } from '../../../shared/ui/doc.mjs';
+import { findElement, validateDoc, resolveUiDoc, defaultUiDoc, walkElements, SCALE_MODES, IDLE_ANIMS, IN_ANIMS, ACTIONS, TEXT_ALIGNS, IMAGE_FITS, isColor } from '../../../shared/ui/doc.mjs';
 import * as U from '../../../shared/ui/ops.mjs';
 import { moveDrag, rotateDrag, resizeDrag, HANDLES } from '../../../shared/ui/stage.mjs';
-import { pickImage } from './webp.js';
+import { importImage, pickImage } from './webp.js';
+import { DEVICES, deviceOf, deviceView } from '../playtest/devices.mjs';
 import { snapLines, snapMove, alignDeltas, distributeDeltas, inRect, copyElements, pasteElements } from './align.mjs';
 import { BackgroundEditor, useBackgroundStyle as useBgStyle } from '../properties/Background.jsx';   // one editor for settings.background*, shared with the Properties panel
 
@@ -36,6 +38,31 @@ export const currentDoc = () => resolveUiDoc(editor.adapter, editor.settings || 
 /** one undo step per call, except `co` keys: edits with the same key within 900 ms merge (number scrubbing, typing) */
 export function saveUi(doc, label = t('ue.edit'), co) {
   editor.patch('settings', 'uiDoc', doc, co ? { label, coalesce: co } : { label });
+}
+
+/** src of an asset (bank path or data URL) for an <img>: data / blob / http as they are, bank paths through the bank (async) */
+function useAssetUrl(v) {
+  const [url, setUrl] = useState(/^(data:|blob:|https?:)/.test(v || '') ? v : '');
+  useEffect(() => {
+    let live = true;
+    if (!v) { setUrl(''); return undefined; }
+    if (/^(data:|blob:|https?:)/.test(v)) { setUrl(v); return undefined; }
+    Promise.resolve(editor.assets.bank.url(v)).then((u) => { if (live) setUrl(u); }).catch(() => { if (live) setUrl(''); });
+    return () => { live = false; };
+  }, [v]);
+  return url;
+}
+const Thumb = ({ value, size = 28 }) => { const u = useAssetUrl(value); return <span class="ue-thumb" style={`width:${size}px;height:${size}px`}>{u ? <img src={u} alt="" /> : null}</span>; };
+/** image chooser: every asset of the document with its thumbnail (UI Editor U4); closes with the picked key, '' = none */
+function AssetChooser({ close, doc, current }) {
+  const keys = Object.keys(doc.assets || {});
+  return (
+    <div class="ue-chooser" data-ue="chooser">
+      <button type="button" class={'ue-choice' + (!current ? ' on' : '')} onClick={() => close('')} data-ue="choice-none"><span class="ue-thumb" /><span class="ellipsis">{t('ue.none')}</span></button>
+      {keys.map((k) => <button type="button" key={k} class={'ue-choice' + (k === current ? ' on' : '')} onClick={() => close(k)} data-ue="choice" data-key={k}><Thumb value={doc.assets[k]} size={72} /><span class="ellipsis">{k}</span></button>)}
+      {!keys.length && <div class="hint">{t('ue.chooser.empty')}</div>}
+    </div>
+  );
 }
 
 /** natural size of an image asset (bank path or data URL), null when it cannot be decoded */
@@ -66,9 +93,9 @@ async function defaultSlice(src) {
   } catch (e) { return [8, 8, 8, 8]; }
 }
 
-function Stage({ doc, screen, aspect, sel, multi = [], onSelect, onEdit, onEnd, zoom = 1, setZoom, shot, grid, stageApi }) {
+function Stage({ doc, screen, aspect, sel, multi = [], onSelect, onEdit, onEnd, zoom = 1, setZoom, shot, grid, stageApi, device, safeArea, cutout, values, replay = 0, onImageDrop }) {
   const box = useRef(null), wrap = useRef(null), ui = useRef(null), drag = useRef(null), [tick, setTick] = useState(0), space = useRef(false);
-  const [guides, setGuides] = useState([]), [marq, setMarq] = useState(null);
+  const [guides, setGuides] = useState([]), [marq, setMarq] = useState(null), [overFiles, setOverFiles] = useState(false);
   /** stage-pixel boxes of the elements on screen: [{ id, box }] (axis-aligned DOM rects relative to the stage) */
   const boxesOf = (ids) => { const b = box.current.getBoundingClientRect(); return ids.map((id) => { const r = ui.current && ui.current.element(id); if (!r) return null; const q = r.node.getBoundingClientRect(); return { id, box: { x: q.left - b.left, y: q.top - b.top, w: q.width, h: q.height } }; }).filter((x) => x && (x.box.w || x.box.h)); };
   const allIds = () => [...box.current.querySelectorAll('.su-el[data-id]')].map((n) => n.dataset.id);
@@ -83,14 +110,17 @@ function Stage({ doc, screen, aspect, sel, multi = [], onSelect, onEdit, onEnd, 
     const u = ui.current; if (!u) return;
     u.ready.then(() => u.setDoc(previewUiDoc(doc))).then(() => {
       if (ui.current !== u) return;
-      for (const s of u.screens()) if (s !== screen && s !== 'hud') u.hide(s);
-      u.show('hud'); u.show(screen); u.layout();
+      // the HUD stays under the start / end card pages (as in the game); the loading page comes before the game, so it is shown alone
+      const under = screen === 'loading' ? [] : ['hud'];
+      for (const s of u.screens()) if (s !== screen && !under.includes(s)) u.hide(s);
+      for (const s of under) u.show(s);
+      u.show(screen); u.layout();
       const A = editor.adapter && editor.adapter.ui;
       const sample = (A && A.sample) || {};
-      u.update(1, { time: 42, phase: 'running', canRetry: true, progress: 0.45, ...sample, texts: { cta: 'INSTALL', win: 'YOU WIN', lose: 'TRY AGAIN', retry: 'RETRY', tap: 'TAP TO PLAY', ...(sample.texts || {}), ...((editor.settings.ui && editor.settings.ui.texts) || {}) } });
+      u.update(1, { time: 42, phase: 'running', canRetry: true, progress: 0.45, ...sample, ...(values || {}), texts: { cta: 'INSTALL', win: 'YOU WIN', lose: 'TRY AGAIN', retry: 'RETRY', tap: 'TAP TO PLAY', ...(sample.texts || {}), ...((editor.settings.ui && editor.settings.ui.texts) || {}) } });
       setTick((n) => n + 1);
     });
-  }, [doc, screen, aspect, role]);
+  }, [doc, screen, aspect, role, values, replay]);
   const unitOf = (id) => { const r = ui.current && ui.current.element(id); if (r && r.u) return r.u; const w = box.current.getBoundingClientRect(); return Math.min(w.width / 1080, w.height / 1920); };
   // drag modes: move (body, Shift locks the axis), resize (8 handles, Shift on a corner keeps the ratio), rotate (top knob, Shift snaps 15 deg); ONE undo step (onEnd)
   const begin = (ev, id, mode, hs) => {
@@ -150,7 +180,13 @@ function Stage({ doc, screen, aspect, sel, multi = [], onSelect, onEdit, onEnd, 
     const v = U.viewOf(hit.el, aspect), u = unitOf(sel), r = ui.current.element(sel).node.getBoundingClientRect(), b = box.current.getBoundingClientRect(), [ssx, ssy] = scaleOf(v);
     if (r.width || r.height) frame = { cx: r.left + r.width / 2 - b.left, cy: r.top + r.height / 2 - b.top, w: v.w * ssx * u, h: v.h * ssy * u, rot: v.rot || 0, locked: !!hit.el.locked };
   }
-  const [aw, ah] = ASPECTS[aspect];
+  const [aw, ah] = device ? [device.w, device.h] : ASPECTS[aspect];
+  // a device: its insets (scaled to the stage) feed the runtime's `safe` elements and the overlay shows the cutout and the safe area
+  const ds = device && box.current ? box.current.getBoundingClientRect().width / device.w : 0;
+  const dpx = (v) => v * ds + 'px';
+  const insets = device && (safeArea ? device.safe : [0, 0, 0, 0]);
+  const safeVars = insets ? `--su-safe-top:${dpx(insets[0])};--su-safe-right:${dpx(insets[1])};--su-safe-bottom:${dpx(insets[2])};--su-safe-left:${dpx(insets[3])};` : '';
+  useEffect(() => { if (ui.current) { ui.current.layout(); setTick((n) => n + 1); } }, [device && device.w, device && device.h, ds, safeArea]);   // the insets changed: lay out again
   // zoom = a multiple of the fitted size (Ctrl + wheel around the cursor, the toolbar); pan = middle drag or Space + drag (the wrapper scrolls)
   useEffect(() => {
     const k = (e) => { if (e.code === 'Space' && !isTypingIn(e.target)) { space.current = e.type === 'keydown'; if (e.type === 'keydown') e.preventDefault(); } };
@@ -173,10 +209,29 @@ function Stage({ doc, screen, aspect, sel, multi = [], onSelect, onEdit, onEnd, 
     const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); };
     addEventListener('pointermove', mv); addEventListener('pointerup', up);
   };
+  const dragOver = (ev) => {
+    if (!ev.dataTransfer.types.includes('Files')) return;
+    ev.preventDefault();
+    ev.dataTransfer.dropEffect = 'copy';
+    setOverFiles(true);
+  };
+  const drop = (ev) => {
+    if (!ev.dataTransfer.types.includes('Files')) return;
+    ev.preventDefault();
+    setOverFiles(false);
+    const file = ev.dataTransfer.files[0], bounds = ev.currentTarget.getBoundingClientRect();
+    if (!file) return;
+    const clamp = (n) => Math.max(0, Math.min(1, n));
+    onImageDrop(file, [clamp((ev.clientX - bounds.left) / bounds.width), clamp((ev.clientY - bounds.top) / bounds.height)]);
+  };
   const back = shot ? `background:url(${shot}) center / cover no-repeat;` : bg;
   return (
     <div class={'ue-stagewrap' + (zoom > 1 ? ' zoomed' : '')} ref={wrap} onWheel={wheel} onPointerDownCapture={pan} onAuxClick={(e) => e.preventDefault()} data-ue="stagewrap">
-      <div class="ue-stage" ref={box} onPointerDown={down} style={`aspect-ratio:${aw}/${ah};width:calc(min(100cqw - 32px, (100cqh - 32px) * ${aw / ah}) * ${zoom});${back}`} data-ue="stage">
+      <div class={'ue-stage' + (overFiles ? ' file-over' : '')} ref={box} onPointerDown={down} onDragOver={dragOver} onDragLeave={(ev) => { if (!ev.currentTarget.contains(ev.relatedTarget)) setOverFiles(false); }} onDrop={drop} style={`aspect-ratio:${aw}/${ah};width:calc(min(100cqw - 32px, (100cqh - 32px) * ${aw / ah}) * ${zoom});${back};${safeVars}${device ? `border-radius:${dpx(device.radius)};` : ''}`} data-ue="stage">
+        {device && ds > 0 && <div class="ue-devover" data-ue="device-over">
+          {safeArea && <div class="ue-safe" data-ue="device-safe-overlay" style={`top:${dpx(device.safe[0])};right:${dpx(device.safe[1])};bottom:${dpx(device.safe[2])};left:${dpx(device.safe[3])}`} />}
+          {cutout && device.cut && <div class={'ue-cut ' + device.cut.kind} data-ue="device-cut-overlay" style={`left:${dpx(device.cut.x)};top:${dpx(device.cut.y)};width:${dpx(device.cut.w)};height:${dpx(device.cut.h)}`} />}
+        </div>}
         {grid && <div class="ue-grid" style={`background-size:${100 / 12}% ${(100 / 12) * (aw / ah)}%`} data-ue="grid" />}
         {box.current && multi.filter((m) => m !== sel).length > 0 && boxesOf(multi.filter((m) => m !== sel)).map(({ id, box: q }) => <div class="ue-also" key={id} style={`left:${q.x}px;top:${q.y}px;width:${q.w}px;height:${q.h}px`} data-ue="also" />)}
         {guides.map((g, i) => <div key={i} class={'ue-guide ' + g.axis} style={g.axis === 'x' ? `left:${g.at}px` : `top:${g.at}px`} data-ue="guide" />)}
@@ -190,6 +245,28 @@ function Stage({ doc, screen, aspect, sel, multi = [], onSelect, onEdit, onEnd, 
       </div>
     </div>
   );
+}
+
+function ConditionPicker({ doc, value = '', onChange }) {
+  const [custom, setCustom] = useState(false);
+  const keys = new Set(['canRetry']);
+  const addKeys = (d) => {
+    for (const list of Object.values(d.screens)) walkElements(list, (e) => { if (e.when) keys.add(e.when); });
+  };
+  addKeys(doc);
+  addKeys(resolveUiDoc(editor.adapter, {}) || defaultUiDoc());
+  const customOption = '@custom';
+  return <div class="ue-col" data-ue="when">
+    <Select value={custom ? customOption : value} options={[
+      { value: '', label: t('ue.when.always') },
+      ...[...keys].filter((k) => k !== customOption).sort().map((k) => ({ value: k, label: tOr('ue.pv.' + k, k) })),
+      { value: customOption, label: t('ue.when.custom') },
+    ]} onChange={(next) => {
+      setCustom(next === customOption);
+      if (next !== customOption) onChange(next || undefined);
+    }} />
+    {custom && <TextField value={value} mono placeholder={t('ue.when.path')} onChange={(next) => onChange(next.trim() || undefined)} />}
+  </div>;
 }
 
 /** Unity-like inspector of one element: General, Position and size, then Image / Text / Bar / Animation as the type needs */
@@ -214,7 +291,9 @@ function ElementProps({ doc, id, aspect, set, setSel }) {
     const v = e[field] || '', col = isColor(v);
     return (
       <Field label={label}>
+        {!col && v && <button type="button" class="ue-thumbbtn" data-ue="thumb" title={t('ue.choose')} onClick={async () => { const k = await openModal(AssetChooser, { doc, current: v }, { title: t('ue.choose'), size: 'md' }); if (k !== undefined) set({ [field]: k || undefined }); }}><Thumb value={(doc.assets || {})[v] || v} /></button>}
         <Select value={col ? '#color' : v} options={[...assetOpts, { value: '#color', label: t('ue.colorFill') }]} onChange={(x) => set({ [field]: x === '#color' ? '#ffffff' : x || undefined })} />
+        {!col && <IconButton icon="image" tip={t('ue.choose')} onClick={async () => { const k = await openModal(AssetChooser, { doc, current: v }, { title: t('ue.choose'), size: 'md' }); if (k !== undefined) set({ [field]: k || undefined }); }} data-ue={'choose-' + field} />}
         {col && <input type="color" class="ue-color" value={/^#[0-9a-f]{6}$/i.test(v) ? v : '#ffffff'} onInput={(ev) => set({ [field]: ev.currentTarget.value }, 'p:' + id + ':' + field)} />}
         <IconButton icon="upload" tip={t('ue.upload')} onClick={() => upload(field)} data-ue={'upload-' + field} />
       </Field>
@@ -231,7 +310,8 @@ function ElementProps({ doc, id, aspect, set, setSel }) {
         <Field label={t('ue.visible')}><Toggle value={e.visible !== false} onChange={p('visible')} /><span class="muted" style="margin-left:10px">{t('ue.locked')}</span><Toggle value={!!el.locked} onChange={(v) => set({ locked: v || undefined })} /></Field>
         <Field label={t('ue.opacity')}>{N(e.opacity ?? 1, co('opacity'), { step: 0.05, precision: 2, min: 0, max: 1 })}</Field>
         {e.type !== 'group' && <Field label={t('ue.action')}><Select value={e.action || 'none'} options={[...new Set([...ACTIONS, ...(e.action ? [e.action] : [])])].map((a) => ({ value: a, label: tOr('ue.act.' + a, a) }))} onChange={p('action')} /></Field>}
-        <Field label={t('ue.when')} tip={t('ue.when.tip')}><TextField value={e.when || ''} mono placeholder="—" onChange={(v) => set({ when: v.trim() || undefined })} /></Field>
+        <Field label={t('ue.when')} tip={t('ue.when.tip')}><ConditionPicker key={id} doc={doc} value={e.when} onChange={p('when')} /></Field>
+        {!findElement(doc, id).parent && <Field label={t('ue.safe')} tip={t('ue.safe.tip')}><span data-ue="safe"><Toggle value={!!e.safe} onChange={(v) => set({ safe: v || undefined })} /></span></Field>}
       </Section>
       <Section id="ue-pos" title={t('ue.sec.transform')} actions={overridden ? <Button size="sm" onClick={() => saveUi(U.clearResponsive(doc, id, aspect), t('ue.resetAspect'))} data-ue="reset-aspect">{t('ue.resetAspect')}</Button>
         : defaultOf(id) ? <Button size="sm" icon="undo" tip={t('ue.resetTf.tip')} data-ue="reset-transform" onClick={() => { const d = defaultOf(id); set(Object.fromEntries(TRANSFORM_KEYS.map((k) => [k, d[k] === undefined ? undefined : JSON.parse(JSON.stringify(d[k]))]))); }}>{t('ue.resetTf')}</Button> : null}>
@@ -342,6 +422,22 @@ function Layers({ doc, screen, sel, sels = [], onSelect, q = '' }) {
   );
 }
 
+/** preview values (view only, never saved): the game's `ui.preview` controls feed fake values (HP, tutorial / button states) to the stage so every screen state can be checked without playing */
+function PreviewValues({ controls, values, setValues, onClose }) {
+  return (
+    <div class="ue-pv" data-ue="preview-values">
+      <div class="ue-pv-h"><b class="grow">{t('ue.pv.title')}</b><Button size="sm" variant="ghost" onClick={() => setValues({})} data-ue="pv-reset">{t('ue.pv.reset')}</Button><IconButton size="sm" icon="x" onClick={onClose} /></div>
+      <div class="hint">{t('ue.pv.hint')}</div>
+      <Field label={t('ue.pv.apply')} tip={t('ue.pv.apply.tip')}><span data-ue="pv-apply"><Toggle value={!!values.__applyWhen} onChange={(x) => setValues({ ...values, __applyWhen: x })} /></span></Field>
+      {controls.map((c) => (
+        <Field key={c.key} label={tOr('ue.pv.' + c.key, c.key)}>
+          {c.type === 'range' ? <Slider value={values[c.key] ?? c.default} min={c.min} max={c.max} step={c.step || 0.01} onInput={(x) => setValues({ ...values, [c.key]: x })} />
+            : <Toggle value={values[c.key] ?? !!c.default} onChange={(x) => setValues({ ...values, [c.key]: x })} />}
+        </Field>))}
+    </div>
+  );
+}
+
 function UiTab() {
   useTopic('settings');
   const base = currentDoc(), [live, setLive] = useState(null), [aspect, setAspect] = useState('portrait'), [sels, setSels] = useState([]);
@@ -354,9 +450,18 @@ function UiTab() {
     else if (mode === 'add') setSels((s) => [...s.filter((x) => !list.includes(x)), ...list]);
     else setSels(list);
   };
-  const stageApi = useRef(null), [grid, setGrid] = useState(false);
+  const stageApi = useRef(null), [grid, setGrid] = useState(false), [dev, setDev] = useState(null);   // dev = { id, orient } (devices.mjs) or null = the aspect presets
+  const [safeArea, setSafeArea] = useState(true), [cutout, setCutout] = useState(true);
+  const device = dev && deviceOf(dev.id) ? deviceView(deviceOf(dev.id), dev.orient) : null;
+  const pickDevice = (id, orient = 'portrait') => {
+    if (!id) { setDev(null); return; }
+    const v = deviceView(deviceOf(id), orient), r = v.w / v.h;
+    setDev({ id, orient }); setAspect(r > 1.1 ? 'landscape' : 1 / r >= 1.1 ? 'portrait' : 'square');   // edits go to the matching responsive layout
+  };
   const doc = live || base, screens = Object.keys(doc.screens);
   const [screen, setScreen] = useState('hud');
+  const [pvOpen, setPvOpen] = useState(false), [pv, setPv] = useState({}), [replay, setReplay] = useState(0);
+  const previewControls = (editor.adapter && editor.adapter.ui && editor.adapter.ui.preview) || [];
   const [q, setQ] = useState(''), [zoom, setZoom] = useState(1), [shot, setShot] = useState(null), [sideW, setSideW] = useState(() => { try { return +localStorage.getItem(SIDE_KEY) || 300; } catch (e) { return 300; } });
   const set = (patch, co) => sel && saveUi(U.patchElement(doc, sel, patch, aspect), t('ue.edit'), co);
   const S = useRef(null); S.current = { doc, sel, sels, aspect, screen };
@@ -393,11 +498,18 @@ function UiTab() {
     saveUi(bx.reduce((d, { id }, i) => { const h = findElement(d, id); return h && !h.el.locked ? U.patchElement(d, id, moveDrag(U.viewOf(h.el, aspect), ds[i].dx, ds[i].dy, api.unitOf(id)), aspect) : d; }, doc), label);
   };
   const onEnd = () => { const g = dragRef.current; dragRef.current = null; if (g && g.cur) saveUi(g.cur, g.label); setLive(null); };
-  const importImg = async () => {
-    const r = await pickImage(); if (!r) return;
-    const key = U.assetKey(doc, r.name), add = U.addElement(U.addAsset(doc, key, r.dataUrl), screen, 'image');
+  const importImg = async (file, anchor) => {
+    const project = editor.project;
+    const r = await (file ? importImage(file) : pickImage());
+    if (!r || editor.project !== project) return;
+    const saved = currentDoc();
+    const key = U.assetKey(saved, r.name);
+    const add = U.addElement(U.addAsset(saved, key, r.dataUrl), screen, 'image');
     const k = Math.min(1, 600 / Math.max(r.w, r.h));
-    saveUi(U.patchElement(add.doc, add.id, { img: key, fill: undefined, name: r.name, w: Math.round(r.w * k), h: Math.round(r.h * k) }), t('ue.importImg')); setSel(add.id);
+    const patch = { img: key, fill: undefined, name: r.name, w: Math.max(1, Math.round(r.w * k)), h: Math.max(1, Math.round(r.h * k)) };
+    if (anchor) patch.anchor = anchor;
+    saveUi(U.patchElement(add.doc, add.id, patch), t('ue.importImg'));
+    if (S.current.screen === screen) setSel(add.id);
   };
   const v = validateDoc(doc);
   const sideDrag = (e) => {
@@ -413,18 +525,24 @@ function UiTab() {
     if (!game || !game.gl) { editor.toast(t('ue.shot.none'), { kind: 'warn' }); editor.run('layout.panel.playtest'); return; }
     try { game.gl.render(game.scene, game.camera); setShot(game.gl.domElement.toDataURL('image/jpeg', 0.85)); } catch (err) { editor.toast(t('ue.shot.fail'), { kind: 'error' }); }
   };
+  // the loading page is drawn before the asset pack is unzipped: an image that lives in the pack (not imported into the document) cannot be shown there
+  const loadingBank = screen !== 'loading' ? 0 : (() => {
+    const ids = new Set(); walkElements(doc.screens.loading || [], (e) => { for (const k of ['img', 'frame', 'fill']) if (e[k] && !isColor(e[k])) ids.add(e[k]); });
+    return [...ids].filter((id) => { const v = (doc.assets || {})[id]; return typeof v === 'string' && !/^data:/.test(v); }).length;
+  })();
   const nEl = (() => { let n = 0; const rec = (l) => { for (const e of l) { n++; if (e.children) rec(e.children); } }; rec(doc.screens[screen] || []); return n; })();
   return (
     <div class="ue-ui" style={{ gridTemplateColumns: `${sideW}px 1fr 320px` }}>
       <div class="ue-side">
         <div class="ue-sidesplit" onPointerDown={sideDrag} onDblClick={() => { setSideW(300); try { localStorage.removeItem(SIDE_KEY); } catch (err) { /* */ } }} data-ue="side-split" />
-        <Segmented block value={aspect} onChange={setAspect} options={Object.keys(ASPECTS).map((a) => ({ value: a, label: t('ue.' + a) }))} />
+        <Segmented block value={aspect} onChange={(a) => { setDev(null); setAspect(a); }} options={Object.keys(ASPECTS).map((a) => ({ value: a, label: t('ue.' + a) }))} />
         <Select value={screen} options={screens.map((s) => ({ value: s, label: tOr('ue.screen.' + s, s) }))} onChange={(s) => { setScreen(s); setSel(null); }} />
+        <div class="hint" data-ue="page-note">{tOr('ue.page.' + screen, '')}{loadingBank > 0 && <div data-ue="loading-bank">⚠ {t('ue.loading.bank', { n: loadingBank })}</div>}</div>
         <TextField value={q} onChange={setQ} placeholder={t('ue.find')} commit="input" data-ue="find" />
         <Layers doc={doc} screen={screen} sel={sel} sels={sels} onSelect={onSelect} q={q} />
         <div class="ue-row" style="flex-wrap:wrap">
           {['text', 'button', 'image', 'progress', 'group'].map((ty) => <Button size="sm" icon="plus" onClick={() => { const r = U.addElement(doc, screen, ty); saveUi(r.doc, t('ue.add')); setSel(r.id); }} data-ue={'add-' + ty}>{t('ue.add.' + ty)}</Button>)}
-          <Button size="sm" icon="upload" onClick={importImg} data-ue="import">{t('ue.importImg')}</Button>
+          <Button size="sm" icon="upload" onClick={() => importImg()} tip={t('ue.importImg.tip')} data-ue="import">{t('ue.importImg')}</Button>
         </div>
         {[...v.errors, ...v.warnings].map((x) => <div class="hint">⚠ {x.message}</div>)}
         <Button size="sm" variant="ghost" icon="restart" onClick={() => { if (confirm(t('ue.resetAll.confirm'))) { editor.patch('settings', 'uiDoc', undefined, { label: t('ue.resetAll') }); setSel(null); } }} data-ue="reset-all">{t('ue.resetAll')}</Button>
@@ -436,16 +554,24 @@ function UiTab() {
           <IconButton size="sm" icon="zoomIn" tip={t('ue.zoomIn')} onClick={() => setZoom(Math.min(8, zoom * 1.25))} data-ue="zoom-in" />
           <Button size="sm" variant="ghost" onClick={() => setZoom(1)} data-ue="zoom-fit">{t('ue.zoomFit')}</Button>
           <span class="ue-sep" />
+          <span data-ue="device" title={t('ue.device.tip')}><Select value={dev ? dev.id : ''} options={[{ value: '', label: t('ue.device.none') }, ...DEVICES.map((d) => ({ value: d.id, label: d.name }))]} onChange={(v) => pickDevice(v, dev ? dev.orient : 'portrait')} /></span>
+          {dev && <IconButton size="sm" icon="rotate" on={dev.orient === 'landscape'} tip={t('ue.device.rotate')} onClick={() => pickDevice(dev.id, dev.orient === 'landscape' ? 'portrait' : 'landscape')} data-ue="device-rotate" />}
+          {device?.cut && <IconButton size="sm" icon="phone" on={cutout} tip={t('ue.device.cut')} onClick={() => setCutout(!cutout)} data-ue="device-cut" />}
+          {device && <IconButton size="sm" icon="crop" on={safeArea} tip={t('ue.device.safe')} onClick={() => setSafeArea(!safeArea)} data-ue="device-safe" />}
           <Button size="sm" variant="ghost" on={grid} onClick={() => setGrid(!grid)} tip={t('ue.grid.tip')} data-ue="grid-toggle">{t('ue.grid')}</Button>
-          {sels.length > 0 && <>
+          {/* always drawn (disabled without a selection): the bar keeps its height, so the stage does not jump when something gets selected */}
+          {<>
             <span class="ue-sep" />
-            {ALIGN.map(([m, g]) => <Button size="sm" variant="ghost" key={m} class="ue-al" tip={t('ue.al.' + m) + (sels.length > 1 ? '' : ' ' + t('ue.al.toStage'))} onClick={() => arrange((b, st) => alignDeltas(b, m, st), t('ue.al.' + m))} data-ue={'al-' + m}>{g}</Button>)}
-            {sels.length > 2 && ['h', 'v'].map((a) => <Button size="sm" variant="ghost" key={a} class="ue-al" tip={t('ue.dist.' + a)} onClick={() => arrange((b) => distributeDeltas(b, a), t('ue.dist.' + a))} data-ue={'dist-' + a}>{a === 'h' ? '⋯' : '⋮'}</Button>)}
+            {ALIGN.map(([m, g]) => <Button size="sm" variant="ghost" key={m} class="ue-al" disabled={!sels.length} tip={t('ue.al.' + m) + (sels.length > 1 ? '' : ' ' + t('ue.al.toStage'))} onClick={() => arrange((b, st) => alignDeltas(b, m, st), t('ue.al.' + m))} data-ue={'al-' + m}>{g}</Button>)}
+            {['h', 'v'].map((a) => <Button size="sm" variant="ghost" key={a} class="ue-al" disabled={sels.length < 3} tip={t('ue.dist.' + a)} onClick={() => arrange((b) => distributeDeltas(b, a), t('ue.dist.' + a))} data-ue={'dist-' + a}>{a === 'h' ? '⋯' : '⋮'}</Button>)}
           </>}
           <div class="grow" />
+          <IconButton size="sm" icon="restart" tip={t('ue.replay.tip')} onClick={() => setReplay(replay + 1)} data-ue="replay" />
+          {previewControls.length > 0 && <Button size="sm" variant="ghost" icon="sliders" on={pvOpen} onClick={() => setPvOpen(!pvOpen)} tip={t('ue.pv.tip')} data-ue="pv-toggle">{t('ue.pv.title')}</Button>}
           <Button size="sm" variant="ghost" icon="camera" on={!!shot} onClick={takeShot} tip={t('ue.shot.tip')} data-ue="shot">{t('ue.shot')}</Button>
         </div>
-        <Stage doc={doc} screen={screen} aspect={aspect} sel={sel} multi={sels} onSelect={onSelect} onEdit={onEdit} onEnd={onEnd} zoom={zoom} setZoom={setZoom} shot={shot} grid={grid} stageApi={stageApi} />
+        <Stage doc={doc} screen={screen} aspect={aspect} sel={sel} multi={sels} onSelect={onSelect} onEdit={onEdit} onEnd={onEnd} zoom={zoom} setZoom={setZoom} shot={shot} grid={grid} stageApi={stageApi} device={device} safeArea={safeArea} cutout={cutout} values={pv} replay={replay} onImageDrop={importImg} />
+        {pvOpen && previewControls.length > 0 && <PreviewValues controls={previewControls} values={pv} setValues={setPv} onClose={() => setPvOpen(false)} />}
       </div>
       {sels.length > 1 ? (
         <div class="ue-props" data-ue="props-multi"><div style="padding:14px 16px">

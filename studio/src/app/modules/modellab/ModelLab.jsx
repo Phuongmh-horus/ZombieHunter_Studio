@@ -16,13 +16,13 @@ const setDetail = (id, v) => { const d = clampDetail(v); editor.patch('settings'
 /** worst budget status of a reduced model ('over' > 'warn' > 'ok'), null without a budget for its kind */
 const worstOf = (s, b) => { if (!b) return null; const v = [budgetStatus(s.trisAfter, b.tris), budgetStatus(s.bytesAfter, b.bytes)]; return v.includes('over') ? 'over' : v.includes('warn') ? 'warn' : 'ok'; };
 
-export function ModelLab() {
+export function ModelLab({ id: first } = {}) {
   useTopic('settings');
   const mo = editor.adapter.modelOptimize, bank = editor.assets && editor.assets.bank;
   const list = mo.models(editor);
   const [src, setSrc] = useState(null);                   // id -> original bytes
   const [wasm, setWasm] = useState(false);
-  const [sel, setSel] = useState(list[0] && list[0].id);
+  const [sel, setSel] = useState(first && list.some((m) => m.id === first) ? first : list[0] && list[0].id);
   useEffect(() => { ready.then(() => setWasm(true)); }, []);
   useEffect(() => {
     let live = true;

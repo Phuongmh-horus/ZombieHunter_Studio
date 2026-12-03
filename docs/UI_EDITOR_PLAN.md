@@ -1,6 +1,6 @@
 # Kế hoạch cải tiến UI Editor (A5) — ĐÃ DUYỆT 2026-12-01 (U1 → U4; U3 sửa runtime lõi, ghi core-deviations)
 
-Tiến độ: **U1, U2 xong** (2026-12-01).
+Tiến độ: **U1, U2 xong** (2026-12-01), **U4 và U5 xong** (2026-12-02: ảnh có thumbnail + lưới chọn, kéo thả ảnh vào sân khấu, chọn điều kiện hiện, giá trị xem thử, phát lại hiệu ứng vào và màn kết theo KICHBAN; xem ADR 0009), **U3 xong** (2026-12-02: trường `safe`, máy trong UI Editor, PlayTest áp vùng an toàn; mạng Mintegral không có `viewport-fit=cover` nên `safe` không tác dụng ở đó).
 
 Ngày 2026-12-01. Phạm vi: module `uiedit` (`src/app/modules/uiedit/UiStudio.jsx`, 372 dòng), tài liệu `studio-ui/1` (`src/shared/ui/doc.mjs`, `ops.mjs`, `stage.mjs`), runtime chung của studio và bản xuất (`src/shared/ui/runtime.js`). Ảnh hiện trạng: mở **Giao diện** (Ctrl+Shift+U).
 

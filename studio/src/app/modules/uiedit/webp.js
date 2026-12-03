@@ -36,6 +36,7 @@ export function pickImage() {
     const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.style.display = 'none';
     document.body.appendChild(inp);   // attached: some browsers (and automation) ignore clicks on a detached file input
     inp.onchange = async () => { inp.remove(); const f = inp.files[0]; ok(f ? await importImage(f) : null); };
+    inp.oncancel = () => { inp.remove(); ok(null); };
     inp.click();
   });
 }

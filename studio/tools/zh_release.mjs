@@ -8,6 +8,7 @@ import { listNetworks } from '../src/export/networks.js';
 
 const STUDIO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.resolve(STUDIO, '../release');   // repo root release/ (studio/ sits at the root since 2026-12-02)
+const SHIPPED = 6;   // stages 1..6 ship as ads (1 = PLA original, 2..6 = KICHBAN on five maps); 7..11 are the S0..S4 presets of the Library, not delivered
 const STORE = 'https://play.google.com/store/apps/details?id=com.horus.zombie.war';
 const run = (args) => execFileSync(process.execPath, args, { cwd: STUDIO, stdio: ['ignore', 'pipe', 'inherit'] }).toString();
 
@@ -17,7 +18,7 @@ run(['pipeline/pack/studio-pack.mjs']);
 run(['build/build.mjs', '--quiet', '--out', path.join(OUT, 'ZombieHunter.html')]);
 // one folder per network and scenario: several profiles use a fixed file name (index.html), so --all would overwrite scenarios
 const nets = listNetworks().map((n) => n.id);
-const levelFiles = fs.readdirSync(path.join(STUDIO, 'data/levels')).filter((f) => /^\d+\.json$/.test(f)).sort((a, b) => parseInt(a) - parseInt(b));
+const levelFiles = fs.readdirSync(path.join(STUDIO, 'data/levels')).filter((f) => /^\d+\.json$/.test(f) && parseInt(f) <= SHIPPED).sort((a, b) => parseInt(a) - parseInt(b));
 const size = {}, logs = [];
 for (const net of nets) for (const f of levelFiles) {
   const n = parseInt(f), dir = path.join(OUT, 'exports', net, `stage_${n}`);
@@ -31,8 +32,8 @@ fs.writeFileSync(path.join(OUT, 'exports', 'export-log.txt'), logs.join('\n'));
 const limits = Object.fromEntries(listNetworks().map((x) => [x.id, x.maxBytes]));
 const head = `| network | limit | ${levelFiles.map((f) => `S${parseInt(f)}`).join(' | ')} |\n|---|---:|${levelFiles.map(() => '---:').join('|')}|`;
 const body = nets.map((net) => `| ${net} | ${(limits[net] / 1e6).toFixed(2)} MB | ${levelFiles.map((f) => { const x = size[`${net}|${parseInt(f)}`]; return x.bytes ? `${(x.bytes / 1e6).toFixed(2)}${x.ok ? '' : ' !'}` : '—'; }).join(' | ')} |`).join('\n');
-fs.writeFileSync(path.join(OUT, 'exports', 'SIZES.md'), `# Dung lượng bản xuất (MB = 10^6 byte)\n\nS1 = bản gốc PLA, S2..S5 = kịch bản S0..S3. "!" = bản xuất có lỗi (vượt giới hạn). Mỗi thư mục exports/<mạng>/stage_<n>/ là file để tải lên mạng đó.\n\n${head}\n${body}\n`);
-const levels = fs.readdirSync(path.join(STUDIO, 'data/levels')).filter((f) => /^\d+\.json$/.test(f)).sort((a, b) => parseInt(a) - parseInt(b))
+fs.writeFileSync(path.join(OUT, 'exports', 'SIZES.md'), `# Dung lượng bản xuất (MB = 10^6 byte)\n\nS1 = bản gốc PLA, S2..S6 = kịch bản KICHBAN (carbine → minigun, tên lửa) trên 5 map. "!" = bản xuất có lỗi (vượt giới hạn). Mỗi thư mục exports/<mạng>/stage_<n>/ là file để tải lên mạng đó.\n\n${head}\n${body}\n`);
+const levels = fs.readdirSync(path.join(STUDIO, 'data/levels')).filter((f) => /^\d+\.json$/.test(f) && parseInt(f) <= SHIPPED).sort((a, b) => parseInt(a) - parseInt(b))
   .map((f) => { const j = JSON.parse(fs.readFileSync(path.join(STUDIO, 'data/levels', f), 'utf8')); return { n: parseInt(f), name: j.DraftName || j.name }; });
 const kb = (p) => (fs.existsSync(p) ? `${(fs.statSync(p).size / 1e6).toFixed(2)} MB` : 'không có');
 const cards = levels.map((l) => {

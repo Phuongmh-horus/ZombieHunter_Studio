@@ -69,8 +69,8 @@ export async function loadGameAssets({ THREE, bank, map, mode, settings }) {
   }
 
   // ---- first-person weapon (hands + gun), parented to the camera
-  function weaponView(id) {
-    if (real && real.weaponView) { const w = real.weaponView(id); if (w) return w; }
+  function weaponView(id, mount) {
+    if (real && real.weaponView) { const w = real.weaponView(id, mount); if (w) return w; }
     placeholders.add(`weapon:${id}`);
     const o = new THREE.Group(); o.position.set(0.2, -0.24, -0.75); o.rotation.y = 4 * D2R;
     const mat = own(new THREE.MeshLambertMaterial({ color: id === 'w87' ? 0x3d5a73 : 0x3a3f45 }));

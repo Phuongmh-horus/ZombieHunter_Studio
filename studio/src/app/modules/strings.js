@@ -8,9 +8,9 @@ registerStrings('vi', {
   'stub.analysis.title': 'Phân tích', 'stub.analysis.what': 'Bot chơi thử, lưu lượng xu, tiền/phút, vùng kẹt, bảng kiểm tra.',
   'stub.publish.title': 'Xuất bản', 'stub.publish.what': 'Chọn mạng quảng cáo, kiểm tra trước khi xuất, ước lượng dung lượng, chơi thử, xuất zip.', 'panel.publish': 'Xuất bản',
   'tool.select': 'Chọn', 'tool.hand': 'Kéo khung nhìn', 'cmd.openPublish': 'Mở tab Xuất bản',
-  'cmd.generate': 'Tạo màn mới (chưa có)', 'top.export': 'Xuất', 'gen.todo': 'Bộ sinh màn chưa được làm (tính năng 010).',
+  'top.export': 'Xuất',
   'layer.grid': 'Lưới & thước', 'layer.frame': 'Khung camera game', 'layer.minimap': 'Bản đồ nhỏ',
-  'lv.stageN': 'Màn {n}', 'lv.count': '{n} màn gốc', 'lv.search': 'Tìm theo số màn…', 'lv.emptyList': 'Không có màn nào trong gói dữ liệu',
+  'lv.stageN': 'Màn {n}', 'lv.count': '{n} màn gốc', 'lv.search': 'Tìm theo tên hoặc số màn…', 'lv.emptyList': 'Không có màn nào trong gói dữ liệu',
 });
 registerStrings('en', {
   'stub.feature': 'Waiting for feature {id}', 'stub.cell': 'cell',
@@ -19,7 +19,7 @@ registerStrings('en', {
   'stub.analysis.title': 'Analysis', 'stub.analysis.what': 'Bot playtests, chip throughput, cash per minute, stuck zones, validation table.',
   'stub.publish.title': 'Publish', 'stub.publish.what': 'Network picker, preflight findings, size estimate, playtest, export zip.', 'panel.publish': 'Publish',
   'tool.select': 'Select', 'tool.hand': 'Pan view', 'cmd.openPublish': 'Open Publish tab',
-  'cmd.generate': 'New stage (not available yet)', 'top.export': 'Export', 'gen.todo': 'The stage generator is not built yet (feature 010).',
+  'top.export': 'Export',
   'layer.grid': 'Grid & ruler', 'layer.frame': 'Game camera frame', 'layer.minimap': 'Minimap',
-  'lv.stageN': 'Stage {n}', 'lv.count': '{n} shipped stages', 'lv.search': 'Search by stage number...', 'lv.emptyList': 'No stage in the data pack',
+  'lv.stageN': 'Stage {n}', 'lv.count': '{n} shipped stages', 'lv.search': 'Search by name or level number…', 'lv.emptyList': 'No stage in the data pack',
 });

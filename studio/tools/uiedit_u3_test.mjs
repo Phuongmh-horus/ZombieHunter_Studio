@@ -1,0 +1,26 @@
+// UI editor U3 on the real game build (docs/UI_EDITOR_PLAN.md): the device picker draws the notch + safe area and the `safe` HUD elements move inside it;
+// "no device" gives the plain layout back.   node tools/uiedit_u3_test.mjs [dist/dev.html]
+import { openStudio } from './studio_test.mjs';
+const s = await openStudio({ file: process.argv[2] || 'dist/dev.html', w: 1600, h: 900 });
+const { page } = s; let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL', m); } };
+await s.settle(2000);
+await s.ev(() => __studio.run('uiedit.open')); await page.waitForSelector('[data-ue=studio]'); await s.settle(1200);
+const box = async (id) => page.locator(`[data-ue=stage] .su-el[data-id=${id}]`).boundingBox();
+const stage = () => page.locator('[data-ue=stage]').boundingBox();
+const rel = async (id) => { const b = await box(id), st = await stage(); return { x: (b.x - st.x) / st.width, y: (b.y - st.y) / st.height }; };
+const plain = await rel('hpBg');
+ok(await page.locator('[data-ue=device-over]').count() === 0, 'no device: no overlay');
+const names = await page.locator('[data-ue=device] select option').evaluateAll((o) => o.map((x) => x.value));
+const notched = names.find((v) => v && /iphone|pixel|galaxy/i.test(v)) || names.find(Boolean);
+ok(!!notched, 'the device list has entries: ' + names.join(','));
+await page.locator('[data-ue=device] select').selectOption(notched); await s.settle(600);
+ok(await page.locator('[data-ue=device-over]').count() === 1, 'a device: the overlay (safe area / cutout) shows');
+const safe = await rel('hpBg');
+ok(safe.y >= plain.y - 0.0001, `a device: the top-left HUD element stays inside the safe area (y ${plain.y.toFixed(4)} -> ${safe.y.toFixed(4)})`);
+await page.locator('[data-ue=device] select').selectOption(''); await s.settle(600);
+ok(await page.locator('[data-ue=device-over]').count() === 0, 'back to "no device": the overlay is gone');
+const back = await rel('hpBg');
+ok(Math.abs(back.y - plain.y) < 0.002 && Math.abs(back.x - plain.x) < 0.002, 'back to "no device": same layout as before');
+ok(!s.errors.length, 'no console errors ' + JSON.stringify(s.errors).slice(0, 300));
+console.log(`${fail ? 'FAIL' : 'PASS'} ${pass}/${pass + fail} checks`);
+process.exit(fail ? 1 : 0);

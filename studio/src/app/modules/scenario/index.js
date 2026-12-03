@@ -16,7 +16,7 @@ export function register() {
   registerSlot({ id: 'scenario.add', slot: 'properties.section', order: 6, roles: ALL, when: () => isScenario() && !selectedEntry(), component: AddObjects });
   // Unity keys on the picked object (the Scene seam leaves delete / duplicate to the game, docs/SCENE.md section 8)
   registerCommand({ id: 'scenario.object.delete', roles: ALL, label: 'oi.del', icon: 'trash', group: 'edit', shortcut: 'delete', when: () => isScenario() && canRemove(selectedEntry()), run: () => removeEntry(selectedEntry()) });
-  registerCommand({ id: 'scenario.object.duplicate', roles: ALL, label: 'oi.dup', icon: 'copy', group: 'edit', shortcut: 'ctrl+d', when: () => isScenario() && (selectedEntry() || {}).kind === 'spawn', run: () => duplicateEntry(selectedEntry()) });
+  registerCommand({ id: 'scenario.object.duplicate', roles: ALL, label: 'oi.dup', icon: 'copy', group: 'edit', shortcut: 'ctrl+d', when: () => isScenario() && ['spawn', 'waypoint'].includes((selectedEntry() || {}).kind), run: () => duplicateEntry(selectedEntry()) });
   // picking a gameplay object in the Scene shows its inspector (Unity habit); a pick from the Hierarchy does the same
   let last = null;
   editor.on('selection', () => { const e = isScenario() ? selectedEntry() : null, k = e && `${e.kind}:${e.id}`; if (k && k !== last) editor.setUi({ inspectorOpen: true, inspectorTab: 'properties' }); last = k; });

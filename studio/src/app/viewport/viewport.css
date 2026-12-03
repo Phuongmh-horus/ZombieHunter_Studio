@@ -2,7 +2,7 @@
 .vp-host { position: absolute; inset: 0; }
 .glass { background: rgba(13, 17, 25, .78); backdrop-filter: blur(14px) saturate(1.3); border: 1px solid var(--line-2); border-radius: var(--r-3); box-shadow: var(--sh-2); }
 .vp-ctrl { position: absolute; top: 10px; right: 10px; display: flex; align-items: center; gap: 4px; padding: 4px 6px; z-index: 5; }
-.vp-ctrl .zoomval { min-width: 46px; height: 24px; border: 0; background: transparent; color: var(--tx-2); border-radius: var(--r-1); font-size: 12px; }
+.vp-ctrl .zoomval { min-width: 46px; height: 24px; border: 0; background: transparent; color: var(--tx-2); border-radius: var(--r-1); font-size: 14px; }
 .vp-ctrl .zoomval:hover { background: var(--bg-3); color: var(--tx); }
 .vp-toolopts { position: absolute; top: 10px; left: var(--tl-end, 96px); z-index: 4; padding: 5px 8px; display: flex; align-items: center; gap: 10px; max-width: calc(100% - 564px - var(--tl-end, 96px)); }
 .vp-hud { position: absolute; z-index: 3; display: flex; gap: 8px; pointer-events: none; }
@@ -14,7 +14,7 @@
 .vp-hud.top { top: 56px; left: 50%; transform: translateX(-50%); }
 .vp-hud.bottom { bottom: 10px; left: 50%; transform: translateX(-50%); }
 .vp-empty { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 22px 28px; max-width: min(380px, 86%); text-align: center; color: var(--tx-2); }
-.vp-empty b { color: var(--tx); font-size: 15px; }
+.vp-empty b { color: var(--tx); font-size: 17px; }
 .vp-err { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 12px; align-items: center; justify-content: center; color: var(--err); background: var(--bg-0); z-index: 10; }
 .vp-gl, .vp-2d { position: absolute; left: 0; top: 0; display: block; }
 .vp-gl { pointer-events: none; }
@@ -22,33 +22,33 @@
 
 /* ---- viewport module (feature 008) ---- */
 .vp-toolopts { flex-wrap: wrap; row-gap: 4px; min-height: 38px; }
-.vp-hint { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); z-index: 3; max-width: calc(100% - 300px); padding: 5px 14px; border-radius: 14px; background: rgba(9,12,19,.74); border: 1px solid var(--line-2); color: var(--tx-2); font-size: 11.5px; line-height: 1.3; text-align: center; pointer-events: none; animation: vxfade .25s var(--ease), vxout .8s ease 9s forwards; }
+.vp-hint { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); z-index: 3; max-width: calc(100% - 300px); padding: 5px 14px; border-radius: 14px; background: rgba(9,12,19,.74); border: 1px solid var(--line-2); color: var(--tx-2); font-size: 13.5px; line-height: 1.3; text-align: center; pointer-events: none; animation: vxfade .25s var(--ease), vxout .8s ease 9s forwards; }
 @keyframes vxout { to { opacity: 0; } }
 @keyframes vxfade { from { opacity: 0; transform: translateX(-50%) translateY(4px); } to { opacity: 1; transform: translateX(-50%); } }
-.vx-hint { color: var(--tx-3); font-size: 11.5px; max-width: 520px; line-height: 1.25; }
-.vx-sel { display: inline-flex; align-items: center; gap: 6px; color: var(--tx-2); font-weight: 600; font-size: 12px; padding: 0 4px; }
+.vx-hint { color: var(--tx-3); font-size: 13.5px; max-width: 520px; line-height: 1.25; }
+.vx-sel { display: inline-flex; align-items: center; gap: 6px; color: var(--tx-2); font-weight: 600; font-size: 14px; padding: 0 4px; }
 /* UX audit 020: the selection bar (label + 6 buttons) wrapped its trash button onto a second row at 1440 px in English; it now stays on one row and the label gives way with an ellipsis */
 .vp-toolopts:has(> .vx-sel) { flex-wrap: nowrap; }
 .vp-toolopts > .iconbtn { flex: none; }
 .vx-sel { min-width: 0; flex: 0 1 auto; }
 .vx-sel .icon { flex: none; }
 .vx-sel-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.vx-chip { display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border-radius: 6px; background: var(--bg-in); border: 1px solid var(--line-2); color: var(--tx-2); font-size: 11.5px; }
-.vx-f { display: inline-flex; align-items: center; gap: 6px; color: var(--tx-2); font-size: 11.5px; }
+.vx-chip { display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border-radius: 6px; background: var(--bg-in); border: 1px solid var(--line-2); color: var(--tx-2); font-size: 13.5px; }
+.vx-f { display: inline-flex; align-items: center; gap: 6px; color: var(--tx-2); font-size: 13.5px; }
 .vx-f .num { width: 74px; }
 .vx-minimap { padding: 3px; border-radius: var(--r-2); }
 .vx-minimap canvas { border-radius: 5px; }
 .vx-panel { display: flex; flex-direction: column; }
 .vx-layers { display: flex; flex-direction: column; gap: 3px; margin-bottom: 10px; }
-.vx-h { font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; font-weight: 700; color: var(--tx-3); margin: 4px 0; }
+.vx-h { font-size: 12.5px; letter-spacing: .07em; text-transform: uppercase; font-weight: 700; color: var(--tx-3); margin: 4px 0; }
 .vx-asp { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
-.vx-row { display: flex; align-items: center; gap: 10px; margin: 6px 0; color: var(--tx-2); font-size: 12px; } .vx-row .slider { flex: 1; }
-.vx-note { color: var(--tx-3); font-size: 11.5px; line-height: 1.35; }
+.vx-row { display: flex; align-items: center; gap: 10px; margin: 6px 0; color: var(--tx-2); font-size: 14px; } .vx-row .slider { flex: 1; }
+.vx-note { color: var(--tx-3); font-size: 13.5px; line-height: 1.35; }
 .vx-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; }
-.vx-key { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; color: var(--tx-2); }
+.vx-key { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 14px; color: var(--tx-2); }
 .vx-frame-hud { display: flex; align-items: center; gap: 6px; }
 .vx-pt { display: flex; align-items: center; gap: 4px; padding: 4px 6px; }
-.vx-pt .vx-stat { font-size: 11.5px; color: var(--tx-2); min-width: 54px; text-align: center; font-variant-numeric: tabular-nums; }
+.vx-pt .vx-stat { font-size: 13.5px; color: var(--tx-2); min-width: 54px; text-align: center; font-variant-numeric: tabular-nums; }
 .vx-pt-err { display: flex; flex-direction: column; gap: 10px; align-items: center; padding: 18px 22px; max-width: 420px; text-align: center; }
 .vx-pt-err b { color: var(--warm); }
 .vx-pt-err small { color: var(--tx-3); }
@@ -59,7 +59,7 @@
 .vp-hud.center { top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 8; }
 .vx-pt-hud { position: absolute; z-index: 3; pointer-events: none; overflow: hidden; border-radius: 20px; }
 .vx-ptbar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; padding: 5px 9px; min-height: 38px; }
-.vx-pt-state { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--tx-2); padding: 0 4px; }
+.vx-pt-state { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--tx-2); padding: 0 4px; }
 .vx-pt-state i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); }
 .vx-pt-state.paused i { background: var(--warm); box-shadow: 0 0 8px var(--warm); }
 .vx-pt-state b { font-weight: 600; color: var(--tx); min-width: 38px; }

@@ -2,7 +2,9 @@
 // MinMaxCurve / MinMaxGradient summarised), renderer material (shader + textures in 3 tiers), Line/Trail renderers.
 // These are DATA for an approximate runtime particle player: Unity's particle simulation is not reproduced exactly.
 // Usage: node pipeline/unity/convert-vfx.mjs
+import fs from 'node:fs';
 import path from 'path';
+import sharp from 'sharp';
 import * as THREE from 'three';
 import { ctx, OUT, Manifest, writeJson, relOf } from './lib/context.mjs';
 import { computeWorld, decompose, allNodes, r6a } from './lib/xform.mjs';
@@ -11,6 +13,8 @@ import { AssetRegistry } from './lib/assets.mjs';
 import { ready } from './lib/mesh-tiers.mjs';
 
 const c = ctx('PLA');
+const pickupPrefabs = ['powerup_reward_hitable', 'Powerup_Lazer', 'Powerup_MachineGun']
+  .map((id) => `Assets/Resources/RewardPrefab/${id}.prefab`);
 const VFX = [
   'Assets/ManhGV/Effects/Effect_Bool/BloodEffectZom.prefab',
   'Assets/Prefabs/MetalImpact.prefab',
@@ -20,6 +24,8 @@ const VFX = [
   'Assets/ManhGV/Effects/Electric/Electric.prefab',
   'Assets/ManhGV/Effects/Electric/LightningBeam.prefab',
   'Assets/_Game/Prefabs/Effects/Particles/BulletImpact/BloodExplotionHead.prefab',
+  'Assets/SONTH/Prefabs/BigExplosion_Rocket.prefab', // Rocket._explosion
+  ...pickupPrefabs,
   // Muzzle flash systems of the main gun live inside the weapon prefab (MuzzleEffect subtree).
   'Assets/Resources/Gun/Weapon50.prefab',
 ];
@@ -86,11 +92,24 @@ for (const rel of VFX) {
   const tree = c.loader.load(abs);
   computeWorld(tree.root, new THREE.Matrix4());
   const list = allNodes(tree.root);
+  let collectionPass = null;
+  if (pickupPrefabs.includes(rel)) {
+    const display = list.flatMap((n) => n.comps).find((c) => Array.isArray(c.body.CollectedEffect));
+    if (!display || display.body.CollectedEffect.length < 2) throw new Error(`PowerUpDisplay.CollectedEffect missing in ${rel}`);
+    collectionPass = new Map();
+    // PowerUpDisplay starts two particle subtrees, at collection and 0.2 s later. A third reference, if set, is stopped by Unity.
+    display.body.CollectedEffect.slice(0, 2).forEach((ref, pass) => {
+      const emitter = tree.index.get(idOf(ref))?.node;
+      if (!emitter) throw new Error(`CollectedEffect[${pass}] missing in ${rel}`);
+      for (const n of allNodes(emitter)) collectionPass.set(n, pass);
+    });
+  }
   const idx = new Map(list.map((n, i) => [n, i]));
   const nodes = list.map((n) => { const t = localTRS(n); return { n: n.name, p: n.parentRef ? idx.get(n.parentRef) : -1, t: r6a(t.pos), r: r6a(t.rot), s: r6a(t.scl), ...(n.go?.m_IsActive === 0 ? { off: 1 } : {}) }; });
   const systems = [];
   const lines = [];
   for (const n of list) {
+    if (collectionPass && !collectionPass.has(n)) continue;
     const ps = n.comps.find((x) => x.classId === 198);
     const pr = n.comps.find((x) => x.classId === 199);
     if (ps) {
@@ -102,6 +121,7 @@ for (const rel of VFX) {
         node: idx.get(n), name: n.name, duration: num(b.lengthInSec), looping: num(b.looping) === 1, prewarm: num(b.prewarm) === 1, playOnAwake: num(b.playOnAwake) === 1,
         startDelay: simplify(b.startDelay), simulationSpace: num(b.moveWithTransform), simulationSpeed: num(b.simulationSpeed, 1), scalingMode: num(b.scalingMode), autoRandomSeed: num(b.autoRandomSeed), randomSeed: num(b.randomSeed),
         modules,
+        ...(collectionPass?.get(n) === 1 ? { triggerDelay: 0.2 } : {}),
       };
       if (pr) {
         const rb = pr.body;
@@ -118,6 +138,23 @@ for (const rel of VFX) {
   outs.push({ format: 'zh-unity-vfx', version: 1, id, source: Manifest.source(c, abs), approximation: 'Unity ParticleSystem parameters only; runtime playback is an approximation', nodes, systems, lines, scripts });
 }
 const textures = await reg.finish();
+// PS_Add_Default uses Unity's built-in _MainTex; the project GUID resolver cannot see this archive.
+const particleMaterial = Object.values(reg.materials).find((m) => m.path === 'Assets/Material/PS_Add_Default.mat');
+const id = 'unity-default-particle';
+const { source, width, height } = JSON.parse(fs.readFileSync(new URL(`./vendor/${id}.json`, import.meta.url), 'utf8'));
+const original = fs.readFileSync(new URL(`./vendor/${id}.png`, import.meta.url));
+const tiers = {};
+for (const [tier, ext] of [['original', 'png'], ['production', 'webp'], ['lite', 'webp']]) {
+  const file = `${tier}/textures/${id}.${ext}`;
+  const dest = path.join(OUT, file);
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  if (ext === 'png') fs.writeFileSync(dest, original);
+  else await sharp(original).webp({ lossless: true }).toFile(dest);
+  tiers[tier] = { file, width, height, bytes: fs.statSync(dest).size };
+  manifest.add(dest, { tier, kind: 'texture', id, source });
+}
+textures[id] = { source: source.path, fileID: source.fileID, srcWidth: width, srcHeight: height, alpha: true, sRGB: true, wrap: 0, filter: 1, mipmaps: true, tiers };
+particleMaterial.textures._MainTex = { tex: id, scale: [1, 1], offset: [0, 0] };
 for (const o of outs) {
   const matIds = new Set(o.systems.flatMap((s) => [...(s.renderer?.materials || []), s.renderer?.trailMaterial]).concat(o.lines.flatMap((l) => l.materials)).filter(Boolean));
   o.materials = Object.fromEntries([...matIds].map((m) => [m, reg.materials[m]]));

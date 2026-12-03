@@ -34,7 +34,12 @@ const tx = (db, mode, fn) => new Promise((resolve, reject) => {
 });
 export const kv = {
   async get(k) { const db = await openDb(); if (!db) return mem.get(k); try { return await tx(db, 'readonly', (s) => s.get(k)); } catch (e) { return mem.get(k); } },
-  async set(k, v) { const db = await openDb(); if (!db) { mem.set(k, v); return; } try { await tx(db, 'readwrite', (s) => s.put(v, k)); } catch (e) { mem.set(k, v); } },
+  async set(k, v, allowed = () => true) {
+    const db = await openDb();
+    if (!allowed()) return;
+    if (!db) { mem.set(k, v); return; }
+    try { await tx(db, 'readwrite', (s) => s.put(v, k)); } catch (e) { if (allowed()) mem.set(k, v); }
+  },
   async del(k) { const db = await openDb(); mem.delete(k); if (db) try { await tx(db, 'readwrite', (s) => s.delete(k)); } catch (e) { /* ignore */ } },
   async keys(prefix = '') {
     const db = await openDb();
@@ -71,11 +76,14 @@ export function projectSnapshot() {
 function stageText(L) { try { const A = editor.adapter; return A.serializeLevel ? A.serializeLevel(L) : undefined; } catch (e) { return undefined; } }
 export async function saveCurrent() {
   if (!editor.level) return;
-  const snap = projectSnapshot();
+  const project = editor.project, snap = projectSnapshot();
+  const active = () => editor.project === project;
   await kv.set('project:' + snap.id, snap);
-  await kv.set('current', snap.id);
-  editor.project.savedAt = snap.savedAt;
-  editor.project.dirty = false;
+  if (!active()) return;
+  await kv.set('current', snap.id, active);
+  if (!active()) return;
+  project.savedAt = snap.savedAt;
+  project.dirty = false;
   editor.emit('project');
 }
 export async function listProjects() {
@@ -120,7 +128,23 @@ export async function duplicateProject(id, name) {
   await kv.set('project:' + nid, c);
   return nid;
 }
-export async function deleteProject(id) { await kv.del('project:' + id); if ((await kv.get('current')) === id) await kv.del('current'); }
+export async function deleteProject(id) {
+  if (editor.project.id === id) {
+    editor.project = { ...editor.project, id: uid('p'), savedAt: 0, dirty: true };
+    editor.emit('project');
+  }
+  const key = 'project:' + id;
+  mem.delete(key);
+  if (mem.get('current') === id) mem.delete('current');
+  const db = await openDb();
+  if (db) try {
+    await tx(db, 'readwrite', (store) => {
+      store.delete(key);
+      const current = store.get('current');
+      current.onsuccess = () => { if (current.result === id) store.delete('current'); };
+    });
+  } catch (e) { /* storage unavailable */ }
+}
 /** restore the last open project; false when there is none */
 export async function restoreCurrent() {
   try {
@@ -142,8 +166,14 @@ export async function openFile(file) {
   const text = await file.text();
   let j;
   try { j = JSON.parse(text); } catch (e) { throw new Error('File is not valid JSON'); }
-  if (j && (j.format === PROJECT_FORMAT || (j.studioId != null && j.format === j.studioId + '-project'))) { applyProject(j, uid('p')); return 'project'; }
-  if (j && j.Grid && (j.StageId != null || j.Strips)) { editor.loadLevel(j, { source: 'file:' + file.name, settings: null, ad: null }); return 'level'; }
+  const project = j && (j.format === PROJECT_FORMAT || (j.studioId != null && j.format === j.studioId + '-project'));
+  const level = j && ((j.Grid && (j.StageId != null || j.Strips)) || editor.adapter.acceptLevelFile?.(j));
+  if (project || level) {
+    if (editor.dirty) await saveCurrent();
+    if (project) { applyProject(j, uid('p')); return 'project'; }
+    editor.loadLevel(j, { source: 'file:' + file.name, settings: null, ad: null });
+    return 'level';
+  }
   throw new Error('Not a Studio Core project or level file');
 }
 export function pickFile(accept = '.json,.scproj.json,application/json') {
@@ -159,8 +189,10 @@ export function pickFile(accept = '.json,.scproj.json,application/json') {
 /** autosave delay in ms (the workspace settings panel changes it) */
 export const autosave = { ms: 1800 };
 export function startAutosave() {
-  const save = debounce(() => { saveCurrent().catch((e) => console.warn('autosave failed', e)); }, () => autosave.ms);
-  for (const t of ['level', 'settings', 'ad']) editor.on(t, (e) => { if (e && e.kind === 'load') return; save(); });
+  const save = debounce((project) => {
+    if (editor.project === project) saveCurrent().catch((e) => console.warn('autosave failed', e));
+  }, () => autosave.ms);
+  for (const t of ['level', 'settings', 'ad']) editor.on(t, (e) => { if (e && e.kind === 'load') return; save(editor.project); });
   for (const t of ['ui', 'view', 'project']) editor.on(t, saveUi);
   window.addEventListener('beforeunload', () => { save.flush(); saveUi.flush(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { save.flush(); saveUi.flush(); } });
