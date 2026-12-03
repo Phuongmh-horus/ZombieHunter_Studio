@@ -30,6 +30,8 @@ export const SOUNDS = {
   endLose: { clips: [C('1_3.End_Loss-2fa016')], loop: true, vol: 0.75, music: true, src: 'AudioEndGame.gameOverClip on the music AudioSource (volume 0.75, loop)' },
 };
 /** which SOUNDS key a weapon's shots play (PLA guns: the one WeaponInfo clip) */
+/** guns without a rotating barrel: the barrel start / end clips (the minigun's) are not played for them (user, 2026-12-03: the starting gun must not whirr) */
+export const NO_BARREL = new Set(['play_carbine', 'play_lmg']);
 export const SHOT_SOUND = { w50: 'shot', w87: 'shot', w114: 'shot', w26: 'shot', play_carbine: 'shotCarbine', play_lmg: 'shotLmg', play_minigun: 'shotMinigun' };
 export const AUDIO_EVENTS = Object.keys(SOUNDS).map((id) => ({ id, label: id }));
 const TIER = { ad: 'ad', production: 'production', lite: 'lite' };   // ad: MP3 mono 64 kbps = luna.json sound rule of the shipped PLA ad
@@ -96,7 +98,7 @@ export function createGameAudio({ bank, settings = {}, tier = 'ad' }) {
         n++;
         switch (e.type) {
           case 'shot': weapon(SHOT_SOUND[snap.weapon] || 'shot'); if (e.hit === 'reward' || e.hit === 'metal') play('rewardHit', n); break;   // PlayRandomAttackSound on reward / tank-layer hits
-          case 'spin': weapon(e.on ? 'spinOn' : 'spinOff'); break;
+          case 'spin': if (!NO_BARREL.has(snap.weapon)) weapon(e.on ? 'spinOn' : 'spinOff'); break;
           case 'reload': if (e.phase === 'in') play('reloadIn'); else if (e.phase === 'out') play('reloadOut'); break;
           case 'rewardSpawn': play('rewardSpawn'); break;
           case 'rewardApply': play('rewardCollect', e.reward === 'Powerup_Lazer' ? 1 : 0); break;

@@ -13,7 +13,7 @@ try {
   await page.getByRole('tab', { name: /^(Thư viện|Library)$/ }).click();
   await page.waitForSelector('[data-sc=preset][data-sample]');
   const cards = await page.locator('[data-sc=preset][data-sample]').count();
-  assert.ok(cards >= 6, `${cards} sample cards`);
+  assert.ok(cards >= 2, `${cards} sample cards`);
   // the one-file build has no map catalog (only the server build, npm run studio, holds all maps and their pictures): the picture checks run where the catalog exists
   const hasCatalog = await ev(() => __studio.assets.bank.has('gameplay/maps/catalog.json'));
   if (hasCatalog) {
@@ -57,6 +57,16 @@ try {
   assert.equal(await ev(() => __studio.level.objective), 'SAVED INTO SAMPLE', 'openTemplate gives the saved version');
   assert.equal(await ev((i) => __studio.level.StageId === +i, id), true, 'StageId is still the sample\'s');
   ok('openTemplate returns the saved sample');
+
+  // overwrite a sample with the OPEN scenario, whatever it came from (a saved project / another sample)
+  await ev(() => __studio.patch('level', 'objective', 'OVERWRITTEN FROM OPEN', { label: 'test' })); await s.settle(300);
+  await ev(() => __studio.run('scenario.open'));
+  await page.getByRole('tab', { name: /^(Thư viện|Library)$/ }).click();
+  await page.locator(`[data-sc=preset][data-sample="${id}"] [data-sc=preset-more]`).click();
+  await page.getByText(/Ghi đè mẫu bằng kịch bản đang mở|Overwrite the sample with the open scenario/).first().click();
+  await page.getByRole('button', { name: /^(Ghi đè|Overwrite)( |$)/ }).last().click(); await s.settle(500);
+  assert.equal(await ev((i) => __studio.assets.templateJson(i).then((d) => d.objective), id), 'OVERWRITTEN FROM OPEN', 'the sample now opens with the open scenario');
+  ok('"Ghi đè mẫu bằng kịch bản đang mở" overwrites the sample');
 
   // restore the original
   await ev(() => __studio.run('scenario.open'));

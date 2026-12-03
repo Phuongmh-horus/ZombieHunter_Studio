@@ -30,7 +30,7 @@ Dành cho người làm quảng cáo (UA), dựng video (VE) và lập trình (D
 Lưới ảnh các bản đồ của game gốc: PLA wwz02 và khu 1, khu 3 của 8 bản đồ WorldWarZ (khu 1 = level đầu, khu 3 = level trùm). Lọc theo **Map 1…8**. Bấm một ảnh: sân khấu đổi sang bản đồ đó (cảnh, ánh sáng, sương mù, vị trí và góc camera người chơi, đường đi của zombie), FOV lấy theo bản đồ, các điểm đã kéo trên bản đồ cũ bị bỏ. Một bước hoàn tác. Rê chuột lên ảnh để xem file scene Unity gốc và dung lượng.
 
 ### 3.1 Thư viện
-Sáu kịch bản có sẵn: bản gốc PLA và S0–S4 (`docs/SCENARIOS.md`). **Áp dụng** thay nội dung kịch bản đang mở bằng một bước hoàn tác (Ctrl+Z để quay lại). Dòng trên cùng cho biết kịch bản đang mở khác bản gốc PLA ở phần nào, và nút **Về bản gốc PLA**.
+Hai kịch bản có sẵn: bản gốc PLA và KICHBAN (`docs/SCENARIOS.md`). Menu ⋯ của thẻ mẫu có **Ghi đè mẫu bằng kịch bản đang mở**; menu ⋯ của preset của tôi có **Ghi đè lên mẫu…** (mẫu mở với nội dung mới từ giờ, **Khôi phục mẫu gốc** để quay lại). **Áp dụng** thay nội dung kịch bản đang mở bằng một bước hoàn tác (Ctrl+Z để quay lại). Dòng trên cùng cho biết kịch bản đang mở khác bản gốc PLA ở phần nào, và nút **Về bản gốc PLA**.
 
 - **Lưu thành preset**: đặt tên rồi lưu; preset nằm trong trình duyệt này, dùng lại được ở dự án khác.
 - **Tải file .json** / **Nhập file preset**: chia sẻ preset cho đồng nghiệp hoặc sao lưu.

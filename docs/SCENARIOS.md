@@ -1,8 +1,14 @@
 # SCENARIOS — các màn đi kèm studio
 
+**Cập nhật 2026-12-03 (ADR 0012): chỉ còn HAI màn giao kèm — 1 = bản gốc PLA, 2 = KICHBAN trên Map 1. Các map khác không còn là màn mẫu riêng: chọn map (và mạng) khi xuất, xem mục "Xuất hàng loạt" bên dưới. Preset cũ S0–S4 (màn 7–11) đã bỏ.** Phần dưới là lịch sử của đợt 2026-12-02 (ADR 0008).
+
 **Cập nhật 2026-12-02 (ADR 0008, `Playable/KICHBAN.md`).** Màn giao hàng (`data/levels`): **1** = bản gốc PLA (`BotConfigGameZombie 1`, 18 zombie); **2–6** = kịch bản KICHBAN trên năm map; **7–11** = preset S0–S4 cũ (bảng bên dưới, nay là thư viện, không giao hàng). Sinh bằng `node pipeline/scenarios/build.mjs` (hàm thuần trên bản gốc PLA; `--check` chạy bot).
 
-## KICHBAN — một kịch bản chung, năm map (màn 2–6)
+## Xuất hàng loạt: một kịch bản × nhiều map × nhiều mạng (2026-12-03)
+
+**Publish › Xuất file › Xuất hàng loạt** (`src/app/modules/scenario/batch.js`): chọn kịch bản đang mở (đã sửa gì cũng tính), tích các map (17 map của catalog) và các mạng (mặc định cả 15), bấm một nút → một file zip `<map>/<mạng>/<file>` + `<map>/sizes.md` + `sizes.md` tổng (map × mạng, MB, "!" = lỗi/vượt giới hạn). Với mỗi map, kịch bản được chuyển bằng `withMap` (`sim/scenario.mjs`): đổi `map`, lấy FOV của map, **bỏ** những gì đặt trên map cũ (điểm ra/điểm vật phẩm đã kéo, đường đi thêm/bớt/sửa, đèn động) — phần còn lại giữ nguyên. Tab **Tối ưu** có mục **Bản xuất hàng loạt** dùng chung lựa chọn map, đo bản generic của từng map đã tích với đúng cài đặt tối ưu hiện tại và báo map nào vượt 5.000.000 byte (không tự cắt gì). Cài đặt tối ưu (mức chất lượng, asset riêng, nhạc) áp dụng cho mọi map.
+
+## KICHBAN — một kịch bản chung, năm map (màn 2–6, lịch sử)
 
 | Màn | Map | Ghi chú |
 |---|---|---|
@@ -24,11 +30,11 @@ Cùng một kịch bản, chỉ khác map và tên (test `tools/tests/zh_playabl
 
 ## Ánh sáng và số liệu (2026-12-02, ADR 0011)
 
-- Năm màn KICHBAN (2–6) mang `lighting: { brightness: 1.2, ambient: 1.8 }`: **chỉnh màu của studio** theo yêu cầu "map và súng quá tối" (ảnh render headless, chưa có ảnh Unity để so). Muốn đúng Unity: **Kịch bản › Bản đồ › Ánh sáng › Về mặc định**. Màn 1 và 7–11 không có khoá này.
+- Màn KICHBAN (2) mang `lighting: { lightmap: 1.5 }` (2026-12-03, theo yêu cầu "tăng độ sáng, chỉnh lightmap trước"): **chỉnh của studio**, không phải số Unity. `lightmap` nhân cường độ lightmap nướng của map (chỉ map, không đổi bầu trời/súng/hiệu ứng; 0,25–4); độ sáng khung hình và đèn động là bước sau, người dùng tự thêm trong Scene. Muốn đúng Unity: **Kịch bản › Bản đồ › Ánh sáng › Về mặc định**. Màn 1 không có khoá này. (Trước đó 2026-12-02 là `brightness 1.2 / ambient 1.8` trên màn 2–6.)
 - **Kịch bản › Người chơi** có thêm hai phần **Vũ khí** và **Zombie** (trước đây Vũ khí nằm ở Nhịp độ). Số zombie (`zombieStats`): máu, sát thương mỗi lần đánh, tốc độ chạy, nghỉ giữa hai đòn; chung cho mọi zombie cùng loại.
 - **Thư viện**: thẻ màn mẫu có ảnh map; mở một màn mẫu rồi sửa thì có thể **Lưu thay đổi vào mẫu** (lưu trong trình duyệt, `Khôi phục mẫu gốc` bỏ đi). Tệp `data/levels/*.json` không bao giờ bị ghi.
 
-## Preset cũ S0–S4 (màn 7–11, bản đồ wwz02)
+## Preset cũ S0–S4 (đã bỏ khỏi studio 2026-12-03; giữ lại để tham khảo ý tưởng)
 
 Cập nhật 2026-12-01 (ADR 0005: luật chỉ còn banner; rung/loé/zoom tự đặt đã bỏ, hiệu ứng màn hình là của PLA). Mọi kịch bản chỉ dùng cơ chế có thật (xem `docs/GAMEPLAY.md`), một link store chung. Trong studio: panel **Kịch bản › Thư viện › Áp dụng**.
 

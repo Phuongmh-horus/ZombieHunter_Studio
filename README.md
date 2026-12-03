@@ -138,6 +138,6 @@ CHROME_PATH=/usr/bin/google-chrome node tools/test_all.mjs --jobs 3             
 node tools/zh_release.mjs                                                        # release/: studio + bản xuất 15 mạng cho các màn 1..6
 ```
 
-Các màn giao kèm (`studio/data/levels`): 1 = bản gốc PLA; 2–6 = kịch bản `KICHBAN.md` trên 5 map (một kịch bản chung: đợt 1 zombie thường + vật phẩm bắn nhanh → rơi minigun → đợt 2 boss + tên lửa); 7–11 = preset S0–S4 cũ (thư viện, không giao hàng). Tài liệu: `docs/SCENARIOS.md`, `docs/GAMEPLAY.md`, `docs/CONTRACTS.md`, `docs/PLAYABLE_GUNS.md`, `docs/HUONG_DAN.md`.
+Các màn giao kèm (`studio/data/levels`): 1 = bản gốc PLA; 2 = kịch bản `KICHBAN.md` trên Map 1 (đợt 1 zombie thường + vật phẩm bắn nhanh → rơi minigun → đợt 2 boss + tên lửa). Muốn nhiều map: **Publish › Xuất file › Xuất hàng loạt** chọn map × mạng rồi xuất một lần (`docs/SCENARIOS.md`). Tài liệu: `docs/SCENARIOS.md`, `docs/GAMEPLAY.md`, `docs/CONTRACTS.md`, `docs/PLAYABLE_GUNS.md`, `docs/HUONG_DAN.md`.
 
 Mọi thay đổi lõi StudioCore phải ghi vào `studio/core-deviations.json` và (nếu quan trọng) một ADR trong `docs/adr/`.

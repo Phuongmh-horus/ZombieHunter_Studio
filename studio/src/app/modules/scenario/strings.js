@@ -73,8 +73,11 @@ registerStrings('vi', {
   'sc.z.timeReload': 'Nghỉ giữa 2 đòn', 'sc.z.timeReload.tip': 'Giây zombie nghỉ sau mỗi đòn đánh trước khi đánh lại.',
   'sc.z.stats': '≈ {shots} phát ({weapon}) hạ 1 zombie · {n} con trong kịch bản = {hp} máu tổng',
   'sc.lib.fromSample': 'Đang sửa từ mẫu “{name}”', 'sc.lib.updateSample': 'Lưu thay đổi vào mẫu', 'sc.lib.sampleSaved': 'Mẫu “{name}” sẽ mở với các thay đổi này (có thể khôi phục bản gốc).', 'sc.lib.edited': 'đã sửa',
+  'sc.lib.overSample': 'Ghi đè mẫu bằng kịch bản đang mở', 'sc.lib.toSample': 'Ghi đè lên mẫu…', 'sc.lib.overSample.t': 'Ghi đè mẫu', 'sc.lib.overSample.ok': 'Ghi đè',
+  'sc.lib.overSample.q': 'Mẫu “{name}” sẽ mở với nội dung này từ giờ (lưu trong trình duyệt này, file gốc không bị sửa). Dùng “Khôi phục mẫu gốc” để quay lại.',
   'sc.lib.restore': 'Khôi phục mẫu gốc', 'sc.lib.restore.q': 'Bỏ các thay đổi đã lưu vào mẫu “{name}” và dùng lại bản gốc?', 'sc.lib.restored': 'Đã khôi phục mẫu “{name}”.',
-  'sc.light.title': 'Ánh sáng', 'sc.light.reset': 'Về mặc định', 'sc.light.hint': 'Ánh sáng của map đã được nướng sẵn trong ảnh nền (không dời được). Ở đây chỉnh độ sáng cả khung hình và đèn thêm vào cho zombie, súng, vật phẩm.',
+  'sc.light.title': 'Ánh sáng', 'sc.light.reset': 'Về mặc định', 'sc.light.hint': 'Ánh sáng của map đã được nướng sẵn trong ảnh nền (không dời được). Ở đây chỉnh cường độ lightmap, độ sáng cả khung hình và đèn thêm vào cho zombie, súng, vật phẩm.',
+  'sc.light.lightmap': 'Lightmap của map', 'sc.light.lightmap.tip': '1 = như Unity. Tăng để map sáng hơn (chỉ map: không đổi bầu trời, súng, hiệu ứng). Nên chỉnh cái này trước.',
   'sc.light.brightness': 'Độ sáng khung hình', 'sc.light.brightness.tip': '1 = như Unity. Lớn hơn 1 làm sáng cả map, bầu trời, súng và hiệu ứng (tối đa ×2).',
   'sc.light.ambient': 'Ánh sáng lên zombie / súng', 'sc.light.ambient.tip': 'Ánh sáng môi trường chiếu lên thứ không được nướng sẵn: zombie, súng, vật phẩm. 1 = như Unity.',
   'sc.light.add': 'Thêm đèn', 'sc.light.count': '{n}/{max} đèn', 'sc.light.max': 'Tối đa {n} đèn.', 'sc.light.moveHint': 'Đèn hiện trong khung Scene (nhóm Ánh sáng): kéo để dời, Ctrl+D nhân bản, Del xoá. Đèn chỉ chiếu lên zombie, súng và vật phẩm.',
@@ -95,6 +98,13 @@ registerStrings('vi', {
   'oi.s.routes': '{n} đường đi cho loại này trên bản đồ hiện tại.', 'oi.s.group': 'Đợt {round}: {name} × {n}', 'oi.s.points': 'Số điểm trên đường', 'oi.s.dist': 'Cách người chơi',
   'oi.p.view': 'Góc nhìn & điều khiển (chung)', 'oi.p.hint': 'Vị trí và hướng ban đầu theo bản đồ', 'oi.openPacing': 'Sửa ở Nhịp độ',
   'oi.k.light': 'Đèn', 'oi.add.light': 'Ánh sáng', 'oi.light.edit': 'Sửa đèn', 'oi.light.hint': 'Đèn động: chỉ chiếu lên zombie, súng và vật phẩm (ánh sáng của map đã nướng sẵn). Kéo trong khung Scene để dời.', 'oi.light.color': 'Màu', 'oi.light.intensity': 'Cường độ', 'oi.light.range': 'Tầm chiếu',
+  // batch export (batch.js, BatchExport.jsx)
+  'bx.title': 'Xuất hàng loạt: nhiều map × nhiều mạng', 'bx.sub': 'Chọn kịch bản đang mở, tích các map và các mạng cần xuất rồi bấm một nút: một file zip, mỗi map một thư mục, trong đó mỗi mạng một thư mục + bảng dung lượng. Kịch bản được áp lên từng map (FOV của map; điểm ra, đường đi, đèn đã đặt trên map cũ bị bỏ).',
+  'bx.maps': 'Map', 'bx.nets': 'Mạng', 'bx.all': 'Tất cả', 'bx.none': 'Bỏ hết', 'bx.current': 'Map đang mở',
+  'bx.go': 'Xuất {maps} map × {nets} mạng ({n} bản)', 'bx.running': 'Đang xuất {n}/{total}: {map} · {net}', 'bx.done': 'Đã xuất {maps} map × {nets} mạng (zip {mb} MB)', 'bx.cancelled': 'đã dừng giữa chừng',
+  'bx.opt.title': 'Bản xuất hàng loạt', 'bx.opt.hint': 'dùng chung lựa chọn map với Publish › Xuất file', 'bx.opt.measure': 'Đo các map đã chọn', 'bx.opt.toExport': 'Mở Publish để xuất',
+  'bx.opt.over': 'Vượt {n} byte', 'bx.opt.fits': 'Nằm trong 5.000.000 byte', 'bx.opt.stale': 'số cũ: đo lại',
+  'bx.opt.note': 'Đo bản HTML đơn (generic) của kịch bản đang mở trên từng map, với đúng cài đặt tối ưu hiện tại: mức chất lượng, asset riêng, nhạc… áp dụng cho mọi map. Studio không tự cắt gì khi một map vượt ngân sách.',
 });
 
 registerStrings('en', {
@@ -162,8 +172,11 @@ registerStrings('en', {
   'sc.z.timeReload': 'Rest between attacks', 'sc.z.timeReload.tip': 'Seconds the zombie rests after an attack before it attacks again.',
   'sc.z.stats': '≈ {shots} shots ({weapon}) kill 1 zombie · {n} in this scenario = {hp} total health',
   'sc.lib.fromSample': 'Editing from sample "{name}"', 'sc.lib.updateSample': 'Save changes to the sample', 'sc.lib.sampleSaved': 'Sample "{name}" will open with these changes (the original can be restored).', 'sc.lib.edited': 'edited',
+  'sc.lib.overSample': 'Overwrite the sample with the open scenario', 'sc.lib.toSample': 'Overwrite a sample…', 'sc.lib.overSample.t': 'Overwrite sample', 'sc.lib.overSample.ok': 'Overwrite',
+  'sc.lib.overSample.q': 'Sample "{name}" will open with this content from now on (kept in this browser, the shipped file is not touched). "Restore the original sample" brings it back.',
   'sc.lib.restore': 'Restore the original sample', 'sc.lib.restore.q': 'Drop the changes saved into sample "{name}" and use the original again?', 'sc.lib.restored': 'Sample "{name}" restored.',
-  'sc.light.title': 'Lighting', 'sc.light.reset': 'Back to default', 'sc.light.hint': 'The map\'s own lights are baked into its lightmaps (they cannot move). Here you set the exposure of the whole picture and the lights added for zombies, gun and pickups.',
+  'sc.light.title': 'Lighting', 'sc.light.reset': 'Back to default', 'sc.light.hint': 'The map\'s own lights are baked into its lightmaps (they cannot move). Here you set the lightmap strength, the exposure of the whole picture and the lights added for zombies, gun and pickups.',
+  'sc.light.lightmap': 'Map lightmap', 'sc.light.lightmap.tip': '1 = as in Unity. Raise it to brighten the map (the map only: not the sky, gun or effects). Try this first.',
   'sc.light.brightness': 'Picture brightness', 'sc.light.brightness.tip': '1 = as in Unity. Above 1 brightens the map, the sky, the gun and the effects (up to x2).',
   'sc.light.ambient': 'Light on zombies / gun', 'sc.light.ambient.tip': 'Ambient light that falls on what is not baked: zombies, gun, pickups. 1 = as in Unity.',
   'sc.light.add': 'Add light', 'sc.light.count': '{n}/{max} lights', 'sc.light.max': 'At most {n} lights.', 'sc.light.moveHint': 'Lights show in the Scene view (group Lighting): drag to move, Ctrl+D duplicates, Del removes. They light only zombies, the gun and pickups.',
@@ -183,4 +196,11 @@ registerStrings('en', {
   'oi.s.routes': '{n} routes for this type on the current map.', 'oi.s.group': 'Round {round}: {name} × {n}', 'oi.s.points': 'Points on the route', 'oi.s.dist': 'Distance to player',
   'oi.p.view': 'View & controls (shared)', 'oi.p.hint': 'Position and starting direction come from the map', 'oi.openPacing': 'Edit in Pacing',
   'oi.k.light': 'Light', 'oi.add.light': 'Lighting', 'oi.light.edit': 'Edit light', 'oi.light.hint': 'A realtime light: it lights only zombies, the gun and pickups (the map\'s light is baked). Drag it in the Scene view to move it.', 'oi.light.color': 'Colour', 'oi.light.intensity': 'Strength', 'oi.light.range': 'Reach',
+  // batch export (batch.js, BatchExport.jsx)
+  'bx.title': 'Batch export: many maps × many networks', 'bx.sub': 'Take the open scenario, tick the maps and the networks, press one button: one zip, a folder per map, a folder per network inside and a size table. The scenario is applied to each map (the map\'s FOV; spawn points, routes and lights placed on the old map are dropped).',
+  'bx.maps': 'Maps', 'bx.nets': 'Networks', 'bx.all': 'All', 'bx.none': 'None', 'bx.current': 'Open map',
+  'bx.go': 'Export {maps} maps × {nets} networks ({n} files)', 'bx.running': 'Exporting {n}/{total}: {map} · {net}', 'bx.done': 'Exported {maps} maps × {nets} networks (zip {mb} MB)', 'bx.cancelled': 'stopped early',
+  'bx.opt.title': 'Batch export', 'bx.opt.hint': 'same map selection as Publish › Export', 'bx.opt.measure': 'Measure the ticked maps', 'bx.opt.toExport': 'Open Publish to export',
+  'bx.opt.over': 'Over by {n} bytes', 'bx.opt.fits': 'Within 5,000,000 bytes', 'bx.opt.stale': 'old number: measure again',
+  'bx.opt.note': 'Measures the single-file (generic) build of the open scenario on each map with the current optimization settings: quality level, per-asset edits, music... apply to every map. The studio trims nothing by itself when a map is over budget.',
 });

@@ -1,10 +1,11 @@
 // Scenario lighting in the renderer (doc.lighting, sim/scenario.mjs lightingOf). Three parts, all read from the compiled level and re-applied on every setLevel:
+//   lightmap    strength of the map's baked lightmap (the map's materials only: MeshBasic lightMapIntensity, the terrain shader's uLMScale); 1 = the Unity look
 //   brightness  one full-screen pass drawn after everything 3D (the gun and the effects included): the framebuffer is multiplied (<1) or scaled by 1 + k (>1, up to x2) with the
 //               blend unit, so it works for every material of the map (the baked lightmap look, the terrain shader, the sky) without touching a material
 //   ambient     multiplies the lights the game adds for what is not baked (assets.lights: the sky / ambient light that falls on zombies, the gun and pickups)
 //   lights      movable point lights (Scene view entries `light:<n>`); they light the same dynamic objects only, the map's own lights are baked
 // No `lighting` in the level = nothing is added: the scene is exactly what it was.
-const NIL = Object.freeze({ brightness: 1, ambient: 1, lights: [] });
+const NIL = Object.freeze({ lightmap: 1, brightness: 1, ambient: 1, lights: [] });
 
 export function createLighting({ THREE, root, useExposure }) {
   let quad = null, mat = null, own = [];
@@ -24,9 +25,21 @@ export function createLighting({ THREE, root, useExposure }) {
     root.add(quad);
   }
 
-  /** @param L compiled `lighting` (or undefined), @param baseLights assets.lights */
-  function apply(L, baseLights) {
+  /** lightmap strength on every material of the map; the base value is kept in userData, so applying twice never compounds */
+  function lightmaps(world, k) {
+    if (!world) return;
+    world.traverse((o) => {
+      for (const m of [].concat(o.material || [])) {
+        if (m.uniforms && m.uniforms.uLMScale) { if (m.userData.zhLm === undefined) m.userData.zhLm = m.uniforms.uLMScale.value; m.uniforms.uLMScale.value = m.userData.zhLm * k; }
+        else if (m.lightMap) { if (m.userData.zhLm === undefined) m.userData.zhLm = m.lightMapIntensity; m.lightMapIntensity = m.userData.zhLm * k; }
+      }
+    });
+  }
+
+  /** @param L compiled `lighting` (or undefined), @param baseLights assets.lights, @param world assets.world (the map) */
+  function apply(L, baseLights, world) {
     const l = L || NIL;
+    lightmaps(world, l.lightmap);
     // brightness: > 1 adds the picture to itself (dst * (1 + k - 1)); < 1 multiplies it (dst * k); 1 draws nothing
     if (useExposure && l.brightness !== 1) {
       ensureQuad();

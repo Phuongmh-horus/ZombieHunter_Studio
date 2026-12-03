@@ -6,7 +6,7 @@ import { t } from '../../core/i18n.js';
 import { editor } from '../../core/editor.js';
 import { useTopic } from '../../core/hooks.js';
 import { Section, Field, Slider, NumberField, TextField, Select, Toggle, Check, Segmented, Tabs, Button, IconButton, Chip, Badge, Empty } from '../../ui/kit.jsx';
-import { MECHANICS, WEAPON_IDS, weaponSource, compileScenario, plaBaseScenario, STEP, weapon as weaponOf, zombieType, lightingOf, MAX_LIGHTS } from '../../../game/sim/scenario.mjs';
+import { MECHANICS, WEAPON_IDS, weaponSource, compileScenario, plaBaseScenario, STEP, weapon as weaponOf, zombieType, lightingOf, withMap, MAX_LIGHTS } from '../../../game/sim/scenario.mjs';
 import { createZhSim } from '../../../game/sim/sim.mjs';
 import { WEAPON_NAMES } from '../../../game/hud.mjs';
 import PLA from '../../../../data/gameplay/pla.json' with { type: 'json' };
@@ -117,20 +117,29 @@ function Library() {
     if (!await confirmDialog({ title: t('sc.lib.restore'), message: t('sc.lib.restore.q', { name }), confirm: t('sc.lib.restore'), danger: true })) return;
     clearSampleOverride(id); setTick((n) => n + 1); editor.toast(t('sc.lib.restored', { name }), { kind: 'ok' });
   };
-  const myMenu = (e, p) => showMenu(e.currentTarget, [
+  // "overwrite the sample": the sample opens with the content of the open scenario (or of one of my presets) from now on; the original stays restorable (Khôi phục mẫu gốc)
+  const overwriteSample = async (id, name, content) => {
+    if (!await confirmDialog({ title: t('sc.lib.overSample.t'), message: t('sc.lib.overSample.q', { name }), confirm: t('sc.lib.overSample.ok'), danger: true })) return;
+    if (!saveSampleOverride(id, content)) { editor.toast(t('sc.lib.writeFail'), { kind: 'error' }); return; }
+    setTick((n) => n + 1); editor.toast(t('sc.lib.sampleSaved', { name }), { kind: 'ok' });
+  };
+  const pickSample = (anchor, p) => showMenu(anchor, (builtins || []).map(({ id, doc }) => ({ label: doc.DraftName || doc.name, icon: 'star', onClick: () => overwriteSample(id, doc.DraftName || doc.name, contentOf(p.doc)) })), { align: 'right' });
+  const myMenu = (e, p) => { const anchor = e.currentTarget; return showMenu(anchor, [
     { label: t('sc.lib.apply'), icon: 'check', onClick: () => applyScenario(p.doc, p.name, { id: p.id, name: p.name }) },
     { label: t('sc.lib.update'), icon: 'save', onClick: () => applyBack(p) },
     { divider: true },
     { label: t('sc.lib.rename'), onClick: async () => { const n = await askName(t('sc.lib.rename'), p.name); if (n && n !== p.name) { refresh(renamePreset(p.id, freeName(n))); } } },
     { label: t('sc.lib.duplicate'), icon: 'copy', onClick: () => { const c = duplicatePreset(p.id); if (refresh(c)) editor.toast(t('sc.lib.saved', { name: c.name }), { kind: 'ok' }); } },
+    { label: t('sc.lib.toSample'), icon: 'star', onClick: () => setTimeout(() => pickSample(anchor, p), 0) },
     { label: t('sc.lib.export'), icon: 'download', onClick: () => downloadJson(`${p.name}.zhpreset.json`, { format: 'zh-scenario', version: 1, name: p.name, ...p.doc }) },
     { divider: true },
     { label: t('sc.lib.delete'), icon: 'trash', danger: true, onClick: async () => { if (await confirmDialog({ title: t('sc.lib.delete'), message: t('sc.lib.delete.q', { name: p.name }), confirm: t('sc.lib.delete'), danger: true })) { refresh(deletePreset(p.id)); } } },
-  ], { align: 'right' });
+  ], { align: 'right' }); };
   const sampleSrc = (id, doc) => ({ id: `sample:${id}`, name: doc.DraftName || doc.name });
   const builtinMenu = (e, id, doc) => showMenu(e.currentTarget, [
     { label: t('sc.lib.apply'), icon: 'check', onClick: () => applyScenario(doc, doc.DraftName || doc.name, sampleSrc(id, doc)) },
     { label: t('sc.lib.toMine'), icon: 'copy', onClick: () => { const c = duplicatePreset(null, contentOf(doc), doc.DraftName || doc.name || 'preset'); if (refresh(c)) editor.toast(t('sc.lib.saved', { name: c.name }), { kind: 'ok' }); } },
+    { label: t('sc.lib.overSample'), icon: 'save', onClick: () => overwriteSample(id, doc.DraftName || doc.name, contentOf(L())) },
     ...(hasSampleOverride(id) ? [{ divider: true }, { label: t('sc.lib.restore'), icon: 'undo', danger: true, onClick: () => restoreSample(id, doc.DraftName || doc.name) }] : []),
   ], { align: 'right' });
   const more = (fn) => <IconButton icon="dots" size="sm" tip={t('sc.lib.more')} onClick={fn} data-sc="preset-more" />;
@@ -438,14 +447,7 @@ export function loadCatalog() {
 }
 /** one undo step: switch the map, take its camera FOV, drop pickup / spawn points moved on the old map */
 export function applyMap(m) {
-  const cur = L(), next = { ...cur, map: m.id };
-  if (next.layout && next.map !== (cur.map || 'wwz02')) {
-    next.layout = { ...next.layout };
-    for (const key of ['rewardPoints', 'spawns', 'routesAdd', 'routesOff', 'routePoints']) delete next.layout[key];
-    if (!Object.keys(next.layout).length) delete next.layout;
-  }   // points moved / routes added or removed on the old map mean nothing on the new one
-  if (next.lighting && next.lighting.lights && next.map !== (cur.map || 'wwz02')) { const { lights, ...rest } = next.lighting; next.lighting = Object.keys(rest).length ? rest : undefined; if (!next.lighting) delete next.lighting; }   // movable lights were placed on the old map
-  if (m.camera && m.camera.fov) next.camera = { ...(cur.camera || {}), fov: m.camera.fov };
+  const next = withMap(L(), m);
   editor.replaceLevel(next, `Bản đồ: ${m.name || m.id}`);
   setTimeout(() => { const sc = editor.service('scene'); if (sc && sc.frame) sc.frame(); }, 400);   // the new map is somewhere else: show it whole
   editor.toast(t('sc.map.applied', { name: m.name || m.id }), { kind: 'ok' });
@@ -455,7 +457,7 @@ function LightingSection() {
   const lv = L(), raw = lv.lighting || {}, cur = lightingOf(raw);
   const write = (patch, label, coalesce) => {
     const next = { ...raw, ...patch };
-    for (const k of ['brightness', 'ambient']) if (next[k] === 1 || next[k] === undefined) delete next[k];
+    for (const k of ['lightmap', 'brightness', 'ambient']) if (next[k] === 1 || next[k] === undefined) delete next[k];
     if (!next.lights || !next.lights.length) delete next.lights;
     P('lighting', Object.keys(next).length ? next : undefined, label, coalesce);
   };
@@ -465,10 +467,11 @@ function LightingSection() {
     editor.replaceLevel(next, t('sc.light.add'));
     const [kind, id] = key.split(':'); editor.selectItems([{ kind, id: +id }], 'set');
   };
-  const changed = cur.brightness !== 1 || cur.ambient !== 1;
+  const changed = cur.lightmap !== 1 || cur.brightness !== 1 || cur.ambient !== 1;
   return (
-    <Section id="sc-light" class="sc-sec-light" title={t('sc.light.title')} icon="sparkle" actions={changed ? <Button size="sm" onClick={() => write({ brightness: undefined, ambient: undefined }, t('sc.light.reset'))} data-sc="light-reset">{t('sc.light.reset')}</Button> : null}>
+    <Section id="sc-light" class="sc-sec-light" title={t('sc.light.title')} icon="sparkle" actions={changed ? <Button size="sm" onClick={() => write({ lightmap: undefined, brightness: undefined, ambient: undefined }, t('sc.light.reset'))} data-sc="light-reset">{t('sc.light.reset')}</Button> : null}>
       <div class="hint">{t('sc.light.hint')}</div>
+      <Field label={t('sc.light.lightmap')} tip={t('sc.light.lightmap.tip')}><Slider value={cur.lightmap} min={0.25} max={4} step={0.05} onInput={(x) => write({ lightmap: x }, t('sc.light.lightmap'), 'lt-l')} data-sc="light-lightmap" /></Field>
       <Field label={t('sc.light.brightness')} tip={t('sc.light.brightness.tip')}><Slider value={cur.brightness} min={0.5} max={2} step={0.05} onInput={(x) => write({ brightness: x }, t('sc.light.brightness'), 'lt-b')} /></Field>
       <Field label={t('sc.light.ambient')} tip={t('sc.light.ambient.tip')}><Slider value={cur.ambient} min={0} max={3} step={0.05} onInput={(x) => write({ ambient: x }, t('sc.light.ambient'), 'lt-a')} /></Field>
       <div class="sc-row"><Button size="sm" icon="plus" onClick={addLight} disabled={cur.lights.length >= MAX_LIGHTS} data-sc="light-add">{t('sc.light.add')}</Button><span class="tx3">{t('sc.light.count', { n: cur.lights.length, max: MAX_LIGHTS })}</span></div>

@@ -11,6 +11,7 @@ import { Icon } from '../../ui/icons.jsx';
 import { Button, Segmented, TextField, Spinner, Progress, Empty, cx } from '../../ui/kit.jsx';
 import { formatBytes } from '../../../export/report.js';
 import { selectAsset } from '../assets/fx.js';
+import { BatchMeasure } from '../scenario/BatchExport.jsx';
 import * as M from './model.mjs';
 import * as S from './store.js';
 
@@ -339,6 +340,7 @@ export function OptimizePanel() {
             <Presets b={b} />
             <WhyBig />
           </div>
+          {editor.adapter.id === 'zombie-hunter' && editor.level && editor.level.format === 'zh-scenario' && <BatchMeasure />}
           {dev && <div class="op-cols"><LeaveOut /><Audit /></div>}
           <div class="op-sub" data-op="rule">{t('opt.rule')}</div>
         </>}

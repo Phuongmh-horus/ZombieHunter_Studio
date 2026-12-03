@@ -52,7 +52,7 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
       if (assets.world && !assets.world.parent) root.add(assets.world);
       if (assets.fog) scene.fog = assets.fog;
       if (assets.lights) for (const l of assets.lights) if (!l.parent) root.add(l);
-      lighting.apply(C.lighting, assets.lights);
+      lighting.apply(C.lighting, assets.lights, assets.world);
       if (camera && play) {
         weaponRoot.children.filter((c) => c !== depthClear).forEach((c) => weaponRoot.remove(c));
         const w = assets.weaponView(C.player.weapon, C.weaponView && C.weaponView[C.player.weapon]);
