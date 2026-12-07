@@ -10,7 +10,7 @@ import { readDocs, readSO, guidMap } from './unity-yaml-lite.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const STUDIO = path.resolve(HERE, '../..');
 const PLA = process.env.ZH_PLA_ROOT || '/mnt/DULIEU/PLAYABLE/PLA_ZombieHunter';
-const SCENE = 'Assets/GameplayScenes/scene_wwz02_section1.unity';
+const SCENE = process.env.ZH_PLA_SCENE || 'Assets/GameplayScenes/scene_wwz02_section1.unity';   // the Unity project moved it to Assets/Map/Map WWZombie2/Scene/ (set ZH_PLA_SCENE)
 
 const g = guidMap(PLA);
 const abs = (rel) => path.join(PLA, rel);
@@ -119,6 +119,9 @@ for (const f of fs.readdirSync(abs(cfgDir)).filter((n) => n.endsWith('.asset')))
   src(rel);
   configs[path.basename(f, '.asset')] = { source: rel, complete: ok, rounds };
 }
+
+// Walkers no shipped ConfigGame spawns, but which have a route sample in the PLA scenes (zombieNorsuit / zombieNorwormanmix): the studio lets a scenario pick them.
+for (const rel of ['Assets/ManhGV/Bot/bot_zombie_nor_suit.prefab', 'Assets/ManhGV/Bot/bot_zombie_nor_woman_mix.prefab']) zombie(src(rel));
 
 // ---------- the shipped scene
 const sdocs = readDocs(abs(src(SCENE)));

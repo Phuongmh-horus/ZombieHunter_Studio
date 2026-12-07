@@ -19,6 +19,12 @@ export const MODELS = [
   { id: 'bot_zombie_nor_crawl_bikini', tag: 'PLA', prefab: 'Assets/NAMHP/Prefab/bot/bot_zombie_nor_crawl_bikini.prefab', role: 'zombie', lite: 0.5 },
   { id: 'bot_zombie_nor_woman_mixTestClim', tag: 'PLA', prefab: 'Assets/ManhGV/Bot/bot_zombie_nor_woman_mixTestClim.prefab', role: 'zombie', lite: 0.5 },
   { id: 'bot_zombie_nor_nurse_eat', tag: 'PLA', prefab: 'Assets/ManhGV/Bot/bot_zombie_nor_nurse_eat.prefab', role: 'zombie', lite: 0.5 },
+  // walkers that have a route sample in the PLA scenes (zombieNorsuit / zombieNornursemix ...) and the remaining variants
+  { id: 'bot_zombie_nor_suit', tag: 'PLA', prefab: 'Assets/ManhGV/Bot/bot_zombie_nor_suit.prefab', role: 'zombie', lite: 0.5 },
+  { id: 'bot_zombie_nor_nurse_mix', tag: 'PLA', prefab: 'Assets/ManhGV/Bot/bot_zombie_nor_nurse_mix.prefab', role: 'zombie', lite: 0.5 },
+  { id: 'bot_zombie_nor_woman_mix', tag: 'PLA', prefab: 'Assets/ManhGV/Bot/bot_zombie_nor_woman_mix.prefab', role: 'zombie', lite: 0.5 },
+  { id: 'bot_zombie_nor_bikini', tag: 'PLA', prefab: 'Assets/NAMHP/Prefab/bot/bot_zombie_nor_bikini.prefab', role: 'zombie', lite: 0.5 },
+  { id: 'bot_zombie_nor_woman_eat', tag: 'PLA', prefab: 'Assets/ManhGV/Bot/bot_zombie_nor_woman_eat.prefab', role: 'zombie', lite: 0.5 },
   { id: 'bot_zom_dog_suicide', tag: 'PLA', prefab: 'Assets/_Game/Resources/Bot/bot_zom_dog_suicide.prefab', role: 'zombie', lite: 0.5 },
   { id: 'bot_zom_bomber', tag: 'PLA', prefab: 'Assets/_Game/Resources/Bot/bot_zom_bomber.prefab', role: 'zombie', lite: 0.5 },
   { id: 'bot_zom_bighand', tag: 'PLA', prefab: 'Assets/_Game/Resources/Bot/bot_zom_bighand.prefab', role: 'zombie', lite: 0.5 },
@@ -34,6 +40,8 @@ export const MODELS = [
   { id: 'Projectile_Bullet_E', tag: 'PLA', prefab: 'Assets/ManhGV/BulletEletric/Prefabs/Battle/Effects/BulletEffect/Projectile_Bullet_E.prefab', role: 'projectile', lite: 1 },
 ];
 
+// walkers that also get the WWZ jump clips (terrain jump routes: sim state 'jump' / 'land'); the others fall back to their Move clip (the bikini rig has other bone names: the take would bind no track)
+const JUMP_WALKERS = ['bot_zombie_nor_suit', 'bot_zombie_nor_nurse_mix', 'bot_zombie_nor_woman_mix'];
 const COLLIDER = { 65: 'box', 135: 'sphere', 136: 'capsule', 64: 'mesh' };
 const KEEP_CLASS = { 82: 'AudioSource', 198: 'ParticleSystem', 199: 'ParticleSystemRenderer', 96: 'TrailRenderer', 120: 'LineRenderer', 108: 'Light', 212: 'SpriteRenderer', 54: 'Rigidbody' };
 
@@ -179,7 +187,7 @@ function summarize(cls, b, c) {
 }
 
 // WorldWarZ ZombieNormal_Jump.fbx importer ranges at 30 fps. The sim owns root translation.
-function addNurseJump(out, manifest) {
+function addNurseJump(out, manifest, tag = '') {
   const wwz = ctx('WWZ'), reg = new AssetRegistry(wwz, manifest);
   const file = path.join(wwz.root, 'Assets/_Game/AnimatorAndClip/Bots/Zombie/AnimZombie_Normal/ZombieNormal_Jump.fbx');
   const { root } = parseFbx(file);
@@ -204,7 +212,7 @@ function addNurseJump(out, manifest) {
       });
       return [{ path: binding, prop: 'quaternion', times, values }];
     });
-    const id = reg.storeClip(`wwz-${name}`, file, { name, duration, loop: name.includes('Loop'), sampleRate: 30, events: [] }, { tracks, maxBakeError: 0 });
+    const id = reg.storeClip(`wwz-${tag}${name}`, file, { name, duration, loop: name.includes('Loop'), sampleRate: 30, events: [] }, { tracks, maxBakeError: 0 });
     animator.controller.layers[0].states.push({ name, motion: id, speed: 1 });
   }
   Object.assign(out.clips, reg.clips);
@@ -233,6 +241,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const clipIds = new Set([...out.animators.flatMap((a) => clipsOfController(a.controller)), ...out.legacyAnimation.flatMap((l) => [l.defaultClip, ...l.clips])].filter((x) => typeof x === 'string'));
     out.clips = Object.fromEntries([...clipIds].map((id) => [id, reg.clips[id]]));
     if (out.id === 'bot_zombie_nor_nurse') addNurseJump(out, manifest);
+    else if (JUMP_WALKERS.includes(out.id)) addNurseJump(out, manifest, `${out.id}-`);   // same WWZ ZombieNormal_Jump take, retargeted by bone name to each rig
     const file = writeJson(path.join(OUT, 'models', `${out.id}.json`), out);
     manifest.add(file, { tier: 'data', kind: 'model', id: out.id, source: out.source, verts: Object.values(out.meshes).reduce((s, m) => s + m.verts, 0), tris: Object.values(out.meshes).reduce((s, m) => s + m.tris, 0), bones: Math.max(0, ...out.parts.map((p) => p.skin?.bones.length || 0)), clips: Object.keys(out.clips).length });
   }

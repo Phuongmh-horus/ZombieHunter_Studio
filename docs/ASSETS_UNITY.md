@@ -294,3 +294,20 @@ Mọi map WWZ nhẹ hơn wwz02 (3,28–4,15 MB so với 4,54 MB): texture WWZ l�
 3. Phông xa (ảnh nhà/rừng dạng tấm `Cutout smoothly/Diffuse`) nằm sau fog end nên gần như toàn màu fog, giống công thức linear fog của Unity; chưa có ảnh Unity để so.
 4. NavMesh (`NavMesh.asset`, Detour nhị phân) chưa giải mã: đường zombie dựng bằng A* trên collider (docs/GAMEPLAY.md mục 6).
 5. Mesh collider (16–20/khu) không dùng làm tường; capsule không có trên đạo cụ.
+
+## 11. Zombie thường có mẫu route (2026-12-07)
+
+Thêm 5 prefab zombie thường của playable PLA vào `pipeline/unity/convert-models.mjs` (Model Lab / Kịch bản › Zombie chọn được ngay):
+
+| Model | Route mẫu trong scene PLA | Clip đi / đánh (Unity) | Ghi chú |
+|---|---|---|---|
+| `bot_zombie_nor_suit` | `zombieNorsuit` | `walk_2` / `Attack` | 1400 tris, chậm (0,79 m/s Unity; Studio dùng số walker chung) |
+| `bot_zombie_nor_nurse_mix` | `zombieNornursemix` | `Run_1` / `Attack_2` | |
+| `bot_zombie_nor_woman_mix` | `zombieNorwormanmix` | `walk_1` / `Attack_1` | |
+| `bot_zombie_nor_bikini` | botType 8 hoặc 12 (đi bộ, không có trạng thái rơi/trồi) | `Zombie_Walk_Fast` / `ZombieNormal_Attack_New` | controller `AC_ZomNorFall`, không có clip nhảy WWZ (khác tên xương) |
+| `bot_zombie_nor_woman_eat` | đặt tay (ăn xác) | `Eat_StandUpFix` | dùng chung pose `sleep` của `nurse_eat` |
+
+* suit / nurse_mix / woman_mix nhận thêm 3 clip nhảy WWZ (`JumpLoop_1/2`, `JumpEnd_2`) cắt từ `ZombieNormal_Jump.fbx`, retarget theo tên xương như nurse.
+* `pla.json` có thêm số liệu `bot_zombie_nor_suit` và `bot_zombie_nor_woman_mix` (chạy `extract-pla.mjs`; scene PLA đã chuyển sang `Assets/Map/Map WWZombie2/Scene/`, truyền `ZH_PLA_SCENE`). Chạy lại sẽ đổi `scene.player.HPMax` 500→1000 và `weaponType` của 2 reward vì dự án Unity đã đổi: phần đó **không** được ghi đè vào `pla.json` lần này.
+* Hit volume lấy từ collider prefab (`map-geometry.mjs`); thanh máu nhỏ áp cho mọi `bot_zombie_nor_*`.
+* Xác minh: dựng thật + chơi thử cả 4 loại đi bộ trong `dist/ZombieHunter.html` (có texture, đi, đánh), 0 lỗi console. Dung lượng ad level 1 gần như không đổi vì chỉ model dùng trong màn mới được đóng gói.

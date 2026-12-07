@@ -10,9 +10,15 @@ import { UnityAssets, createUnityModel, createUnityScene, createUnityRoot, creat
 
 const ARRIVAL_WALKER = { move: 'Move', attack: 'Shoot', reload: 'Reload', dead: 'DeathBlendTree', frozen: 'Reload' };
 const isSewerLid = (path) => /\/SewerWithEffect(?: \(\d+\))?\/NapCong(?:\/|$)/i.test(path || '');
+const WALKER = { move: 'Move', attack: 'Shoot', reload: 'Reload' }, JUMP = { jump1: 'JumpLoop_1', jump2: 'JumpLoop_2', land: 'JumpEnd_2' };
 const ZOMBIE_STATES = {
   boss_zom_ogre_optimize: { move: 'Ogre_Move', attack: 'Ogre_Attack1', reload: 'Ogre_Idle', dead: 'Ogre_Dead', start: 'Ogre_Roar', frozen: 'Ogre_Idle', stun: 'Ogre_Hit', swing: 'Ogre_Attack2' },   // sim state -> Animator state of the prefab's controller (data/unity/models/<id>.json animators[0])
   bot_zombie_nor_nurse: { move: 'Move', attack: 'Shoot', reload: 'Reload', dead: 'Dead', start: 'idle', frozen: 'idle', jump1: 'JumpLoop_1', jump2: 'JumpLoop_2', land: 'JumpEnd_2' },
+  // walkers with a route sample (zombieNorsuit / zombieNornursemix / zombieNorwormanmix): the prefab's own controller, same state names as the nurse
+  bot_zombie_nor_suit: { ...WALKER, dead: 'Dead', start: 'idle', frozen: 'idle', ...JUMP },
+  bot_zombie_nor_nurse_mix: { ...WALKER, dead: 'Dead', start: 'idle', frozen: 'idle', ...JUMP },
+  bot_zombie_nor_woman_mix: { ...WALKER, dead: 'Dead', start: 'idle', frozen: 'idle', ...JUMP },
+  bot_zombie_nor_bikini: { ...WALKER, dead: 'DeathBlendTree', start: 'Reload', frozen: 'Reload' },   // AC_ZomNorFall: no Dead / idle state, no WWZ jump rig
   ...Object.fromEntries(Object.entries(ARRIVALS).map(([key, a]) => [key, {
     ...ARRIVAL_WALKER, start: a.clips[0][0],
     ...Object.fromEntries(a.clips.map(([name], index) => [`arrival${index}`, name])),
@@ -28,7 +34,7 @@ const WEAPON_MODEL = { w50: 'Weapon50', w87: 'Weapon87', w114: 'Weapon114' };
 // Effects the renderer plays from PLA prefabs. vfxFor restricts exports to the effects a scenario can trigger.
 const PICKUP_VFX = ['powerup_reward_hitable', 'Powerup_Lazer', 'Powerup_MachineGun'];
 export const VFX_USED = ['BloodEffectZom', 'MetalImpact', 'ConcreteImpact', 'BomberExplotion_1', 'BomberExplotion_2', 'Weapon50', 'Electric', 'BloodExplotionHead', 'BigExplosion_Rocket', 'Oxygen_tanks_02', 'bot_zom_bighand', 'ExplosionOgreOptimize', ...PICKUP_VFX];
-export const UNITY_PREFABS = ['boss_zom_ogre_optimize', 'bot_zombie_nor_nurse', ...Object.keys(ARRIVALS), 'bot_zom_dog_suicide', 'bot_zom_bomber', 'bot_zom_bighand', 'powerup_reward_hitable', 'Powerup_Lazer', 'Powerup_MachineGun', 'BloodBlobBullet', 'Weapon50', 'Weapon87', GAS_MODEL, BARREL_MODEL, ...FPS_WEAPON_IDS];
+export const UNITY_PREFABS = ['boss_zom_ogre_optimize', 'bot_zombie_nor_nurse', 'bot_zombie_nor_suit', 'bot_zombie_nor_nurse_mix', 'bot_zombie_nor_woman_mix', 'bot_zombie_nor_bikini', ...Object.keys(ARRIVALS), 'bot_zom_dog_suicide', 'bot_zom_bomber', 'bot_zom_bighand', 'powerup_reward_hitable', 'Powerup_Lazer', 'Powerup_MachineGun', 'BloodBlobBullet', 'Weapon50', 'Weapon87', GAS_MODEL, BARREL_MODEL, ...FPS_WEAPON_IDS];
 const SCENE_OF_MAP = { wwz02: 'wwz02_section1' };   // rule for every other map: map id = scene id (wwz0N_sK, pipeline/unity/convert-wwz-maps.mjs, data/gameplay/maps/catalog.json)
 
 // asset tiers of an export / preview: geometry + clips tier and texture tier

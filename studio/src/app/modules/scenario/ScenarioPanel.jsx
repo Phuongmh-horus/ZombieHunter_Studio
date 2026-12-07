@@ -22,6 +22,10 @@ import { showMenu, openModal, confirmDialog } from '../../ui/overlay.jsx';
 // zombies and pickups with a converted Unity model (data/unity/models); the others exist in PLA data but would render as placeholders
 export const ZOMBIES = [
   { value: 'bot_zombie_nor_nurse', label: 'Nurse' },
+  { value: 'bot_zombie_nor_suit', label: 'Suit (vest) · route zombieNorsuit' },
+  { value: 'bot_zombie_nor_nurse_mix', label: 'Nurse mix · route zombieNornursemix' },
+  { value: 'bot_zombie_nor_woman_mix', label: 'Woman mix · route zombieNorwormanmix' },
+  { value: 'bot_zombie_nor_bikini', label: 'Bikini (đi bộ thường)' },
   ...Object.keys(ARRIVALS).map((value) => ({ value, label: value.replace('bot_zombie_nor_', '') })),
   { value: 'bot_zom_dog_suicide', label: 'Chó (nhanh, 100 HP)' },
   { value: 'bot_zom_bomber', label: 'Bomber (3000 HP, nổ)' },

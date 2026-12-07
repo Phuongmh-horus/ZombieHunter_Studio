@@ -83,7 +83,7 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
   const hpBack = barInk('#251a20'), hpGold = barInk('#ffcc57'), hpRed = barInk('#e44748'), hpElite = barInk('#ff9047');
   function healthBar(s) {
     const boss = !!s.boss || C.zombies[s.key]?.isBoss;
-    const elite = boss || !/nurse|norsuit/.test(s.key);
+    const elite = boss || !/^bot_zombie_nor_/.test(s.key);   // every normal walker (nurse, suit, woman, bikini...) gets the small bar
     const width = boss ? 1.85 : elite ? 0.96 : 0.68;
     const height = boss ? 0.14 : elite ? 0.10 : 0.065;
     const group = new THREE.Group();
