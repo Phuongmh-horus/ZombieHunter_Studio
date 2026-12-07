@@ -5,8 +5,6 @@ import { Vector3, Object3D, AnimationMixer, AnimationClip, VectorKeyframeTrack, 
 
 const cases = [
   ['bot_zombie_nor_bikini_Fall', [[0, 6.47], [0.41, 2.28], [0.68, 0.48]]],
-  ['bot_zombie_nor_woman_mixTestClim', [[0, 5.13], [1.87, 3.89]]],
-  ['bot_zombie_nor_crawl_bikini', [[0, -0.98], [0.76, -0.21], [1.52, 0.18], [5.07, 0.95]]],
 ];
 const load = (path) => JSON.parse(fs.readFileSync(new URL('../../data/unity/' + path, import.meta.url), 'utf8'));
 

@@ -26,18 +26,19 @@ for (const stage of [2, 3]) {
 }
 
 const pla = withMap(load('levels/2.json'), catalog.find((m) => m.id === 'wwz02'));
+pla.rounds[0].bots.push({ zombie: 'bot_zombie_nor_bikini_Fall', botType: 'zombieNornurse', quantity: 2, wait: 0, interval: 0.5, onKill: null, notCount: false, off: false });   // the only PLA arrival pose left is the roof fall
 const scene = compileScenario(pla);
-assert.deepEqual(scene.geo.paths.sewer.map((p) => p.points[0]), [[1.56, -0.0831, 13.81], [7.6064, -0.0146, 25.1964]]);
+assert.ok(!scene.geo.paths.sewer && !scene.geo.paths.zombieNorCrawl, 'sewer / crawl routes were removed with crawl_bikini');
 const idle = createZhSim(scene, { seed: 1 });
 const poses = new Set();
 for (let i = 0; i < 850; i++) {
   idle.step(0.02);
   for (const z of idle.snapshot().zombies) if (z.pose) poses.add(z.pose);
 }
-assert.deepEqual([...poses], ['emerge', 'descend']);
+assert.deepEqual([...poses], ['fall']);   // emerge (crawl_bikini) and descend (woman_mixTestClim) were removed 2026-12-07
 
 const switchedOff = structuredClone(pla);
-switchedOff.mechanics.terrain.arrival = { emerge: false, descend: false };
+switchedOff.mechanics.terrain.arrival = { fall: false };
 const inactive = createZhSim(compileScenario(switchedOff), { seed: 1 });
 for (let i = 0; i < 850; i++) {
   inactive.step(0.02);

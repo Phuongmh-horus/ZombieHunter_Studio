@@ -22,7 +22,6 @@ const ZOMBIE_STATES = {
   ...Object.fromEntries(Object.entries(ARRIVALS).map(([key, a]) => [key, {
     ...ARRIVAL_WALKER, start: a.clips[0][0],
     ...Object.fromEntries(a.clips.map(([name], index) => [`arrival${index}`, name])),
-    ...(a.pose === 'emerge' ? { move: 'MoveStyle' } : {}),
   }])),
   bot_zom_dog_suicide: { move: 'Run', attack: 'ExplosionDie', dead: 'GunDie', start: 'bot_zom_dog_idle', frozen: 'bot_zom_dog_idle', jumpStart: 'StartJump', jump: 'bot_zom_dog_jump_onair', land: 'EndJump' },
   bot_zom_bomber: { move: 'walk', attack: 'deadExplose', dead: 'dead', start: 'walk', frozen: 'walk' },

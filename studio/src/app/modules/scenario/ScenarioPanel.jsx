@@ -22,15 +22,15 @@ import { showMenu, openModal, confirmDialog } from '../../ui/overlay.jsx';
 // zombies and pickups with a converted Unity model (data/unity/models); the others exist in PLA data but would render as placeholders
 export const ZOMBIES = [
   { value: 'bot_zombie_nor_nurse', label: 'Nurse' },
-  { value: 'bot_zombie_nor_suit', label: 'Suit (vest) · route zombieNorsuit' },
-  { value: 'bot_zombie_nor_nurse_mix', label: 'Nurse mix · route zombieNornursemix' },
-  { value: 'bot_zombie_nor_woman_mix', label: 'Woman mix · route zombieNorwormanmix' },
-  { value: 'bot_zombie_nor_bikini', label: 'Bikini (đi bộ thường)' },
+  { value: 'bot_zombie_nor_suit', label: 'Suit ' },
+  { value: 'bot_zombie_nor_nurse_mix', label: 'Nurse mix ' },
+  { value: 'bot_zombie_nor_woman_mix', label: 'Woman ' },
+  { value: 'bot_zombie_nor_bikini', label: 'Bikini' },
   ...Object.keys(ARRIVALS).map((value) => ({ value, label: value.replace('bot_zombie_nor_', '') })),
-  { value: 'bot_zom_dog_suicide', label: 'Chó (nhanh, 100 HP)' },
-  { value: 'bot_zom_bomber', label: 'Bomber (3000 HP, nổ)' },
+  { value: 'bot_zom_dog_suicide', label: 'Chó ' },
+  { value: 'bot_zom_bomber', label: 'Bomber ' },
   { value: 'boss_zom_ogre_optimize', label: 'Ogre' },
-  { value: 'bot_zom_bighand', label: 'Big Hand (1000 HP, điểm yếu ×1,5, vỡ ở 600)' },
+  { value: 'bot_zom_bighand', label: 'Big Hand' },
 ];
 export const REWARDS = [{ value: 'powerup_reward_hitable', label: 'Bắn nhanh (RapidFire)' }, { value: 'Powerup_Lazer', label: 'Đổi súng Twin Gun' }];
 const WEAPONS = WEAPON_IDS.map((w) => ({ value: w, label: `${WEAPON_NAMES[w]} · ${weaponSource(w).damage} dmg · ${weaponSource(w).bulletCount} viên` }));
@@ -189,17 +189,19 @@ function Library() {
     setTick((n) => n + 1); editor.toast(t('sc.lib.restored', { name }), { kind: 'ok' });
   };
   const pickSample = (anchor, p) => showMenu(anchor, (builtins || []).map(({ id, doc }) => ({ label: doc.DraftName || doc.name, icon: 'star', onClick: () => overwriteSample(id, doc.DraftName || doc.name, contentOf(p.doc)) })), { align: 'right' });
-  const myMenu = (e, p) => { const anchor = e.currentTarget; return showMenu(anchor, [
-    { label: t('sc.lib.apply'), icon: 'check', onClick: () => applyScenario(p.doc, p.name, { id: p.id, name: p.name }) },
-    { label: t('sc.lib.update'), icon: 'save', onClick: () => applyBack(p) },
-    { divider: true },
-    { label: t('sc.lib.rename'), onClick: async () => { const n = await askName(t('sc.lib.rename'), p.name); if (n && n !== p.name) { refresh(renamePreset(p.id, freeName(n))); } } },
-    { label: t('sc.lib.duplicate'), icon: 'copy', onClick: () => { const c = duplicatePreset(p.id); if (refresh(c)) editor.toast(t('sc.lib.saved', { name: c.name }), { kind: 'ok' }); } },
-    { label: t('sc.lib.toSample'), icon: 'star', onClick: () => setTimeout(() => pickSample(anchor, p), 0) },
-    { label: t('sc.lib.export'), icon: 'download', onClick: () => downloadJson(`${p.name}.zhpreset.json`, { format: 'zh-scenario', version: 1, name: p.name, ...p.doc }) },
-    { divider: true },
-    { label: t('sc.lib.delete'), icon: 'trash', danger: true, onClick: async () => { if (await confirmDialog({ title: t('sc.lib.delete'), message: t('sc.lib.delete.q', { name: p.name }), confirm: t('sc.lib.delete'), danger: true })) { refresh(deletePreset(p.id)); } } },
-  ], { align: 'right' }); };
+  const myMenu = (e, p) => {
+    const anchor = e.currentTarget; return showMenu(anchor, [
+      { label: t('sc.lib.apply'), icon: 'check', onClick: () => applyScenario(p.doc, p.name, { id: p.id, name: p.name }) },
+      { label: t('sc.lib.update'), icon: 'save', onClick: () => applyBack(p) },
+      { divider: true },
+      { label: t('sc.lib.rename'), onClick: async () => { const n = await askName(t('sc.lib.rename'), p.name); if (n && n !== p.name) { refresh(renamePreset(p.id, freeName(n))); } } },
+      { label: t('sc.lib.duplicate'), icon: 'copy', onClick: () => { const c = duplicatePreset(p.id); if (refresh(c)) editor.toast(t('sc.lib.saved', { name: c.name }), { kind: 'ok' }); } },
+      { label: t('sc.lib.toSample'), icon: 'star', onClick: () => setTimeout(() => pickSample(anchor, p), 0) },
+      { label: t('sc.lib.export'), icon: 'download', onClick: () => downloadJson(`${p.name}.zhpreset.json`, { format: 'zh-scenario', version: 1, name: p.name, ...p.doc }) },
+      { divider: true },
+      { label: t('sc.lib.delete'), icon: 'trash', danger: true, onClick: async () => { if (await confirmDialog({ title: t('sc.lib.delete'), message: t('sc.lib.delete.q', { name: p.name }), confirm: t('sc.lib.delete'), danger: true })) { refresh(deletePreset(p.id)); } } },
+    ], { align: 'right' });
+  };
   const sampleSrc = (id, doc) => ({ id: `sample:${id}`, name: doc.DraftName || doc.name });
   const builtinMenu = (e, id, doc) => showMenu(e.currentTarget, [
     { label: t('sc.lib.apply'), icon: 'check', onClick: () => applyScenario(doc, doc.DraftName || doc.name, sampleSrc(id, doc)) },
@@ -429,13 +431,13 @@ function Mechanics() {
                       setExplosivesCount(next, x);
                       editor.replaceLevel(next, t('sc.m.props.count'));
                     }} />
-                    : p === 'count' ? <div class="sc-row"><Check value={cur.count == null} label={t('sc.m.p.unlimited')} onChange={(x) => P(`mechanics.${k}`, { ...cur, count: x ? null : 2 }, p)} />{cur.count != null && <NumberField value={cur.count} min={1} max={99} step={1} onChange={(x) => P(`mechanics.${k}`, { ...cur, count: x }, p)} />}</div>
-                      : typeof dv === 'boolean' ? <Toggle value={cur[p]} onChange={(x) => P(`mechanics.${k}`, { ...cur, [p]: x }, p)} />
-                        : <NumberField value={cur[p]} min={0} max={100000} step={dv < 1 ? 0.05 : 1} precision={dv < 1 ? 2 : 0} onChange={(x) => P(`mechanics.${k}`, { ...cur, [p]: x }, p)} />}
+                      : p === 'count' ? <div class="sc-row"><Check value={cur.count == null} label={t('sc.m.p.unlimited')} onChange={(x) => P(`mechanics.${k}`, { ...cur, count: x ? null : 2 }, p)} />{cur.count != null && <NumberField value={cur.count} min={1} max={99} step={1} onChange={(x) => P(`mechanics.${k}`, { ...cur, count: x }, p)} />}</div>
+                        : typeof dv === 'boolean' ? <Toggle value={cur[p]} onChange={(x) => P(`mechanics.${k}`, { ...cur, [p]: x }, p)} />
+                          : <NumberField value={cur[p]} min={0} max={100000} step={dv < 1 ? 0.05 : 1} precision={dv < 1 ? 2 : 0} onChange={(x) => P(`mechanics.${k}`, { ...cur, [p]: x }, p)} />}
               </Field>))}</div>}
             {k === 'gasProps' && cur.enabled && placed < cur.count && <div class="hint">{t('sc.m.props.placed', { placed })}</div>}
             {k === 'terrain' && cur.enabled && <div class="sc-grid3">
-              {['fall', 'descend', 'emerge', 'sleep'].map((pose) => <Field key={pose} label={t(`sc.terrain.${pose}`)} stack>
+              {['fall', 'sleep'].map((pose) => <Field key={pose} label={t(`sc.terrain.${pose}`)} stack>
                 <Toggle value={cur.arrival?.[pose] !== false} onChange={(value) => P('mechanics.terrain', { ...cur, arrival: { ...cur.arrival, [pose]: value } }, pose)} />
               </Field>)}
             </div>}

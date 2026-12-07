@@ -53,7 +53,7 @@ export function kichban(map, label) {
       { bots: [
         bot(NURSE, 'zombieNornurse', 3, 0.5, 0.8, { terrainRole: 'opening' }),
         bot(NURSE, 'zombieNorsuit', 4, 5, 1.1, { lane: 'left', startFrac: 0.25 }),
-        bot(NURSE, 'zombieNornursemix', 3, 8, 1.3, { terrainRole: 'emerge' }),
+        bot(NURSE, 'zombieNornursemix', 3, 8, 1.3),
         bot(NURSE, 'zombieNornursemix', 3, 12, 1.1, { terrainRole: 'feature' }),
         bot(NURSE, 'zombieNornursemix', 2, 18, 1.2, { terrainRole: 'pressure' }),
       ], rewards: [reward(RAPID, 4)] },
@@ -95,7 +95,7 @@ export function kichban2(map) {
       { bots: [
         bot(NURSE, 'zombieNorsuit', 2, 0, 0.3, { terrainRole: 'opening' }),
         bot(NURSE, 'zombieNornursemix', 4, 1, 0.8, { lane: 'left', startFrac: 0.25 }),
-        bot(NURSE, 'zombieNornursemix', 3, 8, 1.3, { terrainRole: 'emerge' }),
+        bot(NURSE, 'zombieNornursemix', 3, 8, 1.3),
         bot(NURSE, 'zombieNornursemix', 2, 12, 1.3, { terrainRole: 'feature' }),
         bot(NURSE, 'zombieNornursemix', 1, 15, 0, { terrainRole: 'feature' }),
         bot(NURSE, 'zombieNornursemix', 2, 18, 1.2, { terrainRole: 'pressure' }),

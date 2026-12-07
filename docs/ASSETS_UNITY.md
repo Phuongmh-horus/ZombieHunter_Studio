@@ -305,9 +305,20 @@ Thêm 5 prefab zombie thường của playable PLA vào `pipeline/unity/convert-
 | `bot_zombie_nor_nurse_mix` | `zombieNornursemix` | `Run_1` / `Attack_2` | |
 | `bot_zombie_nor_woman_mix` | `zombieNorwormanmix` | `walk_1` / `Attack_1` | |
 | `bot_zombie_nor_bikini` | botType 8 hoặc 12 (đi bộ, không có trạng thái rơi/trồi) | `Zombie_Walk_Fast` / `ZombieNormal_Attack_New` | controller `AC_ZomNorFall`, không có clip nhảy WWZ (khác tên xương) |
-| `bot_zombie_nor_woman_eat` | đặt tay (ăn xác) | `Eat_StandUpFix` | dùng chung pose `sleep` của `nurse_eat` |
+| `bot_zombie_nor_woman_eat` | đặt tay (ăn xác) | `Eat_StandUpFix` | pose `sleep` (nurse_eat đã xóa, mục 12) |
 
 * suit / nurse_mix / woman_mix nhận thêm 3 clip nhảy WWZ (`JumpLoop_1/2`, `JumpEnd_2`) cắt từ `ZombieNormal_Jump.fbx`, retarget theo tên xương như nurse.
 * `pla.json` có thêm số liệu `bot_zombie_nor_suit` và `bot_zombie_nor_woman_mix` (chạy `extract-pla.mjs`; scene PLA đã chuyển sang `Assets/Map/Map WWZombie2/Scene/`, truyền `ZH_PLA_SCENE`). Chạy lại sẽ đổi `scene.player.HPMax` 500→1000 và `weaponType` của 2 reward vì dự án Unity đã đổi: phần đó **không** được ghi đè vào `pla.json` lần này.
 * Hit volume lấy từ collider prefab (`map-geometry.mjs`); thanh máu nhỏ áp cho mọi `bot_zombie_nor_*`.
 * Xác minh: dựng thật + chơi thử cả 4 loại đi bộ trong `dist/ZombieHunter.html` (có texture, đi, đánh), 0 lỗi console. Dung lượng ad level 1 gần như không đổi vì chỉ model dùng trong màn mới được đóng gói.
+
+## 12. Zombie đã xóa khỏi Studio (2026-12-07)
+
+Theo yêu cầu, **gỡ hẳn** 3 loại zombie và mọi thứ chỉ phục vụ chúng: `bot_zombie_nor_woman_mixTestClim` (tụt từ mái), `bot_zombie_nor_crawl_bikini` (trồi từ cống), `bot_zombie_nor_nurse_eat`.
+
+* Model, texture, mesh, clip chỉ của 3 model này bị xóa khỏi `data/unity` (9 file, 1,9 MB); file dùng chung với model khác được giữ (99 file tham chiếu chung: texture/clip/mesh của woman_mix, bikini, bikini_Fall, nurse...). `manifest.json`, `hitboxes.json`, `pla.json` (số liệu + bot trong các config PLA không phải config đang phát) đã cập nhật; `extract-pla.mjs` có danh sách `REMOVED` để lần trích sau không đưa lại.
+* Tư thế đến `descend` và `emerge` (và công tắc của chúng trong Kịch bản › Địa hình) bị bỏ; còn `fall` (bikini_Fall) và `sleep` (woman_eat).
+* Route: bỏ pool `zombieNorCrawl` (CrawlMapHouse) và `sewer` (nắp cống wwz02); pool `zombieNorwormanmixClim` (JumpMapHouse) **giữ** vì nurse thường vẫn nhảy theo đó. Vai `feature` ở wwz02 giờ là nurse đi làn trái, `emerge` bỏ; vai `opening` kiểu "ăn xác" dùng `bot_zombie_nor_woman_eat`.
+* Kịch bản/preset cũ còn tên zombie đã xóa vẫn chạy: `LEGACY_ZOMBIES` (sim/scenario.mjs) đổi `nurse_eat → woman_eat`, `woman_mixTestClim → woman_mix`, `crawl_bikini → bikini`.
+* Tốc độ mặc định: zombie đi bộ 2,5 m/s; fall 2 m/s; chó 4,5 m/s (`STUDIO_ZOMBIES` trong `sim/scenario.mjs`, `Playable/Zombie_Weapon_Value.md`).
+* Các tài liệu phân tích `docs/maps/01–06` mô tả 3 loại này là số liệu gốc Unity, **không** phản ánh Studio hiện tại.

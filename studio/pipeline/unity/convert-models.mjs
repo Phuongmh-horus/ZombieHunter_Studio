@@ -16,9 +16,6 @@ import { parseFbx } from './lib/play-fbx.mjs';
 export const MODELS = [
   { id: 'bot_zombie_nor_nurse', tag: 'PLA', prefab: 'Assets/ManhGV/Bot/bot_zombie_nor_nurse.prefab', role: 'zombie', lite: 0.5 },
   { id: 'bot_zombie_nor_bikini_Fall', tag: 'PLA', prefab: 'Assets/NAMHP/Prefab/bot/bot_zombie_nor_bikini_Fall.prefab', role: 'zombie', lite: 0.5 },
-  { id: 'bot_zombie_nor_crawl_bikini', tag: 'PLA', prefab: 'Assets/NAMHP/Prefab/bot/bot_zombie_nor_crawl_bikini.prefab', role: 'zombie', lite: 0.5 },
-  { id: 'bot_zombie_nor_woman_mixTestClim', tag: 'PLA', prefab: 'Assets/ManhGV/Bot/bot_zombie_nor_woman_mixTestClim.prefab', role: 'zombie', lite: 0.5 },
-  { id: 'bot_zombie_nor_nurse_eat', tag: 'PLA', prefab: 'Assets/ManhGV/Bot/bot_zombie_nor_nurse_eat.prefab', role: 'zombie', lite: 0.5 },
   // walkers that have a route sample in the PLA scenes (zombieNorsuit / zombieNornursemix ...) and the remaining variants
   { id: 'bot_zombie_nor_suit', tag: 'PLA', prefab: 'Assets/ManhGV/Bot/bot_zombie_nor_suit.prefab', role: 'zombie', lite: 0.5 },
   { id: 'bot_zombie_nor_nurse_mix', tag: 'PLA', prefab: 'Assets/ManhGV/Bot/bot_zombie_nor_nurse_mix.prefab', role: 'zombie', lite: 0.5 },

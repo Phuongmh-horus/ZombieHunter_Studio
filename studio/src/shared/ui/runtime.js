@@ -184,8 +184,8 @@ export function createUi({ container, doc: rawDoc, bank, onAction = () => {}, ed
     return [c.paddingTop, c.paddingRight, c.paddingBottom, c.paddingLeft].map((v) => parseFloat(v) || 0);
   }
   function layout() {
-    const r = container.getBoundingClientRect();
-    size = { w: Math.max(1, r.width), h: Math.max(1, r.height) };
+    // layout size (clientWidth / Height), not getBoundingClientRect(): a modal that is still opening (scale animation) would otherwise leave the HUD laid out for a shrunken frame
+    size = { w: Math.max(1, container.clientWidth || container.getBoundingClientRect().width), h: Math.max(1, container.clientHeight || container.getBoundingClientRect().height) };
     size.u = Math.min(size.w / doc.design.w, size.h / doc.design.h);
     size.safe = safeInsets();
     for (const list of Object.values(doc.screens)) walkElements(list, (e, parent) => { const rec = nodes.get(e.id); if (rec) place(rec, parent && nodes.get(parent.id)); });

@@ -2,7 +2,7 @@
 import { registerStrings } from '../../core/i18n.js';
 
 registerStrings('vi', {
-  'oi.route.kind': 'Kiểu chặng đến điểm này', 'oi.route.walk': 'Đi bộ', 'oi.route.ramp': 'Dốc / bậc', 'oi.route.jump': 'Nhảy', 'sc.terrain.fall': 'Rơi', 'sc.terrain.descend': 'Tụt từ mái', 'sc.terrain.emerge': 'Trồi lên', 'sc.terrain.sleep': 'Nằm ăn', 'sc.pace.resolved': 'Trên map này: {zombie} · {path}',
+  'oi.route.kind': 'Kiểu chặng đến điểm này', 'oi.route.walk': 'Đi bộ', 'oi.route.ramp': 'Dốc / bậc', 'oi.route.jump': 'Nhảy', 'sc.terrain.fall': 'Rơi', 'sc.terrain.sleep': 'Nằm ăn', 'sc.pace.resolved': 'Trên map này: {zombie} · {path}',
   'sc.m.terrain': 'Địa hình zombie', 'sc.m.p.flow': 'Dùng nhịp theo bản đồ',
   'panel.scenario': 'Kịch bản', 'cmd.scenario.open': 'Mở trình sửa kịch bản', 'cmd.scenario.check': 'Kiểm tra kịch bản bằng bot',
   'sc.pl.hud': 'Kiểu HUD',
@@ -120,7 +120,7 @@ registerStrings('vi', {
 });
 
 registerStrings('en', {
-  'oi.route.kind': 'Incoming leg', 'oi.route.walk': 'Walk', 'oi.route.ramp': 'Ramp / stairs', 'oi.route.jump': 'Jump', 'sc.terrain.fall': 'Fall', 'sc.terrain.descend': 'Wall descent', 'sc.terrain.emerge': 'Emerge', 'sc.terrain.sleep': 'Feeding', 'sc.pace.resolved': 'On this map: {zombie} · {path}',
+  'oi.route.kind': 'Incoming leg', 'oi.route.walk': 'Walk', 'oi.route.ramp': 'Ramp / stairs', 'oi.route.jump': 'Jump', 'sc.terrain.fall': 'Fall', 'sc.terrain.sleep': 'Feeding', 'sc.pace.resolved': 'On this map: {zombie} · {path}',
   'sc.m.terrain': 'Zombie terrain', 'sc.m.p.flow': 'Use map flow',
   'panel.scenario': 'Scenario', 'cmd.scenario.open': 'Open the scenario editor', 'cmd.scenario.check': 'Check the scenario with bots',
   'sc.pl.hud': 'HUD style',

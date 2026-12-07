@@ -101,16 +101,18 @@ export function zombieType(key, stats) {
   return out;
 }
 /** Studio default numbers per zombie kind (Playable/Zombie_Weapon_Value.md, 2026-12-03), shared by EVERY scenario: they replace the PLA numbers of the zombie; a scenario's own
- *  doc.zombieStats still wins. Normal walkers (nurse / patient / bikini...) 200 hp, 15 dmg, 3 m/s, 3 s between attacks; suicide dog 150 hp, 40 explosion dmg, 6.5 m/s
+ *  doc.zombieStats still wins. Normal walkers (nurse / patient / bikini...) 200 hp, 15 dmg, 2.5 m/s, 3 s between attacks (2 m/s for the fall arrival); suicide dog 150 hp, 40 explosion dmg, 4.5 m/s
  *  (the plain dog of the sheet, 20 dmg / 5 m/s / 2 s, has no zombie in the data); bomber 3000 hp, 100 dmg, 3 m/s; Big Hand 1000 / 50 / 3 / 3 s; Ogre 12000 / 55 / 3 / 3 s. */
 export const STUDIO_ZOMBIES = {
-  walker: { health: 200, damage: 15, moveSpeed: 3, timeReload: 3 },
-  bot_zom_dog_suicide: { health: 150, damage: 40, moveSpeed: 6.5, timeReload: 2 },
+  walker: { health: 200, damage: 15, moveSpeed: 2.5, timeReload: 3 },
+  arrival: { health: 200, damage: 15, moveSpeed: 2, timeReload: 3 },   // walkers that fall from a roof (terrain ARRIVALS pose fall)
+  bot_zom_dog_suicide: { health: 150, damage: 40, moveSpeed: 4.5, timeReload: 2 },
   bot_zom_bomber: { health: 3000, damage: 100, moveSpeed: 3 },
   bot_zom_bighand: { health: 1000, damage: 50, moveSpeed: 3, timeReload: 3 },
   boss_zom_ogre_optimize: { health: 12000, damage: 55, moveSpeed: 3, timeReload: 3 },
 };
-export const studioZombie = (key, z) => STUDIO_ZOMBIES[key] || (/^bot_zombie_nor_/.test(key) && z && z.behaviour === 'walker' ? STUDIO_ZOMBIES.walker : null);
+const ARRIVAL_SLOW = new Set(['fall']);
+export const studioZombie = (key, z) => STUDIO_ZOMBIES[key] || (/^bot_zombie_nor_/.test(key) && z && z.behaviour === 'walker' ? (ARRIVAL_SLOW.has(ARRIVALS[key]?.pose) ? STUDIO_ZOMBIES.arrival : STUDIO_ZOMBIES.walker) : null);
 function zombieBase(key, z) {
   const S = studioZombie(key, z) || {};
   return {
@@ -122,6 +124,9 @@ function zombieBase(key, z) {
     hit: HIT[key]?.volumes?.length ? HIT[key].volumes : null, isBoss: z.isBoss
   };
 }
+
+/** zombie models removed from the studio (2026-12-07): a saved scenario that still names one plays the closest kept model */
+export const LEGACY_ZOMBIES = { bot_zombie_nor_nurse_eat: 'bot_zombie_nor_woman_eat', bot_zombie_nor_woman_mixTestClim: 'bot_zombie_nor_woman_mix', bot_zombie_nor_crawl_bikini: 'bot_zombie_nor_bikini' };
 
 export const REWARD_TUNABLE = ['maxHealth', 'value', 'spin'];   // shared by every pickup of a kind: doc.rewardStats[key] (object inspector)
 export function rewardOf(key, stats) {
@@ -250,7 +255,7 @@ export function compileScenario(doc) {
   const map = d.map || 'wwz02';
   const inline = d.mapGeo && (!d.mapGeo.map || d.mapGeo.map === map) ? d.mapGeo : null;
   const geo = mapGeometry(map, inline);
-  if (!mech.terrain.enabled) for (const pool of ['eat', 'dogJump', 'bomber', 'sewer']) {
+  if (!mech.terrain.enabled) for (const pool of ['eat', 'dogJump', 'bomber']) {
     if (geo.paths[pool]) { geo.paths = { ...geo.paths }; delete geo.paths[pool]; }
   }
   const flow = mech.terrain.enabled && mech.terrain.flow ? (inline || MAPS[map])?.flow : null;
@@ -272,7 +277,7 @@ export function compileScenario(doc) {
     bots: (r.bots || []).filter((b) => !b.off).map((b) => {
       const route = flow?.[b.terrainRole];
       const mapped = route && b.zombie === 'bot_zombie_nor_nurse' ? { ...b, ...route, ...Object.fromEntries(['lane', 'startFrac'].filter((key) => b[key] != null).map((key) => [key, b[key]])) } : b;
-      const { zombie } = mapped;
+      const zombie = LEGACY_ZOMBIES[mapped.zombie] || mapped.zombie;
       let { botType, startFrac } = mapped;
       if (flow && b.terrainRole === 'boss') {
         if (zombie === 'boss_zom_ogre_optimize') {

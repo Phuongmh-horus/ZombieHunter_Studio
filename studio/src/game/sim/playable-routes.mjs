@@ -2,9 +2,9 @@
 // visible selection for playable waves while retaining the map's terrain and attack stops.
 const LABELS = {
   zombieNorsuit: 'Zombie mặc vest', zombieNornurse: 'Zombie y tá', zombieNornursemix: 'Nhóm y tá',
-  zombieNorwormanmixClim: 'Zombie leo', zombieNorCrawl: 'Zombie bò', ZombieSuicide: 'Chó / zombie tự nổ',
+  zombieNorwormanmixClim: 'Zombie leo', ZombieSuicide: 'Chó / zombie tự nổ',
   BossChainsaw: 'Big Hand', BossOgre: 'Ogre', eat: 'Zombie đang ăn', dogJump: 'Chó nhảy',
-  bomber: 'Bomber', sewer: 'Zombie từ cống',
+  bomber: 'Bomber',
 };
 export const routeTypeName = (type) => LABELS[type] || type;
 

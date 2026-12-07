@@ -21,7 +21,6 @@ export const HOUSE_OF_BOT = {
   zombieNornurse: [ZOM],
   zombieNornursemix: [{ house: 'ZomMapHouse', spawn: 'SpawnPoints', route: ['BotDestinations', 'AttackPoints'], wwz: 'Horde (StatId 1-2): ZomMapHouse SpawnPoints, route BotDestinations;AttackPoints' }],
   zombieNorwormanmixClim: [{ house: 'JumpMapHouse', spawn: 'SpawnPoint', route: ['BotDestinationsWalk', 'BotDestinationsEndJump', 'AttackPoints'], wwz: 'Jump from height (StatId 12): OverrideRouteAttackRoute BotDestinationsWalk;BotDestinationsEndJump;AttackPoints' }],
-  zombieNorCrawl: [{ house: 'CrawlMapHouse', spawn: 'SpawnPoint', route: ['BotDestinationsCrawl', 'AttackPoints'], wwz: 'Crawl from under cars (StatId 13): BotDestinationsCrawl;AttackPoints' }],
   ZombieSuicide: [{ house: 'DogMapHouse', spawn: 'SpawnPoint', route: ['AttackPoints'], wwz: 'Dog (StatId 16-17) house of the section' }, { ...ZOM, wwz: 'Dog suicide (StatId 17): BotStats OverrideHouse ZomMapHouse, SpawnPoints(50m)' }],
   BossChainsaw: [{ house: 'BigHandHouse', spawn: 'SpawnPoint', route: ['BotDestination', 'AttackPoints'], chain: 'BotDestination', wwz: 'BigHand (StatId 21): OverrideHouse BigHandHouse; BotDestination holds 3-point chains walked in order (no chainsaw boss in WWZ data)' }],
   BossOgre: [{ house: 'NormalOgreHouse', spawn: 'SpawnPoints', route: ['AttackPoints'], wwz: 'Ogre (StatId 22) house of the section' }, { house: 'StingerMapHouse', spawn: 'SpawnPoints', route: ['AttackPoints'], wwz: 'Ogre (StatId 22): BotStats OverrideHouse StingerMapHouse' }],
@@ -249,7 +248,7 @@ export function buildMap(scene) {
   }
   const jump = ![3, 4].includes(scene.mapNo) && paths.zombieNorwormanmixClim.some((p) => p.terrain?.kinds.includes('jump'));
   const flow = {
-    opening: paths.eat && ![2, 6, 7, 8].includes(scene.mapNo) ? { botType: 'eat', zombie: 'bot_zombie_nor_nurse_eat' } : { startFrac: scene.mapNo === 6 ? 0.5 : 0.3, lane: 'center' },
+    opening: paths.eat && ![2, 6, 7, 8].includes(scene.mapNo) ? { botType: 'eat', zombie: 'bot_zombie_nor_woman_eat' } : { startFrac: scene.mapNo === 6 ? 0.5 : 0.3, lane: 'center' },
     feature: jump ? { botType: 'zombieNorwormanmixClim' } : { lane: 'left', startFrac: 0.3 },
     pressure: paths.bomber && [3, 8].includes(scene.mapNo) ? { botType: 'bomber', zombie: 'bot_zom_bomber' }
       : paths.dogJump ? { botType: 'dogJump', zombie: 'bot_zom_dog_suicide' } : houses.DogMapHouse?.length ? { botType: 'ZombieSuicide', zombie: 'bot_zom_dog_suicide', lane: scene.mapNo === 2 ? 'left' : undefined } : { lane: 'right' },

@@ -2,10 +2,7 @@
 const NORMAL = 'bot_zombie_nor_';
 export const ARRIVALS = {
   [NORMAL + 'bikini_Fall']: { pose: 'fall', total: 4, bat: true, soundAt: 0.6, clips: [['zom_nhayxuong', 0], ['StandUp', 1.35]] },
-  [NORMAL + 'woman_mixTestClim']: { pose: 'descend', total: 2.3, bat: true, clips: [['zom_nhayxuong', 0], ['Nhay', 1.87]] },
-  [NORMAL + 'crawl_bikini']: { pose: 'emerge', total: 4, bat: true, requires: 'pit', clips: [['zom_nhayxuong', 0]] },
-  [NORMAL + 'nurse_eat']: { pose: 'sleep', total: 11, bat: false, clips: [['Eat_StandUp', 0]] },
-  [NORMAL + 'woman_eat']: { pose: 'sleep', total: 11, bat: false, clips: [['Eat_StandUpFix', 0]] },   // Start 11 s like nurse_eat (clip 12.2 s, docs/maps/02 §2.3)
+  [NORMAL + 'woman_eat']: { pose: 'sleep', total: 11, bat: false, clips: [['Eat_StandUpFix', 0]] },   // Start 11 s (clip 12.2 s, docs/maps/02 §2.3)
 };
 
 export function arrivalFor(key, route, terrain) {

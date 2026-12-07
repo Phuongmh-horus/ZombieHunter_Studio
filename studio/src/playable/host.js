@@ -235,8 +235,8 @@ export class GenericPlayable {
   }
 
   resize() {
-    const r = this.container.getBoundingClientRect();
-    const w = Math.max(2, Math.floor(r.width)), h = Math.max(2, Math.floor(r.height));
+    const c = this.container;   // layout size: a transformed ancestor (modal opening animation) must not shrink the drawing buffer or the HUD frame
+    const w = Math.max(2, Math.floor(c.clientWidth || c.getBoundingClientRect().width)), h = Math.max(2, Math.floor(c.clientHeight || c.getBoundingClientRect().height));
     this.size = { w, h, aspect: w / h };
     // renderSize { w, h } (studio Recorder): the drawing buffer at the recording size, 1 px per pixel; the HUD and the camera keep the frame size
     if (this._pr === undefined) this._pr = this.gl.getPixelRatio();

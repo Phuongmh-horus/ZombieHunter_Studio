@@ -19,12 +19,7 @@ const mulv = (a, b) => [a[0] * b[0], a[1] * b[1], a[2] * b[2]];
 const scene = U('scenes/wwz02_section1.json'), gp = scene.gameplay;
 const paths = {};
 for (const l of gp.paths) paths[l.botTypeName] = l.wayPoints.map((w) => ({ points: r4(w.points), attackPoints: r4(w.attackPoints || []) }));
-const lids = scene.render.objects.filter((o) => /\/SewerWithEffect(?: \(\d+\))?\/NapCong$/.test(o.path));
-paths.sewer = lids.map((o, i) => {
-  const at = o.matrix.slice(12, 15), route = paths.zombieNorCrawl[i % paths.zombieNorCrawl.length];
-  return { ...route, spawn: 'pit', points: [r4(at), ...route.points.slice(1)] };
-});
-for (const p of paths.zombieNorCrawl) p.spawn = 'pit';
+delete paths.zombieNorCrawl;   // the crawl pool only served crawl_bikini (removed 2026-12-07)
 for (const p of paths.ZombieSuicide) {
   p.spawn = 'pit';
   p.kinds = p.points.slice(1).map((point, i) => Math.abs(point[1] - p.points[i][1]) > 0.3 ? 'ramp' : 'walk');
@@ -42,8 +37,7 @@ const map = {
   paths, rewardPoints, spawnCount,
   flow: {
     opening: { lane: 'right' },
-    feature: { botType: 'zombieNorwormanmixClim', zombie: 'bot_zombie_nor_woman_mixTestClim' },
-    emerge: { botType: paths.sewer.length ? 'sewer' : 'zombieNorCrawl', zombie: 'bot_zombie_nor_crawl_bikini' },
+    feature: { lane: 'left', startFrac: 0.3 },
     pressure: { botType: 'ZombieSuicide', zombie: 'bot_zom_dog_suicide' },
     closing: { botType: 'zombieNornurse', zombie: 'bot_zombie_nor_bikini_Fall' },
     lightmap: 1.5,

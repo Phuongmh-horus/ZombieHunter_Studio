@@ -43,6 +43,8 @@ for (const id of [50, 87, 114, 26]) weapons[`w${id}`] = weapon(`Assets/MINHDEV/S
 
 // ---------- zombie prefabs and their BotConfigSO
 const SO_FIELDS = ['BotName', 'health', 'HealthThreshold', 'isCanImmortal', 'attackDuration', 'damage', 'fireRate', 'timeAttack', 'timeReload', 'botType', 'moveSpeed'];
+// zombie prefabs the studio no longer carries (model, anim, route and numbers were deleted on request)
+const REMOVED = ['bot_zombie_nor_woman_mixTestClim', 'bot_zombie_nor_crawl_bikini', 'bot_zombie_nor_nurse_eat'];
 const zombies = {};
 function zombie(prefabRel) {
   const key = path.basename(prefabRel, '.prefab');
@@ -106,6 +108,7 @@ for (const f of fs.readdirSync(abs(cfgDir)).filter((n) => n.endsWith('.asset')))
     for (const c of r.botConfigs || []) {
       const p = ref(c.botPrefab);
       if (!p || p.startsWith('missing:')) { ok = false; bots.push({ missing: c.botPrefab?.guid, botType: BOT_TYPE[c.botType] }); continue; }
+      if (REMOVED.some((n) => p.endsWith(`/${n}.prefab`))) continue;   // models dropped from the studio (2026-12-07)
       bots.push({ zombie: zombie(p), botType: BOT_TYPE[c.botType], isNotUse: !!c.isNotUse, isNotCount: !!c.isNotCount, quantity: c.botQuantity, interval: c.botDelaySpawn, wait: c.WaitToSpawn, onKill: c.IsSpawmOnBotKill ? c.BotkillSpawn : null });
     }
     const rw = [];

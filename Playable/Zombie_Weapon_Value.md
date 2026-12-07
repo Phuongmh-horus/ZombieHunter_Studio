@@ -1,8 +1,8 @@
 Máu tối đa player 1000
 Setup giá trị mặc định zombie và vũ khí. Sửa các giá trị này vào studio, áp dụng chung cho tất cả kịch bản. sửa các label hiện đúng theo giá trị tương ứng
 A. ZOmbie
-1. Zom thường nurse + patient: Máu 200 - dmg 15 - speed 3m/s - interval between atk 3.0s
-2. Zom chó                         150       20         5m/s                        2.0s (Chó cảm tử có dmg nổ 40, speed 6.5m/s)
+1. Zom thường nurse + patient: Máu 200 - dmg 15 - speed 2.5m/s - interval between atk 3.0s (zom fall / climb / crawl: speed 2m/s)
+2. Zom chó                         150       20         5m/s                        2.0s (Chó cảm tử có dmg nổ 40, speed 4.5m/s)
 3. Bomber                          3000      100        3m/s
 4. Big hand                        1000      50         3m/s                        3.0s
 5. Boss Ogre                       12000     55         3m/s                        3.0s(tính tg sau khi tấn công hoặc sau khi hết hiệu ứng stun)
