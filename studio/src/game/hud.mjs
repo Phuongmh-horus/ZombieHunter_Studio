@@ -1,11 +1,11 @@
 // HUD of the reference screenshot (sample "Zombie Fire 3D", frame 412 x 915) as a studio-ui/1 document; editable in the studio's UI editor.
 // Design canvas 1080 wide: K = 1080 / 412 converts the measured sample pixels (docs/analysis/04_SAMPLE_AD.md section 3).
-import { defaultUiDoc, el } from '../shared/ui/doc.mjs';
+import { defaultUiDoc, el, findElement } from '../shared/ui/doc.mjs';
 import { effectValue, lowHealthActive } from './effects.mjs';
 import { p2Scope } from './hud2scope.mjs';
 
 /** the classic HUD elements a playable-2 HUD keeps (everything else of the classic HUD is replaced by the scenario's `hudDoc.elements`) */
-const P2_KEEP = new Set(['crosshair', 'crossRing', 'healBtn', 'giftBtn', 'banner', 'lowHp']);
+const P2_KEEP = new Set(['crosshair', 'crosshairFiring', 'crossRing', 'healBtn', 'giftBtn', 'banner', 'lowHp']);
 
 // KICHBAN.md (WWZ/_Game/Playable): red FIRE button (fire_button.png), blinking "SWIPE TO KILL ZOMBIES" + hand, big red-outlined objective, rocket button (2 rockets,
 // then GET MORE -> store), gift button, end cards with the game name and a pulsing Replay / Play Now button that opens the store.
@@ -47,6 +47,12 @@ const K = 1080 / 412;
 const px = (v) => Math.round(v * K);
 const PANEL = 'rgba(0,0,0,0.55)';
 
+function crosshair(id, name, fill, rot, when) {
+  const children = [[-15, 0], [15, 0], [0, -15], [0, 15]].map(([x, y], i) =>
+    el(`${id}Arm${i}`, 'image', { anchor: 'mc', x: px(x), y: px(y), w: px(x ? 12 : 2), h: px(y ? 12 : 2), fill }));
+  return el(id, 'group', { name, anchor: 'mc', w: px(42), h: px(42), rot, when, children });
+}
+
 function groupHud(elements, id, name, match) {
   const first = elements.findIndex((e) => match(e.id));
   if (first < 0) return;
@@ -67,12 +73,12 @@ const P2_HUD_REF = {
   hp2Plus: { x: 64, y: -328 },
   ammoHex: { x: 101, y: -167, w: 156, h: 188 },
   ammoHexGun: { type: 'image', x: 101, y: -190, w: 126, h: 34, fill: 'gunIcon', fit: 'contain', text: undefined },
-  ammoHexText: { x: 101, y: -138, w: 137, size: 35 },
+  ammoHexText: { x: 101, y: -138, w: 137, size: 29 },   // 29 px: "50 | 300" stays inside the hexagon
   ammoHexSpin: { x: 101, y: -167 },
   focusHexGlow: { x: 101, y: -167 },
   focusHex: { x: 101, y: -167, w: 156, h: 188 },
   focusHexGun: { type: 'image', x: 101, y: -190, w: 126, h: 34, fill: 'gunIcon', fit: 'contain', text: undefined },
-  focusHexText: { x: 101, y: -138, w: 137, size: 35 },
+  focusHexText: { x: 101, y: -138, w: 137, size: 29 },
   focusHexArrow: { x: 225, y: -190 },
 };
 
@@ -96,7 +102,8 @@ export function zhUiDoc(level) {
     el('ammoIcon', 'text', { name: 'Biểu tượng đạn', anchor: 'tr', pivot: [1, 0], x: -px(12), y: px(50), w: px(30), h: px(22), text: '▮▮▮', font: 'main', size: px(12), color: '#ffffff' }),
     el('reloading', 'text', { name: 'Đang nạp', anchor: 'mc', x: 0, y: px(70), w: 700, h: 90, text: 'RELOADING', font: 'main', size: px(18), color: '#ffd34d', stroke: 3, strokeColor: '#000000', when: 'reloading' }),
     // The crosshair sits on the centre ray used by bullets and rocket targeting.
-    el('crosshair', 'text', { name: 'Tâm ngắm', anchor: 'mc', x: 0, y: 0, w: px(42), h: px(38), text: '+', font: 'main', size: px(32), color: '#56ff45', stroke: 2, strokeColor: '#142515' }),
+    crosshair('crosshair', 'Tâm ngắm', '#25ff21', 0, 'aimCrosshair'),
+    crosshair('crosshairFiring', 'Tâm ngắm khi bắn', '#ff2424', 45, 'firingCrosshair'),
     el('crossRing', 'image', { name: 'Vòng ngắm', anchor: 'mc', x: 0, y: 0, w: px(34), h: px(34), fill: 'rgba(0,0,0,0)', radius: px(17) }),
     // fire button (visual only: the game reads presses in its zone so it can be HELD): the red FIRE button of the brief, same centre / size as the sample ring
     el('fireBtn', 'image', { name: 'Nút bắn', anchor: 'br', pivot: [0.5, 0.5], x: -px(78), y: -px(71), w: px(132), h: px(132), fill: 'fire', when: 'buttonMode' }),
@@ -200,11 +207,13 @@ export const HUD_PREVIEW = [
 
 /** HUD scope: what the document's templates and `when` read (snapshot + director state). */
 export function hudScope(snap, dir, C, settings) {
-  if (!snap) return { ...p2Scope({}, null, null, false), showCta: true, hpPct: 0.8, ammoText: '28/480', objective: 'KILL THEM ALL', weaponName: 'MINIGUN', buttonMode: true, canReload: true, tutSwipe: false, tutTap: false };
+  // sample values (UI editor preview): the P2 texts carry a realistic string, so a box can be sized to the text it will really show ("50 | 300", "0 / 17", the longest weapon name)
+  if (!snap) return { ...p2Scope({}, null, null, false), ammoP2: '50 | 300', killText: '0 / 17', killPct: 0.3, reloadLeft: '1.5', showCta: true, aimCrosshair: true, hpPct: 0.8, ammoText: '28/480', objective: 'KILL THEM ALL', weaponName: 'ASSAULT RIFLE', buttonMode: true, canReload: true, tutSwipe: false, tutTap: false };
   const ammoText = snap.infinite ? '∞' : snap.reserve == null ? `${snap.ammo}/∞` : `${snap.ammo}/${snap.reserve}`;
   const M = C ? C.mech : {}, cd = snap.missileCd || 0, live = snap.phase !== 'end', p2 = !!(C && C.presentation && C.presentation.hud === 'p2'), P2 = p2Scope(snap, dir, C, p2);   // the end card sits over the HUD: its buttons and tutorial stop
   return {
     ...P2,
+    aimCrosshair: !snap.firing, firingCrosshair: !!snap.firing,
     hpPct: snap.hpPct, ammoText, weaponName: WEAPON_NAMES[snap.weapon] || snap.weapon, reloading: snap.reloading,
     objective: (dir && dir.objective) || 'KILL THEM ALL',
     buttonMode: live && (C ? C.player.control === 'button' : true), canReload: live && !snap.infinite,
@@ -220,4 +229,26 @@ export function hudScope(snap, dir, C, settings) {
     lowHp: lowHealthActive(snap, C), bossWarning: !!snap.cutscene, kills: snap.kills, total: snap.total,
     showCta: !(settings && settings.ui && settings.ui.cta && settings.ui.cta.persistent === false), ctaP2: p2 && !(settings && settings.ui && settings.ui.cta && settings.ui.cta.persistent === false),
   };
+}
+
+/** The ammo hexagon the player sees in game (ammoHex / ammoHexGun / ammoHexText) and its tutorial copy (focusHex...) must be the same picture: the UI editor shows the copy on top of the
+ *  real one, so that is the one a designer edits. Position (absolute, whatever group each sits in), size, text size and rotation of the copy are applied to the real one; the reload spinner
+ *  keeps its offset from the hexagon. A document without both elements is returned as it is. */
+const HEX_LINKS = [['focusHex', 'ammoHex'], ['focusHexGun', 'ammoHexGun'], ['focusHexText', 'ammoHexText']];
+export function linkAmmoHex(doc) {
+  const origin = (hit) => (hit.parent ? [hit.parent.x || 0, hit.parent.y || 0] : [0, 0]);
+  const same = (a, b) => (!a && !b) || (a && b && a.anchor === b.anchor && JSON.stringify(a.pivot) === JSON.stringify(b.pivot));
+  let spinMove = null;
+  for (const [from, to] of HEX_LINKS) {
+    const F = findElement(doc, from), T = findElement(doc, to);
+    if (!F || !T || F.screen !== T.screen) continue;
+    if (!same(F.parent, T.parent) && (F.parent || T.parent)) continue;
+    const [fx, fy] = origin(F), [tx, ty] = origin(T), before = [(T.el.x || 0) + tx, (T.el.y || 0) + ty];
+    for (const k of ['w', 'h', 'size', 'rot', 'scale', 'scaleX', 'scaleY', 'anchor', 'pivot']) { if (F.el[k] === undefined) delete T.el[k]; else T.el[k] = JSON.parse(JSON.stringify(F.el[k])); }
+    T.el.x = (F.el.x || 0) + fx - tx; T.el.y = (F.el.y || 0) + fy - ty;
+    if (to === 'ammoHex') spinMove = [T.el.x + tx - before[0], T.el.y + ty - before[1]];
+  }
+  const spin = spinMove && findElement(doc, 'ammoHexSpin');
+  if (spin) { spin.el.x = (spin.el.x || 0) + spinMove[0]; spin.el.y = (spin.el.y || 0) + spinMove[1]; }
+  return doc;
 }

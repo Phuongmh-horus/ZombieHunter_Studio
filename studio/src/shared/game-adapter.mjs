@@ -42,6 +42,7 @@
 //   renderer API extras: renderer.gameCamera() -> Cam (the camera as built), renderer.setCamera(cam) -> boolean (true = applied live; false = the projection changed, the viewport disposes
 //                                                 the renderer and creates it again from the settings)
 //   playtestStats(snapshot, game) -> [{icon?,label,value}]   extra items of the Playtest popup's stats bar (the module adds the time itself; label / value are display text, already in the UI language)
+//   ui.finalize(doc) -> doc                      optional: rules the game keeps true after the designer's edits (called by resolveUiDoc on every resolved UI document)
 //   liveSettingPaths: string[]                    settings paths (prefixes, 'game.cam') the running playtest tab may take without a rebuild: the game returned by createPlayable then offers
 //                                                 setLiveSettings(settings) -> boolean (true = applied, false = rebuild); any other edit rebuilds the tab (Playtest module, src/app/modules/playtest)
 //   isDataAsset(path) -> boolean                 Assets module: true for images that hold data (normal / mask / lookup maps) and must not be compressed hard; the panel warns. Without it the module's name regex decides

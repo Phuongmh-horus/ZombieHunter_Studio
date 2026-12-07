@@ -114,7 +114,8 @@ export function docAssetPaths(doc) {
 export function resolveUiDoc(adapter, settings, level) {
   if (!adapter || !adapter.ui) return null;
   const base = adapter.ui.defaultDoc ? normalizeDoc(adapter.ui.defaultDoc(level)) : defaultUiDoc();
-  return normalizeDoc(settings && settings.uiDoc, base);
+  const doc = normalizeDoc(settings && settings.uiDoc, base);
+  return adapter.ui.finalize ? adapter.ui.finalize(doc) || doc : doc;   // optional GameAdapter.ui.finalize(doc) -> doc: rules the game keeps true whatever the designer edited (zombie-hunter: the ammo hexagon follows its tutorial copy)
 }
 
 /** "{texts.cta}" / "{time|time}" / "{score|int}" against a scope object; unknown paths render as '' */

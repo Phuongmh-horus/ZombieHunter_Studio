@@ -8,7 +8,7 @@ import { createZhSim } from './sim/sim.mjs';
 import { routeLane, routeTypeName } from './sim/playable-routes.mjs';
 import { createDirector } from './director.mjs';
 import { bossWorldOcclusion, createZhRenderer } from './render/view.js';
-import { zhUiDoc, hudScope, HUD_PREVIEW } from './hud.mjs';
+import { zhUiDoc, hudScope, HUD_PREVIEW, linkAmmoHex } from './hud.mjs';
 import { registerUnityAssets } from './render/assets.js';
 import { createUnityAssets, unityFilesFor, prefabsFor, vfxFor } from './engine/provider.js';
 import { audioFilesFor, soundsFor, AUDIO_EVENTS, soundAssets } from './engine/audio.js';
@@ -318,7 +318,7 @@ export const zhAdapter = {
   // the camera is the Unity pose of each map (+ the scenario's fov, ObjectInspector 'player'): one project-wide settings.camera cannot fit every map,
   // so the studio only looks through it (renderer.gameCamera) and never writes it (docs/adr/0002)
   camera: { readOnly: true },
-  ui: { defaultDoc: (level) => zhUiDoc(level), hud: (snap, game) => hudScope(snap, snap && snap.dir, game && game.compiled, game && game.settings), sample: hudScope(null), preview: HUD_PREVIEW },
+  ui: { defaultDoc: (level) => zhUiDoc(level), finalize: linkAmmoHex, hud: (snap, game) => hudScope(snap, snap && snap.dir, game && game.compiled, game && game.settings), sample: hudScope(null), preview: HUD_PREVIEW },
   playtestStats: (snap) => [
     { icon: 'target', label: 'Kills', value: `${snap.kills}/${snap.total}` },
     { icon: 'heart', label: 'HP', value: `${Math.round(snap.hp)}/${snap.hpMax}` },
