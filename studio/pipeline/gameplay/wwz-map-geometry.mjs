@@ -20,13 +20,18 @@ export const HOUSE_OF_BOT = {
   zombieNorsuit: [ZOM],
   zombieNornurse: [ZOM],
   zombieNornursemix: [{ house: 'ZomMapHouse', spawn: 'SpawnPoints', route: ['BotDestinations', 'AttackPoints'], wwz: 'Horde (StatId 1-2): ZomMapHouse SpawnPoints, route BotDestinations;AttackPoints' }],
-  zombieNorwormanmixClim: [{ house: 'JumpMapHouse', spawn: 'SpawnPoint', route: ['BotDestinationsWalk', 'BotDestinationsEndJump', 'AttackPoints'], wwz: 'Jump from height (StatId 12): OverrideRouteAttackRoute BotDestinationsWalk;BotDestinationsEndJump;AttackPoints (the jump becomes a straight descent)' }],
+  zombieNorwormanmixClim: [{ house: 'JumpMapHouse', spawn: 'SpawnPoint', route: ['BotDestinationsWalk', 'BotDestinationsEndJump', 'AttackPoints'], wwz: 'Jump from height (StatId 12): OverrideRouteAttackRoute BotDestinationsWalk;BotDestinationsEndJump;AttackPoints' }],
   zombieNorCrawl: [{ house: 'CrawlMapHouse', spawn: 'SpawnPoint', route: ['BotDestinationsCrawl', 'AttackPoints'], wwz: 'Crawl from under cars (StatId 13): BotDestinationsCrawl;AttackPoints' }],
   ZombieSuicide: [{ house: 'DogMapHouse', spawn: 'SpawnPoint', route: ['AttackPoints'], wwz: 'Dog (StatId 16-17) house of the section' }, { ...ZOM, wwz: 'Dog suicide (StatId 17): BotStats OverrideHouse ZomMapHouse, SpawnPoints(50m)' }],
   BossChainsaw: [{ house: 'BigHandHouse', spawn: 'SpawnPoint', route: ['BotDestination', 'AttackPoints'], chain: 'BotDestination', wwz: 'BigHand (StatId 21): OverrideHouse BigHandHouse; BotDestination holds 3-point chains walked in order (no chainsaw boss in WWZ data)' }],
   BossOgre: [{ house: 'NormalOgreHouse', spawn: 'SpawnPoints', route: ['AttackPoints'], wwz: 'Ogre (StatId 22) house of the section' }, { house: 'StingerMapHouse', spawn: 'SpawnPoints', route: ['AttackPoints'], wwz: 'Ogre (StatId 22): BotStats OverrideHouse StingerMapHouse' }],
 };
 const FALLBACK = ZOM;
+const TERRAIN_HOUSES = {
+  eat: { house: 'ZomMapHouse', spawn: 'SpawnPointsEatCorpse1', route: ['BotDestinations', 'AttackPoints'], exact: true },
+  dogJump: { house: 'DogMapHouse', spawn: 'SpawnPoint', route: ['StartJump', 'AttackPoints'], jumpTo: 'AttackPoints', exact: true },
+  bomber: { house: 'ZomMapHouse', spawn: 'SpawnPointsBomber', route: ['BotDestinations', 'AttackPoints'], exact: true },
+};
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -42,7 +47,7 @@ export function housePaths(houses, spec, eye, yawDeg) {
   const lateral = (p) => { const d = sub(p, eye); return d[0] * right[0] + d[2] * right[2]; };
   const out = [];
   for (const h of list) {
-    const spawn = h.lists[spec.spawn] || h.lists[Object.keys(h.lists).find((k) => /^SpawnPoint/.test(k))];
+    const spawn = h.lists[spec.spawn] || !spec.exact && h.lists[Object.keys(h.lists).find((k) => /^SpawnPoint/.test(k))];
     const route = spec.route.map((k) => h.lists[k] || h.lists[Object.keys(h.lists).find((x) => x.startsWith(k))]);
     if (!spawn || !spawn.length || route.some((r) => !r || !r.length)) continue;
     // spec.chain: that list is a run of ordered chains (each point closer to the player than the last); a new chain starts when the distance grows
@@ -53,8 +58,19 @@ export function housePaths(houses, spec, eye, yawDeg) {
     const n = sorted[0].length;
     for (let i = 0; i < n; i++) {
       const pts = [sorted[0][i][0]];
-      for (const l of sorted.slice(1)) for (const p of l[n > 1 ? Math.round((i * (l.length - 1)) / (n - 1)) : Math.floor(l.length / 2)]) if (!near(p, pts[pts.length - 1])) pts.push(p);
-      if (pts.length >= 2) out.push({ points: r4(pts), attackPoints: [], house: `${spec.house}/${h.name}#${h.index}` });
+      const kinds = [];
+      for (const [k, l] of sorted.slice(1).entries()) {
+        for (const p of l[n > 1 ? Math.round((i * (l.length - 1)) / (n - 1)) : Math.floor(l.length / 2)]) {
+          const dy = p[1] - pts.at(-1)[1];
+          if (near(p, pts.at(-1))) continue;
+          kinds.push(spec.route[k] === (spec.jumpTo || 'BotDestinationsEndJump') ? 'jump' : Math.abs(dy) > 0.3 ? 'ramp' : 'walk');
+          pts.push(p);
+        }
+      }
+      if (pts.length >= 2) {
+        const spawn = kinds.includes('jump') ? 'roof' : pts[0][1] < eye[1] - 4 && pts.at(-1)[1] - pts[0][1] > 1.5 ? 'pit' : 'ground';
+        out.push({ points: r4(pts), attackPoints: [], kinds, spawn, house: `${spec.house}/${h.name}#${h.index}` });
+      }
     }
   }
   return out.length ? out : null;
@@ -170,17 +186,23 @@ export function routeLeg(a, b, obstacles, margin = 12, RADIUS = 0.35) {
   const total = Math.hypot(b[0] - a[0], b[2] - a[2]) || 1;
   return { pts: out.map((c) => { const t = Math.min(1, Math.hypot(c[0] - a[0], c[1] - a[2]) / total); return r4([c[0], a[1] + (b[1] - a[1]) * t, c[1]]); }), ok: true };   // height: linear along the leg (flat streets)
 }
-function routePath(points, obstacles, stats) {
-  const out = [points[0]];
+function routePath(points, obstacles, stats, kinds) {
+  const out = [points[0]], legs = [];
   for (let k = 1; k < points.length; k++) {
+    const kind = kinds?.[k - 1] || 'walk';
+    if (kind === 'jump') {
+      out.push(points[k]); legs.push(kind);
+      continue;
+    }
     // wider search area, then a thinner zombie (gaps in barrier rows the NavMesh lets through)
     let r = routeLeg(points[k - 1], points[k], obstacles);
     if (!r.ok) r = routeLeg(points[k - 1], points[k], obstacles, 30);
     if (!r.ok) r = routeLeg(points[k - 1], points[k], obstacles, 30, 0.12);
     if (!r.ok) stats.unroutable++; else if (r.pts.length) stats.rerouted++;
     out.push(...r.pts, points[k]);
+    legs.push(...Array(r.pts.length + 1).fill(kind));
   }
-  return out;
+  return { points: out, kinds: legs };
 }
 
 /** Reward points: WWZ drops boosters at turret.RandomPointForBooster / MapHouseConfig.DropPositions (runtime, not in the scene); studio derives them. */
@@ -212,7 +234,31 @@ export function buildMap(scene) {
   const all = occluders((g.colliders && g.colliders.list) || [], eye, paths);
   const rp = rewardPoints(paths, eye, yaw0);   // from the WWZ destinations, before routing adds corners
   const routing = { legs: 0, rerouted: 0, unroutable: 0 };
-  for (const list of Object.values(paths)) for (const p of list) { routing.legs += p.points.length - 1; p.points = routePath(p.points, all, routing); }
+  for (const list of Object.values(paths)) for (const p of list) {
+    routing.legs += p.points.length - 1;
+    const legacy = routePath(p.points, all, routing);
+    if (p.kinds.some((k) => k !== 'walk')) {
+      p.terrain = routePath(p.points, all, { rerouted: 0, unroutable: 0 }, p.kinds);
+    }
+    p.points = legacy.points;
+    delete p.kinds;
+  }
+  for (const [key, spec] of Object.entries(TERRAIN_HOUSES)) {
+    const list = housePaths(houses, spec, eye, yaw0);
+    if (list) paths[key] = list.map(({ house, ...p }) => ({ ...p, ...routePath(p.points, all, { rerouted: 0, unroutable: 0 }, p.kinds) }));
+  }
+  const jump = ![3, 4].includes(scene.mapNo) && paths.zombieNorwormanmixClim.some((p) => p.terrain?.kinds.includes('jump'));
+  const flow = {
+    opening: paths.eat && ![2, 6, 7, 8].includes(scene.mapNo) ? { botType: 'eat', zombie: 'bot_zombie_nor_nurse_eat' } : { startFrac: scene.mapNo === 6 ? 0.5 : 0.3, lane: 'center' },
+    feature: jump ? { botType: 'zombieNorwormanmixClim' } : { lane: 'left', startFrac: 0.3 },
+    pressure: paths.bomber && [3, 8].includes(scene.mapNo) ? { botType: 'bomber', zombie: 'bot_zom_bomber' }
+      : paths.dogJump ? { botType: 'dogJump', zombie: 'bot_zom_dog_suicide' } : houses.DogMapHouse?.length ? { botType: 'ZombieSuicide', zombie: 'bot_zom_dog_suicide', lane: scene.mapNo === 2 ? 'left' : undefined } : { lane: 'right' },
+    ogre: houses.NormalOgreHouse?.length ? 'BossOgre' : null,
+    bossStartFrac: scene.mapNo === 6 ? 0.6 : 0.45,
+    lightmap: scene.mapNo === 8 ? 2 : 1.5,
+    viewYaw: scene.mapNo === 8 && scene.section === 3 ? [-46, 46] : undefined,
+    jump: { freeFallAbove: scene.mapNo === 7 ? 8 : 0 },
+  };
   // the sim casts every bullet against the occluders: keep the ones that can stand between the eye and a zombie (in front, within 80 m, above the street)
   const yr = (yaw0 * Math.PI) / 180, fwd = [Math.sin(yr), Math.cos(yr)];
   const occ = all.filter((v) => {
@@ -222,10 +268,11 @@ export function buildMap(scene) {
     const top = v.k === 'sphere' ? v.c[1] + v.r : Math.max(...corners(v).map((p) => p[1]));
     return top > eye[1] - 2.184 + 0.25;   // turret base level + 25 cm: road slabs and kerbs never hide a zombie
   });
+  flow.closing = flow.feature;
   return {
     format: 'zh-map-gameplay', version: 1, map: scene.id, source: scene.source,
     head: r4(eye), camOffset: [0, 0, 0], camPitch0: r4(pitch0), camYaw0: r4(yaw0), fov: cam.fov,
-    paths, pathSource,
+    paths, pathSource, flow,
     rewardPoints: rp, rewardPointsSource: { derived: true, rule: 'WWZ drops boosters at runtime points (turret.RandomPointForBooster / MapHouseConfig.DropPositions), none stored in the scene: studio points 45-55 % of the way to the walker destinations (max 14 m), 1.2 m above the route' },
     spawnCount: Object.fromEntries(Object.entries(paths).map(([k, v]) => [k, 1])),
     gasTanks: [],
@@ -237,7 +284,7 @@ export function buildMap(scene) {
 }
 
 // ---------------- catalog
-const WORLDS = (() => { try { return JSON.parse(fs.readFileSync(path.resolve(STUDIO, '../../docs/analysis/data/wwz_gameplay.json'), 'utf8')); } catch { return null; } })();
+const WORLDS = (() => { try { return JSON.parse(fs.readFileSync(path.resolve(STUDIO, '../docs/analysis/data/wwz_gameplay.json'), 'utf8')); } catch { return null; } })();
 function worldInfo(sceneFile) {
   if (!WORLDS) return null;
   const name = path.basename(sceneFile, '.unity').toLowerCase();

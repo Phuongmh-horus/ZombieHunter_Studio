@@ -15,6 +15,8 @@ import { ready } from './lib/mesh-tiers.mjs';
 import { convertModel, clipsOfController } from './convert-models.mjs';
 
 export const MODELS2 = [
+  { id: 'Powerup_MachineGun', tag: 'PLA', prefab: 'Assets/Resources/RewardPrefab/Powerup_MachineGun.prefab', role: 'reward', lite: 0.6, noAnim: true },
+  { id: 'SupportRocket', tag: 'PLA', prefab: 'Assets/SONTH/Prefabs/Rocket.prefab', role: 'prop', lite: 1, only: ['Rocket'], noAnim: true },
   { id: 'Oxygen_tanks_02', tag: 'PLA', prefab: 'Assets/ManhGV/BinhGa/Oxygen_tanks_02.prefab', role: 'prop', lite: 0.5 },
   // `only`: renderer node names kept (everything else of the prefab is skipped, nothing written for it); lite 1 = keep all 44 triangles
   // Boss with weak points (BossWeakPointManager + Detector indicators on head / legs / arm), clips Roar / Hit / Attack1 / Attack2 / Walk / Dead: the closest PLA asset to the
@@ -46,7 +48,9 @@ const textures = {};
 for (const reg of Object.values(regs)) Object.assign(textures, await reg.finish());
 // The barrel is a 44-triangle prop seen at ~10 px per cm: its lite texture goes down to 256 px (the shared writer stops at the 512 px Luna cap).
 for (const [id, size] of [['wwz-a364e203de9b', 256]]) {
-  const t = textures[id], orig = path.join(OUT, t.tiers.original.file), lite = path.join(OUT, t.tiers.lite.file);
+  const t = textures[id];
+  if (!t) continue;
+  const orig = path.join(OUT, t.tiers.original.file), lite = path.join(OUT, t.tiers.lite.file);
   await sharp(orig).resize(size, size, { kernel: 'lanczos3' }).removeAlpha().webp({ quality: 80, effort: 6 }).toFile(lite);
   Object.assign(t.tiers.lite, { bytes: fs.statSync(lite).size, width: size, height: size });
   const row = manifest.rows.find((r) => r.file === t.tiers.lite.file);

@@ -1,0 +1,3559 @@
+{
+ "scene": "Assets/Scenes/Map6_Zombie.unity",
+ "player": {
+  "viewPos": [
+   0.05,
+   1.15,
+   -0.66
+  ],
+  "cameraPos": [
+   0.05,
+   1.75,
+   -1.62
+  ],
+  "cameraRot": [
+   3.5,
+   0.0,
+   0.0
+  ],
+  "hLimit": [
+   -37,
+   37
+  ],
+  "vLimit": [
+   -30,
+   30
+  ],
+  "initTotalRotate": [
+   -27,
+   -0.4
+  ],
+  "sens": 1,
+  "slerp": 20,
+  "weaponView": false,
+  "limitRotate": true,
+  "path": "GamePlay104_Portrait/Shooting Underground Map/TurretBunker/PlayerPosition/MainRoot/gunSpring/LocalPlayer",
+  "targetPoint": [
+   0.05,
+   0.5,
+   0.75
+  ],
+  "explosionPoint": [
+   0.05,
+   1.11,
+   1.41
+  ],
+  "hpFields": {
+   "HPimage": "GamePlay104_Portrait/Canvas/UI/HUD/HUDObject/HealthBar/ProcessBg/Image/HPImage @[15.257,112.04,0] r[0,180,326.7] <Image>",
+   "HPState.key0": "RGBA(1.000, 0.000, 0.000, 1.000)",
+   "HPState.key0.r": 1,
+   "HPState.key0.g": 0,
+   "HPState.key0.b": 0,
+   "HPState.key0.a": 1,
+   "HPState.key1": "RGBA(1.000, 0.000, 0.000, 1.000)",
+   "HPState.key1.r": 1,
+   "HPState.key1.g": 0,
+   "HPState.key1.b": 0,
+   "HPState.key1.a": 1,
+   "HPState.key2": "RGBA(1.000, 0.767, 0.000, 0.000)",
+   "HPState.key2.r": 1,
+   "HPState.key2.g": 0.7674,
+   "HPState.key2.b": 0,
+   "HPState.key2.a": 0,
+   "HPState.key3": "RGBA(1.000, 0.769, 0.000, 0.000)",
+   "HPState.key3.r": 1,
+   "HPState.key3.g": 0.7686,
+   "HPState.key3.b": 0,
+   "HPState.key3.a": 0,
+   "HPState.key4": "RGBA(0.192, 1.000, 0.000, 0.000)",
+   "HPState.key4.r": 0.1922,
+   "HPState.key4.g": 1,
+   "HPState.key4.b": 0,
+   "HPState.key4.a": 0,
+   "HPState.key5": "RGBA(0.192, 1.000, 0.000, 0.000)",
+   "HPState.key5.r": 0.1922,
+   "HPState.key5.g": 1,
+   "HPState.key5.b": 0,
+   "HPState.key5.a": 0,
+   "HPState.key6": "RGBA(0.000, 0.000, 0.000, 0.000)",
+   "HPState.key6.r": 0,
+   "HPState.key6.g": 0,
+   "HPState.key6.b": 0,
+   "HPState.key6.a": 0,
+   "HPState.key7": "RGBA(0.000, 0.000, 0.000, 0.000)",
+   "HPState.key7.r": 0,
+   "HPState.key7.g": 0,
+   "HPState.key7.b": 0,
+   "HPState.key7.a": 0,
+   "HPState.ctime0": 0,
+   "HPState.ctime1": 19661,
+   "HPState.ctime2": 21395,
+   "HPState.ctime3": 46067,
+   "HPState.ctime4": 49922,
+   "HPState.ctime5": 65535,
+   "HPState.ctime6": 0,
+   "HPState.ctime7": 0,
+   "HPState.atime0": 0,
+   "HPState.atime1": 65535,
+   "HPState.atime2": 0,
+   "HPState.atime3": 0,
+   "HPState.atime4": 0,
+   "HPState.atime5": 0,
+   "HPState.atime6": 0,
+   "HPState.atime7": 0,
+   "HPState.m_Mode": 0,
+   "HPState.m_ColorSpace": -1,
+   "HPState.m_NumColorKeys": 6,
+   "HPState.m_NumAlphaKeys": 2,
+   "HPTxt": "GamePlay104_Portrait/Canvas/UI/HUD/HUDObject/HealthBar/HPTxt @[15.469,112.762,0] r[0,0,0] <Text>",
+   "HPMax": 1000,
+   "HPPoint": 0,
+   "_thresholdTakeDame": 5,
+   "isImmortal": false
+  }
+ },
+ "config": "asset:Assets/MINHDEV/ScriptableObject/BotConfig/BotConfigGameZombie 2.asset#BotConfigGameZombie 2",
+ "gameResult": "asset:Assets/MINHDEV/ScriptableObject/GameResult/GameResultData 1.asset#GameResultData 1",
+ "turn": 0,
+ "spawns": [
+  {
+   "path": "GamePlay104_Portrait/SpawnBot/SpawnBotNorsuit",
+   "botType": "zombieNorsuit",
+   "rewardType": "None",
+   "active": true
+  },
+  {
+   "path": "GamePlay104_Portrait/SpawnBot/SpawnBossChainsaw",
+   "botType": "BossChainsaw",
+   "rewardType": "None",
+   "active": true
+  },
+  {
+   "path": "GamePlay104_Portrait/SpawnBot/SpawnBotNorNiurseMix",
+   "botType": "zombieNornursemix",
+   "rewardType": "None",
+   "active": true
+  },
+  {
+   "path": "GamePlay104_Portrait/SpawnBot/SpawnBotNorNurse",
+   "botType": "zombieNornurse",
+   "rewardType": "None",
+   "active": true
+  },
+  {
+   "path": "GamePlay104_Portrait/SpawnBot/SpawnBotNorWormanMixClim",
+   "botType": "zombieNorwormanmixClim",
+   "rewardType": "None",
+   "active": true
+  },
+  {
+   "path": "GamePlay104_Portrait/SpawnBot/ZomNormalCrawl",
+   "botType": "zombieNorCrawl",
+   "rewardType": "None",
+   "active": true
+  },
+  {
+   "path": "GamePlay104_Portrait/SpawnBot/SpawnBossOgre",
+   "botType": "BossOgre",
+   "rewardType": "None",
+   "active": true
+  },
+  {
+   "path": "GamePlay104_Portrait/SpawnReward/SpawnRapidFire",
+   "botType": "None",
+   "rewardType": "RapidFire",
+   "active": true
+  },
+  {
+   "path": "GamePlay104_Portrait/SpawnReward/SpawnChangeMachineGun",
+   "botType": "None",
+   "rewardType": "ChangeMachineGun",
+   "active": true
+  }
+ ],
+ "routes": {
+  "zombieNorsuit": {
+   "samplePrefab": "asset:Assets/MINHDEV/WayPointResource/Infantry.prefab#Infantry @[0,0,0] r[0,0,0]",
+   "wayPointTotal": 3,
+   "ways": [
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNorsuit/Way1/Point1",
+       "pos": [
+        13.708,
+        0.05,
+        18.251
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way1/Point2",
+       "pos": [
+        3.49,
+        0.05,
+        18.91
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way1/Point3",
+       "pos": [
+        0.17,
+        0.05,
+        7.35
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       13.708,
+       0.05,
+       18.251
+      ],
+      "end": [
+       0.17,
+       0.05,
+       7.35
+      ],
+      "len": 22.27,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 6.6,
+      "endToTarget3D": 6.62
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNorsuit/Way2/Point1",
+       "pos": [
+        11.63,
+        0.05,
+        16.15
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way2/Point2",
+       "pos": [
+        2.96,
+        0.05,
+        18.77
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way2/Point3",
+       "pos": [
+        -1.671,
+        0.05,
+        6.58
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       11.63,
+       0.05,
+       16.15
+      ],
+      "end": [
+       -1.671,
+       0.05,
+       6.58
+      ],
+      "len": 22.1,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 6.08,
+      "endToTarget3D": 6.1
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNorsuit/Way3/Point1",
+       "pos": [
+        13.673,
+        0.05,
+        17.22
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way3/Point2",
+       "pos": [
+        4.573,
+        0.05,
+        18.4
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way3/Point3",
+       "pos": [
+        0.7,
+        0.05,
+        6.7
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       13.673,
+       0.05,
+       17.22
+      ],
+      "end": [
+       0.7,
+       0.05,
+       6.7
+      ],
+      "len": 21.5,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 5.99,
+      "endToTarget3D": 6.0
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNorsuit/Way4/Point1",
+       "pos": [
+        11.774,
+        0.05,
+        18.4
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way4/Point2",
+       "pos": [
+        3.274,
+        0.05,
+        18.06
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way4/Point3",
+       "pos": [
+        -1.34,
+        0.05,
+        7.13
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       11.774,
+       0.05,
+       18.4
+      ],
+      "end": [
+       -1.34,
+       0.05,
+       7.13
+      ],
+      "len": 20.37,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 6.53,
+      "endToTarget3D": 6.55
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNorsuit/Way5/Point1",
+       "pos": [
+        12.368,
+        0.05,
+        18.303
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way5/Point2",
+       "pos": [
+        5.8,
+        0.05,
+        18.74
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way5/Point3",
+       "pos": [
+        2.07,
+        0.05,
+        6.98
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       12.368,
+       0.05,
+       18.303
+      ],
+      "end": [
+       2.07,
+       0.05,
+       6.98
+      ],
+      "len": 18.92,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 6.55,
+      "endToTarget3D": 6.56
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNorsuit/Way6/Point1",
+       "pos": [
+        13.596,
+        0.05,
+        18.92
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way6/Point2",
+       "pos": [
+        5.12,
+        0.05,
+        18.34
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way6/Point3",
+       "pos": [
+        0.11,
+        0.05,
+        5.35
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       13.596,
+       0.05,
+       18.92
+      ],
+      "end": [
+       0.11,
+       0.05,
+       5.35
+      ],
+      "len": 22.42,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 4.6,
+      "endToTarget3D": 4.62
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNorsuit/Way7/Point1",
+       "pos": [
+        12.24,
+        0.05,
+        17.13
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way7/Point2",
+       "pos": [
+        4.757,
+        0.05,
+        19.0
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way7/Point3",
+       "pos": [
+        -0.08,
+        0.05,
+        6.42
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       12.24,
+       0.05,
+       17.13
+      ],
+      "end": [
+       -0.08,
+       0.05,
+       6.42
+      ],
+      "len": 21.19,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 5.67,
+      "endToTarget3D": 5.69
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNorsuit/Way8/Point1",
+       "pos": [
+        14.522,
+        0.05,
+        19.177
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way8/Point2",
+       "pos": [
+        4.607,
+        0.05,
+        17.681
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way8/Point3",
+       "pos": [
+        1.27,
+        0.05,
+        6.562
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       14.522,
+       0.05,
+       19.177
+      ],
+      "end": [
+       1.27,
+       0.05,
+       6.562
+      ],
+      "len": 21.64,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 5.94,
+      "endToTarget3D": 5.96
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNorsuit/Way9/Point1",
+       "pos": [
+        15.056,
+        0.05,
+        16.018
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way9/Point2",
+       "pos": [
+        4.104,
+        0.05,
+        18.736
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way9/Point3",
+       "pos": [
+        1.28,
+        0.05,
+        7.1
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       15.056,
+       0.05,
+       16.018
+      ],
+      "end": [
+       1.28,
+       0.05,
+       7.1
+      ],
+      "len": 23.26,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 6.47,
+      "endToTarget3D": 6.48
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNorsuit/Way10/Point1",
+       "pos": [
+        14.21,
+        0.05,
+        16.184
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way10/Point2",
+       "pos": [
+        2.38,
+        0.05,
+        18.03
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way10/Point3",
+       "pos": [
+        0.441,
+        0.05,
+        6.43
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       14.21,
+       0.05,
+       16.184
+      ],
+      "end": [
+       0.441,
+       0.05,
+       6.43
+      ],
+      "len": 23.73,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 5.69,
+      "endToTarget3D": 5.71
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNorsuit/Way11/Point1",
+       "pos": [
+        10.996,
+        0.05,
+        17.018
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way11/Point2",
+       "pos": [
+        4.41,
+        0.05,
+        17.854
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way11/Point3",
+       "pos": [
+        1.67,
+        0.05,
+        5.64
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       10.996,
+       0.05,
+       17.018
+      ],
+      "end": [
+       1.67,
+       0.05,
+       5.64
+      ],
+      "len": 19.16,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 5.15,
+      "endToTarget3D": 5.17
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNorsuit/Way12/Point1",
+       "pos": [
+        15.23,
+        0.05,
+        18.28
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way12/Point2",
+       "pos": [
+        3.288,
+        0.05,
+        17.501
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way12/Point3",
+       "pos": [
+        -0.29,
+        0.05,
+        7.308
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       15.23,
+       0.05,
+       18.28
+      ],
+      "end": [
+       -0.29,
+       0.05,
+       7.308
+      ],
+      "len": 22.77,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 6.57,
+      "endToTarget3D": 6.58
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNorsuit/Way13/Point1",
+       "pos": [
+        15.23,
+        0.05,
+        18.28
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way13/Point2",
+       "pos": [
+        2.2,
+        0.05,
+        17.501
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way13/Point3",
+       "pos": [
+        0.72,
+        0.05,
+        7.308
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       15.23,
+       0.05,
+       18.28
+      ],
+      "end": [
+       0.72,
+       0.05,
+       7.308
+      ],
+      "len": 23.35,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 6.59,
+      "endToTarget3D": 6.61
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNorsuit/Way14/Point1",
+       "pos": [
+        15.23,
+        0.05,
+        18.28
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way14/Point2",
+       "pos": [
+        -1.6,
+        0.05,
+        17.501
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way14/Point3",
+       "pos": [
+        -2.15,
+        0.05,
+        7.308
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       15.23,
+       0.05,
+       18.28
+      ],
+      "end": [
+       -2.15,
+       0.05,
+       7.308
+      ],
+      "len": 27.06,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 6.92,
+      "endToTarget3D": 6.93
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNorsuit/Way15/Point1",
+       "pos": [
+        15.23,
+        0.05,
+        18.28
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way15/Point2",
+       "pos": [
+        3.98,
+        0.05,
+        17.501
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way15/Point3",
+       "pos": [
+        -0.53,
+        0.05,
+        6.61
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       15.23,
+       0.05,
+       18.28
+      ],
+      "end": [
+       -0.53,
+       0.05,
+       6.61
+      ],
+      "len": 23.06,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 5.89,
+      "endToTarget3D": 5.91
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNorsuit/Way16/Point1",
+       "pos": [
+        15.23,
+        0.05,
+        18.28
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way16/Point2",
+       "pos": [
+        2.88,
+        0.05,
+        17.501
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way16/Point3",
+       "pos": [
+        -0.87,
+        0.05,
+        7.308
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       15.23,
+       0.05,
+       18.28
+      ],
+      "end": [
+       -0.87,
+       0.05,
+       7.308
+      ],
+      "len": 23.24,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 6.62,
+      "endToTarget3D": 6.64
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNorsuit/Way17/Point1",
+       "pos": [
+        15.23,
+        0.05,
+        18.28
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way17/Point2",
+       "pos": [
+        4.84,
+        0.05,
+        17.501
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way17/Point3",
+       "pos": [
+        -1.1,
+        0.05,
+        6.25
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       15.23,
+       0.05,
+       18.28
+      ],
+      "end": [
+       -1.1,
+       0.05,
+       6.25
+      ],
+      "len": 23.14,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 5.62,
+      "endToTarget3D": 5.64
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNorsuit/Way18/Point1",
+       "pos": [
+        15.23,
+        0.05,
+        18.28
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way18/Point2",
+       "pos": [
+        3.288,
+        0.05,
+        17.501
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way18/Point3",
+       "pos": [
+        0.88,
+        0.05,
+        6.21
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       15.23,
+       0.05,
+       18.28
+      ],
+      "end": [
+       0.88,
+       0.05,
+       6.21
+      ],
+      "len": 23.51,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 5.52,
+      "endToTarget3D": 5.54
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNorsuit/Way19/Point1",
+       "pos": [
+        15.23,
+        0.05,
+        18.28
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way19/Point2",
+       "pos": [
+        3.288,
+        0.05,
+        17.501
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way19/Point3",
+       "pos": [
+        -0.44,
+        0.05,
+        5.72
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       15.23,
+       0.05,
+       18.28
+      ],
+      "end": [
+       -0.44,
+       0.05,
+       5.72
+      ],
+      "len": 24.32,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 4.99,
+      "endToTarget3D": 5.01
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNorsuit/Way20/Point1",
+       "pos": [
+        15.23,
+        0.05,
+        18.28
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way20/Point2",
+       "pos": [
+        -0.8,
+        0.05,
+        17.501
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorsuit/Way20/Point3",
+       "pos": [
+        -1.89,
+        0.05,
+        5.98
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       15.23,
+       0.05,
+       18.28
+      ],
+      "end": [
+       -1.89,
+       0.05,
+       5.98
+      ],
+      "len": 27.62,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 5.58,
+      "endToTarget3D": 5.6
+     }
+    }
+   ]
+  },
+  "zombieNornurse": {
+   "samplePrefab": "asset:Assets/MINHDEV/WayPointResource/Infantry.prefab#Infantry @[0,0,0] r[0,0,0]",
+   "wayPointTotal": 3,
+   "ways": [
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNornurse/Way1/Point1",
+       "pos": [
+        12.59,
+        0.05,
+        18.67
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornurse/Way1/Point2",
+       "pos": [
+        4.79,
+        0.05,
+        17.9
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornurse/Way1/Point3",
+       "pos": [
+        -1.194,
+        0.05,
+        6.428
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       12.59,
+       0.05,
+       18.67
+      ],
+      "end": [
+       -1.194,
+       0.05,
+       6.428
+      ],
+      "len": 20.78,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 5.81,
+      "endToTarget3D": 5.83
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNornurse/Way2/Point1",
+       "pos": [
+        9.483,
+        0.05,
+        18.518
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornurse/Way2/Point2",
+       "pos": [
+        2.88,
+        0.05,
+        17.433
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornurse/Way2/Point3",
+       "pos": [
+        -1.37,
+        0.05,
+        8.314
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       9.483,
+       0.05,
+       18.518
+      ],
+      "end": [
+       -1.37,
+       0.05,
+       8.314
+      ],
+      "len": 16.75,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 7.7,
+      "endToTarget3D": 7.71
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNornurse/Way3/Point1",
+       "pos": [
+        12.192,
+        0.05,
+        17.312
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornurse/Way3/Point2",
+       "pos": [
+        3.055,
+        0.05,
+        17.439
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornurse/Way3/Point3",
+       "pos": [
+        2.219,
+        0.05,
+        7.579
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       12.192,
+       0.05,
+       17.312
+      ],
+      "end": [
+       2.219,
+       0.05,
+       7.579
+      ],
+      "len": 19.03,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 7.17,
+      "endToTarget3D": 7.18
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNornurse/Way4/Point1",
+       "pos": [
+        12.998,
+        0.05,
+        17.76
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornurse/Way4/Point2",
+       "pos": [
+        3.836,
+        0.05,
+        18.358
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornurse/Way4/Point3",
+       "pos": [
+        1.226,
+        0.05,
+        7.656
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       12.998,
+       0.05,
+       17.76
+      ],
+      "end": [
+       1.226,
+       0.05,
+       7.656
+      ],
+      "len": 20.2,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 7.01,
+      "endToTarget3D": 7.02
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNornurse/Way5/Point1",
+       "pos": [
+        12.647,
+        0.05,
+        16.225
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornurse/Way5/Point2",
+       "pos": [
+        3.661,
+        0.05,
+        17.51
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornurse/Way5/Point3",
+       "pos": [
+        -0.863,
+        0.05,
+        6.313
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       12.647,
+       0.05,
+       16.225
+      ],
+      "end": [
+       -0.863,
+       0.05,
+       6.313
+      ],
+      "len": 21.15,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 5.64,
+      "endToTarget3D": 5.66
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNornurse/Way6/Point1",
+       "pos": [
+        13.131,
+        0.05,
+        16.369
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornurse/Way6/Point2",
+       "pos": [
+        3.941,
+        0.05,
+        19.125
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornurse/Way6/Point3",
+       "pos": [
+        1.759,
+        0.05,
+        6.992
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       13.131,
+       0.05,
+       16.369
+      ],
+      "end": [
+       1.759,
+       0.05,
+       6.992
+      ],
+      "len": 21.92,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 6.47,
+      "endToTarget3D": 6.49
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNornurse/Way7/Point1",
+       "pos": [
+        10.133,
+        0.05,
+        17.256
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornurse/Way7/Point2",
+       "pos": [
+        2.134,
+        0.05,
+        16.67
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornurse/Way7/Point3",
+       "pos": [
+        -1.312,
+        0.05,
+        8.116
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       10.133,
+       0.05,
+       17.256
+      ],
+      "end": [
+       -1.312,
+       0.05,
+       8.116
+      ],
+      "len": 17.24,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 7.49,
+      "endToTarget3D": 7.5
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNornurse/Way8/Point1",
+       "pos": [
+        12.638,
+        0.05,
+        18.399
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornurse/Way8/Point2",
+       "pos": [
+        3.51,
+        0.05,
+        19.05
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornurse/Way8/Point3",
+       "pos": [
+        -1.964,
+        0.05,
+        8.248
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       12.638,
+       0.05,
+       18.399
+      ],
+      "end": [
+       -1.964,
+       0.05,
+       8.248
+      ],
+      "len": 21.26,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 7.76,
+      "endToTarget3D": 7.78
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNornurse/Way9/Point1",
+       "pos": [
+        12.638,
+        0.05,
+        18.399
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornurse/Way9/Point2",
+       "pos": [
+        4.316,
+        0.05,
+        19.182
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornurse/Way9/Point3",
+       "pos": [
+        0.498,
+        0.05,
+        7.51
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       12.638,
+       0.05,
+       18.399
+      ],
+      "end": [
+       0.498,
+       0.05,
+       7.51
+      ],
+      "len": 20.64,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 6.77,
+      "endToTarget3D": 6.79
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNornurse/Way10/Point1",
+       "pos": [
+        13.618,
+        0.05,
+        21.066
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornurse/Way10/Point2",
+       "pos": [
+        2.768,
+        0.05,
+        18.83
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornurse/Way10/Point3",
+       "pos": [
+        0.766,
+        0.05,
+        6.995
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       13.618,
+       0.05,
+       21.066
+      ],
+      "end": [
+       0.766,
+       0.05,
+       6.995
+      ],
+      "len": 23.08,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 6.29,
+      "endToTarget3D": 6.3
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNornurse/Way11/Point1",
+       "pos": [
+        11.363,
+        0.05,
+        16.845
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornurse/Way11/Point2",
+       "pos": [
+        2.61,
+        0.05,
+        18.119
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornurse/Way11/Point3",
+       "pos": [
+        -0.162,
+        0.05,
+        6.396
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       11.363,
+       0.05,
+       16.845
+      ],
+      "end": [
+       -0.162,
+       0.05,
+       6.396
+      ],
+      "len": 20.89,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 5.65,
+      "endToTarget3D": 5.67
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNornurse/Way12/Point1",
+       "pos": [
+        10.242,
+        0.05,
+        18.979
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornurse/Way12/Point2",
+       "pos": [
+        3.254,
+        0.05,
+        19.631
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornurse/Way12/Point3",
+       "pos": [
+        2.4,
+        0.05,
+        6.803
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       10.242,
+       0.05,
+       18.979
+      ],
+      "end": [
+       2.4,
+       0.05,
+       6.803
+      ],
+      "len": 19.87,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 6.49,
+      "endToTarget3D": 6.51
+     }
+    }
+   ]
+  },
+  "zombieNornursemix": {
+   "samplePrefab": "asset:Assets/MINHDEV/WayPointResource/Infantry.prefab#Infantry @[0,0,0] r[0,0,0]",
+   "wayPointTotal": 3,
+   "ways": [
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNornursemix/Way1/Point1",
+       "pos": [
+        11.16,
+        0.05,
+        18.6
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornursemix/Way1/Point2",
+       "pos": [
+        3.78,
+        0.05,
+        19.57
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornursemix/Way1/Point3",
+       "pos": [
+        -0.337,
+        0.05,
+        6.126
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       11.16,
+       0.05,
+       18.6
+      ],
+      "end": [
+       -0.337,
+       0.05,
+       6.126
+      ],
+      "len": 21.5,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 5.39,
+      "endToTarget3D": 5.41
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNornursemix/Way2/Point1",
+       "pos": [
+        11.667,
+        0.05,
+        18.659
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornursemix/Way2/Point2",
+       "pos": [
+        3.34,
+        0.05,
+        18.08
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornursemix/Way2/Point3",
+       "pos": [
+        0.985,
+        0.05,
+        6.857
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       11.667,
+       0.05,
+       18.659
+      ],
+      "end": [
+       0.985,
+       0.05,
+       6.857
+      ],
+      "len": 19.81,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 6.18,
+      "endToTarget3D": 6.19
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNornursemix/Way3/Point1",
+       "pos": [
+        11.128,
+        0.05,
+        19.413
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornursemix/Way3/Point2",
+       "pos": [
+        3.764,
+        0.05,
+        18.699
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornursemix/Way3/Point3",
+       "pos": [
+        1.026,
+        0.05,
+        6.269
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       11.128,
+       0.05,
+       19.413
+      ],
+      "end": [
+       1.026,
+       0.05,
+       6.269
+      ],
+      "len": 20.13,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 5.6,
+      "endToTarget3D": 5.62
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNornursemix/Way4/Point1",
+       "pos": [
+        10.559,
+        0.05,
+        17.821
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornursemix/Way4/Point2",
+       "pos": [
+        2.56,
+        0.05,
+        17.41
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornursemix/Way4/Point3",
+       "pos": [
+        -0.255,
+        0.05,
+        7.884
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       10.559,
+       0.05,
+       17.821
+      ],
+      "end": [
+       -0.255,
+       0.05,
+       7.884
+      ],
+      "len": 17.94,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 7.14,
+      "endToTarget3D": 7.15
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNornursemix/Way5/Point1",
+       "pos": [
+        12.5,
+        0.05,
+        18.79
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornursemix/Way5/Point2",
+       "pos": [
+        4.295,
+        0.05,
+        18.127
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornursemix/Way5/Point3",
+       "pos": [
+        -1.653,
+        0.05,
+        7.905
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       12.5,
+       0.05,
+       18.79
+      ],
+      "end": [
+       -1.653,
+       0.05,
+       7.905
+      ],
+      "len": 20.06,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 7.35,
+      "endToTarget3D": 7.37
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNornursemix/Way6/Point1",
+       "pos": [
+        12.037,
+        0.05,
+        18.271
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornursemix/Way6/Point2",
+       "pos": [
+        4.689,
+        0.05,
+        19.548
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornursemix/Way6/Point3",
+       "pos": [
+        0.089,
+        0.05,
+        6.274
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       12.037,
+       0.05,
+       18.271
+      ],
+      "end": [
+       0.089,
+       0.05,
+       6.274
+      ],
+      "len": 21.51,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 5.52,
+      "endToTarget3D": 5.54
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNornursemix/Way7/Point1",
+       "pos": [
+        10.68,
+        0.05,
+        19.047
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornursemix/Way7/Point2",
+       "pos": [
+        3.471,
+        0.05,
+        19.132
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornursemix/Way7/Point3",
+       "pos": [
+        2.242,
+        0.05,
+        8.003
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       10.68,
+       0.05,
+       19.047
+      ],
+      "end": [
+       2.242,
+       0.05,
+       8.003
+      ],
+      "len": 18.41,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 7.58,
+      "endToTarget3D": 7.59
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNornursemix/Way8/Point1",
+       "pos": [
+        10.243,
+        0.05,
+        19.388
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornursemix/Way8/Point2",
+       "pos": [
+        5.087,
+        0.05,
+        18.77
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornursemix/Way8/Point3",
+       "pos": [
+        1.237,
+        0.05,
+        7.211
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       10.243,
+       0.05,
+       19.388
+      ],
+      "end": [
+       1.237,
+       0.05,
+       7.211
+      ],
+      "len": 17.38,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 6.57,
+      "endToTarget3D": 6.58
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNornursemix/Way9/Point1",
+       "pos": [
+        11.468,
+        0.05,
+        17.33
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornursemix/Way9/Point2",
+       "pos": [
+        2.678,
+        0.05,
+        18.24
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornursemix/Way9/Point3",
+       "pos": [
+        0.292,
+        0.05,
+        6.768
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       11.468,
+       0.05,
+       17.33
+      ],
+      "end": [
+       0.292,
+       0.05,
+       6.768
+      ],
+      "len": 20.55,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 6.02,
+      "endToTarget3D": 6.04
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNornursemix/Way10/Point1",
+       "pos": [
+        11.387,
+        0.05,
+        19.28
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornursemix/Way10/Point2",
+       "pos": [
+        5.25,
+        0.05,
+        19.49
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornursemix/Way10/Point3",
+       "pos": [
+        1.391,
+        0.05,
+        6.814
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       11.387,
+       0.05,
+       19.28
+      ],
+      "end": [
+       1.391,
+       0.05,
+       6.814
+      ],
+      "len": 19.39,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 6.21,
+      "endToTarget3D": 6.23
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNornursemix/Way11/Point1",
+       "pos": [
+        11.341,
+        0.05,
+        17.95
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornursemix/Way11/Point2",
+       "pos": [
+        4.706,
+        0.05,
+        19.04
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornursemix/Way11/Point3",
+       "pos": [
+        1.631,
+        0.05,
+        8.028
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       11.341,
+       0.05,
+       17.95
+      ],
+      "end": [
+       1.631,
+       0.05,
+       8.028
+      ],
+      "len": 18.16,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 7.45,
+      "endToTarget3D": 7.46
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNornursemix/Way12/Point1",
+       "pos": [
+        12.064,
+        0.05,
+        19.483
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornursemix/Way12/Point2",
+       "pos": [
+        5.303,
+        0.05,
+        17.914
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNornursemix/Way12/Point3",
+       "pos": [
+        2.379,
+        0.05,
+        7.137
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       12.064,
+       0.05,
+       19.483
+      ],
+      "end": [
+       2.379,
+       0.05,
+       7.137
+      ],
+      "len": 18.11,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 6.8,
+      "endToTarget3D": 6.81
+     }
+    }
+   ]
+  },
+  "zombieNorwormanmixClim": {
+   "samplePrefab": "asset:Assets/MINHDEV/WayPointResource/Infantry.prefab#Infantry @[0,0,0] r[0,0,0]",
+   "wayPointTotal": 2,
+   "ways": [
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNorwormanmixClim/Way1/Point2",
+       "pos": [
+        -0.432,
+        0.05,
+        20.41
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorwormanmixClim/Way1/Point1",
+       "pos": [
+        -2.383,
+        0.05,
+        6.412
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       -0.432,
+       0.05,
+       20.41
+      ],
+      "end": [
+       -2.383,
+       0.05,
+       6.412
+      ],
+      "len": 14.13,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 6.16,
+      "endToTarget3D": 6.18
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNorwormanmixClim/Way2/Point2",
+       "pos": [
+        2.05,
+        0.05,
+        26.115
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorwormanmixClim/Way2/Point1",
+       "pos": [
+        1.766,
+        0.05,
+        6.21
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       2.05,
+       0.05,
+       26.115
+      ],
+      "end": [
+       1.766,
+       0.05,
+       6.21
+      ],
+      "len": 19.91,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 5.72,
+      "endToTarget3D": 5.74
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNorwormanmixClim/Way3/Point2",
+       "pos": [
+        1.57,
+        0.05,
+        21.71
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorwormanmixClim/Way3/Point1",
+       "pos": [
+        0.809,
+        0.05,
+        5.28
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       1.57,
+       0.05,
+       21.71
+      ],
+      "end": [
+       0.809,
+       0.05,
+       5.28
+      ],
+      "len": 16.45,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 4.59,
+      "endToTarget3D": 4.62
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNorwormanmixClim/Way4/Point2",
+       "pos": [
+        -1.78,
+        0.05,
+        19.07
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorwormanmixClim/Way4/Point1",
+       "pos": [
+        1.407,
+        0.05,
+        4.954
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       -1.78,
+       0.05,
+       19.07
+      ],
+      "end": [
+       1.407,
+       0.05,
+       4.954
+      ],
+      "len": 14.47,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 4.42,
+      "endToTarget3D": 4.44
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNorwormanmixClim/Way5/Point2",
+       "pos": [
+        -0.354,
+        0.05,
+        26.104
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorwormanmixClim/Way5/Point1",
+       "pos": [
+        -0.9,
+        0.05,
+        6.61
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       -0.354,
+       0.05,
+       26.104
+      ],
+      "end": [
+       -0.9,
+       0.05,
+       6.61
+      ],
+      "len": 19.5,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 5.94,
+      "endToTarget3D": 5.95
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNorwormanmixClim/Way6/Point2",
+       "pos": [
+        -2.163,
+        0.05,
+        26.899
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorwormanmixClim/Way6/Point1",
+       "pos": [
+        -1.61,
+        0.05,
+        5.13
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       -2.163,
+       0.05,
+       26.899
+      ],
+      "end": [
+       -1.61,
+       0.05,
+       5.13
+      ],
+      "len": 21.78,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 4.68,
+      "endToTarget3D": 4.71
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNorwormanmixClim/Way7/Point2",
+       "pos": [
+        3.27,
+        0.05,
+        19.19
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorwormanmixClim/Way7/Point1",
+       "pos": [
+        -0.79,
+        0.05,
+        5.07
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       3.27,
+       0.05,
+       19.19
+      ],
+      "end": [
+       -0.79,
+       0.05,
+       5.07
+      ],
+      "len": 14.69,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 4.4,
+      "endToTarget3D": 4.42
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNorwormanmixClim/Way8/Point2",
+       "pos": [
+        3.27,
+        0.05,
+        20.57
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorwormanmixClim/Way8/Point1",
+       "pos": [
+        0.21,
+        0.05,
+        5.92
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       3.27,
+       0.05,
+       20.57
+      ],
+      "end": [
+       0.21,
+       0.05,
+       5.92
+      ],
+      "len": 14.97,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 5.17,
+      "endToTarget3D": 5.19
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNorwormanmixClim/Way9/Point2",
+       "pos": [
+        -0.93,
+        0.05,
+        23.24
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorwormanmixClim/Way9/Point1",
+       "pos": [
+        -1.09,
+        0.05,
+        5.59
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       -0.93,
+       0.05,
+       23.24
+      ],
+      "end": [
+       -1.09,
+       0.05,
+       5.59
+      ],
+      "len": 17.65,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 4.97,
+      "endToTarget3D": 4.99
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "zombieNorwormanmixClim/Way10/Point2",
+       "pos": [
+        0.52,
+        0.05,
+        23.35
+       ],
+       "active": null
+      },
+      {
+       "name": "zombieNorwormanmixClim/Way10/Point1",
+       "pos": [
+        -2.59,
+        0.05,
+        5.97
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       0.52,
+       0.05,
+       23.35
+      ],
+      "end": [
+       -2.59,
+       0.05,
+       5.97
+      ],
+      "len": 17.66,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 5.85,
+      "endToTarget3D": 5.87
+     }
+    }
+   ]
+  },
+  "BossChainsaw": {
+   "samplePrefab": "asset:Assets/MINHDEV/WayPointResource/Infantry.prefab#Infantry @[0,0,0] r[0,0,0]",
+   "wayPointTotal": 3,
+   "ways": [
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "BossChainsaw/Way1/Point1",
+       "pos": [
+        5.857,
+        0.05,
+        44.075
+       ],
+       "active": null
+      },
+      {
+       "name": "BossChainsaw/Way1/Point2",
+       "pos": [
+        -1.399,
+        0.05,
+        42.271
+       ],
+       "active": null
+      },
+      {
+       "name": "BossChainsaw/Way1/Point3",
+       "pos": [
+        -1.309,
+        0.05,
+        6.681
+       ],
+       "active": null
+      }
+     ],
+     "attack": [
+      {
+       "name": "BossChainsaw/AttackPoint/Point1 (1)",
+       "pos": [
+        -2.92,
+        0.05,
+        5.6
+       ]
+      },
+      {
+       "name": "BossChainsaw/AttackPoint/Point1 (2)",
+       "pos": [
+        0.165,
+        0.05,
+        6.07
+       ]
+      },
+      {
+       "name": "BossChainsaw/AttackPoint/Point1 (3)",
+       "pos": [
+        2.27,
+        0.05,
+        5.14
+       ]
+      }
+     ],
+     "stats": {
+      "start": [
+       5.857,
+       0.05,
+       44.075
+      ],
+      "end": [
+       -1.309,
+       0.05,
+       6.681
+      ],
+      "len": 43.07,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 6.08,
+      "endToTarget3D": 6.1
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "BossChainsaw/Way2/Point1",
+       "pos": [
+        7.287,
+        0.05,
+        46.242
+       ],
+       "active": null
+      },
+      {
+       "name": "BossChainsaw/Way2/Point2",
+       "pos": [
+        0.979,
+        0.05,
+        43.01
+       ],
+       "active": null
+      },
+      {
+       "name": "BossChainsaw/Way2/Point3",
+       "pos": [
+        -0.768,
+        0.05,
+        7.064
+       ],
+       "active": null
+      }
+     ],
+     "attack": [
+      {
+       "name": "BossChainsaw/AttackPoint/Point1 (1)",
+       "pos": [
+        -2.92,
+        0.05,
+        5.6
+       ]
+      },
+      {
+       "name": "BossChainsaw/AttackPoint/Point1 (2)",
+       "pos": [
+        0.165,
+        0.05,
+        6.07
+       ]
+      },
+      {
+       "name": "BossChainsaw/AttackPoint/Point1 (3)",
+       "pos": [
+        2.27,
+        0.05,
+        5.14
+       ]
+      }
+     ],
+     "stats": {
+      "start": [
+       7.287,
+       0.05,
+       46.242
+      ],
+      "end": [
+       -0.768,
+       0.05,
+       7.064
+      ],
+      "len": 43.08,
+      "yStart": 0.05,
+      "yEnd": 0.05,
+      "yMin": 0.05,
+      "yMax": 0.05,
+      "maxStepDy": 0.0,
+      "endToTargetXZ": 6.37,
+      "endToTarget3D": 6.38
+     }
+    }
+   ]
+  },
+  "zombieNorCrawl": {
+   "samplePrefab": "asset:Assets/MINHDEV/WayPointResource/Infantry.prefab#Infantry @[0,0,0] r[0,0,0]",
+   "wayPointTotal": 3,
+   "ways": [
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "ZomNormalCrawl/ZomNormalCrawlMapHouse (6)/SpawnPoint1",
+       "pos": [
+        -2.946,
+        -0.026,
+        17.44
+       ],
+       "active": null
+      },
+      {
+       "name": "ZomNormalCrawl/ZomNormalCrawlMapHouse (6)/Destination.1",
+       "pos": [
+        -1.516,
+        -0.052,
+        5.848
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       -2.946,
+       -0.026,
+       17.44
+      ],
+      "end": [
+       -1.516,
+       -0.052,
+       5.848
+      ],
+      "len": 11.68,
+      "yStart": -0.026,
+      "yEnd": -0.052,
+      "yMin": -0.052,
+      "yMax": -0.026,
+      "maxStepDy": 0.03,
+      "endToTargetXZ": 5.33,
+      "endToTarget3D": 5.36
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "ZomNormalCrawl/ZomNormalCrawlMapHouse (7)/SpawnPoint2",
+       "pos": [
+        2.088,
+        -0.026,
+        13.894
+       ],
+       "active": null
+      },
+      {
+       "name": "ZomNormalCrawl/ZomNormalCrawlMapHouse (7)/Destination.2",
+       "pos": [
+        -0.14,
+        -0.05,
+        5.904
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       2.088,
+       -0.026,
+       13.894
+      ],
+      "end": [
+       -0.14,
+       -0.05,
+       5.904
+      ],
+      "len": 8.29,
+      "yStart": -0.026,
+      "yEnd": -0.05,
+      "yMin": -0.05,
+      "yMax": -0.026,
+      "maxStepDy": 0.02,
+      "endToTargetXZ": 5.16,
+      "endToTarget3D": 5.19
+     }
+    },
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "ZomNormalCrawl/ZomNormalCrawlMapHouse (13)/SpawnPoint3",
+       "pos": [
+        5.748,
+        -0.026,
+        20.982
+       ],
+       "active": null
+      },
+      {
+       "name": "ZomNormalCrawl/ZomNormalCrawlMapHouse (13)/Destination.1",
+       "pos": [
+        1.244,
+        -0.07,
+        5.904
+       ],
+       "active": null
+      }
+     ],
+     "attack": [],
+     "stats": {
+      "start": [
+       5.748,
+       -0.026,
+       20.982
+      ],
+      "end": [
+       1.244,
+       -0.07,
+       5.904
+      ],
+      "len": 15.74,
+      "yStart": -0.026,
+      "yEnd": -0.07,
+      "yMin": -0.07,
+      "yMax": -0.026,
+      "maxStepDy": 0.04,
+      "endToTargetXZ": 5.29,
+      "endToTarget3D": 5.32
+     }
+    }
+   ]
+  },
+  "BossOgre": {
+   "samplePrefab": "asset:Assets/MINHDEV/WayPointResource/Infantry.prefab#Infantry @[0,0,0] r[0,0,0]",
+   "wayPointTotal": 3,
+   "ways": [
+    {
+     "isUse": false,
+     "points": [
+      {
+       "name": "NormalOgreMHs/NormalOgreMapHouse/SpawnPoint",
+       "pos": [
+        14.299,
+        -0.001,
+        14.753
+       ],
+       "active": null
+      },
+      {
+       "name": "NormalOgreMHs/NormalOgreMapHouse/AttackPoint",
+       "pos": [
+        4.228,
+        0.021,
+        20.066
+       ],
+       "active": null
+      }
+     ],
+     "attack": [
+      {
+       "name": "NormalOgreMHs/NormalOgreMapHouse/Destination.1",
+       "pos": [
+        3.458,
+        -0.041,
+        16.826
+       ]
+      },
+      {
+       "name": "NormalOgreMHs/NormalOgreMapHouse/Destination.2",
+       "pos": [
+        -2.072,
+        0.019,
+        16.726
+       ]
+      }
+     ],
+     "stats": {
+      "start": [
+       14.299,
+       -0.001,
+       14.753
+      ],
+      "end": [
+       4.228,
+       0.021,
+       20.066
+      ],
+      "len": 11.39,
+      "yStart": -0.001,
+      "yEnd": 0.021,
+      "yMin": -0.001,
+      "yMax": 0.021,
+      "maxStepDy": 0.02,
+      "endToTargetXZ": 19.76,
+      "endToTarget3D": 19.77
+     }
+    }
+   ]
+  }
+ },
+ "rewardPoints": {
+  "RapidFire": [
+   [
+    2.598,
+    0.349,
+    20.63
+   ]
+  ],
+  "ChangeMachineGun": [
+   [
+    -2.27,
+    0.0,
+    12.86
+   ]
+  ]
+ },
+ "sewers": [
+  {
+   "path": "Map 6 Round 9/SewerWithEffect/NapCong",
+   "pos": [
+    -2.926,
+    -0.009,
+    17.341
+   ],
+   "active": true,
+   "delay": 3,
+   "radius": 20,
+   "power": 500,
+   "centerOfExplosion": [
+    -3.176,
+    -0.539,
+    17.829
+   ]
+  },
+  {
+   "path": "Map 6 Round 9/SewerWithEffect (1)/NapCong",
+   "pos": [
+    2.106,
+    -0.01,
+    13.835
+   ],
+   "active": true,
+   "delay": 3,
+   "radius": 20,
+   "power": 500,
+   "centerOfExplosion": [
+    1.856,
+    -0.54,
+    14.323
+   ]
+  }
+ ],
+ "placedBots": [
+  {
+   "type": "BotNetwork",
+   "path": "bot_zombie_nor_bikini",
+   "pos": [
+    0,
+    0,
+    10
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "active": false,
+   "prefab": "bot_zombie_nor_bikini.prefab",
+   "f": {
+    "isBoss": false,
+    "botConfigSO": "asset:Assets/NAMHP/Zombie/Bot SO/BotZom_nor_bikini_Fall_ConfigSO.asset#BotZom_nor_bikini_Fall_ConfigSO",
+    "healthBarUI": "bot_zombie_nor_bikini/healthBarImage/CanvasHp/Image @[0,2.1,10] r[0,180,0] <Image>",
+    "healthBarTransform": "bot_zombie_nor_bikini/healthBarImage @[0,0,10] r[0,0,0]",
+    "_path.IsUse": true,
+    "_currentHealth": 0,
+    "isImmortal": false,
+    "BatTu": false,
+    "isDead": false,
+    "currentAnimName": "",
+    "anim": "bot_zombie_nor_bikini/body/bot_zom_Bikini @[0,0,10] r[0,180,0] <Animator>",
+    "mainCameraTranform": "null",
+    "vfxGiatDien": "bot_zombie_nor_bikini/Electric @[0,1.054,10] r[270,180,0] <ParticleSystem>",
+    "botZomNorsuit": "null",
+    "posExplosion": [
+     0,
+     0,
+     0
+    ],
+    "posExplosion.x": 0,
+    "posExplosion.y": 0,
+    "posExplosion.z": 0,
+    "DeadExplosion": false,
+    "_radius": 1,
+    "posCenter": "asset:Assets/ManhGV/Bot/bot_zombie_nor_woman_mixTestClim.prefab#bot_zombie_nor_woman_mixTestClim/posCenter @[0.418,1.152,18.686] r[0,0,0]",
+    "_layerMaskBot": 64,
+    "_layerMaskBot.m_Bits": 64,
+    "_lightingSettings": "asset:Assets/ManhGV/Effects/Electric/LightningBeam.prefab#LightningBeam @[1.321,0.71,8.534] r[0,0,0]"
+   }
+  },
+  {
+   "type": "BotNetwork",
+   "path": "bot_zom_bighand",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "active": false,
+   "prefab": "bot_zom_bighand.prefab",
+   "f": {
+    "isBoss": false,
+    "botConfigSO": "asset:Assets/NAMHP/Zombie/Bot SO/Bot_Big_Hand_ConfigSO.asset#Bot_Big_Hand_ConfigSO",
+    "healthBarUI": "bot_zom_bighand/healthBarImage/CanvasHp/Image @[0,2.8,0] r[0,0,0] <Image>",
+    "healthBarTransform": "bot_zom_bighand/healthBarImage @[0,0,0] r[0,180,0]",
+    "_path.IsUse": false,
+    "_currentHealth": 0,
+    "isImmortal": false,
+    "BatTu": false,
+    "isDead": false,
+    "currentAnimName": "",
+    "anim": "bot_zom_bighand/Zombie_Rig @[0,0,0] r[0,0,0] <Animator>",
+    "mainCameraTranform": "null",
+    "vfxGiatDien": "bot_zom_bighand/Electric @[0,1.2,0] r[270,0,0] <ParticleSystem>",
+    "botZomNorsuit": "null",
+    "posExplosion": [
+     0,
+     0,
+     0
+    ],
+    "posExplosion.x": 0,
+    "posExplosion.y": 0,
+    "posExplosion.z": 0,
+    "DeadExplosion": false,
+    "_radius": 1,
+    "posCenter": "bot_zom_bighand/Center @[0,1.2,0] r[0,0,0]",
+    "_layerMaskBot": 64,
+    "_layerMaskBot.m_Bits": 64,
+    "_lightingSettings": "asset:Assets/ManhGV/Effects/Electric/LightningBeam.prefab#LightningBeam @[1.321,0.71,8.534] r[0,0,0]"
+   }
+  },
+  {
+   "type": "HumanMoveBase",
+   "path": "bot_zombie_nor_bikini",
+   "pos": [
+    0,
+    0,
+    10
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "active": false,
+   "prefab": "bot_zombie_nor_bikini.prefab",
+   "f": {
+    "botNet": "bot_zombie_nor_bikini @[0,0,10] r[0,180,0] <BotNetwork>",
+    "BotConfigSO": "asset:Assets/NAMHP/Zombie/Bot SO/BotZom_nor_bikini_Fall_ConfigSO.asset#BotZom_nor_bikini_Fall_ConfigSO",
+    "ator": "bot_zombie_nor_bikini/body/bot_zom_Bikini @[0,0,10] r[0,180,0] <Animator>",
+    "isHaveParent": false,
+    "myTrans": "bot_zombie_nor_bikini @[0,0,10] r[0,180,0]",
+    "isTakeDame": false,
+    "isMove": false,
+    "delayMove": 1.5
+   }
+  },
+  {
+   "type": "HumanMoveBase",
+   "path": "bot_zom_bighand",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "rot": [
+    0,
+    0,
+    0
+   ],
+   "active": false,
+   "prefab": "bot_zom_bighand.prefab",
+   "f": {
+    "botNet": "bot_zom_bighand @[0,0,0] r[0,0,0] <BotNetwork>",
+    "BotConfigSO": "asset:Assets/NAMHP/Zombie/Bot SO/Bot_Big_Hand_ConfigSO.asset#Bot_Big_Hand_ConfigSO",
+    "ator": "bot_zom_bighand/Zombie_Rig @[0,0,0] r[0,0,0] <Animator>",
+    "isHaveParent": false,
+    "myTrans": "null",
+    "isTakeDame": false,
+    "isMove": false,
+    "delayMove": 1.5
+   }
+  },
+  {
+   "type": "botZomNorsuit",
+   "path": "bot_zombie_nor_bikini",
+   "pos": [
+    0,
+    0,
+    10
+   ],
+   "rot": [
+    0,
+    180,
+    0
+   ],
+   "active": false,
+   "prefab": "bot_zombie_nor_bikini.prefab",
+   "f": {
+    "_currentState": "null",
+    "botNetwork": "bot_zombie_nor_bikini @[0,0,10] r[0,180,0] <BotNetwork>",
+    "haveStart": false,
+    "_startState": "null"
+   }
+  }
+ ]
+}

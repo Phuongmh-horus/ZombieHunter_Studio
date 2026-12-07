@@ -38,16 +38,16 @@
    },
    "modelJson": {
     "file": "models/play_carbine.json",
-    "bytes": 33296,
-    "gzip": 8839,
-    "sha256": "7ba6d7acb2fe1350b1c9d60fc292b31622a9f0f4b78fca2546ecee8511cda157"
+    "bytes": 33299,
+    "gzip": 8842,
+    "sha256": "69e16d5a34cc6c45f6b160db227d899bad49f9c937f1bdb2c38bb2e82ec60c03"
    },
    "tiers": {
     "original": {
      "all": {
       "files": 25,
-      "bytes": 27961498,
-      "gzip": 26239765
+      "bytes": 27961501,
+      "gzip": 26239768
      },
      "meshes": {
       "files": 13,
@@ -65,15 +65,15 @@
       "gzip": 233097
      },
      "modelJson": {
-      "bytes": 33296,
-      "gzip": 8839
+      "bytes": 33299,
+      "gzip": 8842
      }
     },
     "production": {
      "all": {
       "files": 24,
-      "bytes": 861717,
-      "gzip": 522768
+      "bytes": 861720,
+      "gzip": 522771
      },
      "meshes": {
       "files": 13,
@@ -91,15 +91,15 @@
       "gzip": 40455
      },
      "modelJson": {
-      "bytes": 33296,
-      "gzip": 8839
+      "bytes": 33299,
+      "gzip": 8842
      }
     },
     "lite": {
      "all": {
       "files": 24,
-      "bytes": 543094,
-      "gzip": 344646
+      "bytes": 543097,
+      "gzip": 344649
      },
      "meshes": {
       "files": 13,
@@ -117,14 +117,14 @@
       "gzip": 20830
      },
      "modelJson": {
-      "bytes": 33296,
-      "gzip": 8839
+      "bytes": 33299,
+      "gzip": 8842
      }
     },
     "ad": {
      "files": 24,
-     "bytes": 783973,
-     "gzip": 444999
+     "bytes": 783976,
+     "gzip": 445002
     }
    },
    "nodes": 67,
@@ -368,16 +368,16 @@
    },
    "modelJson": {
     "file": "models/play_lmg.json",
-    "bytes": 32997,
-    "gzip": 7468,
-    "sha256": "6240b8911732d23038cdc27907c5903726dbf0dd54aa4d03df4488f40668be32"
+    "bytes": 32999,
+    "gzip": 7471,
+    "sha256": "ccaf9fda6e2c978b0432128ec8b3e7285bb794a400c70fa1a7523e5d2ae717a3"
    },
    "tiers": {
     "original": {
      "all": {
       "files": 27,
-      "bytes": 33227658,
-      "gzip": 31218171
+      "bytes": 33227660,
+      "gzip": 31218174
      },
      "meshes": {
       "files": 16,
@@ -395,15 +395,15 @@
       "gzip": 271803
      },
      "modelJson": {
-      "bytes": 32997,
-      "gzip": 7468
+      "bytes": 32999,
+      "gzip": 7471
      }
     },
     "production": {
      "all": {
       "files": 26,
-      "bytes": 862982,
-      "gzip": 517528
+      "bytes": 862984,
+      "gzip": 517531
      },
      "meshes": {
       "files": 16,
@@ -421,15 +421,15 @@
       "gzip": 56350
      },
      "modelJson": {
-      "bytes": 32997,
-      "gzip": 7468
+      "bytes": 32999,
+      "gzip": 7471
      }
     },
     "lite": {
      "all": {
       "files": 26,
-      "bytes": 540484,
-      "gzip": 337905
+      "bytes": 540486,
+      "gzip": 337908
      },
      "meshes": {
       "files": 16,
@@ -447,14 +447,14 @@
       "gzip": 31003
      },
      "modelJson": {
-      "bytes": 32997,
-      "gzip": 7468
+      "bytes": 32999,
+      "gzip": 7471
      }
     },
     "ad": {
      "files": 26,
-     "bytes": 770364,
-     "gzip": 424870
+     "bytes": 770366,
+     "gzip": 424873
     }
    },
    "nodes": 66,
@@ -696,15 +696,15 @@
    },
    "modelJson": {
     "file": "models/play_minigun.json",
-    "bytes": 27838,
+    "bytes": 27837,
     "gzip": 7606,
-    "sha256": "21d66871840a41977cc922ee2493f24d8012ea84b0ddfa3d5562781a04c523c6"
+    "sha256": "15fc54fe177f53c71aed2c42f636516d9b240b7d9fa7be311d2ff18d94919445"
    },
    "tiers": {
     "original": {
      "all": {
       "files": 18,
-      "bytes": 37146374,
+      "bytes": 37146373,
       "gzip": 34920535
      },
      "meshes": {
@@ -723,14 +723,14 @@
       "gzip": 194269
      },
      "modelJson": {
-      "bytes": 27838,
+      "bytes": 27837,
       "gzip": 7606
      }
     },
     "production": {
      "all": {
       "files": 17,
-      "bytes": 676411,
+      "bytes": 676410,
       "gzip": 414093
      },
      "meshes": {
@@ -749,14 +749,14 @@
       "gzip": 26554
      },
      "modelJson": {
-      "bytes": 27838,
+      "bytes": 27837,
       "gzip": 7606
      }
     },
     "lite": {
      "all": {
       "files": 17,
-      "bytes": 430747,
+      "bytes": 430746,
       "gzip": 272879
      },
      "meshes": {
@@ -775,13 +775,13 @@
       "gzip": 14597
      },
      "modelJson": {
-      "bytes": 27838,
+      "bytes": 27837,
       "gzip": 7606
      }
     },
     "ad": {
      "files": 17,
-     "bytes": 598393,
+     "bytes": 598392,
      "gzip": 336050
     }
    },
@@ -1597,27 +1597,27 @@
   },
   {
    "file": "models/play_carbine.json",
-   "bytes": 33296,
-   "gzip": 8839,
-   "sha256": "7ba6d7acb2fe1350b1c9d60fc292b31622a9f0f4b78fca2546ecee8511cda157",
+   "bytes": 33299,
+   "gzip": 8842,
+   "sha256": "69e16d5a34cc6c45f6b160db227d899bad49f9c937f1bdb2c38bb2e82ec60c03",
    "tier": "data",
    "kind": "model",
    "id": "play_carbine"
   },
   {
    "file": "models/play_lmg.json",
-   "bytes": 32997,
-   "gzip": 7468,
-   "sha256": "6240b8911732d23038cdc27907c5903726dbf0dd54aa4d03df4488f40668be32",
+   "bytes": 32999,
+   "gzip": 7471,
+   "sha256": "ccaf9fda6e2c978b0432128ec8b3e7285bb794a400c70fa1a7523e5d2ae717a3",
    "tier": "data",
    "kind": "model",
    "id": "play_lmg"
   },
   {
    "file": "models/play_minigun.json",
-   "bytes": 27838,
+   "bytes": 27837,
    "gzip": 7606,
-   "sha256": "21d66871840a41977cc922ee2493f24d8012ea84b0ddfa3d5562781a04c523c6",
+   "sha256": "15fc54fe177f53c71aed2c42f636516d9b240b7d9fa7be311d2ff18d94919445",
    "tier": "data",
    "kind": "model",
    "id": "play_minigun"

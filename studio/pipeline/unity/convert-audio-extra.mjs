@@ -7,14 +7,23 @@ import path from 'path';
 import { execFileSync } from 'child_process';
 import { ctx, OUT, Manifest, writeJson, relOf } from './lib/context.mjs';
 
-const c = ctx('WWZ');
 const EXTRA = [
+  { tag: 'PLA', rel: 'Assets/_Game/TungGD_Test/HitHouse_3_baseraid.mp3', use: 'm_audioClip', from: 'Assets/_Game/Prefabs/Effects/ExplosionOgreOptimize.prefab' },
+  { tag: 'PLA', rel: 'Assets/ManhGV/Map/bot_nor/BotZom_2_3/Sound/Zombie/zom_body_drop.MP3', use: 'fall landing' },
+  { tag: 'PLA', rel: 'Assets/_Game/ManhKD/Zom_Crasher/CrasherSoundFinal/Tanker_Roar.mp3', use: 'Ogre roar' },
+  { tag: 'PLA', rel: 'Assets/_Game/ManhKD/Zom_Crasher/CrasherSoundFinal/Tanker_rock_light.mp3', use: 'Big Hand ground impact' },
+  { rel: 'Assets/_Game/Sound/Weapon/FP/ReupBullet/SN_SCAR_CLIPOUT.wav', use: 'carbine magazine out' },
+  { rel: 'Assets/_Game/Sound/Weapon/FP/ReupBullet/SN_SCAR_CLIPIN.wav', use: 'carbine magazine in' },
+  { rel: 'Assets/_Game/Sound/Weapon/FP/Reload/SN_SCAR_RELOAD.wav', use: 'carbine reload finish' },
   { rel: 'Assets/_Game/Sound/Weapon/FP/Shot/SN_SCAR_FIRE.wav', use: 'play_carbine shot (assault rifle: SCAR fire)' },
   { rel: 'Assets/_Game/Sound/Weapon/FP/Shot/weapon_M249_new.ogg', use: 'play_lmg shot (M249)' },
 ];
 const file = path.join(OUT, 'audio.json'), j = JSON.parse(fs.readFileSync(file, 'utf8'));
 const manifest = new Manifest('audio-extra');
+const selected = new Set(process.argv.slice(2));
 for (const x of EXTRA) {
+  if (selected.size && !selected.has(path.basename(x.rel))) continue;
+  const c = ctx(x.tag || 'WWZ');
   const src = path.join(c.root, x.rel), name = path.basename(src).replace(/\.[^.]+$/, '').replace(/[^\w.-]+/g, '_'), id = `${name}-${c.project.guidOf(src).slice(0, 6)}`;
   const probe = JSON.parse(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=channels,sample_rate,duration', '-of', 'json', src]).toString()).streams[0];
   const tiers = {};
@@ -29,7 +38,7 @@ for (const x of EXTRA) {
     manifest.add(f, { tier, kind: 'audio', id, source: Manifest.source(c, src) });
     tiers[tier] = { file: path.relative(OUT, f), bytes: fs.statSync(f).size };
   }
-  const entry = { id, source: relOf(c, src), guid: c.project.guidOf(src), channels: Number(probe.channels), sampleRate: Number(probe.sample_rate), duration: +Number(probe.duration).toFixed(3), importer: {}, usedBy: [{ from: 'KICHBAN.md (studio choice)', script: null, field: x.use }], tiers, project: 'WWZ' };
+  const entry = { id, source: relOf(c, src), guid: c.project.guidOf(src), channels: Number(probe.channels), sampleRate: Number(probe.sample_rate), duration: +Number(probe.duration).toFixed(3), importer: {}, usedBy: [{ from: x.from || 'KICHBAN.md (studio choice)', script: null, field: x.use }], tiers, project: c.tag };
   const i = j.clips.findIndex((q) => q.id === id);
   if (i >= 0) j.clips[i] = entry; else j.clips.push(entry);
   console.log(`${id}: ${tiers.original.bytes} B -> ad ${tiers.ad.bytes} B`);

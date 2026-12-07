@@ -109,7 +109,10 @@ export class AssetRegistry {
     const id = `${this.c.tag.toLowerCase()}-${ref.guid.slice(0, 12)}`;
     if (this.clips[id]) return id;
     const a = readAnim(this.c.project, p);
-    const { tracks, maxBakeError } = bake(a);
+    return this.storeClip(id, p, a, bake(a));
+  }
+
+  storeClip(id, p, a, { tracks, maxBakeError }) {
     const head = { name: a.name, duration: a.duration, loop: a.loop, legacy: a.legacy, wrapMode: a.wrapMode, sampleRate: a.sampleRate, events: a.events };
     const tiers = {};
     const keys = (t) => t.reduce((s, x) => s + x.times.length, 0);
@@ -120,7 +123,7 @@ export class AssetRegistry {
       this.manifest.add(file, { tier, kind: 'clip', id, source: Manifest.source(this.c, p), keys: keys(tr), tracks: tr.length });
       tiers[tier] = { file: path.relative(OUT, file).split(path.sep).join('/'), bytes: fs.statSync(file).size, keys: keys(tr) };
     }
-    this.clips[id] = { ...head, source: this.c.project.rel(p), guid: ref.guid, tracks: tracks.length, paths: [...new Set(tracks.map((t) => t.path))].length, weightedKeys: a.weighted, unsupported: a.unsupported, maxBakeError: r(maxBakeError, 7), tiers };
+    this.clips[id] = { ...head, source: this.c.project.rel(p), guid: this.c.project.guidOf(p), tracks: tracks.length, paths: [...new Set(tracks.map((t) => t.path))].length, weightedKeys: a.weighted, unsupported: a.unsupported, maxBakeError: r(maxBakeError, 7), tiers };
     return id;
   }
 
@@ -148,6 +151,8 @@ export { trianglesBySubmesh };
 // ASSUMPTION (no Unity artifact in either Library, fileID hash not reproducible): Headbullet.fbx has two meshes;
 // HeadBullet_2 spans -454..7 cm along x (a streak) -> node "Trail"; HeadBullet_1 is the 17 cm head -> node "Norman".
 const MESH_NAME_ASSUMPTIONS = {
+  // NapalmBomb1.fbx has one mesh, referenced by the PLA support Rocket prefab.
+  '3c882eb0ac75f7e41a8d93e172e6d3cd:2772557922477405789': 'M_JDAM_D',
   // WWZ Assets/SkyBox/Skybox.fbx: no artifact in either Library; legacy fileID 4300000 = the first mesh and the file holds one mesh, 'Skybox' (sky dome of the WWZ map scenes)
   '576fe7c07509fdc40a5e12d8b3536649:4300000': 'Skybox',
   '4899ee58926c5c64780081d6f46e0326:3382162276442254864': 'HeadBullet_2',

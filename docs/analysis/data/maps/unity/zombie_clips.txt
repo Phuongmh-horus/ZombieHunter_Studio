@@ -1,0 +1,67 @@
+ManhGV/Map/BotRoiTrentran/Idle.anim | Idle | len=1.97 fps=30 loop=True root=0 motion=0 gen= | disp:  | ev: 
+ManhGV/Map/BotRoiTrentran/Nhay.anim | Nhay | len=1.35 fps=40 loop=False root=0 motion=0 gen= | disp: root.y:5->0 .y:1.3->0  | ev: 
+ManhGV/Map/BotRoiTrentran/zom_nhayxuong.anim | zom_nhayxuong | len=1.87 fps=30 loop=False root=0 motion=0 gen= | disp: root.y:1.93->0 root/hip.y:0.59->1.27  | ev: 
+ManhGV/Map/BotRoiTrentran/Zom_normal_climb.anim | Zom_normal_climb | len=1.87 fps=30 loop=False root=0 motion=0 gen= | disp: root.y:0->1.93 root/hip.y:1.27->0.59  | ev: 
+ManhGV/Map/BotRoiTrentran/ZombieNormal_Attack_New.anim | ZombieNormal_Attack_New | len=1.93 fps=30 loop=False root=0 motion=0 gen= | disp:  | ev: 
+ManhGV/Map/BotRoiTrentran/ZombieNormal_Fall01.anim | ZombieNormal_Fall01 | len=2.73 fps=30 loop=False root=0 motion=0 gen= | disp: root/hip.y:1.02->0.11 root/hip.z:-0.03->-1.85  | ev: 
+ManhGV/Map/BotRoiTrentran/ZombieNormal_Falling_DeathBack.anim | ZombieNormal_Falling_DeathBack | len=1.63 fps=30 loop=False root=0 motion=0 gen= | disp: root.y:1.18->0  | ev: 
+ManhGV/Map/BotRoiTrentran/ZombieNormal_Falling_DeathFront.anim | ZombieNormal_Falling_DeathFront | len=1.8 fps=30 loop=False root=0 motion=0 gen= | disp: root.y:1.18->0 root.z:0->1  | ev: 
+ManhGV/Map/BotRoiTrentran/ZombieNormal_RunNew01.anim | ZombieNormal_RunNew01 | len=0.6 fps=30 loop=True root=0 motion=0 gen= | disp:  | ev: 
+NAMHP/Zombie/Bot_Bikini/bot_zom_normal_Fall.fbx | ZombieNormal_FallEnd | len=1 fps=30 loop=False root=0 motion=0 gen= | disp: root.z:0.51->0.89 root/hip.y:0.53->0.16  | ev: 
+NAMHP/Zombie/Bot_Bikini/bot_zom_normal_Fall.fbx | ZombieNormal_FallLoop | len=0.03 fps=30 loop=True root=0 motion=0 gen= | disp:  | ev: 
+NAMHP/Zombie/Bot_Bikini/bot_zom_normal_Fall.fbx | ZombieNormal_FallStart | len=0.2 fps=30 loop=False root=0 motion=0 gen= | disp: root.z:0->0.3  | ev: 
+NAMHP/Zombie/Bot_Bikini/bot_zom_normal_Fall.fbx | ZombieNormal_StandUp | len=2.73 fps=30 loop=False root=0 motion=0 gen= | disp: root.z:0.89->1.93 root/hip.y:0.16->0.94  | ev: 
+NAMHP/Zombie/Bot_Bikini/bot_zom_normal_Fall.fbx | Fall_End_Full | len=3.67 fps=30 loop=False root=0 motion=0 gen= | disp: root.z:0.7->1.93 root/hip.y:0.39->0.94  | ev: 
+NAMHP/Zombie/Bot_Bikini/bot_zom_normal_walk_fast_forward.FBX | Zombie_Walk_Fast_Forward | len=0.77 fps=30 loop=True root=0 motion=0 gen= | disp: root.z:0.04->1.03  | ev: 
+NAMHP/Zombie/Bot_Bikini/bot_zom_normal_walk_forward_02.fbx | Zombie_Walk_Forward_02 | len=2.13 fps=30 loop=True root=0 motion=0 gen= | disp: root.z:0.01->0.63  | ev: 
+NAMHP/Zombie/Bot_Bikini/ClimbUp.anim | ClimbUp | len=5.07 fps=60 loop=False root=0 motion=0 gen= | disp: root.y:-2.09->0  | ev: 
+NAMHP/Zombie/Bot_Bikini/Zombie_StandUp.anim | Zombie_StandUp | len=2.73 fps=60 loop=False root=0 motion=0 gen= | disp: root/hip.y:0.16->0.94  | ev: 
+NAMHP/Zombie/Bot_Bikini/Zombie_Walk 2.anim | Zombie_Walk 2 | len=2.13 fps=60 loop=True root=0 motion=0 gen= | disp:  | ev: 
+NAMHP/Zombie/Bot_Bikini/Zombie_Walk 3.anim | Zombie_Walk 3 | len=1 fps=60 loop=False root=0 motion=0 gen= | disp:  | ev: 
+NAMHP/Zombie/Bot_Bikini/Zombie_Walk 4.anim | Zombie_Walk 4 | len=1 fps=60 loop=False root=0 motion=0 gen= | disp:  | ev: 
+NAMHP/Zombie/Bot_Bikini/Zombie_Walk 5.anim | Zombie_Walk 5 | len=1 fps=60 loop=False root=0 motion=0 gen= | disp:  | ev: 
+NAMHP/Zombie/Bot_Bikini/Zombie_Walk_Fast.anim | Zombie_Walk_Fast | len=0.77 fps=60 loop=True root=0 motion=0 gen= | disp:  | ev: 
+ManhGV/Map/bot_nor/Animation/Attack.anim | Attack | len=2.93 fps=30 loop=True root=0 motion=0 gen= | disp:  | ev: 
+ManhGV/Map/bot_nor/Animation/Attack_1.anim | Attack_1 | len=1.93 fps=30 loop=False root=0 motion=0 gen= | disp:  | ev: 
+ManhGV/Map/bot_nor/Animation/Attack_2.anim | Attack_2 | len=2.4 fps=30 loop=True root=0 motion=0 gen= | disp:  | ev: 
+ManhGV/Map/bot_nor/Animation/Dead.anim | Dead | len=2.73 fps=30 loop=False root=0 motion=0 gen= | disp: Root/Hips.y:1.01->0.11 Root/Hips.z:-0.02->-1.86  | ev: 
+ManhGV/Map/bot_nor/Animation/Death_1.anim | Death_1 | len=2.53 fps=30 loop=False root=0 motion=0 gen= | disp: Root/Hips.x:0->-1.19 Root/Hips.y:1.01->0.18  | ev: 
+ManhGV/Map/bot_nor/Animation/Eat_StandUpDontFix.anim | Eat_StandUpDontFix | len=11.3 fps=30 loop=False root=0 motion=0 gen= | disp: Root/Hips.y:0.43->0.87 Root/Hips.z:-0.16->-0.62  | ev: 
+ManhGV/Map/bot_nor/Animation/Hit.anim | Hit | len=0.17 fps=30 loop=False root=0 motion=0 gen= | disp:  | ev: 
+ManhGV/Map/bot_nor/Animation/idle.anim | idle | len=3.33 fps=30 loop=True root=0 motion=0 gen= | disp:  | ev: 
+ManhGV/Map/bot_nor/Animation/Run_1.anim | Run_1 | len=0.6 fps=30 loop=True root=0 motion=0 gen= | disp:  | ev: 
+ManhGV/Map/bot_nor/Animation/Run_2.anim | Run_2 | len=0.73 fps=30 loop=True root=0 motion=0 gen= | disp:  | ev: 
+ManhGV/Map/bot_nor/Animation/walk_1.anim | walk_1 | len=2.13 fps=30 loop=True root=0 motion=0 gen= | disp:  | ev: 
+ManhGV/Map/bot_nor/Animation/walk_2.anim | walk_2 | len=1.07 fps=30 loop=True root=0 motion=0 gen= | disp:  | ev: 
+ManhGV/Map/bot_nor/Animation/ZombieNormal_AnimHitReaction01.anim | ZombieNormal_AnimHitReaction01 | len=4.87 fps=30 loop=False root=0 motion=0 gen= | disp:  | ev: 
+ManhGV/Map/bot_nor/Animation/ZombieNormal_AnimHitReaction02.anim | ZombieNormal_AnimHitReaction02 | len=2.97 fps=30 loop=False root=0 motion=0 gen= | disp:  | ev: 
+ManhGV/Map/bot_nor/Animation/ZombieNormal_AnimHitReaction03.anim | ZombieNormal_AnimHitReaction03 | len=3.53 fps=30 loop=True root=0 motion=0 gen= | disp: Root/Hips.z:-0.05->0.77  | ev: 
+ManhGV/Map/bot_nor/Animation/ZombieNormal_Explosion_DeathBack.anim | ZombieNormal_Explosion_DeathBack | len=3 fps=20 loop=False root=0 motion=0 gen= | disp: Root/Hips.y:0.89->0.16 Root/Hips.z:0.02->-3.22  | ev: 
+ManhGV/Map/bot_nor/Animation/ZombieNormal_Explosion_DeathForward 1.anim | ZombieNormal_Explosion_DeathForward 1 | len=3 fps=20 loop=False root=0 motion=0 gen= | disp: Root/Hips.y:0.89->0.15 Root/Hips.z:0.07->5.74  | ev: 
+ManhGV/Map/bot_nor/Animation/ZombieNormal_Explosion_DeathForward.anim | ZombieNormal_Explosion_DeathForward | len=2 fps=30 loop=False root=0 motion=0 gen= | disp: Root/Hips.y:0.89->0.15 Root/Hips.z:0.07->5.74  | ev: 
+ManhGV/Map/bot_nor/Animation/ZombieNormal_Explosion_DeathLeft.anim | ZombieNormal_Explosion_DeathLeft | len=2 fps=30 loop=False root=0 motion=0 gen= | disp: Root/Hips.x:-0.06->-6.75 Root/Hips.y:0.89->0.12  | ev: 
+ManhGV/Map/bot_nor/Animation/ZombieNormal_Explosion_DeathLeft2.anim | ZombieNormal_Explosion_DeathLeft2 | len=3 fps=20 loop=False root=0 motion=0 gen= | disp: Root.x:0->-2 Root/Hips.y:0.95->0.16  | ev: 
+ManhGV/Map/bot_nor/Animation/ZombieNormal_Explosion_DeathRight.anim | ZombieNormal_Explosion_DeathRight | len=2 fps=30 loop=False root=0 motion=0 gen= | disp: Root/Hips.x:-0.06->5.19 Root/Hips.y:0.89->0.13  | ev: 
+ManhGV/Map/bot_nor/Animation/ZombieNormal_Explosion_DeathRight2.anim | ZombieNormal_Explosion_DeathRight2 | len=3 fps=20 loop=False root=0 motion=0 gen= | disp: Root.x:0->1.7 Root/Hips.y:0.95->0.14  | ev: 
+ManhGV/Map/bot_nor/AnimFixWoman/Eat_StandUpFix.anim | Eat_StandUpFix | len=12.2 fps=30 loop=False root=0 motion=0 gen= | disp: root/hip.y:0.46->0.9 root/hip.z:-0.14->-0.6  | ev: 
+ManhGV/Map/bot_nor/AnimFixWoman/ZombieNormal_Explosion_DeathBack.anim | ZombieNormal_Explosion_DeathBack | len=3 fps=20 loop=False root=0 motion=0 gen= | disp: root/hip.y:0.89->0.14 root/hip.z:0.01->-3.12  | ev: 
+ManhGV/Map/bot_nor/AnimFixWoman/ZombieNormal_Explosion_DeathForward.anim | ZombieNormal_Explosion_DeathForward | len=3 fps=20 loop=False root=0 motion=0 gen= | disp: root/hip.y:0.92->0.18 root/hip.z:0->3.5  | ev: 
+ManhGV/Map/bot_nor/AnimFixWoman/ZombieNormal_Explosion_DeathLeft.anim | ZombieNormal_Explosion_DeathLeft | len=3 fps=20 loop=False root=0 motion=0 gen= | disp: root/hip.y:0.89->0.11 root/hip.x:0->-3  | ev: 
+ManhGV/Map/bot_nor/AnimFixWoman/ZombieNormal_Explosion_DeathRight.anim | ZombieNormal_Explosion_DeathRight | len=3 fps=20 loop=False root=0 motion=0 gen= | disp: root/hip.y:0.89->0.12 root/hip.x:0->3  | ev: 
+ManhGV/Map/Boss_Chainsaw/AnimatorAndClip/boss_zom_chainsaw/bot_zom_nor/bot_zom_nor_halfcut.fbx | bot_zom_nor_halfcut | len=9.13 fps=30 loop=False root=1 motion=0 gen= | disp: root/hip.y:0.87->0.19 root/hip.z:0.01->1.5  | ev: 
+ManhGV/Map/Boss_Chainsaw/AnimatorAndClip/boss_zom_chainsaw/bot_zom_nor/bot_zom_nor_walk.fbx | bot_zom_nor_walk | len=4.67 fps=30 loop=False root=1 motion=0 gen= | disp: .RootT.z:0->1.53 root.z:0->1.53  | ev: 
+ManhGV/Map/Boss_Chainsaw/AnimatorAndClip/boss_zom_chainsaw_dieback.anim | boss_zom_chainsaw_dieback | len=2.53 fps=30 loop=False root=0 motion=0 gen= | disp: root/hip.y:0.92->0.19 root/hip.z:-0.02->-0.92 root/joint1.y:1.02->0.14 root/joint1.z:0.04->-0.66  | ev: 
+ManhGV/Map/Boss_Chainsaw/AnimatorAndClip/boss_zom_chainsaw_diefront.anim | boss_zom_chainsaw_diefront | len=3.47 fps=30 loop=False root=0 motion=0 gen= | disp: root/hip.y:0.92->0.2 root/hip.z:-0.02->0.97 root/joint1.x:0.3->0.8 root/joint1.y:1.02->0.19 root/joint1.z:0.04->-0.49  | ev: 
+ManhGV/Map/Boss_Chainsaw/AnimatorAndClip/boss_zom_chainsaw_halfcut.anim | boss_zom_chainsaw_halfcut | len=9.13 fps=30 loop=False root=0 motion=0 gen= | disp:  | ev: 
+ManhGV/Map/Boss_Chainsaw/AnimatorAndClip/boss_zom_chainsaw_headblow_dieback.anim | boss_zom_chainsaw_headblow_dieback | len=2.4 fps=30 loop=False root=0 motion=0 gen= | disp: root/hip.y:0.92->0.19 root/hip.z:-0.01->-0.92 root/joint1.y:0.96->0.14 root/joint1.z:0.11->-0.66  | ev: 
+ManhGV/Map/Boss_Chainsaw/AnimatorAndClip/boss_zom_chainsaw_headblow_diefront.anim | boss_zom_chainsaw_headblow_diefront | len=3.37 fps=30 loop=False root=0 motion=0 gen= | disp: root/hip.y:0.87->0.2 root/hip.z:0->0.97 root/joint1.x:0.32->0.8 root/joint1.y:0.98->0.19 root/joint1.z:0.05->-0.49  | ev: 
+ManhGV/Map/Boss_Chainsaw/AnimatorAndClip/boss_zom_chainsaw_idle.anim | boss_zom_chainsaw_idle | len=2.4 fps=30 loop=True root=0 motion=0 gen= | disp:  | ev: 
+ManhGV/Map/Boss_Chainsaw/AnimatorAndClip/boss_zom_chainsaw_normalatk_leftright.anim | boss_zom_chainsaw_normalatk_leftright | len=2.73 fps=30 loop=False root=0 motion=0 gen= | disp:  | ev: 
+ManhGV/Map/Boss_Chainsaw/AnimatorAndClip/boss_zom_chainsaw_normalatk_updown.anim | boss_zom_chainsaw_normalatk_updown | len=3.23 fps=30 loop=False root=0 motion=0 gen= | disp:  | ev: 
+ManhGV/Map/Boss_Chainsaw/AnimatorAndClip/boss_zom_chainsaw_onhit.anim | boss_zom_chainsaw_onhit | len=1.6 fps=30 loop=False root=0 motion=0 gen= | disp:  | ev: 
+ManhGV/Map/Boss_Chainsaw/AnimatorAndClip/boss_zom_chainsaw_onhitbomb.anim | boss_zom_chainsaw_onhitbomb | len=3.03 fps=30 loop=False root=0 motion=0 gen= | disp:  | ev: 
+ManhGV/Map/Boss_Chainsaw/AnimatorAndClip/boss_zom_chainsaw_roar.anim | boss_zom_chainsaw_roar | len=3.43 fps=30 loop=False root=0 motion=0 gen= | disp:  | ev: 
+ManhGV/Map/Boss_Chainsaw/AnimatorAndClip/boss_zom_chainsaw_run.anim | boss_zom_chainsaw_run | len=0.8 fps=30 loop=True root=0 motion=0 gen= | disp:  | ev: 
+ManhGV/Map/Boss_Chainsaw/AnimatorAndClip/boss_zom_chainsaw_specialatk.anim | boss_zom_chainsaw_specialatk | len=4.97 fps=30 loop=False root=0 motion=0 gen= | disp:  | ev: 
+ManhGV/Map/Boss_Chainsaw/AnimatorAndClip/boss_zom_chainsaw_walk.anim | boss_zom_chainsaw_walk | len=1.6 fps=30 loop=True root=0 motion=0 gen= | disp:  | ev: 
+ManhGV/Map/Boss_Chainsaw/Meshes/Mesh Effect/brain_part_1.fbx | Take 001 | len=3.33 fps=30 loop=False root=0 motion=0 gen= | disp:  | ev: 

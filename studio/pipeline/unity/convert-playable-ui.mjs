@@ -37,4 +37,8 @@ for (const [from, id, size, q, src] of [
   manifest.add(prod, { tier: 'production', kind: 'ui', id, source: { project: 'PLA', path: src } });
   console.log(`${id}: ${fs.statSync(prod).size} B (from ui/original/${from}.png)`);
 }
+const iconSrc = path.join(c.root, 'Assets/_Game/iconGame.png');
+const iconOut = path.join(OUT, 'ui/production/playable_game_logo.webp');
+await sharp(iconSrc).resize(160, 160, { fit: 'inside' }).webp({ quality: 74 }).toFile(iconOut);
+manifest.add(iconOut, { tier: 'production', kind: 'ui', id: 'playable_game_logo', source: Manifest.source(c, iconSrc) });
 manifest.save();

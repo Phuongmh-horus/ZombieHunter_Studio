@@ -44,8 +44,8 @@
    "source": "PLA_ZombieHunter playable (BotConfigGameZombie 1)"
   },
   "bytes": {
-   "ad": 2061440,
-   "lite": 1948616
+   "ad": 2198017,
+   "lite": 2085193
   }
  },
  {
@@ -134,8 +134,8 @@
    "source": "docs/analysis/data/wwz_gameplay.json (FightLevel.WeaponRequires, FightRounds[].BotStatConfig)"
   },
   "bytes": {
-   "ad": 1344955,
-   "lite": 1299951
+   "ad": 1481532,
+   "lite": 1436528
   }
  },
  {
@@ -224,8 +224,8 @@
    "source": "docs/analysis/data/wwz_gameplay.json (FightLevel.WeaponRequires, FightRounds[].BotStatConfig)"
   },
   "bytes": {
-   "ad": 1206249,
-   "lite": 1170585
+   "ad": 1342826,
+   "lite": 1307162
   }
  },
  {
@@ -306,8 +306,8 @@
    "source": "docs/analysis/data/wwz_gameplay.json (FightLevel.WeaponRequires, FightRounds[].BotStatConfig)"
   },
   "bytes": {
-   "ad": 1604382,
-   "lite": 1581082
+   "ad": 1740959,
+   "lite": 1717659
   }
  },
  {
@@ -396,8 +396,8 @@
    "source": "docs/analysis/data/wwz_gameplay.json (FightLevel.WeaponRequires, FightRounds[].BotStatConfig)"
   },
   "bytes": {
-   "ad": 1819245,
-   "lite": 1796597
+   "ad": 1955822,
+   "lite": 1933174
   }
  },
  {
@@ -478,8 +478,8 @@
    "source": "docs/analysis/data/wwz_gameplay.json (FightLevel.WeaponRequires, FightRounds[].BotStatConfig)"
   },
   "bytes": {
-   "ad": 1255547,
-   "lite": 1215971
+   "ad": 1392124,
+   "lite": 1352548
   }
  },
  {
@@ -560,8 +560,8 @@
    "source": "docs/analysis/data/wwz_gameplay.json (FightLevel.WeaponRequires, FightRounds[].BotStatConfig)"
   },
   "bytes": {
-   "ad": 1431283,
-   "lite": 1389851
+   "ad": 1567860,
+   "lite": 1526428
   }
  },
  {
@@ -642,8 +642,8 @@
    "source": "docs/analysis/data/wwz_gameplay.json (FightLevel.WeaponRequires, FightRounds[].BotStatConfig)"
   },
   "bytes": {
-   "ad": 2056153,
-   "lite": 1974141
+   "ad": 2192730,
+   "lite": 2110718
   }
  },
  {
@@ -724,8 +724,8 @@
    "source": "docs/analysis/data/wwz_gameplay.json (FightLevel.WeaponRequires, FightRounds[].BotStatConfig)"
   },
   "bytes": {
-   "ad": 2141664,
-   "lite": 2059596
+   "ad": 2278241,
+   "lite": 2196173
   }
  },
  {
@@ -794,8 +794,8 @@
    "source": "docs/analysis/data/wwz_gameplay.json (FightLevel.WeaponRequires, FightRounds[].BotStatConfig)"
   },
   "bytes": {
-   "ad": 1387550,
-   "lite": 1343138
+   "ad": 1524127,
+   "lite": 1479715
   }
  },
  {
@@ -838,8 +838,8 @@
    "source": "docs/analysis/data/wwz_gameplay.json (FightLevel.WeaponRequires, FightRounds[].BotStatConfig)"
   },
   "bytes": {
-   "ad": 1501298,
-   "lite": 1456078
+   "ad": 1637875,
+   "lite": 1592655
   }
  },
  {
@@ -920,8 +920,8 @@
    "source": "docs/analysis/data/wwz_gameplay.json (FightLevel.WeaponRequires, FightRounds[].BotStatConfig)"
   },
   "bytes": {
-   "ad": 1921709,
-   "lite": 1871269
+   "ad": 2058286,
+   "lite": 2007846
   }
  },
  {
@@ -1002,8 +1002,8 @@
    "source": "docs/analysis/data/wwz_gameplay.json (FightLevel.WeaponRequires, FightRounds[].BotStatConfig)"
   },
   "bytes": {
-   "ad": 1947912,
-   "lite": 1898684
+   "ad": 2084489,
+   "lite": 2035261
   }
  },
  {
@@ -1084,8 +1084,8 @@
    "source": "docs/analysis/data/wwz_gameplay.json (FightLevel.WeaponRequires, FightRounds[].BotStatConfig)"
   },
   "bytes": {
-   "ad": 1704238,
-   "lite": 1682986
+   "ad": 1840815,
+   "lite": 1819563
   }
  },
  {
@@ -1166,8 +1166,8 @@
    "source": "docs/analysis/data/wwz_gameplay.json (FightLevel.WeaponRequires, FightRounds[].BotStatConfig)"
   },
   "bytes": {
-   "ad": 1647230,
-   "lite": 1628498
+   "ad": 1783807,
+   "lite": 1765075
   }
  },
  {
@@ -1248,8 +1248,8 @@
    "source": "docs/analysis/data/wwz_gameplay.json (FightLevel.WeaponRequires, FightRounds[].BotStatConfig)"
   },
   "bytes": {
-   "ad": 1542422,
-   "lite": 1528434
+   "ad": 1678999,
+   "lite": 1665011
   }
  },
  {
@@ -1330,8 +1330,8 @@
    "source": "docs/analysis/data/wwz_gameplay.json (FightLevel.WeaponRequires, FightRounds[].BotStatConfig)"
   },
   "bytes": {
-   "ad": 1181887,
-   "lite": 1167863
+   "ad": 1318464,
+   "lite": 1304440
   }
  }
 ]

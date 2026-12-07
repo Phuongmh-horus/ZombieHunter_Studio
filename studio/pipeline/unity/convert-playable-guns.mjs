@@ -53,10 +53,11 @@ export const GUNS = [
 // eye against the reference screenshot (Screenshot from 2026-11-30 11-28-50.png: hands at the lower right, barrel towards the centre) at fov 37.
 // ASSUMPTION: not read from Unity (the pack has no prefab / scene); runtime and docs state this.
 const VIEW = {
-  // 2026-12-02: re-tuned in the game (map camera fov 60, HUD of the playable brief) with the prefab arms scale 0.507; src/game/engine/fps-views.mjs must equal these
-  play_carbine: { pos: [0.02, -0.14, 0.38], eulerDeg: [-6, -4, 0], scale: 0.507 },
-  play_lmg: { pos: [0.02, -0.14, 0.45], eulerDeg: [-6, -4, 0], scale: 0.507 },
-  play_minigun: { pos: [0.02, -0.13, 0.42], eulerDeg: [-6, -4, 0], scale: 0.507 },
+  // 2026-12-03: set by the user from the studio's Player camera inspector (Playable/AssaultRifle-FPP.png, Minigun-FPP.png; LMG = rifle with sideways 0.035 and pitch -5):
+  // sideways / height / distance (m), pitch / yaw (deg), size. src/game/engine/fps-views.mjs must equal these
+  play_carbine: { pos: [0.02, -0.12, 0.15], eulerDeg: [-3.5, -2.5, 0], scale: 0.45 },
+  play_lmg: { pos: [0.035, -0.12, 0.15], eulerDeg: [-5, -2.5, 0], scale: 0.45 },
+  play_minigun: { pos: [0.035, -0.15, 0.4], eulerDeg: [-7, -2, 0], scale: 0.45 },
 };
 
 const r5 = (v) => +(+v).toFixed(5);

@@ -11,17 +11,12 @@
    "channels": 2,
    "sampleRate": 44100,
    "duration": 1.724,
-   "importer": {
-    "forceToMono": 1,
-    "loadType": 0,
-    "quality": 1,
-    "preloadAudioData": 0
-   },
+   "importer": {},
    "usedBy": [
     {
-     "from": "Assets/_Game/Resources/Bot/bot_zom_bighand.prefab",
-     "script": "AnimEvent",
-     "field": "MonoBehaviour.audioClip"
+     "from": "KICHBAN.md (studio choice)",
+     "script": null,
+     "field": "Big Hand ground impact"
     }
    ],
    "tiers": {
@@ -41,7 +36,8 @@
      "file": "lite/audio/Tanker_rock_light-05da8a.mp3",
      "bytes": 10728
     }
-   }
+   },
+   "project": "PLA"
   },
   {
    "id": "Tanker_WeaknessExplode-79077c",
@@ -1948,12 +1944,11 @@
    "importer": {},
    "usedBy": [
     {
-     "from": "playable 2 brief (studio choice)",
-     "script": "BossOgreStart",
-     "field": "audioClip"
+     "from": "KICHBAN.md (studio choice)",
+     "script": null,
+     "field": "Ogre roar"
     }
    ],
-   "use": "playable 2: boss intro / cutscene roar (PLA boss_zom_ogre BossOgreStart.audioClip)",
    "tiers": {
     "original": {
      "file": "original/audio/Tanker_Roar-6f4bc5.mp3",
@@ -2150,6 +2145,181 @@
     "lite": {
      "file": "lite/audio/Button_All-6718ef.mp3",
      "bytes": 2891
+    }
+   },
+   "project": "PLA"
+  },
+  {
+   "id": "SN_SCAR_CLIPOUT-fb1f45",
+   "source": "Assets/_Game/Sound/Weapon/FP/ReupBullet/SN_SCAR_CLIPOUT.wav",
+   "guid": "fb1f45b726cdef34e8159cccf7b854c2",
+   "channels": 1,
+   "sampleRate": 22050,
+   "duration": 0.174,
+   "importer": {},
+   "usedBy": [
+    {
+     "from": "KICHBAN.md (studio choice)",
+     "script": null,
+     "field": "carbine magazine out"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/SN_SCAR_CLIPOUT-fb1f45.wav",
+     "bytes": 3876
+    },
+    "production": {
+     "file": "production/audio/SN_SCAR_CLIPOUT-fb1f45.mp3",
+     "bytes": 3179
+    },
+    "ad": {
+     "file": "ad/audio/SN_SCAR_CLIPOUT-fb1f45.mp3",
+     "bytes": 2133
+    },
+    "lite": {
+     "file": "lite/audio/SN_SCAR_CLIPOUT-fb1f45.mp3",
+     "bytes": 1637
+    }
+   },
+   "project": "WWZ"
+  },
+  {
+   "id": "SN_SCAR_CLIPIN-10b74a",
+   "source": "Assets/_Game/Sound/Weapon/FP/ReupBullet/SN_SCAR_CLIPIN.wav",
+   "guid": "10b74a26c52c5d340aabe7a5a4f4f702",
+   "channels": 1,
+   "sampleRate": 44100,
+   "duration": 0.2,
+   "importer": {},
+   "usedBy": [
+    {
+     "from": "KICHBAN.md (studio choice)",
+     "script": null,
+     "field": "carbine magazine in"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/SN_SCAR_CLIPIN-10b74a.wav",
+     "bytes": 18926
+    },
+    "production": {
+     "file": "production/audio/SN_SCAR_CLIPIN-10b74a.mp3",
+     "bytes": 3179
+    },
+    "ad": {
+     "file": "ad/audio/SN_SCAR_CLIPIN-10b74a.mp3",
+     "bytes": 2133
+    },
+    "lite": {
+     "file": "lite/audio/SN_SCAR_CLIPIN-10b74a.mp3",
+     "bytes": 1794
+    }
+   },
+   "project": "WWZ"
+  },
+  {
+   "id": "SN_SCAR_RELOAD-416733",
+   "source": "Assets/_Game/Sound/Weapon/FP/Reload/SN_SCAR_RELOAD.wav",
+   "guid": "41673378c7fb74148bce52c6a25fbf28",
+   "channels": 1,
+   "sampleRate": 44100,
+   "duration": 0.552,
+   "importer": {},
+   "usedBy": [
+    {
+     "from": "KICHBAN.md (studio choice)",
+     "script": null,
+     "field": "carbine reload finish"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/SN_SCAR_RELOAD-416733.wav",
+     "bytes": 50058
+    },
+    "production": {
+     "file": "production/audio/SN_SCAR_RELOAD-416733.mp3",
+     "bytes": 7568
+    },
+    "ad": {
+     "file": "ad/audio/SN_SCAR_RELOAD-416733.mp3",
+     "bytes": 5059
+    },
+    "lite": {
+     "file": "lite/audio/SN_SCAR_RELOAD-416733.mp3",
+     "bytes": 3988
+    }
+   },
+   "project": "WWZ"
+  },
+  {
+   "id": "zom_body_drop-1a7237",
+   "source": "Assets/ManhGV/Map/bot_nor/BotZom_2_3/Sound/Zombie/zom_body_drop.MP3",
+   "guid": "1a723735e21935844bbddd922412e0ac",
+   "channels": 2,
+   "sampleRate": 44100,
+   "duration": 0.731,
+   "importer": {},
+   "usedBy": [
+    {
+     "from": "KICHBAN.md (studio choice)",
+     "script": null,
+     "field": "fall landing"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/zom_body_drop-1a7237.mp3",
+     "bytes": 11752
+    },
+    "production": {
+     "file": "production/audio/zom_body_drop-1a7237.mp3",
+     "bytes": 9449
+    },
+    "ad": {
+     "file": "ad/audio/zom_body_drop-1a7237.mp3",
+     "bytes": 6313
+    },
+    "lite": {
+     "file": "lite/audio/zom_body_drop-1a7237.mp3",
+     "bytes": 4929
+    }
+   },
+   "project": "PLA"
+  },
+  {
+   "id": "HitHouse_3_baseraid-d224e8",
+   "source": "Assets/_Game/TungGD_Test/HitHouse_3_baseraid.mp3",
+   "guid": "d224e864fc6cd9a4f996b60ae7aa2fd0",
+   "channels": 1,
+   "sampleRate": 44100,
+   "duration": 1.123,
+   "importer": {},
+   "usedBy": [
+    {
+     "from": "Assets/_Game/Prefabs/Effects/ExplosionOgreOptimize.prefab",
+     "script": null,
+     "field": "m_audioClip"
+    }
+   ],
+   "tiers": {
+    "original": {
+     "file": "original/audio/HitHouse_3_baseraid-d224e8.mp3",
+     "bytes": 14494
+    },
+    "production": {
+     "file": "production/audio/HitHouse_3_baseraid-d224e8.mp3",
+     "bytes": 13837
+    },
+    "ad": {
+     "file": "ad/audio/HitHouse_3_baseraid-d224e8.mp3",
+     "bytes": 9239
+    },
+    "lite": {
+     "file": "lite/audio/HitHouse_3_baseraid-d224e8.mp3",
+     "bytes": 7123
     }
    },
    "project": "PLA"

@@ -1,0 +1,587 @@
+## Assets/Map/Map WWZombie2/Scene/scene_wwz02_section1.unity
+ ROOT GamePlay104_Portrait act=True children=10 pos=(0.00, 0.00, 0.00)
+   - Canvas act=True kids=1 pos=(491.50, 279.00, 0.00)
+   - EventSystem act=True kids=0 pos=(0.00, 0.32, 0.00)
+   - LimitPath act=False kids=3 pos=(0.00, 0.08, 5.19)
+   - PathWayPoint act=False kids=8 pos=(0.00, 0.05, 2.50)
+   - SpawnRewardPoint act=False kids=2 pos=(0.00, 0.00, 5.19)
+   - Shooting Underground Map act=True kids=2 pos=(0.00, 0.00, 0.00)
+   - GameManager act=True kids=0 pos=(0.00, 0.00, 5.19)
+   - SpawnBot act=True kids=8 pos=(0.00, 0.00, 5.19)
+   - SpawnReward act=True kids=2 pos=(0.00, 0.00, 5.19)
+   - SoundTheme act=True kids=0 pos=(0.00, 0.00, 5.19)
+ ROOT Map act=True children=10 pos=(0.00, 0.00, 0.00)
+   - Skybox act=True kids=0 pos=(-14.00, 13.00, 14.00) prefab=Assets/Map/Map WWZombie2/Prefab/Skybox 1.prefab
+   - Light act=False kids=27 pos=(-13.31, 1.24, 16.80)
+   - Light Probe Group act=False kids=0 pos=(-0.77, 1.06, 17.37)
+   - WWZ_02 act=True kids=18 pos=(0.00, 0.00, 0.00)
+   - Glass_Z02 act=True kids=2 pos=(-0.38, -0.08, 37.24)
+   - SectionController act=True kids=1 pos=(0.00, 0.00, 0.00)
+   - TurretBunkerZB1 act=True kids=5 pos=(0.00, 0.51, 0.00)
+   - Sewer (1) act=True kids=5 pos=(-2.03, 0.00, 20.98) prefab=Assets/_Game/Models/Props/Sewer/Sewer.prefab
+   - SewerWithEffect act=True kids=6 pos=(1.56, -0.08, 13.81) prefab=Assets/_Game/Models/Props/Sewer/SewerWithEffect.prefab
+   - SewerWithEffect (1) act=True kids=6 pos=(7.61, -0.01, 25.20) prefab=Assets/_Game/Models/Props/Sewer/SewerWithEffect.prefab
+## Assets/Map/Map WWZombie3/Scene/scene_wwz03_section3.unity
+ ROOT GamePlay104_Portrait act=True children=10 pos=(0.00, 0.00, 0.00)
+   - Canvas act=True kids=1 pos=(491.50, 279.00, 0.00) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+   - EventSystem act=True kids=0 pos=(0.00, 0.32, 0.00) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+   - LimitPath act=False kids=3 pos=(0.00, 0.08, 5.19) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+   - PathWayPoint act=False kids=9 pos=(0.00, 0.05, 2.50) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+   - SpawnRewardPoint act=False kids=2 pos=(0.00, 0.00, 5.19) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+   - Shooting Underground Map act=True kids=2 pos=(0.00, 0.00, 0.00) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+   - GameManager act=True kids=0 pos=(0.00, 0.00, 5.19) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+   - SpawnBot act=True kids=9 pos=(0.00, 0.00, 5.19) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+   - SpawnReward act=True kids=2 pos=(0.00, 0.00, 5.19) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+   - SoundTheme act=True kids=0 pos=(0.00, 0.00, 5.19) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+ ROOT Map 6 Round 9 act=True children=13 pos=(0.00, 0.00, 0.00)
+   - Light Probe Group (1) act=False kids=0 pos=(1.78, 1.09, 20.99)
+   - Light03 act=False kids=64 pos=(0.00, 16.04, 0.00)
+   - Z03_Collider act=True kids=6 pos=(0.00, 0.00, 0.00)
+   - Z03 act=True kids=10 pos=(0.00, 0.00, 0.00)
+   - SectionController act=True kids=1 pos=(0.00, 0.00, 0.00)
+   - TurretBunker act=True kids=4 pos=(0.00, 0.71, 0.00)
+   - Sewer (2) act=True kids=5 pos=(5.76, 0.00, 20.96)
+   - SewerWithEffect act=True kids=7 pos=(-2.93, -0.01, 17.34)
+   - SewerWithEffect (1) act=True kids=7 pos=(2.11, -0.01, 13.84)
+   - Z03_Ham act=True kids=3 pos=(-4.89, -0.01, 8.91)
+   - AssetControll act=True kids=2 pos=(1.03, -0.02, 4.36)
+   - Effect act=False kids=2 pos=(0.00, 0.00, 0.00)
+   - AssetsOnOff act=True kids=1 pos=(0.00, 0.00, 0.00)
+ ROOT bot_zombie_nor_bikini act=False children=4 pos=(2.08, 0.00, 13.90)
+   - body act=True kids=2 pos=(2.08, 0.00, 13.90) prefab=Assets/NAMHP/Prefab/bot/bot_zombie_nor_bikini.prefab
+   - healthBarImage act=True kids=1 pos=(2.08, 0.00, 13.90) prefab=Assets/NAMHP/Prefab/bot/bot_zombie_nor_bikini.prefab
+   - Electric act=True kids=1 pos=(2.08, 1.05, 13.90) prefab=Assets/NAMHP/Prefab/bot/bot_zombie_nor_bikini.prefab
+   - Center act=True kids=0 pos=(2.08, 1.15, 13.90) prefab=Assets/NAMHP/Prefab/bot/bot_zombie_nor_bikini.prefab
+ ROOT bot_zom_bighand act=True children=11 pos=(0.00, 0.00, 0.00)
+   - Zombie_Rig act=True kids=2 pos=(0.00, 0.00, 0.00) prefab=Assets/_Game/Resources/Bot/bot_zom_bighand.prefab
+   - ColliderBlockBot act=False kids=0 pos=(0.00, 0.70, 0.00) prefab=Assets/_Game/Resources/Bot/bot_zom_bighand.prefab
+   - BigConcreteImpact act=True kids=4 pos=(0.01, -0.01, 2.55) prefab=Assets/_Game/Resources/Bot/bot_zom_bighand.prefab
+   - AOE 1.0 act=False kids=0 pos=(0.01, -0.01, 2.55) prefab=Assets/_Game/Resources/Bot/bot_zom_bighand.prefab
+   - AOE 2.0 act=False kids=0 pos=(-1.47, 0.00, 2.02) prefab=Assets/_Game/Resources/Bot/bot_zom_bighand.prefab
+   - AOE 2.1 act=False kids=0 pos=(1.72, 0.00, 1.20) prefab=Assets/_Game/Resources/Bot/bot_zom_bighand.prefab
+   - AOE 2.2 act=False kids=0 pos=(-0.28, 0.00, 2.40) prefab=Assets/_Game/Resources/Bot/bot_zom_bighand.prefab
+   - Audio act=True kids=3 pos=(0.00, 0.00, 0.00) prefab=Assets/_Game/Resources/Bot/bot_zom_bighand.prefab
+   - Electric act=True kids=1 pos=(0.00, 1.20, 0.00) prefab=Assets/_Game/Resources/Bot/bot_zom_bighand.prefab
+   - healthBarImage act=True kids=1 pos=(0.00, 0.00, 0.00) prefab=Assets/_Game/Resources/Bot/bot_zom_bighand.prefab
+   - Center act=False kids=0 pos=(0.00, 1.20, 0.00) prefab=Assets/_Game/Resources/Bot/bot_zom_bighand.prefab
+ ROOT boss_zom_ogre act=True children=9 pos=(0.00, 0.00, 10.00)
+   - Root act=True kids=2 pos=(0.00, 0.00, 10.00) prefab=Assets/_Game/Resources/Bot/boss_zom_ogre.prefab
+   - Zom_Normal_Ogre1_LOD0 act=False kids=0 pos=(0.00, 0.00, 10.00) prefab=Assets/_Game/Resources/Bot/boss_zom_ogre.prefab
+   - Zom_Normal_Ogre1_LOD1 act=True kids=0 pos=(0.00, 0.00, 10.00) prefab=Assets/_Game/Resources/Bot/boss_zom_ogre.prefab
+   - Zom_Normal_Ogre1_LOD2 act=False kids=0 pos=(0.00, 0.00, 10.00) prefab=Assets/_Game/Resources/Bot/boss_zom_ogre.prefab
+   - StartPointAttack act=True kids=0 pos=(0.00, 0.00, 7.00) prefab=Assets/_Game/Resources/Bot/boss_zom_ogre.prefab
+   - SpawnBulletPoint act=True kids=0 pos=(-1.01, 3.47, 8.80) prefab=Assets/_Game/Resources/Bot/boss_zom_ogre.prefab
+   - healthBarBoss act=True kids=2 pos=(0.00, 2.50, 10.00) prefab=Assets/_Game/Resources/Bot/boss_zom_ogre.prefab
+   - Electric act=True kids=1 pos=(0.00, 2.50, 9.55) prefab=Assets/_Game/Resources/Bot/boss_zom_ogre.prefab
+   - Center act=True kids=0 pos=(0.00, 2.50, 10.00) prefab=Assets/_Game/Resources/Bot/boss_zom_ogre.prefab
+## Assets/ManhGV/Map/Map WWZombie8/Scene/scene_WWZ08-section1.unity
+ ROOT Z08-Asset act=True children=246 pos=(0.00, 0.00, 5.19)
+   - Trans act=True kids=28 pos=(0.00, 0.00, 2.73)
+   - Assets_Wire3 act=True kids=0 pos=(1.39, 3.24, 13.94) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Wire3.prefab
+   - Assets_Cropse4_1 act=True kids=1 pos=(1.54, -0.02, 28.17) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Cropse4_1.prefab
+   - Assets_Wall_2_1 act=True kids=6 pos=(10.53, 1.94, 41.73) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Wall_2_1.prefab
+   - Assets_Wall_2_2 act=True kids=4 pos=(-10.68, 1.94, 41.73) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Wall_2_2.prefab
+   - Assets_Ceilling2 act=True kids=1 pos=(-0.07, 3.22, 28.75) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Ceilling2.prefab
+   - Assets_Ceilling2 (5) act=True kids=1 pos=(14.28, 2.88, -20.08) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Ceilling2.prefab
+   - Assets_Ceilling2 (6) act=True kids=1 pos=(14.28, 2.88, -30.07) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Ceilling2.prefab
+   - Assets_Wall_9 act=True kids=1 pos=(19.32, 0.00, 2.64) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Wall_9.prefab
+   - Assets_Wall_8 act=True kids=6 pos=(-0.07, 0.00, 2.64) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Wall_8.prefab
+   - Assets_Floor2 act=True kids=1 pos=(-24.57, 0.00, 2.64) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Floor2.prefab
+   - Assets_Floor2 (6) act=True kids=1 pos=(-12.19, 0.00, -54.53) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Floor2.prefab
+   - Assets_Wire4 act=True kids=0 pos=(1.32, 3.10, 13.95) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Wire4.prefab
+   - Assets_Ventilator act=True kids=2 pos=(-2.67, 3.28, 32.43) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Ventilator.prefab
+   - Assets_Cropse4_2 act=False kids=1 pos=(-0.90, 0.02, 15.71) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Cropse4_2.prefab
+   - Assets_Duct act=True kids=62 pos=(4.05, -0.03, 4.70) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Duct.prefab
+   - Assets_Cabinet2_br act=True kids=1 pos=(3.66, -0.01, 23.92) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Cabinet2_br.prefab
+   - Assets_Cabinet2_br (2) act=True kids=1 pos=(1.99, -0.01, -0.80) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Cabinet2_br.prefab
+   - Assets_Cabinet2_br (3) act=True kids=1 pos=(1.99, -0.01, -2.31) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Cabinet2_br.prefab
+   - Assets_Cabinet2_br (4) act=True kids=1 pos=(3.17, 0.31, -3.40) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Cabinet2_br.prefab
+   - Assets_Cabinet2_door act=True kids=2 pos=(3.57, 0.89, 23.92) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Cabinet2_door.prefab
+   - Assets_Cabinet2_door (2) act=True kids=2 pos=(1.90, 0.89, -0.80) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Cabinet2_door.prefab
+   - Assets_Cabinet2_door (3) act=True kids=2 pos=(1.18, 0.29, -2.64) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Cabinet2_door.prefab
+   - Assets_Cabinet3_br act=True kids=8 pos=(-3.83, 0.26, 25.46) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Cabinet3_br.prefab
+   - Assets_Cabinet_1 act=True kids=3 pos=(15.74, 0.00, 35.05) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Cabinet_1.prefab
+   - Assets_Cabinet_2 act=True kids=1 pos=(3.66, -0.01, 24.59) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Cabinet_2.prefab
+   - Assets_Cabinet_2 (2) act=True kids=1 pos=(1.99, -0.01, -0.14) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Cabinet_2.prefab
+   - Assets_Cabinet_3 act=True kids=1 pos=(-3.78, 0.01, 24.70) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Cabinet_3.prefab
+   - Assets_Cart act=True kids=25 pos=(3.52, 0.01, 27.51) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Cart.prefab
+   - Assets_Cropse2_2 act=True kids=1 pos=(-3.78, 0.05, 12.22) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Cropse2_2.prefab
+   - Assets_Desk act=True kids=6 pos=(7.76, 0.01, 18.12) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Desk.prefab
+   - Assets_Electrical_cabinet_1 act=True kids=1 pos=(4.13, 1.04, 21.46) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Electrical_cabinet_1.prefab
+   - Assets_F_Extinguisher act=True kids=12 pos=(4.02, 1.29, 9.44) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_F_Extinguisher.prefab
+   - Assets_Keep_out_asset act=True kids=2 pos=(3.78, 0.00, 11.94) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Keep_out_asset.prefab
+   - Assets_Lamp_post act=True kids=14 pos=(3.49, 0.01, 22.50) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Lamp_post.prefab
+   - Assets_Lamp_post (4) act=True kids=14 pos=(-2.68, 0.01, 1.83) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Lamp_post.prefab
+   - Assets_Metal_vase1 act=True kids=3 pos=(6.51, 0.01, 14.17) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Metal_vase1.prefab
+   - Assets_Meter3 act=True kids=7 pos=(3.66, 0.00, 13.31) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Meter3.prefab
+   - Assets_Meter3 (2) act=False kids=7 pos=(-2.66, 0.00, 40.16) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Meter3.prefab
+   - Assets_Operating_table_Chair act=True kids=5 pos=(-10.43, 0.01, 32.61) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Operating_table_Chair.prefab
+   - Assets_Operating_table_Lamp act=True kids=31 pos=(-10.91, 0.01, 32.60) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Operating_table_Lamp.prefab
+   - Assets_Sick_bed act=True kids=26 pos=(-3.38, 0.00, 20.81) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_sick_bed.prefab
+   - Assets_Sick_bed2 act=True kids=47 pos=(-3.90, 0.00, 10.67) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_sick_bed2.prefab
+   - Assets_Room act=True kids=15 pos=(-0.07, 0.00, 2.64) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Room.prefab
+   - Assets_Pipe act=True kids=27 pos=(0.84, 1.41, 35.15) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Pipe.prefab
+   - Assets_Tube act=True kids=6 pos=(3.52, 0.03, 16.83) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Tube.prefab
+   - Group_Wire act=True kids=30 pos=(0.00, 0.39, 5.70)
+   - Group_Wire (1) act=True kids=18 pos=(0.00, 0.39, 31.15)
+   - Assets_Lamp_post (1) act=True kids=14 pos=(3.49, 0.01, 39.12) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Lamp_post.prefab
+   - Assets_Lamp_post (2) act=True kids=14 pos=(-3.64, 0.01, 33.45) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Lamp_post.prefab
+   - Assets_Lamp_post (3) act=True kids=14 pos=(-3.64, 0.01, 22.50) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Lamp_post.prefab
+   - Assets_Cabinet_2 (1) act=True kids=1 pos=(3.66, -0.01, 25.25) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Cabinet_2.prefab
+   - Assets_Cabinet_2 (3) act=True kids=1 pos=(1.99, -0.01, 0.52) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Cabinet_2.prefab
+   - Assets_Cabinet2_br (1) act=True kids=1 pos=(1.43, 0.32, 24.03) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Cabinet2_br.prefab
+   - Assets_Cabinet2_door (1) act=True kids=2 pos=(1.85, 0.00, 23.01) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Cabinet2_door.prefab
+   - Assets_Cart (1) act=True kids=25 pos=(3.78, 0.36, 18.54) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Cart.prefab
+   - Assets_Electrical_cabinet_1 (1) act=True kids=1 pos=(-4.28, 1.04, 9.26) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Electrical_cabinet_1.prefab
+   - Assets_Electrical_cabinet_1 (2) act=True kids=1 pos=(-3.01, 1.04, -7.67) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Electrical_cabinet_1.prefab
+   - Assets_Electrical_cabinet_1 (3) act=True kids=1 pos=(2.38, 1.17, 2.46) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Electrical_cabinet_1.prefab
+   - Assets_Cart (2) act=True kids=25 pos=(-8.34, 0.01, 30.51) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Cart.prefab
+   - Assets_Cropse3_1 (1) act=True kids=1 pos=(3.30, 0.13, 14.31) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Cropse3_1.prefab
+   - Assets_Cropse3_1 (5) act=True kids=1 pos=(-1.27, 0.10, 17.12) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Cropse3_1.prefab
+   - Assets_Cropse3_1 (4) act=False kids=1 pos=(-1.56, 0.13, 16.57) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Cropse3_1.prefab
+   - Assets_Cropse2_1 (1) act=True kids=1 pos=(-8.33, 0.18, 22.43) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Cropse2_1.prefab
+   - Assets_Meter3 (1) act=True kids=7 pos=(-11.81, -0.01, 29.42) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Meter3.prefab
+   - Assets_Printer (1) act=True kids=1 pos=(8.41, 0.92, 27.98) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Printer.prefab
+   - Assets_Metal_vase2 (1) act=False kids=3 pos=(-3.12, -0.05, 39.87) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Metal_vase2.prefab
+   - Assets_Cropse3_1 (2) act=True kids=1 pos=(-9.47, 0.93, 32.56) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Cropse3_1.prefab
+   - Assets_Cropse3_1 (3) act=True kids=1 pos=(6.71, 1.04, 17.61) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Cropse3_1.prefab
+   - Assets_Chair (1) act=True kids=21 pos=(11.53, 0.08, 27.43) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Chair.prefab
+   - Assets_Stool (1) act=False kids=12 pos=(-2.24, 0.18, 30.75) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Stool.prefab
+   - Assets_Chair (2) act=True kids=21 pos=(-7.32, 0.30, 26.15) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Chair.prefab
+   - Assets_Metal_vase1 (1) act=True kids=3 pos=(5.46, 0.01, 23.41) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Metal_vase1.prefab
+   - Assets_Metal_vase1 (2) act=True kids=3 pos=(-12.69, 0.01, 25.03) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Metal_vase1.prefab
+   - Assets_Metal_vase1 (3) act=True kids=3 pos=(-12.69, 0.01, 26.83) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Metal_vase1.prefab
+   - Assets_Centrifuge (1) act=True kids=2 pos=(15.59, 1.29, 35.26) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Centrifuge.prefab
+   - Assets_Light_body act=True kids=5 pos=(14.98, 4.18, 35.22) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Light_body.prefab
+   - Assets_Ligh_body (1) act=True kids=5 pos=(12.81, 4.18, 39.40) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Light_body.prefab
+   - Assets_Light_body (2) act=True kids=5 pos=(6.59, 4.18, 35.47) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Light_body.prefab
+   - Assets_Light_body (3) act=True kids=5 pos=(9.05, 4.18, 39.40) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Light_body.prefab
+   - Assets_Light_body (4) act=True kids=5 pos=(14.98, 4.18, 30.27) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Light_body.prefab
+   - Assets_Light_body (5) act=True kids=5 pos=(6.59, 4.18, 30.52) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Light_body.prefab
+   - Assets_Light_body (6) act=True kids=5 pos=(8.82, 4.18, 25.67) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Light_body.prefab
+   - Assets_Light_body (7) act=True kids=5 pos=(12.58, 4.18, 25.66) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Light_body.prefab
+   - Assets_Light_body (8) act=True kids=5 pos=(-8.73, 4.18, 39.40) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Light_body.prefab
+   - Assets_Light_body (9) act=True kids=5 pos=(-14.95, 4.18, 35.47) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Light_body.prefab
+   - Assets_Light_body (10) act=True kids=5 pos=(-12.49, 4.18, 39.40) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Light_body.prefab
+   - Assets_Light_body (11) act=True kids=5 pos=(-6.56, 4.18, 30.27) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Light_body.prefab
+   - Assets_Light_body (12) act=True kids=5 pos=(-14.95, 4.18, 30.52) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Light_body.prefab
+   - Assets_Light_body (13) act=True kids=5 pos=(-12.72, 4.18, 18.89) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Light_body.prefab
+   - Assets_Light_body (14) act=True kids=5 pos=(-8.96, 4.18, 18.88) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Light_body.prefab
+   - Assets_Light_body (15) act=True kids=5 pos=(-6.56, 4.18, 35.22) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Light_body.prefab
+   - Assets_Desk (3) act=True kids=6 pos=(7.34, 0.00, 28.30) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Desk.prefab
+   - Assets_Light_handle act=True kids=2 pos=(15.29, 3.05, 35.33) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Light_handle.prefab
+   - Assets_Light_handle (1) act=True kids=2 pos=(13.64, 3.05, 35.33) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Light_handle.prefab
+   - Assets_Light_handle (2) act=True kids=2 pos=(8.03, 3.05, 35.33) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Light_handle.prefab
+   - Assets_Light_handle (6) act=True kids=2 pos=(12.65, 3.05, 37.94) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Light_handle.prefab
+   - Assets_Light_handle (9) act=True kids=2 pos=(13.64, 3.05, 30.41) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Light_handle.prefab
+   - Assets_Light_handle (10) act=True kids=2 pos=(8.03, 3.05, 30.41) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Light_handle.prefab
+   - Assets_Light_handle (8) act=True kids=2 pos=(8.91, 3.05, 25.28) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Light_handle.prefab
+   - Assets_Light_handle (12) act=True kids=2 pos=(8.95, 3.05, 26.94) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Light_handle.prefab
+   - Assets_Light_handle (4) act=True kids=2 pos=(-7.91, 3.05, 35.33) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Light_handle.prefab
+   - Assets_Light_handle (13) act=True kids=2 pos=(-13.52, 3.05, 35.33) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Light_handle.prefab
+   - Assets_Light_handle (14) act=True kids=2 pos=(-12.60, 3.05, 39.59) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Light_handle.prefab
+   - Assets_Light_handle (17) act=True kids=2 pos=(-7.91, 3.05, 30.41) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Light_handle.prefab
+   - Assets_Light_handle (18) act=True kids=2 pos=(-13.52, 3.05, 30.41) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Light_handle.prefab
+   - Assets_Light_handle (19) act=True kids=2 pos=(-15.17, 3.06, 30.41) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Light_handle.prefab
+   - Assets_Light_handle (22) act=True kids=2 pos=(-15.22, 3.05, 35.33) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Light_handle.prefab
+   - Assets_Light_handle (25) act=True kids=2 pos=(-8.83, 3.05, 18.66) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Light_handle.prefab
+   - Assets_Light_handle (26) act=True kids=2 pos=(-8.80, 3.05, 20.34) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Light_handle.prefab
+   - Assets_Desk (6) act=True kids=6 pos=(-7.55, 0.00, 14.59) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Desk.prefab
+   - Assets_Desk (5) act=True kids=6 pos=(-8.26, 0.00, 37.44) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Desk.prefab
+   - Assets_Sick_bed (1) act=True kids=26 pos=(2.76, 0.00, 31.98) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_sick_bed.prefab
+   - Assets_Stool (2) act=True kids=12 pos=(-10.44, 0.00, 31.32) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Stool.prefab
+   - Assets_Stool (3) act=True kids=12 pos=(12.32, 0.19, 35.04) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Stool.prefab
+   - Assets_Cabinet_1 (1) act=True kids=3 pos=(-16.54, 0.00, 38.77) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Cabinet_1.prefab
+   - Assets_Printer (3) act=True kids=1 pos=(-10.23, 0.19, 22.49) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Printer.prefab
+   - Assets_Meter2 (3) act=True kids=2 pos=(15.72, 1.30, 34.69) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Meter2.prefab
+   - Assets_Centrifuge (3) act=True kids=2 pos=(-16.51, 1.29, 38.01) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Centrifuge.prefab
+   - Assets_Meter2 (2) act=True kids=2 pos=(-9.07, 0.90, 36.31) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Meter2.prefab
+   - Assets_Centrifuge (4) act=True kids=2 pos=(-7.17, 0.89, 14.50) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Centrifuge.prefab
+   - Assets_Chemical_3 (3) act=True kids=0 pos=(-6.14, 0.93, 13.95) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Chemical_3.prefab
+   - Assets_Meter2 (4) act=True kids=2 pos=(-6.52, 0.90, 14.03) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Meter2.prefab
+   - Assets_Meter2 (5) act=True kids=2 pos=(-16.50, 1.29, 38.77) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Meter2.prefab
+   - Assets_Metal_vase2 (2) act=True kids=3 pos=(15.15, -0.05, 39.88) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Metal_vase2.prefab
+   - Assets_Chemical_1 (2) act=True kids=0 pos=(-8.32, 0.46, 30.26) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Chemical_1.prefab
+   - Assets_Chemical_2 (2) act=True kids=0 pos=(-8.31, 0.82, 30.31) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Chemical_2.prefab
+   - Assets_Chemical_3 (2) act=True kids=0 pos=(-8.15, 0.83, 30.41) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Chemical_3.prefab
+   - Assets_Fixed1 (1) act=True kids=5 pos=(4.12, 1.21, 9.44) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Fixed1.prefab
+   - Assets_Chemical_3 (4) act=True kids=0 pos=(-6.20, 0.93, 13.59) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Chemical_3.prefab
+   - Assets_Chemical_1 (3) act=True kids=0 pos=(-5.63, 0.03, 20.42) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Chemical_1.prefab
+   - Assets_Chemical_1 (5) act=True kids=0 pos=(-6.24, 0.90, 13.83) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Chemical_1.prefab
+   - Assets_Chemical_2 (6) act=True kids=0 pos=(-6.10, 0.90, 14.22) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Chemical_2.prefab
+   - Assets_Chemical_2 (4) act=True kids=0 pos=(-8.17, 0.50, 30.44) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Chemical_2.prefab
+   - Assets_Chemical_1 (6) act=True kids=0 pos=(1.55, 0.04, 11.19) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Chemical_1.prefab
+   - Assets_Chemical_2 (8) act=True kids=0 pos=(3.34, 0.82, 27.43) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Chemical_2.prefab
+   - Assets_Chemical_3 (6) act=True kids=0 pos=(3.50, 0.83, 27.54) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Chemical_3.prefab
+   - Assets_Chemical_2 (9) act=True kids=0 pos=(1.43, 0.04, 11.08) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Chemical_2.prefab
+   - Assets_Chemical_1 (7) act=True kids=0 pos=(0.38, 0.03, 17.20) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Chemical_1.prefab
+   - Assets_Chemical_1 (8) act=True kids=0 pos=(-3.30, 0.03, 24.91) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Chemical_1.prefab
+   - Assets_Chemical_2 (10) act=True kids=0 pos=(2.54, -0.01, 19.76) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Chemical_2.prefab
+   - Assets_Chemical_2 (12) act=True kids=0 pos=(-2.64, -0.01, 27.40) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Chemical_2.prefab
+   - Assets_Chemical_1 (9) act=True kids=0 pos=(8.86, 0.94, 27.85) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Chemical_1.prefab
+   - Assets_Chemical_2 (11) act=True kids=0 pos=(8.95, 0.89, 28.11) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Chemical_2.prefab
+   - Assets_Camera (1) act=True kids=4 pos=(-4.28, 2.86, 21.66) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Camera.prefab
+   - Assets_Exit_sign (1) act=True kids=1 pos=(-0.07, 2.79, 40.44) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Exit_sign.prefab
+   - Assets_Exit_sign (3) act=True kids=1 pos=(-0.07, 2.79, 2.46) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Exit_sign.prefab
+   - Assets_Exit_sign (2) act=True kids=1 pos=(-0.07, 2.79, 2.67) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Exit_sign.prefab
+   - Assets_Lamp (1) act=True kids=1 pos=(4.13, 2.80, 21.90) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Lamp.prefab
+   - Assets_Window1 (2) act=True kids=4 pos=(-4.38, 0.68, 29.23) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Window1.prefab
+   - Col_metal act=True kids=0 pos=(3.53, 0.00, 8.99)
+   - Assets_Window4 (1) act=True kids=2 pos=(4.23, 1.66, 31.69) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Window4.prefab
+   - Assets_Window2 act=False kids=1 pos=(-1.99, 0.00, 39.66) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Window2.prefab
+   - Assets_Window2 (2) act=True kids=1 pos=(0.45, 0.03, 39.65) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Window2.prefab
+   - Assets_Window2 (3) act=True kids=1 pos=(1.03, -0.01, -8.09) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Window2.prefab
+   - Assets_Window2 (4) act=True kids=1 pos=(-1.83, -0.01, -7.77) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Window2.prefab
+   - Assets_Camera (2) act=True kids=4 pos=(4.13, 2.92, 37.51) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Camera.prefab
+   - Assets_Wire2 (11) act=True kids=4 pos=(-62.07, 3.30, 11.57) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Wire2.prefab
+   - Assets_Fixed2_1 (28) act=True kids=1 pos=(2.21, 3.83, 8.80) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Fixed2_1.prefab
+   - Assets_Fixed2_1 (29) act=True kids=1 pos=(2.57, 3.83, 8.80) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Fixed2_1.prefab
+   - Assets_Fixed2_1 (24) act=True kids=1 pos=(2.57, 3.83, 14.03) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Fixed2_1.prefab
+   - Assets_Fixed2_1 (30) act=True kids=1 pos=(2.20, 3.83, 14.03) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Fixed2_1.prefab
+   - Assets_Fixed2_1 (25) act=True kids=1 pos=(2.57, 3.83, 19.31) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Fixed2_1.prefab
+   - Assets_Fixed2_1 (31) act=True kids=1 pos=(2.21, 3.83, 19.31) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Fixed2_1.prefab
+   - Assets_Fixed2_1 (26) act=True kids=1 pos=(2.64, 3.83, 24.58) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Fixed2_1.prefab
+   - Assets_Fixed2_1 (32) act=True kids=1 pos=(2.28, 3.83, 24.58) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Fixed2_1.prefab
+   - Assets_Tube (1) act=True kids=6 pos=(-3.84, 0.03, 8.63) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Tube.prefab
+   - Assets_Lamp (2) act=True kids=1 pos=(11.59, 2.88, 41.62) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Lamp.prefab
+   - Assets_Lamp (3) act=True kids=1 pos=(-4.27, 2.79, 36.21) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Lamp.prefab
+   - Assets_Ceiling_brake (4) act=True kids=1 pos=(-3.02, 3.87, 19.00) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Ceiling_brake.prefab
+   - Assets_Ceiling_brake (5) act=True kids=1 pos=(1.19, 3.87, 32.42) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Ceiling_brake.prefab
+   - Assets_Ceiling_brake (7) act=True kids=1 pos=(12.33, 3.87, 29.08) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Ceiling_brake.prefab
+   - Assets_Ceiling_brake (8) act=True kids=1 pos=(9.80, 3.87, 23.21) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Ceiling_brake.prefab
+   - Assets_Ceiling_brake (11) act=True kids=1 pos=(-13.30, 3.87, 32.42) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Ceiling_brake.prefab
+   - Assets_Wire2 (12) act=True kids=4 pos=(-62.07, 3.30, 16.80) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Wire2.prefab
+   - Assets_Wire2 (13) act=True kids=4 pos=(-62.07, 3.30, 22.08) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Wire2.prefab
+   - Assets_Wire2 (14) act=True kids=4 pos=(-62.07, 3.30, 27.35) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Wire2.prefab
+   - Assets_Wire2 (15) act=True kids=4 pos=(-62.07, 3.30, 32.62) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Wire2.prefab
+   - Assets_Ventilator (1) act=True kids=2 pos=(1.07, 3.28, 19.75) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Ventilator.prefab
+   - Assets_Sick_bed (2) act=False kids=26 pos=(-1.45, 0.36, 16.77) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_sick_bed.prefab
+   - Assets_F_Extinguisher (1) act=True kids=12 pos=(3.28, 0.07, 15.06) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_F_Extinguisher.prefab
+   - Assets_Cart (3) act=True kids=25 pos=(2.41, 0.20, 10.25) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Cart.prefab
+   - Assets_Keep_out_asset (1) act=True kids=2 pos=(3.01, 0.17, 21.74) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Keep_out_asset.prefab
+   - Assets_Keep_out_asset (2) act=True kids=2 pos=(-1.71, 0.18, 15.61) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Keep_out_asset.prefab
+   - Assets_Wire4 (1) act=True kids=0 pos=(0.96, 4.22, 13.95) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Wire4.prefab
+   - Assets_Wire4 (2) act=True kids=0 pos=(-2.46, 3.90, 16.38) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Wire4.prefab
+   - Assets_Wire4 (3) act=True kids=0 pos=(-1.86, 3.09, 16.40) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Wire4.prefab
+   - Assets_Wire3 (1) act=True kids=0 pos=(-2.04, 4.08, 16.56) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Wire3.prefab
+   - Assets_Wire4 (4) act=True kids=0 pos=(-0.59, 3.31, 24.81) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Wire4.prefab
+   - Assets_Wire4 (5) act=True kids=0 pos=(-0.24, 3.13, 24.81) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Wire4.prefab
+   - Assets_Wire4 (6) act=True kids=0 pos=(-0.24, 4.14, 24.81) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Wire4.prefab
+   - Assets_Wire4 (7) act=True kids=0 pos=(-9.69, 3.14, 27.32) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Wire4.prefab
+   - Assets_Wire3 (2) act=True kids=0 pos=(-9.99, 4.14, 27.48) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Wire3.prefab
+   - Assets_Wire4 (8) act=True kids=0 pos=(10.73, 3.03, 20.77) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Wire4.prefab
+   - Assets_Wire4 (9) act=True kids=0 pos=(10.75, 3.79, 20.59) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Wire4.prefab
+   - Assets_Wire3 (3) act=True kids=0 pos=(5.58, 3.17, 18.98) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Wire3.prefab
+   - Assets_Wire3 (4) act=True kids=0 pos=(5.79, 3.26, 13.21) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Wire3.prefab
+   - Assets_Wire4 (10) act=True kids=0 pos=(-10.46, 3.43, 19.85) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Wire4.prefab
+   - Assets_Wire4 (11) act=True kids=0 pos=(4.16, 2.54, 30.49) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Wire4.prefab
+   - Assets_Chemical_3 (5) act=True kids=0 pos=(-3.54, 0.02, 11.85) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Chemical_3.prefab
+   - Assets_Chemical_3 (9) act=True kids=0 pos=(1.06, 0.03, 10.52) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Chemical_3.prefab
+   - Assets_Chemical_1 (11) act=True kids=0 pos=(1.44, 0.02, 10.87) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Chemical_1.prefab
+   - Assets_Chemical_2 (13) act=True kids=0 pos=(1.32, -0.01, 10.63) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Chemical_2.prefab
+   - Assets_Stool (4) act=True kids=12 pos=(-3.56, 0.18, 19.58) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Stool.prefab
+   - Assets_Chemical_3 (10) act=True kids=0 pos=(1.74, 0.03, 10.50) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Chemical_3.prefab
+   - Assets_Chemical_1 (12) act=True kids=0 pos=(3.28, 0.04, 19.27) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Chemical_1.prefab
+   - Assets_Chemical_2 (14) act=True kids=0 pos=(3.15, 0.04, 19.16) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Chemical_2.prefab
+   - Assets_Chemical_2 (16) act=True kids=0 pos=(-2.05, 0.04, 26.78) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Chemical_2.prefab
+   - Assets_Chemical_3 (11) act=True kids=0 pos=(2.77, 0.04, 19.36) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Chemical_3.prefab
+   - Assets_Chemical_3 (12) act=True kids=0 pos=(-2.43, 0.04, 26.99) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Chemical_3.prefab
+   - Assets_Chemical_2 (15) act=True kids=0 pos=(3.04, -0.01, 18.42) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Chemical_2.prefab
+   - Assets_Chemical_2 (17) act=True kids=0 pos=(-2.19, -0.01, 26.05) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Chemical_2.prefab
+   - Assets_Chemical_1 (13) act=True kids=0 pos=(2.34, 0.02, 18.31) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Chemical_1.prefab
+   - Assets_Chemical_1 (09) act=True kids=0 pos=(-2.89, 0.02, 25.95) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Chemical_1.prefab
+   - Assets_Cropse (1) act=True kids=1 pos=(2.74, 0.71, 32.06) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Cropse.prefab
+   - Assets_Cropse2_2 (1) act=True kids=1 pos=(2.41, 0.02, 40.05) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Cropse2_2.prefab
+   - Assets_Cropse3_2 (3) act=True kids=1 pos=(3.09, 0.27, 13.18) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Cropse3_2.prefab
+   - Assets_Cropse3_2 (5) act=True kids=1 pos=(-0.53, 0.25, 16.24) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Cropse3_2.prefab
+   - Assets_Cropse3_2 (4) act=False kids=1 pos=(-0.44, 0.27, 16.33) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Cropse3_2.prefab
+   - Assets_Ceilling2 (1) act=True kids=1 pos=(8.33, 3.22, 28.75) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Ceilling2.prefab
+   - Assets_Ceilling2 (2) act=True kids=1 pos=(16.73, 3.22, 28.75) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Ceilling2.prefab
+   - Assets_Ceilling2 (3) act=True kids=1 pos=(25.13, 3.22, 28.75) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Ceilling2.prefab
+   - Assets_Floor2 (1) act=True kids=1 pos=(-16.17, 0.00, 2.64) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Floor2.prefab
+   - Assets_Floor2 (2) act=True kids=1 pos=(-7.77, 0.00, 2.64) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Floor2.prefab
+   - Assets_Floor2 (3) act=True kids=1 pos=(0.63, 0.00, 2.64) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Floor2.prefab
+   - Assets_Wall_9 (1) act=True kids=1 pos=(-0.07, 0.00, 2.64) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Wall_9.prefab
+   - Assets_Wall_9 (2) act=True kids=1 pos=(31.92, 0.00, 53.33) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Wall_9.prefab
+   - Assets_Wall_9 (3) act=True kids=1 pos=(-32.73, 0.00, 39.94) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Wall_9.prefab
+   - Assets_Floor2 (4) act=True kids=1 pos=(-7.51, 0.00, 31.95) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Floor2.prefab
+   - Assets_Ceilling2 (4) act=True kids=1 pos=(7.76, 1.99, 38.97) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Ceilling2.prefab
+   - Assets_Ceiling_brake (18) act=True kids=1 pos=(1.07, 3.94, 16.51) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Ceiling_brake.prefab
+   - Assets_Ceiling_brake (19) act=True kids=1 pos=(3.02, 3.93, 19.13) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Ceiling_brake.prefab
+   - Assets_Wire5 act=True kids=0 pos=(-3.35, 2.06, 11.01) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Wire5.prefab
+   - Assets_Wire4 (12) act=True kids=0 pos=(-4.08, 4.01, 11.80) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Wire4.prefab
+   - Assets_Wire2 (16) act=True kids=4 pos=(-62.07, 3.27, 6.31) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Wire2.prefab
+   - Assets_Ceiling_brake (24) act=True kids=1 pos=(-2.17, 3.88, 12.31) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Ceiling_brake.prefab
+   - Assets_Ceiling_brake (27) act=True kids=1 pos=(-1.90, 3.93, 9.86) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Ceiling_brake.prefab
+   - Assets_Floor2 (5) act=True kids=1 pos=(45.68, 3.97, -114.97) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Floor2.prefab
+   - Col_metal (1) act=True kids=0 pos=(-4.66, 0.00, 8.99)
+   - Col_metal (2) act=True kids=0 pos=(3.53, 0.00, 20.89)
+   - Col_metal (3) act=True kids=0 pos=(-4.66, 0.00, 20.89)
+   - Assets_Ceiling_brake (12) act=True kids=1 pos=(-10.35, 0.01, 28.05) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Ceiling_brake.prefab
+   - Assets_Ceiling_brake (21) act=True kids=1 pos=(-1.47, 0.01, 13.66) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Ceiling_brake.prefab
+   - Assets_Ceiling_brake (22) act=True kids=1 pos=(-1.02, 0.01, 0.75) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Ceiling_brake.prefab
+   - Assets_Cabinet3_door act=True kids=1 pos=(2.75, 0.00, 34.86) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Cabinet3_door.prefab
+   - Assets_Wall_8 (1) act=True kids=7 pos=(-0.09, -0.22, 72.94) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Wall_8.prefab
+ ROOT EventSystem act=True children=0 pos=(0.00, 0.00, 0.00)
+ ROOT Canvas act=True children=1 pos=(491.50, 279.00, 0.00)
+   - UI act=True kids=3 pos=(491.50, 279.00, 0.00) prefab=Assets/Prefabs/UI.prefab
+ ROOT GamePlay104_Portrait act=True children=10 pos=(0.00, 0.00, 0.00)
+   - Canvas act=True kids=1 pos=(491.50, 279.00, 0.00) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+   - EventSystem act=True kids=0 pos=(0.00, 0.32, 0.00) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+   - LimitPath act=True kids=5 pos=(0.00, 0.08, 5.19) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+   - PathWayPoint act=False kids=11 pos=(0.00, 0.05, 5.19) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+   - SpawnRewardPoint act=False kids=2 pos=(0.00, 0.00, 5.19) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+   - Shooting Underground Map act=True kids=2 pos=(0.00, 0.00, 0.00) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+   - GameManager act=True kids=0 pos=(0.00, 0.00, 5.19) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+   - SpawnBot act=True kids=8 pos=(0.00, 0.00, 5.19) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+   - SpawnReward act=True kids=2 pos=(0.00, 0.00, 5.19) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+   - SoundTheme act=True kids=0 pos=(0.00, 0.00, 5.19) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+## Assets/Scenes/Map6_Zombie.unity
+ ROOT GamePlay104_Portrait act=True children=10 pos=(0.00, 0.00, 0.00)
+   - Canvas act=True kids=1 pos=(491.50, 279.00, 0.00)
+   - EventSystem act=True kids=0 pos=(0.00, 0.32, 0.00)
+   - LimitPath act=False kids=3 pos=(0.00, 0.08, 5.19)
+   - PathWayPoint act=False kids=7 pos=(0.00, 0.05, 2.50)
+   - SpawnRewardPoint act=False kids=2 pos=(0.00, 0.00, 5.19)
+   - Shooting Underground Map act=True kids=2 pos=(0.00, 0.00, 0.00)
+   - GameManager act=True kids=0 pos=(0.00, 0.00, 5.19)
+   - SpawnBot act=True kids=7 pos=(0.00, 0.00, 5.19)
+   - SpawnReward act=True kids=2 pos=(0.00, 0.00, 5.19)
+   - SoundTheme act=True kids=0 pos=(0.00, 0.00, 5.19)
+ ROOT Map 6 Round 9 act=True children=14 pos=(0.00, 0.00, 0.00)
+   - Light Probe Group (1) act=False kids=0 pos=(1.78, 1.09, 20.99)
+   - Light03 act=False kids=64 pos=(0.00, 16.04, 0.00)
+   - Z03_Collider act=True kids=7 pos=(0.00, 0.00, 0.00)
+   - Z03 act=True kids=10 pos=(0.00, 0.00, 0.00)
+   - SectionController act=True kids=1 pos=(0.00, 0.00, 0.00)
+   - TurretBunker act=True kids=4 pos=(0.00, 0.71, 0.00)
+   - Sewer (2) act=True kids=5 pos=(5.76, 0.00, 20.96)
+   - SewerWithEffect act=True kids=6 pos=(-2.93, -0.01, 17.34)
+   - SewerWithEffect (1) act=True kids=6 pos=(2.11, -0.01, 13.84)
+   - Z03_Ham act=True kids=3 pos=(-4.89, -0.01, 8.91)
+   - AssetControll act=True kids=2 pos=(1.03, -0.02, 4.36)
+   - Effect act=False kids=2 pos=(0.00, 0.00, 0.00)
+   - AssetsOnOff act=True kids=1 pos=(0.00, 0.00, 0.00)
+   - Directional Light act=True kids=0 pos=(0.00, 0.00, 0.00)
+ ROOT bot_zombie_nor_bikini act=False children=4 pos=(0.00, 0.00, 10.00)
+   - body act=True kids=2 pos=(0.00, 0.00, 10.00) prefab=Assets/NAMHP/Prefab/bot/bot_zombie_nor_bikini.prefab
+   - healthBarImage act=True kids=1 pos=(0.00, 0.00, 10.00) prefab=Assets/NAMHP/Prefab/bot/bot_zombie_nor_bikini.prefab
+   - Electric act=True kids=1 pos=(0.00, 1.05, 10.00) prefab=Assets/NAMHP/Prefab/bot/bot_zombie_nor_bikini.prefab
+   - Center act=True kids=0 pos=(0.00, 1.15, 10.00) prefab=Assets/NAMHP/Prefab/bot/bot_zombie_nor_bikini.prefab
+ ROOT bot_zom_bighand act=False children=11 pos=(0.00, 0.00, 0.00)
+   - Zombie_Rig act=True kids=2 pos=(0.00, 0.00, 0.00) prefab=Assets/_Game/Resources/Bot/bot_zom_bighand.prefab
+   - ColliderBlockBot act=False kids=0 pos=(0.00, 0.70, 0.00) prefab=Assets/_Game/Resources/Bot/bot_zom_bighand.prefab
+   - BigConcreteImpact act=True kids=4 pos=(0.01, -0.01, 2.55) prefab=Assets/_Game/Resources/Bot/bot_zom_bighand.prefab
+   - AOE 1.0 act=False kids=0 pos=(0.01, -0.01, 2.55) prefab=Assets/_Game/Resources/Bot/bot_zom_bighand.prefab
+   - AOE 2.0 act=False kids=0 pos=(-1.47, 0.00, 2.02) prefab=Assets/_Game/Resources/Bot/bot_zom_bighand.prefab
+   - AOE 2.1 act=False kids=0 pos=(1.72, 0.00, 1.20) prefab=Assets/_Game/Resources/Bot/bot_zom_bighand.prefab
+   - AOE 2.2 act=False kids=0 pos=(-0.28, 0.00, 2.40) prefab=Assets/_Game/Resources/Bot/bot_zom_bighand.prefab
+   - Audio act=True kids=3 pos=(0.00, 0.00, 0.00) prefab=Assets/_Game/Resources/Bot/bot_zom_bighand.prefab
+   - Electric act=True kids=1 pos=(0.00, 1.20, 0.00) prefab=Assets/_Game/Resources/Bot/bot_zom_bighand.prefab
+   - healthBarImage act=True kids=1 pos=(0.00, 0.00, 0.00) prefab=Assets/_Game/Resources/Bot/bot_zom_bighand.prefab
+   - Center act=False kids=0 pos=(0.00, 1.20, 0.00) prefab=Assets/_Game/Resources/Bot/bot_zom_bighand.prefab
+## Assets/Scenes/scene_wwz_map_6_round_9.unity
+ ROOT Z08-Asset act=True children=13 pos=(0.00, 0.00, 5.19)
+   - Trans act=True kids=0 pos=(0.00, 0.00, 2.55) prefab=Assets/ManhGV/Map/Map WWZombie8/Trans.prefab
+   - Mesh_3 act=True kids=3 pos=(0.00, 0.00, 5.19)
+   - Assets_Stool (1) act=True kids=0 pos=(-2.24, 0.18, 30.75) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Stool.prefab
+   - GameObject (1) act=True kids=16 pos=(0.00, 0.00, 5.19)
+   - Assets_Window2 act=True kids=0 pos=(-1.99, 0.00, 39.66) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Window2.prefab
+   - Assets_Sick_bed (2) act=True kids=0 pos=(3.70, 0.34, 29.69) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_sick_bed.prefab
+   - Assets_Cropse3_2 (4) act=True kids=0 pos=(-0.44, 0.27, 16.33) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Cropse3_2.prefab
+   - Mesh_1 act=True kids=0 pos=(0.00, 0.00, 5.19)
+   - Mesh_0 act=True kids=2 pos=(0.00, 0.00, 5.19)
+   - Assets_Floor2 (5) act=True kids=0 pos=(45.68, 3.97, -114.97) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Floor2.prefab
+   - GameObject act=True kids=0 pos=(0.00, 0.00, 5.19)
+   - Mesh act=True kids=0 pos=(0.00, 0.00, 5.19)
+   - Assets_Window1 (2) act=True kids=4 pos=(-4.38, 0.68, 29.23) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Window1.prefab
+ ROOT GamePlay104_Portrait act=True children=10 pos=(0.00, -0.32, 0.00)
+   - Canvas act=True kids=1 pos=(491.50, 279.00, 0.00) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+   - EventSystem act=True kids=0 pos=(0.00, 0.00, 0.00) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+   - LimitPath act=False kids=3 pos=(0.00, -0.24, 5.19) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+   - PathWayPoint act=False kids=8 pos=(0.00, -0.27, 2.50) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+   - SpawnRewardPoint act=False kids=2 pos=(0.00, -0.32, 5.19) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+   - Shooting Underground Map act=True kids=2 pos=(0.00, -0.32, 0.00) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+   - GameManager act=True kids=0 pos=(0.00, -0.32, 5.19) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+   - SpawnBot act=True kids=8 pos=(0.00, -0.32, 5.19) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+   - SpawnReward act=True kids=2 pos=(0.00, -0.32, 5.19) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+   - SoundTheme act=True kids=0 pos=(0.00, -0.32, 5.19) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+ ROOT MapCollider act=True children=11 pos=(-0.05, 1.32, 14.31)
+   - GameObject act=True kids=0 pos=(-4.30, 1.98, 23.08)
+   - GameObject (7) act=True kids=0 pos=(2.99, 4.37, 29.67)
+   - GameObject (8) act=True kids=0 pos=(2.99, -0.55, 29.67)
+   - GameObject (6) act=True kids=0 pos=(-4.30, 1.98, 23.08)
+   - GameObject (5) act=True kids=0 pos=(-4.30, 1.98, 23.08)
+   - GameObject (2) act=True kids=0 pos=(-17.06, 1.98, 23.08)
+   - GameObject (1) act=True kids=0 pos=(4.21, 1.98, 23.08)
+   - GameObject (3) act=True kids=0 pos=(3.39, 1.98, 40.49)
+   - GameObject (10) act=True kids=0 pos=(3.39, 1.98, 40.49)
+   - GameObject (9) act=True kids=0 pos=(-0.45, 1.40, 61.62)
+   - GameObject (4) act=True kids=0 pos=(-3.41, 1.98, 40.49)
+ ROOT Directional Light act=True children=0 pos=(2.28, -6.07, 42.17)
+ ROOT Fake Light act=True children=6 pos=(10.00, 1.33, 0.00)
+   - Image act=True kids=0 pos=(9.98, 1.95, 51.26)
+   - Image (3) act=True kids=0 pos=(0.01, 0.03, 51.93)
+   - Image (1) act=True kids=0 pos=(-10.11, 1.95, 51.26)
+   - Image (2) act=True kids=0 pos=(-0.11, 1.58, 61.29)
+   - Image (4) act=True kids=0 pos=(-2.33, 1.58, 56.88)
+   - Image (5) act=True kids=0 pos=(2.27, 1.27, 56.84)
+ ROOT DoVatCollider act=True children=9 pos=(0.00, 0.00, 0.00)
+   - 1 act=True kids=0 pos=(2.75, 0.00, 32.03)
+   - Cube act=True kids=0 pos=(3.92, 0.19, 13.32)
+   - Cube (1) act=True kids=0 pos=(2.24, 0.00, 23.40)
+   - Cube (7) act=True kids=0 pos=(1.06, 3.35, 19.75)
+   - Cube (2) act=True kids=0 pos=(2.78, 0.00, 25.07)
+   - Cube (3) act=True kids=0 pos=(-3.53, 0.27, 26.30)
+   - Cube (4) act=True kids=0 pos=(-4.14, 0.67, 24.71)
+   - Cube (5) act=True kids=0 pos=(-3.42, 0.24, 20.80)
+   - Cube (6) act=True kids=0 pos=(-4.15, 0.08, 10.71)
+ ROOT botCollider act=True children=5 pos=(0.00, 0.00, 0.00)
+   - Capsule act=True kids=0 pos=(-0.86, 0.00, 15.99)
+   - Capsule (4) act=True kids=0 pos=(-4.07, 0.41, 12.31)
+   - Capsule (1) act=True kids=0 pos=(2.94, -0.10, 13.44)
+   - Capsule (2) act=True kids=0 pos=(1.52, -0.17, 28.21)
+   - Capsule (3) act=True kids=0 pos=(2.62, -0.17, 40.29)
+ ROOT Oxygen_tanks_02 act=True children=2 pos=(-2.42, 0.08, 29.02)
+   - center act=True kids=0 pos=(-2.42, 0.32, 29.02)
+   - BigExplosion (2) act=True kids=1 pos=(-2.42, 0.08, 29.02)
+ ROOT Oxygen_tanks_02 (1) act=True children=2 pos=(1.08, 0.08, 14.08)
+   - BigExplosion (4) act=True kids=1 pos=(1.08, 0.08, 14.08)
+   - center act=True kids=0 pos=(1.08, 0.32, 14.08)
+ ROOT Oxygen_tanks_02 (2) act=True children=2 pos=(1.03, 0.08, 39.05)
+   - BigExplosion (3) act=True kids=1 pos=(1.03, 0.08, 39.05)
+   - center act=True kids=0 pos=(1.03, 0.32, 39.05)
+ ROOT bot_zombie_nor_nurse_eat (3) act=True children=3 pos=(1.45, 0.08, 28.65)
+   - body act=True kids=3 pos=(1.45, 0.08, 28.65)
+   - Electric (1) act=True kids=1 pos=(1.45, 1.13, 28.65)
+   - posCenter act=True kids=0 pos=(1.45, 1.22, 28.65)
+ ROOT bot_zombie_nor_nurse_eat (5) act=True children=3 pos=(-0.23, 0.08, 16.89)
+   - body act=True kids=3 pos=(-0.23, 0.08, 16.89)
+   - Electric (1) act=True kids=1 pos=(-0.23, 1.13, 16.89)
+   - posCenter act=True kids=0 pos=(-0.23, 1.22, 16.89)
+ ROOT bot_zombie_nor_nurse_eat (4) act=True children=3 pos=(0.27, 0.08, 16.08)
+   - body act=True kids=3 pos=(0.27, 0.08, 16.08)
+   - Electric (1) act=True kids=1 pos=(0.27, 1.13, 16.08)
+   - posCenter act=True kids=0 pos=(0.27, 1.22, 16.08)
+ ROOT bot_zombie_nor_woman_eat (4) act=True children=3 pos=(0.53, -0.04, 28.62)
+   - body act=True kids=3 pos=(0.53, -0.04, 28.62)
+   - Electric (3) act=True kids=1 pos=(0.53, 1.01, 28.62)
+   - posCenter act=True kids=0 pos=(0.53, 1.11, 28.62)
+ ROOT bot_zombie_nor_woman_eat (3) act=True children=3 pos=(2.52, -0.01, 13.95)
+   - body act=True kids=3 pos=(2.52, -0.01, 13.95)
+   - Electric (3) act=True kids=1 pos=(2.52, 1.05, 13.95)
+   - posCenter act=True kids=0 pos=(2.52, 1.15, 13.95)
+ ROOT bot_zombie_nor_woman_eat (2) act=True children=3 pos=(-1.39, -0.04, 16.69)
+   - body act=True kids=3 pos=(-1.39, -0.04, 16.69)
+   - Electric (3) act=True kids=1 pos=(-1.39, 1.01, 16.69)
+   - posCenter act=True kids=0 pos=(-1.39, 1.11, 16.69)
+ ROOT bot_zombie_nor_woman_mixTestClim act=True children=3 pos=(0.42, 0.00, 18.69)
+   - body act=True kids=3 pos=(0.42, 0.00, 18.69) prefab=Assets/ManhGV/Bot/bot_zombie_nor_woman_mixTestClim.prefab
+   - Electric (3) act=True kids=1 pos=(0.42, 1.05, 18.69) prefab=Assets/ManhGV/Bot/bot_zombie_nor_woman_mixTestClim.prefab
+   - posCenter act=True kids=0 pos=(0.42, 1.15, 18.69) prefab=Assets/ManhGV/Bot/bot_zombie_nor_woman_mixTestClim.prefab
+## Assets/ManhGV/Map/Map WWZombie8/Scene/Map_Pefoment.unity
+ ROOT Z08-Asset act=True children=13 pos=(0.00, 0.00, 5.19)
+   - Trans act=True kids=0 pos=(0.00, 0.00, 2.55) prefab=Assets/ManhGV/Map/Map WWZombie8/Trans.prefab
+   - Mesh_3 act=True kids=3 pos=(0.00, 0.00, 5.19)
+   - Assets_Stool (1) act=True kids=0 pos=(-2.24, 0.18, 30.75) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Stool.prefab
+   - GameObject (1) act=True kids=16 pos=(0.00, 0.00, 5.19)
+   - Assets_Window2 act=True kids=0 pos=(-1.99, 0.00, 39.66) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Window2.prefab
+   - Assets_Sick_bed (2) act=True kids=0 pos=(3.70, 0.34, 29.69) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_sick_bed.prefab
+   - Assets_Cropse3_2 (4) act=True kids=0 pos=(-0.44, 0.27, 16.33) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Cropse3_2.prefab
+   - Mesh_1 act=True kids=0 pos=(0.00, 0.00, 5.19)
+   - Mesh_0 act=True kids=2 pos=(0.00, 0.00, 5.19)
+   - Assets_Floor2 (5) act=True kids=0 pos=(45.68, 3.97, -114.97) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Floor2.prefab
+   - GameObject act=True kids=0 pos=(0.00, 0.00, 5.19)
+   - Mesh act=True kids=0 pos=(0.00, 0.00, 5.19)
+   - Assets_Window1 (2) act=True kids=4 pos=(-4.38, 0.68, 29.23) prefab=Assets/ManhGV/Map/Map WWZombie8/Prefab/Assets_Window1.prefab
+ ROOT Canvas act=True children=1 pos=(491.50, 279.00, 0.00)
+   - UI act=True kids=2 pos=(491.50, 279.00, 0.00) prefab=Assets/Prefabs/UI.prefab
+ ROOT EventSystem act=True children=0 pos=(0.00, 0.00, 0.00)
+ ROOT GamePlay104_Portrait act=True children=10 pos=(0.00, -0.32, 0.00)
+   - Canvas act=True kids=1 pos=(491.50, 279.00, 0.00) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+   - EventSystem act=True kids=0 pos=(0.00, 0.00, 0.00) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+   - LimitPath act=False kids=5 pos=(0.00, 0.06, 5.19) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+   - PathWayPoint act=False kids=13 pos=(0.00, 0.06, 5.19) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+   - SpawnRewardPoint act=False kids=2 pos=(0.00, -0.32, 5.19) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+   - Shooting Underground Map act=True kids=2 pos=(0.00, -0.32, 0.00) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+   - GameManager act=True kids=0 pos=(0.00, -0.32, 5.19) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+   - SpawnBot act=True kids=9 pos=(0.00, -0.32, 5.19) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+   - SpawnReward act=True kids=2 pos=(0.00, -0.32, 5.19) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+   - SoundTheme act=True kids=0 pos=(0.00, -0.32, 5.19) prefab=Assets/Prefabs/GamePlay104_Portrait.prefab
+ ROOT MapCollider act=True children=11 pos=(-0.05, 1.32, 14.31)
+   - GameObject act=True kids=0 pos=(-4.30, 1.98, 23.08)
+   - GameObject (7) act=True kids=0 pos=(2.99, 4.37, 29.67)
+   - GameObject (8) act=True kids=0 pos=(2.99, -0.55, 29.67)
+   - GameObject (6) act=True kids=0 pos=(-4.30, 1.98, 23.08)
+   - GameObject (5) act=True kids=0 pos=(-4.30, 1.98, 23.08)
+   - GameObject (2) act=True kids=0 pos=(-17.06, 1.98, 23.08)
+   - GameObject (1) act=True kids=0 pos=(4.21, 1.98, 23.08)
+   - GameObject (3) act=True kids=0 pos=(3.39, 1.98, 40.49)
+   - GameObject (10) act=True kids=0 pos=(3.39, 1.98, 40.49)
+   - GameObject (9) act=True kids=0 pos=(-0.45, 1.40, 61.62)
+   - GameObject (4) act=True kids=0 pos=(-3.41, 1.98, 40.49)
+ ROOT Directional Light act=True children=0 pos=(2.28, -6.07, 42.17)
+ ROOT Fake Light act=True children=6 pos=(10.00, 1.33, 0.00)
+   - Image act=True kids=0 pos=(9.98, 1.95, 51.26)
+   - Image (3) act=True kids=0 pos=(0.01, 0.03, 51.93)
+   - Image (1) act=True kids=0 pos=(-10.11, 1.95, 51.26)
+   - Image (2) act=True kids=0 pos=(-0.11, 1.58, 61.29)
+   - Image (4) act=True kids=0 pos=(-2.33, 1.58, 56.88)
+   - Image (5) act=True kids=0 pos=(2.27, 1.27, 56.84)
+ ROOT DoVatCollider act=True children=9 pos=(0.00, 0.00, 0.00)
+   - 1 act=True kids=0 pos=(2.75, 0.00, 32.03)
+   - Cube act=True kids=0 pos=(3.92, 0.19, 13.32)
+   - Cube (1) act=True kids=0 pos=(2.24, 0.00, 23.40)
+   - Cube (7) act=True kids=0 pos=(1.06, 3.35, 19.75)
+   - Cube (2) act=True kids=0 pos=(2.78, 0.00, 25.07)
+   - Cube (3) act=True kids=0 pos=(-3.53, 0.27, 26.30)
+   - Cube (4) act=True kids=0 pos=(-4.14, 0.67, 24.71)
+   - Cube (5) act=True kids=0 pos=(-3.42, 0.24, 20.80)
+   - Cube (6) act=True kids=0 pos=(-4.15, 0.08, 10.71)
+ ROOT botCollider act=True children=5 pos=(0.00, 0.00, 0.00)
+   - Capsule act=True kids=0 pos=(-0.86, 0.00, 15.99)
+   - Capsule (4) act=True kids=0 pos=(-4.07, 0.41, 12.31)
+   - Capsule (1) act=True kids=0 pos=(2.94, -0.10, 13.44)
+   - Capsule (2) act=True kids=0 pos=(1.52, -0.17, 28.21)
+   - Capsule (3) act=True kids=0 pos=(2.62, -0.17, 40.29)
+ ROOT Oxygen_tanks_02 act=True children=2 pos=(-2.42, 0.08, 29.02)
+   - center act=True kids=0 pos=(-2.42, 0.32, 29.02)
+   - BigExplosion (2) act=True kids=1 pos=(-2.42, 0.08, 29.02)
+ ROOT Oxygen_tanks_02 (1) act=True children=2 pos=(1.08, 0.08, 14.08)
+   - BigExplosion (4) act=True kids=1 pos=(1.08, 0.08, 14.08)
+   - center act=True kids=0 pos=(1.08, 0.32, 14.08)
+ ROOT Oxygen_tanks_02 (2) act=True children=2 pos=(1.03, 0.08, 39.05)
+   - BigExplosion (3) act=True kids=1 pos=(1.03, 0.08, 39.05)
+   - center act=True kids=0 pos=(1.03, 0.32, 39.05)
+ ROOT bot_zombie_nor_nurse_eat (3) act=True children=3 pos=(1.45, 0.08, 28.65)
+   - body act=True kids=3 pos=(1.45, 0.08, 28.65)
+   - Electric (1) act=True kids=1 pos=(1.45, 1.13, 28.65)
+   - posCenter act=True kids=0 pos=(1.45, 1.22, 28.65)
+ ROOT bot_zombie_nor_nurse_eat (5) act=True children=3 pos=(-0.23, 0.08, 16.89)
+   - body act=True kids=3 pos=(-0.23, 0.08, 16.89)
+   - Electric (1) act=True kids=1 pos=(-0.23, 1.13, 16.89)
+   - posCenter act=True kids=0 pos=(-0.23, 1.22, 16.89)
+ ROOT bot_zombie_nor_nurse_eat (4) act=True children=3 pos=(0.27, 0.08, 16.08)
+   - body act=True kids=3 pos=(0.27, 0.08, 16.08)
+   - Electric (1) act=True kids=1 pos=(0.27, 1.13, 16.08)
+   - posCenter act=True kids=0 pos=(0.27, 1.22, 16.08)
+ ROOT bot_zombie_nor_woman_eat (4) act=True children=3 pos=(0.53, -0.04, 28.62)
+   - body act=True kids=3 pos=(0.53, -0.04, 28.62)
+   - Electric (3) act=True kids=1 pos=(0.53, 1.01, 28.62)
+   - posCenter act=True kids=0 pos=(0.53, 1.11, 28.62)
+ ROOT bot_zombie_nor_woman_eat (3) act=True children=3 pos=(2.52, -0.01, 13.95)
+   - body act=True kids=3 pos=(2.52, -0.01, 13.95)
+   - Electric (3) act=True kids=1 pos=(2.52, 1.05, 13.95)
+   - posCenter act=True kids=0 pos=(2.52, 1.15, 13.95)
+ ROOT bot_zombie_nor_woman_eat (2) act=True children=3 pos=(-1.39, -0.04, 16.69)
+   - body act=True kids=3 pos=(-1.39, -0.04, 16.69)
+   - Electric (3) act=True kids=1 pos=(-1.39, 1.01, 16.69)
+   - posCenter act=True kids=0 pos=(-1.39, 1.11, 16.69)
+ ROOT boss_zom_chainsaw_base act=True children=7 pos=(0.00, 0.00, 0.00)
+   - Chain act=True kids=0 pos=(0.00, 0.00, 0.00)
+   - root act=True kids=2 pos=(0.00, 0.00, 0.00)
+   - Zom_Chainsaw_Chain act=True kids=0 pos=(0.00, 0.00, 0.00)
+   - Zom_Chainsaw_Chainsaw act=True kids=0 pos=(0.00, 0.00, 0.00)
+   - Zom_Chainsaw_LOD0 act=True kids=0 pos=(0.00, 0.00, 0.00)
+   - Zom_Chainsaw_LOD1 act=True kids=0 pos=(0.00, 0.00, 0.00)
+   - Zom_Chainsaw_LOD2 act=True kids=0 pos=(0.00, 0.00, 0.00)

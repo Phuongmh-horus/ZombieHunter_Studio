@@ -11,12 +11,18 @@ import { localTRS, isActive, num, idOf } from './lib/prefab.mjs';
 import { AssetRegistry } from './lib/assets.mjs';
 import { readController } from './lib/controller.mjs';
 import { ready } from './lib/mesh-tiers.mjs';
+import { parseFbx } from './lib/play-fbx.mjs';
 
 export const MODELS = [
   { id: 'bot_zombie_nor_nurse', tag: 'PLA', prefab: 'Assets/ManhGV/Bot/bot_zombie_nor_nurse.prefab', role: 'zombie', lite: 0.5 },
+  { id: 'bot_zombie_nor_bikini_Fall', tag: 'PLA', prefab: 'Assets/NAMHP/Prefab/bot/bot_zombie_nor_bikini_Fall.prefab', role: 'zombie', lite: 0.5 },
+  { id: 'bot_zombie_nor_crawl_bikini', tag: 'PLA', prefab: 'Assets/NAMHP/Prefab/bot/bot_zombie_nor_crawl_bikini.prefab', role: 'zombie', lite: 0.5 },
+  { id: 'bot_zombie_nor_woman_mixTestClim', tag: 'PLA', prefab: 'Assets/ManhGV/Bot/bot_zombie_nor_woman_mixTestClim.prefab', role: 'zombie', lite: 0.5 },
+  { id: 'bot_zombie_nor_nurse_eat', tag: 'PLA', prefab: 'Assets/ManhGV/Bot/bot_zombie_nor_nurse_eat.prefab', role: 'zombie', lite: 0.5 },
   { id: 'bot_zom_dog_suicide', tag: 'PLA', prefab: 'Assets/_Game/Resources/Bot/bot_zom_dog_suicide.prefab', role: 'zombie', lite: 0.5 },
   { id: 'bot_zom_bomber', tag: 'PLA', prefab: 'Assets/_Game/Resources/Bot/bot_zom_bomber.prefab', role: 'zombie', lite: 0.5 },
   { id: 'bot_zom_bighand', tag: 'PLA', prefab: 'Assets/_Game/Resources/Bot/bot_zom_bighand.prefab', role: 'zombie', lite: 0.5 },
+  { id: 'BloodBlobBullet', tag: 'PLA', prefab: 'Assets/NAMHP/Zombie/Boss_Zom_Ogre/Prefabs/BloodBob/BloodBlobBullet.prefab', role: 'projectile', lite: 1 },
   { id: 'Big_Hand_Arm', tag: 'PLA', prefab: 'Assets/_Game/MDuc/Bot/Zombie/Bot_BigHand/Zombie_BigHand/Big_Hand_Arm.prefab', role: 'zombie-part', lite: 0.5 },
   { id: 'Weapon50', tag: 'PLA', prefab: 'Assets/Resources/Gun/Weapon50.prefab', role: 'weapon', lite: 0.6 },
   { id: 'Weapon87', tag: 'PLA', prefab: 'Assets/Resources/Gun/Weapon87.prefab', role: 'weapon', lite: 0.6 },
@@ -172,6 +178,38 @@ function summarize(cls, b, c) {
   return {};
 }
 
+// WorldWarZ ZombieNormal_Jump.fbx importer ranges at 30 fps. The sim owns root translation.
+function addNurseJump(out, manifest) {
+  const wwz = ctx('WWZ'), reg = new AssetRegistry(wwz, manifest);
+  const file = path.join(wwz.root, 'Assets/_Game/AnimatorAndClip/Bots/Zombie/AnimZombie_Normal/ZombieNormal_Jump.fbx');
+  const { root } = parseFbx(file);
+  const [take] = root.animations;
+  const animator = out.animators[0];
+  const paths = out.nodes.map(({ n, p }, i) => {
+    const parts = [n];
+    for (let j = p; j >= 0 && j !== animator.node; j = out.nodes[j].p) parts.unshift(out.nodes[j].n);
+    return i === animator.node ? '' : parts.join('/');
+  });
+  for (const [name, first, last] of [['JumpLoop_1', 29, 61], ['JumpLoop_2', 120, 155], ['JumpEnd_2', 156, 188]]) {
+    const duration = (last - first) / 30;
+    const times = Array.from({ length: last - first + 1 }, (_, i) => i / 30);
+    const tracks = take.tracks.filter((t) => t.name.endsWith('.quaternion')).flatMap((t) => {
+      const bone = t.name.split('.')[0];
+      const binding = paths.find((p) => p.endsWith('/' + bone));
+      if (!binding) return [];
+      const interp = t.createInterpolant();
+      const values = times.flatMap((t) => {
+        const [x, y, z, w] = interp.evaluate(first / 30 + t);
+        return [x, -y, -z, w];
+      });
+      return [{ path: binding, prop: 'quaternion', times, values }];
+    });
+    const id = reg.storeClip(`wwz-${name}`, file, { name, duration, loop: name.includes('Loop'), sampleRate: 30, events: [] }, { tracks, maxBakeError: 0 });
+    animator.controller.layers[0].states.push({ name, motion: id, speed: 1 });
+  }
+  Object.assign(out.clips, reg.clips);
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   await ready;
   const want = process.argv.slice(2);
@@ -194,6 +232,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     out.meshes = Object.fromEntries([...meshIds].map((id) => [id, reg.meshes[id]]));
     const clipIds = new Set([...out.animators.flatMap((a) => clipsOfController(a.controller)), ...out.legacyAnimation.flatMap((l) => [l.defaultClip, ...l.clips])].filter((x) => typeof x === 'string'));
     out.clips = Object.fromEntries([...clipIds].map((id) => [id, reg.clips[id]]));
+    if (out.id === 'bot_zombie_nor_nurse') addNurseJump(out, manifest);
     const file = writeJson(path.join(OUT, 'models', `${out.id}.json`), out);
     manifest.add(file, { tier: 'data', kind: 'model', id: out.id, source: out.source, verts: Object.values(out.meshes).reduce((s, m) => s + m.verts, 0), tris: Object.values(out.meshes).reduce((s, m) => s + m.tris, 0), bones: Math.max(0, ...out.parts.map((p) => p.skin?.bones.length || 0)), clips: Object.keys(out.clips).length });
   }

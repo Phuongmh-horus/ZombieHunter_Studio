@@ -24,7 +24,10 @@ const VFX = [
   'Assets/ManhGV/Effects/Electric/Electric.prefab',
   'Assets/ManhGV/Effects/Electric/LightningBeam.prefab',
   'Assets/_Game/Prefabs/Effects/Particles/BulletImpact/BloodExplotionHead.prefab',
+  'Assets/ManhGV/BinhGa/Oxygen_tanks_02.prefab',
+  'Assets/_Game/Resources/Bot/bot_zom_bighand.prefab',
   'Assets/SONTH/Prefabs/BigExplosion_Rocket.prefab', // Rocket._explosion
+  'Assets/_Game/Prefabs/Effects/ExplosionOgreOptimize.prefab',
   ...pickupPrefabs,
   // Muzzle flash systems of the main gun live inside the weapon prefab (MuzzleEffect subtree).
   'Assets/Resources/Gun/Weapon50.prefab',
@@ -87,11 +90,20 @@ for (const g of refs) {
   if (p && p.endsWith('.prefab') && !VFX.includes(relOf(c, p))) VFX.push(relOf(c, p));
 }
 const outs = [];
+const selected = new Set(process.argv.slice(2));
 for (const rel of VFX) {
+  if (selected.size && !selected.has(path.basename(rel, '.prefab'))) continue;
   const abs = path.join(c.root, rel);
   const tree = c.loader.load(abs);
   computeWorld(tree.root, new THREE.Matrix4());
   const list = allNodes(tree.root);
+  const scriptsOnPrefab = list.flatMap((n) => n.comps);
+  const gas = scriptsOnPrefab.find((c) => c.script === 'BinhGa');
+  const slam = scriptsOnPrefab.find((c) => c.script === 'AnimEvent' && c.body.explosionEffect && c.body.aoe1);
+  const emitterRef = gas?.body._explosion || slam?.body.explosionEffect;
+  const emitter = emitterRef && tree.index.get(idOf(emitterRef))?.node;
+  if (emitterRef && !emitter) throw new Error(`ParticleSystem reference missing in ${rel}`);
+  const emitterNodes = emitter && new Set(allNodes(emitter));
   let collectionPass = null;
   if (pickupPrefabs.includes(rel)) {
     const display = list.flatMap((n) => n.comps).find((c) => Array.isArray(c.body.CollectedEffect));
@@ -105,11 +117,11 @@ for (const rel of VFX) {
     });
   }
   const idx = new Map(list.map((n, i) => [n, i]));
-  const nodes = list.map((n) => { const t = localTRS(n); return { n: n.name, p: n.parentRef ? idx.get(n.parentRef) : -1, t: r6a(t.pos), r: r6a(t.rot), s: r6a(t.scl), ...(n.go?.m_IsActive === 0 ? { off: 1 } : {}) }; });
+  const nodes = list.map((n) => { const t = localTRS(n); return { n: n.name, p: (slam && n === emitter) || !n.parentRef ? -1 : idx.get(n.parentRef), t: r6a(t.pos), r: r6a(t.rot), s: r6a(t.scl), ...(n.go?.m_IsActive === 0 ? { off: 1 } : {}) }; });
   const systems = [];
   const lines = [];
   for (const n of list) {
-    if (collectionPass && !collectionPass.has(n)) continue;
+    if ((collectionPass && !collectionPass.has(n)) || (emitterNodes && !emitterNodes.has(n))) continue;
     const ps = n.comps.find((x) => x.classId === 198);
     const pr = n.comps.find((x) => x.classId === 199);
     if (ps) {
@@ -154,7 +166,7 @@ for (const [tier, ext] of [['original', 'png'], ['production', 'webp'], ['lite',
   manifest.add(dest, { tier, kind: 'texture', id, source });
 }
 textures[id] = { source: source.path, fileID: source.fileID, srcWidth: width, srcHeight: height, alpha: true, sRGB: true, wrap: 0, filter: 1, mipmaps: true, tiers };
-particleMaterial.textures._MainTex = { tex: id, scale: [1, 1], offset: [0, 0] };
+if (particleMaterial) particleMaterial.textures._MainTex = { tex: id, scale: [1, 1], offset: [0, 0] };
 for (const o of outs) {
   const matIds = new Set(o.systems.flatMap((s) => [...(s.renderer?.materials || []), s.renderer?.trailMaterial]).concat(o.lines.flatMap((l) => l.materials)).filter(Boolean));
   o.materials = Object.fromEntries([...matIds].map((m) => [m, reg.materials[m]]));
