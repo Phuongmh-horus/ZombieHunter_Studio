@@ -81,6 +81,8 @@ const sSm = M.applyPatches(sBal, M.presetPatches(sBal, byId.smallest));
 eq([sSm.quality.assetTier, sSm.assetGlobal.image, M.presetState(sSm, P)], ['lite', IMG.tiny, 'smallest'], 'smallest = lite tier + tiny image + tiny audio');
 const sQ = M.applyPatches({ ...sSm, modelDetail: { m: 0.5 } }, M.presetPatches({ ...sSm, modelDetail: { m: 0.5 } }, byId.quality));
 ok(!sQ.assetGlobal && !(sQ.quality && sQ.quality.assetTier) && !sQ.modelDetail && M.presetState(sQ, P) === 'quality', 'quality clears the shared settings, the tier and the model detail');
+const sQG = M.applyPatches({ ...sSm, modelGlobal: { fit: 'budget' } }, M.presetPatches({ ...sSm, modelGlobal: { fit: 'budget' } }, byId.quality));
+ok(!sQG.modelGlobal && M.presetState(sQG, P) === 'quality', 'quality also clears the global model setting');
 eq(M.presetPatches(sBal, byId.balanced), [], 'applying the current preset writes nothing');
 eq(M.presetState({ assetGlobal: { image: { q: 10, scale: 1 } } }, P), 'custom', 'a hand-made global setting is custom');
 

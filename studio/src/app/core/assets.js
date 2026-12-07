@@ -54,6 +54,10 @@ export async function loadAssets({ onProgress = () => {} } = {}) {
   if (!ids.length) { try { ids = await bank.json('levels/index.json'); } catch (e) { ids = []; } }
   const A = new Assets(bank, ids.sort(numeric));
   if (!bank.index || bank.has('pack.manifest.json')) try { A.manifest = await bank.json('pack.manifest.json'); } catch (e) { /* dev bank without a manifest */ }
+  // Offline packs can store identical Unity assets once while preserving every library path.
+  for (const [alias, canonical] of Object.entries(A.manifest?.aliases || {})) {
+    if (!bank.has(alias) && bank.files.has(canonical)) bank.files.set(alias, bank.files.get(canonical));
+  }
   onProgress(1, 'ready');
   return A;
 }

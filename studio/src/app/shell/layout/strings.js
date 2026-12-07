@@ -2,6 +2,7 @@
 import { registerStrings } from '../../core/i18n.js';
 
 registerStrings('vi', {
+  'layout.dragTab': 'Kéo để chuyển bảng', 'layout.dropRight': 'Thả vào thanh bên phải', 'layout.dropBottom': 'Thả vào thanh dưới',
   'layout.window': 'Cửa sổ', 'layout.reset': 'Đặt lại bố cục', 'layout.restore': 'Thu nhỏ',
   'layout.float': 'Tách thành cửa sổ nổi', 'layout.detach': 'Mở trong cửa sổ riêng (kéo được ra ngoài trình duyệt)', 'layout.maximise': 'Phóng to (Esc để thu nhỏ)', 'layout.hide': 'Ẩn bảng', 'layout.dockBack': 'Gắn lại vào khung',
   'layout.z.left': 'Cột trái', 'layout.z.right': 'Cột phải', 'layout.z.top': 'Dải trên', 'layout.z.bottom': 'Dải dưới', 'layout.z.float': 'Cửa sổ nổi',
@@ -14,6 +15,7 @@ registerStrings('vi', {
 });
 
 registerStrings('en', {
+  'layout.dragTab': 'Drag to move panel', 'layout.dropRight': 'Drop in right sidebar', 'layout.dropBottom': 'Drop in bottom bar',
   'layout.window': 'Window', 'layout.reset': 'Reset layout', 'layout.restore': 'Restore',
   'layout.float': 'Pop out as a floating window', 'layout.detach': 'Open in its own window (can leave the browser)', 'layout.maximise': 'Maximise (Esc to restore)', 'layout.hide': 'Hide panel', 'layout.dockBack': 'Dock back into the layout',
   'layout.z.left': 'Left column', 'layout.z.right': 'Right column', 'layout.z.top': 'Top band', 'layout.z.bottom': 'Bottom band', 'layout.z.float': 'Floating window',

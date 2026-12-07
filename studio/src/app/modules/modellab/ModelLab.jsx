@@ -1,87 +1,190 @@
-// Model Lab dialog: the game's models (adapter.modelOptimize.models) with triangles / bytes before -> after and the budget of their kind, a detail slider + presets
-// per model (settings.modelDetail, undoable) and a compare view: the original model (bytes of the bank) and the reduced one side by side, one camera for both (drag to orbit),
-// the triangle count under each. Each side is the game's own object when it gives modelOptimize.preview, else the mesh of codec.decode() (flat shaded + wireframe, no game renderer needed).
+// Dock panel "Model" (bottom band, same shape as the Assets panel): the game's models (adapter.modelOptimize.models) in a list on the left; on the right ONE global setting on top
+// (presets, Fit to budget, before / after check, Apply to all, Undo) and the own setting of the picked model below it (slider + presets, original | reduced side by side in one
+// camera, triangles / vertices / bytes before -> after, budget status).  settings.modelGlobal = { detail } | { fit: 'budget' } and settings.modelDetail = { [id]: 0.05..1 } are
+// undoable; an own entry wins over the global one.  Both are applied by bankForExport / bankForPlaytest (src/shared/modelopt): the same bytes in the preview, the playtest and every export.
+// Each compare side is the game's own object when it gives modelOptimize.preview, else the mesh of codec.decode() (flat shaded + wireframe, no game renderer needed).
 import { useEffect, useRef, useState } from 'preact/hooks';
 import * as THREE from 'three';
 import { editor } from '../../core/editor.js';
 import { t } from '../../core/i18n.js';
 import { useTopic } from '../../core/hooks.js';
 import { fmtNum } from '../../core/util.js';
-import { Button } from '../../ui/kit.jsx';
+import { Button, Chip, Check, Empty, Field, Progress, Select, Slider, TextField } from '../../ui/kit.jsx';
 import { formatBytes } from '../../../export/report.js';
-import { ready, supported, simplifyModel, clampDetail, DETAIL_PRESETS, MIN_DETAIL, budgetStatus, modelsJsonResolver } from '../../../shared/modelopt/index.js';
+import { ready, supported, simplifyModel, DETAIL_PRESETS, MIN_DETAIL, GLOBAL_PRESETS, FIT_FLOOR, sameGlobal } from '../../../shared/modelopt/index.js';
+import { pick, ownOf, globalOf, sourceOf, effectiveDetail, worstOf, setDetail, resetModel, setGlobal, sourcesOf, usedModelIds, measureGlobal } from './fx.js';
 
-const detailOf = (id) => clampDetail(((editor.settings && editor.settings.modelDetail) || {})[id] ?? 1);
-const setDetail = (id, v) => { const d = clampDetail(v); editor.patch('settings', `modelDetail.${id}`, d < 1 ? d : undefined, { label: `Model detail ${id}`, coalesce: `ml:${id}` }); };
-/** worst budget status of a reduced model ('over' > 'warn' > 'ok'), null without a budget for its kind */
-const worstOf = (s, b) => { if (!b) return null; const v = [budgetStatus(s.trisAfter, b.tris), budgetStatus(s.bytesAfter, b.bytes)]; return v.includes('over') ? 'over' : v.includes('warn') ? 'warn' : 'ok'; };
+const sleep0 = () => new Promise((r) => setTimeout(r, 0));
+const budgetOf = (mo, m) => (mo.budgets && m.kind && mo.budgets[m.kind]) || null;
+const modelsOf = (mo) => { try { return mo.models(editor) || []; } catch (e) { console.warn('modelOptimize.models', e); return []; } };
+const presetOf = (g) => Object.keys(GLOBAL_PRESETS).find((k) => sameGlobal(GLOBAL_PRESETS[k], g)) || 'custom';
 
-export function ModelLab({ id: first } = {}) {
-  useTopic('settings');
-  const mo = editor.adapter.modelOptimize, bank = editor.assets && editor.assets.bank;
-  const list = mo.models(editor);
-  const [src, setSrc] = useState(null);                   // id -> original bytes
-  const [wasm, setWasm] = useState(false);
-  const [sel, setSel] = useState(first && list.some((m) => m.id === first) ? first : list[0] && list[0].id);
-  useEffect(() => { ready.then(() => setWasm(true)); }, []);
+/** what every model gets under the current settings, worked out in small chunks so a long list (a global fit over every map) never freezes the panel */
+function useResults(mo, models, src, wasm, own, g) {
+  const [res, setRes] = useState({});
+  const key = `${models.map((m) => m.id).join()}|${JSON.stringify(own || {})}|${JSON.stringify(g)}`;
   useEffect(() => {
+    if (!src || !wasm) return undefined;
     let live = true;
     (async () => {
-      const resolve = mo.resolve || modelsJsonResolver(), out = {};
-      for (const m of list) { const p = bank && await resolve(bank, m.id); if (p) out[m.id] = await bank.bytes(p); }
-      if (live) setSrc(out);
+      const out = {};
+      let n = 0;
+      for (const m of models) {
+        if (!src[m.id]) continue;
+        const d = effectiveDetail(mo, m, src[m.id], g);
+        out[m.id] = { d, s: simplifyModel(mo.codec, src[m.id], d).stats };
+        if (++n % 6 === 0) { setRes({ ...out }); await sleep0(); if (!live) return; }
+      }
+      if (live) setRes(out);
     })();
     return () => { live = false; };
-  }, [bank]);
-  if (!list.length) return <div class="ml" data-ml="empty">{t('ml.empty')}</div>;
-  if (!src || !wasm) return <div class="ml">{t('ml.loading')}</div>;
-  const res = (id) => (src[id] ? simplifyModel(mo.codec, src[id], detailOf(id)) : null);
-  const budget = (m) => (mo.budgets && m.kind && mo.budgets[m.kind]) || null;
-  const cur = list.find((m) => m.id === sel) || list[0], r = res(cur.id), d = detailOf(cur.id);
+  }, [src, wasm, key]);   // eslint-disable-line react-hooks/exhaustive-deps
+  return res;
+}
+
+export function ModelLabPanel() {
+  useTopic('settings', 'level');
+  const mo = editor.adapter && editor.adapter.modelOptimize, bank = editor.assets && editor.assets.bank;
+  if (!mo || !bank) return <Empty icon="cube" title={t('panel.modellab')} />;
+  return <Lab mo={mo} bank={bank} />;
+}
+
+function Lab({ mo, bank }) {
+  const list = modelsOf(mo), listKey = list.map((m) => m.id).join();
+  const [src, setSrc] = useState(null);                                      // id -> original bytes
+  const [wasm, setWasm] = useState(false);
+  const [sel, setSel] = useState(() => pick.id), [q, setQ] = useState(''), [kind, setKind] = useState('');
+  const [onlyUsed, setOnlyUsed] = useState(() => !!bank.index), [used, setUsed] = useState(null);
+  useEffect(() => { ready.then(() => setWasm(true)); }, []);
+  // the Optimize panel opens a mesh here (selectModel): read what was asked before this panel existed, then follow new requests
+  useEffect(() => { pick.id = null; return editor.on('modellab.pick', (e) => { if (e && e.id) { setSel(e.id); setQ(''); setKind(''); pick.id = null; } }); }, []);
+  useEffect(() => {
+    let live = true;
+    sourcesOf(mo, bank, list).then((out) => { if (live) setSrc(out); });
+    return () => { live = false; };
+  }, [bank, listKey]);   // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    let live = true;
+    usedModelIds(mo, bank, list).then((ids) => { if (live) setUsed(ids); });
+    return () => { live = false; };
+  }, [editor.rev, editor.level && editor.level.map, JSON.stringify((editor.settings.quality || {}).assetTier || ''), listKey]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const pickRow = (id) => { setSel(id); requestAnimationFrame(() => { const h = document.querySelector('.ml-sel-h'); if (h) h.scrollIntoView({ block: 'nearest' }); }); };   // stacked layout: bring the editor under the global box into view
+  const g = globalOf(), own = (editor.settings && editor.settings.modelDetail) || {};
+  const res = useResults(mo, list, src, wasm, own, g);
+  if (!list.length) return <div class="ml" data-ml="empty"><Empty icon="cube" title={t('panel.modellab')} hint={t('ml.empty')} /></div>;
+  if (!src || !wasm) return <div class="ml-loading" data-ml="loading">{t('ml.loading')}</div>;
+
+  const kinds = [...new Set(list.map((m) => m.kind).filter(Boolean))];
+  // `scope` = what the global box counts and measures (the models this scenario uses when that box is ticked); `shown` = the list rows (scope + the kind / name filters, which never change the global setting)
+  const scope = list.filter((m) => src[m.id] && (!onlyUsed || !used || used.has(m.id) || ownOf(m.id) !== undefined));
+  const shown = scope.filter((m) => (!kind || m.kind === kind) && (m.label || m.id).toLowerCase().includes(q.toLowerCase()));
+  const cur = list.find((m) => m.id === sel && src[m.id]) || shown[0] || null;
+  // the picked model is worked out right here (its own edit shows at once); the rest of the list comes from the chunked results
+  const curD = cur ? effectiveDetail(mo, cur, src[cur.id], g) : 1, curR = cur ? simplifyModel(mo.codec, src[cur.id], curD) : null;
+  const info = (m) => (cur && m.id === cur.id ? { d: curD, s: curR.stats } : res[m.id] || null);
   return (
     <div class="ml" data-ml="lab">
-      {!supported() && <div class="ml-warn">{t('ml.unsupported')}</div>}
-      <div class="ml-body">
-        <div class="ml-list">
-          <table>
-            <thead><tr><th>{t('ml.col.model')}</th><th>{t('ml.col.tris')}</th><th>{t('ml.col.bytes')}</th><th>{t('ml.col.detail')}</th></tr></thead>
-            <tbody>
-              {list.map((m) => {
-                const x = res(m.id);
-                if (!x) return null;
-                const s = x.stats, worst = worstOf(s, budget(m));
-                return (
-                  <tr key={m.id} class={m.id === cur.id ? 'sel' : ''} onClick={() => setSel(m.id)} data-ml={`row-${m.id}`}>
-                    <td>{m.label || m.id}{m.kind ? <span class="ml-sub"> · {m.kind}</span> : null}</td>
-                    <td class={worst ? `ml-${worst}` : ''}>{fmtNum(s.trisBefore)}{s.trisAfter !== s.trisBefore ? ` → ${fmtNum(s.trisAfter)}` : ''}</td>
-                    <td>{formatBytes(s.bytesBefore)}{s.bytesAfter !== s.bytesBefore ? ` → ${formatBytes(s.bytesAfter)}` : ''}</td>
-                    <td>{Math.round(detailOf(m.id) * 100)}%</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+      <div class="ml-list">
+        <div class="ml-filters">
+          {kinds.length > 1 && <div data-ml="kinds"><Select value={kind} onChange={setKind} options={[{ value: '', label: t('ml.kind.all') }, ...kinds.map((k) => ({ value: k, label: k }))]} /></div>}
+          <TextField value={q} onChange={setQ} placeholder={t('ml.filter')} />
         </div>
-        <div class="ml-side">
-          <Compare mo={mo} id={cur.id} orig={src[cur.id]} bytes={r && r.bytes} stats={r && r.stats} />
-          <div class="ml-row">
-            <span>{t('ml.detail')}</span>
-            <input type="range" min={MIN_DETAIL} max={1} step={0.01} value={d} onInput={(e) => setDetail(cur.id, +e.currentTarget.value)} data-ml="slider" />
-            <b>{Math.round(d * 100)}%</b>
+        <Check value={onlyUsed} label={t('ml.onlyUsed', { n: used ? used.size : list.length })} onChange={setOnlyUsed} />
+        <div class="ml-rows">
+          {shown.map((m) => {
+            const x = info(m), s = x && x.s, w = s ? worstOf(s, budgetOf(mo, m)) : null, mine = ownOf(m.id) !== undefined;
+            return (
+              <button type="button" key={m.id} class={'ml-row' + (cur && m.id === cur.id ? ' on' : '')} onClick={() => pickRow(m.id)} data-ml={`row-${m.id}`} title={mine ? t('ml.row.own') : g ? t('ml.row.global') : ''}>
+                <i class={'dot' + (mine ? ' on' : g ? ' glob' : '')} />
+                <span class="ellipsis">{m.label || m.id}{m.kind ? <span class="ml-sub"> · {m.kind}</span> : null}</span>
+                {s && <em class={w ? `ml-${w}` : ''}>{fmtNum(s.trisBefore)}{s.trisAfter !== s.trisBefore ? ` → ${fmtNum(s.trisAfter)}` : ''} · {Math.round(x.d * 100)}%</em>}
+              </button>
+            );
+          })}
+        </div>
+        <div class="hint" data-ml="hint">{t('ml.hint', { n: Object.keys(own).length })}</div>
+      </div>
+      <div class="ml-pane">
+        {!supported() && <div class="ml-warn">{t('ml.unsupported')}</div>}
+        <div class="ml-cols">
+          <GlobalBox mo={mo} models={scope} src={src} own={own} g={g} />
+          <div class="ml-selbox">
+            <div class="ml-sel-h">{cur ? t('ml.selTitle', { name: cur.label || cur.id }) : ''}</div>
+            {!cur ? <div class="muted ml-empty">{t('ml.pick')}</div> : <ModelEditor mo={mo} m={cur} src={src[cur.id]} d={curD} r={curR} g={g} />}
           </div>
-          <div class="ml-row">
-            {DETAIL_PRESETS.map((p) => <Button key={p} size="sm" variant={Math.abs(d - p) < 1e-6 ? 'primary' : 'ghost'} onClick={() => setDetail(cur.id, p)} data-ml={`preset-${p}`}>{Math.round(p * 100)}%</Button>)}
-          </div>
-          {r && (
-            <div class="ml-sub" data-ml="stats">
-              {fmtNum(r.stats.trisBefore)} → {fmtNum(r.stats.trisAfter)} tris · {fmtNum(r.stats.vertsBefore)} → {fmtNum(r.stats.vertsAfter)} verts · {formatBytes(r.stats.bytesBefore)} → {formatBytes(r.stats.bytesAfter)}
-              {budget(cur) ? ` · ${t('ml.budget')} ${fmtNum(budget(cur).tris)} tris / ${formatBytes(budget(cur).bytes)}` : ''}
-              {d < 1 && !r.reduced ? <div>{t('ml.reason.none')}</div> : null}
-            </div>
-          )}
-          <div class="ml-sub">{t('ml.note')}</div>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** always on top of the right pane: one setting for every model without an own entry, presets, Fit to budget, a before / after check, Apply to all and Undo */
+function GlobalBox({ mo, models, src, own, g }) {
+  const [draft, setDraft] = useState(g), [prev, setPrev] = useState([]), [m, setM] = useState(null), [busy, setBusy] = useState(null);
+  useEffect(() => { setDraft(g); setM(null); }, [JSON.stringify(g)]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const changed = !sameGlobal(draft, g), fit = !!(draft && draft.fit), nOwn = models.filter((x) => Object.prototype.hasOwnProperty.call(own, x.id)).length;
+  const pick = (k) => { setDraft(GLOBAL_PRESETS[k]); setM(null); };
+  const apply = () => { setPrev([...prev, g]); setGlobal(draft, t('ml.g.applied', { name: t('ml.p.' + presetOf(draft)) })); editor.toast(t('ml.g.appliedToast', { n: models.length - nOwn }), { kind: 'ok' }); };
+  const undo = () => { const last = prev[prev.length - 1]; setPrev(prev.slice(0, -1)); setGlobal(last, t('ml.g.undo')); };
+  const compare = async () => {
+    setBusy([0, 1]);
+    try { setM(await measureGlobal(mo, models, src, draft, (a, b) => setBusy([a, b]))); } catch (e) { editor.toast(String((e && e.message) || e), { kind: 'error' }); }
+    setBusy(null);
+  };
+  const budgets = Object.entries(mo.budgets || {}).filter(([, b]) => b && b.tris > 0).map(([k, b]) => `${k} ${fmtNum(b.tris)}`).join(' · ');
+  return (
+    <div class="ml-glob" data-ml="global">
+      <div class="ml-glob-h"><b>{t('ml.g.title', { n: models.length })}</b>
+        <span class="muted">{g ? t('ml.g.now', { name: t('ml.p.' + presetOf(g)) }) : t('ml.g.off')}{nOwn ? ' · ' + t('ml.g.own', { n: nOwn }) : ''}</span></div>
+      <div class="ml-glob-p">
+        {Object.keys(GLOBAL_PRESETS).map((k) => <Chip key={k} on={presetOf(draft) === k} onClick={() => pick(k)} data-ml={'preset-global-' + k}>{t('ml.p.' + k)}</Chip>)}
+        {presetOf(draft) === 'custom' && <Chip on>{t('ml.p.custom')}</Chip>}
+      </div>
+      <Field label={t('ml.detail')}>
+        <Slider value={(draft && draft.detail) || 1} min={MIN_DETAIL} max={1} step={0.01} disabled={fit} format={(v) => Math.round(v * 100) + '%'} onChange={(v) => { setDraft(v >= 1 ? null : { detail: v }); setM(null); }} />
+      </Field>
+      {fit && <div class="hint" data-ml="fit-hint">{t('ml.g.fitHint', { floor: Math.round(FIT_FLOOR * 100), budgets: budgets || '-' })}</div>}
+      <div class="ml-glob-a">
+        <Button size="sm" icon="activity" onClick={compare} disabled={!!busy || !models.length} data-ml="compare-global">{t('ml.g.compare')}</Button>
+        <Button size="sm" variant="primary" icon="check" disabled={!changed} onClick={apply} data-ml="apply-global">{t('ml.g.apply')}</Button>
+        <Button size="sm" variant="ghost" icon="undo" disabled={!prev.length} onClick={undo} data-ml="undo-global">{t('ml.g.undo')}</Button>
+        {changed && <Button size="sm" variant="ghost" onClick={() => { setDraft(g); setM(null); }} data-ml="discard-global">{t('ml.g.discard')}</Button>}
+      </div>
+      {busy && <div class="ml-glob-busy"><Progress value={busy[0] / Math.max(1, busy[1])} /><span class="muted">{busy[0]}/{busy[1]}</span></div>}
+      {m && (
+        <div class="ml-kv" data-ml="global-result">
+          <span>{t('ml.g.total', { n: m.models, r: m.reduced })}</span>
+          <b class="mono">{fmtNum(m.trisBefore)} → {fmtNum(m.trisAfter)} {t('ml.tris')} · {formatBytes(m.bytesBefore)} → {formatBytes(m.bytesAfter)}{(m.overBefore || m.overAfter) ? ` · ${t('ml.g.over')} ${m.overBefore} → ${m.overAfter}` : ''}</b>
+        </div>
+      )}
+      {m && m.stuck.length > 0 && <div class="hint warn" data-ml="global-stuck">{t('ml.g.stuck', { n: m.stuck.length, ids: m.stuck.slice(0, 4).join(', ') + (m.stuck.length > 4 ? '…' : '') })}</div>}
+    </div>
+  );
+}
+
+/** the own setting of the picked model (wins over the global one) + the original | reduced compare view */
+function ModelEditor({ mo, m, src, d, r, g }) {
+  const budget = budgetOf(mo, m), s = r.stats, w = worstOf(s, budget), mine = ownOf(m.id) !== undefined, from = sourceOf(m.id);
+  return (
+    <div class="ml-ed" data-ml="editor">
+      <Compare mo={mo} id={m.id} orig={src} bytes={r.bytes} stats={s} />
+      <div class="ml-row2">
+        <span>{t('ml.detail')}</span>
+        <input type="range" min={MIN_DETAIL} max={1} step={0.01} value={d} onInput={(e) => setDetail(m.id, +e.currentTarget.value)} data-ml="slider" />
+        <b>{Math.round(d * 100)}%</b>
+      </div>
+      <div class="ml-row2 ml-presets">
+        {DETAIL_PRESETS.map((p) => <Button key={p} size="sm" variant={Math.abs(d - p) < 1e-6 ? 'primary' : 'ghost'} onClick={() => setDetail(m.id, p)} data-ml={`preset-${p}`}>{Math.round(p * 100)}%</Button>)}
+        {mine && <Button size="sm" variant="ghost" icon="restart" onClick={() => resetModel(m.id)} data-ml="reset">{g ? t('ml.followGlobal') : t('ml.reset')}</Button>}
+      </div>
+      <div class="ml-sub" data-ml="source">{from === 'own' ? t('ml.src.own', { pct: Math.round(d * 100) }) : from === 'global' ? t('ml.src.global', { pct: Math.round(d * 100) }) : t('ml.src.none')}</div>
+      <div class="ml-sub" data-ml="stats">
+        {fmtNum(s.trisBefore)} → {fmtNum(s.trisAfter)} {t('ml.tris')} · {fmtNum(s.vertsBefore)} → {fmtNum(s.vertsAfter)} {t('ml.verts')} · {formatBytes(s.bytesBefore)} → {formatBytes(s.bytesAfter)}
+        {budget ? ` · ${t('ml.budget')} ${fmtNum(budget.tris)} ${t('ml.tris')}${budget.bytes ? ' / ' + formatBytes(budget.bytes) : ''}` : ''}
+        {w ? <b class={`ml-${w}`}> · {t('ml.status.' + w)}</b> : null}
+        {d < 1 && !r.reduced ? <div>{t('ml.reason.none')}</div> : null}
+      </div>
+      <div class="ml-sub">{t('ml.note')}</div>
     </div>
   );
 }

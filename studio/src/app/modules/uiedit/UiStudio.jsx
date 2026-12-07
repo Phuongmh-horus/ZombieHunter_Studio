@@ -378,7 +378,7 @@ function ElementProps({ doc, id, aspect, set, setSel }) {
       <Section id="ue-anim" title={t('ue.sec.anim')} defaultOpen={false}>
         <Field label={t('ue.animIn')}><Select value={(e.anim && e.anim.in) || 'none'} options={opts(IN_ANIMS)} onChange={(v) => set({ anim: { ...(el.anim || {}), in: v } })} /></Field>
         <Field label={t('ue.animDelay')}>{N((e.anim && e.anim.delay) || 0, (v) => set({ anim: { ...(el.anim || {}), delay: v } }, 'p:' + id + ':delay'), { step: 0.05, precision: 2, min: 0, unit: 's' })}</Field>
-        <Field label={t('ue.animIdle')}><Select value={(e.anim && e.anim.idle) || 'none'} options={opts(IDLE_ANIMS)} onChange={(v) => set({ anim: { ...(el.anim || {}), idle: v } })} /></Field>
+        <Field label={t('ue.animIdle')}><Select value={(e.anim && e.anim.idle) || 'none'} options={opts(IDLE_ANIMS).map((o) => o.value === 'swipe' ? { ...o, label: t('ue.a.swipe') } : o)} onChange={(v) => set({ anim: { ...(el.anim || {}), idle: v } })} /></Field>
       </Section>
       <div class="ue-row" style="margin:8px 0 16px">
         <Button size="sm" icon="duplicate" onClick={() => { const r = U.duplicateElement(doc, id); saveUi(r.doc, t('ue.dup')); setSel(r.id); }} data-ue="dup">{t('ue.dup')}</Button>

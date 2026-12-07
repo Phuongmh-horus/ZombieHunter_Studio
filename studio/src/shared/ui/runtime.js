@@ -16,6 +16,8 @@ const CSS = `
 .su-9{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 @keyframes su-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 @keyframes su-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6%)}}
+@keyframes su-swipe{0%,100%{transform:translateX(-140%)}50%{transform:translateX(140%)}}
+.su-idle-swipe{animation:su-swipe 1.8s ease-in-out infinite}
 @keyframes su-wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
 @keyframes su-tap{0%{transform:scale(1)}66%{transform:scale(1.2)}100%{transform:scale(1)}}
 @keyframes su-shine{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25)}}
@@ -153,6 +155,7 @@ export function createUi({ container, doc: rawDoc, bank, onAction = () => {}, ed
     rec.inner.style.borderRadius = e.radius ? e.radius * u + 'px' : '';
     if (rec.fill) rec.fill.style.borderRadius = rec.inner.style.borderRadius;
     n.style.opacity = e.opacity ?? 1;
+    rec.inner.style.clipPath = e.clip || '';
     if (rec.text) {
       const t = rec.text;
       t.style.fontFamily = fontOf(e.font); t.style.fontSize = (e.size || 40) * u + 'px'; t.style.color = e.color || '#fff';
@@ -160,6 +163,7 @@ export function createUi({ container, doc: rawDoc, bank, onAction = () => {}, ed
       t.style.webkitTextStroke = e.stroke ? `${e.stroke * u * 2}px ${e.strokeColor || '#000'}` : '';
       t.style.textShadow = e.shadow ? `0 ${3 * u}px ${6 * u}px rgba(0,0,0,.35)` : '';
       const al = e.align === 'left' || e.align === 'right' ? e.align : 'center';   // text alignment inside the element box
+      t.style.whiteSpace = /\n/.test(e.text) ? 'pre' : '';   // a line break in the text (GET / MORE) = two lines
       t.style.justifyContent = al === 'left' ? 'flex-start' : al === 'right' ? 'flex-end' : 'center'; t.style.textAlign = al;
     }
     if (!rec.slice && e.type !== 'progress') { rec.inner.style.backgroundSize = e.fit === 'contain' || e.fit === 'cover' ? e.fit : ''; rec.inner.style.backgroundPosition = e.fit ? 'center' : ''; }   // image fit: stretch (default) | contain | cover
@@ -190,6 +194,11 @@ export function createUi({ container, doc: rawDoc, bank, onAction = () => {}, ed
   // texts, bars and `when` visibility from the scope (cheap: writes the DOM only on change)
   function paintFill(rec, sz = size) {
     const re = resolved(rec.el, sz), u = rec.u || sz.u, p = Math.max(0, Math.min(1, rec.value)), ins = re.inset || [0, 0, 0, 0];
+    if (re.radial) {   // clock sweep (the rocket cooldown, Unity Image Radial360): the colour `fill` covers the part still to go, clockwise from the bottom, over the round element
+      const css = `left:0;top:0;bottom:auto;width:${re.w * u}px;height:${re.h * u}px;border-radius:50%;background:conic-gradient(from 180deg,${re.fill} 0 ${p * 360}deg,transparent 0)`;
+      if (rec.fill._css !== css) { rec.fill._css = css; rec.fill.style.cssText = css; }
+      return;
+    }
     const fw = Math.max(0, re.w * u - (ins[1] + ins[3]) * u), fh = Math.max(0, re.h * u - (ins[0] + ins[2]) * u);
     const css = imgCss(re.fill) + `left:${ins[3] * u}px;top:${ins[0] * u}px;bottom:auto;width:${fw * p}px;height:${fh}px;border-radius:${rec.inner.style.borderRadius || 0}`;
     if (rec.fill._css !== css) { rec.fill._css = css; rec.fill.style.cssText = css; }

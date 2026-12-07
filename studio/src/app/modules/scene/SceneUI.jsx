@@ -11,10 +11,96 @@ import { Icon } from '../../ui/icons.jsx';
 import { showMenu } from '../../ui/overlay.jsx';
 import { S, setS, sceneOn, sceneAvailable, sceneHook, gizmoOn, keyOf } from './store.js';
 import { autoUpdate, setAutoUpdate } from '../playtest/auto-update.js';
+import { PlayableHost } from '../playtest/host.js';
 import { SceneView } from './SceneView.js';
 import { HierarchyPanel } from './Hierarchy.jsx';
 import { PLANE_IDS } from './scene_math.mjs';
 import { issuesOf } from './edit.js';
+
+function GameCameraPreview() {
+  const box = useRef(null), hostRef = useRef(null), drag = useRef(null), moved = useRef(false);
+  const [position, setPosition] = useState(null);
+  const [height, setHeight] = useState(null);
+  const resizeDrag = useRef(null);
+  const resizeTile = (tile, right, bottom, requested) => {
+    const parent = tile.parentElement;
+    const max = Math.min(parent.clientHeight, parent.clientWidth * 16 / 9);
+    const h = Math.min(max, Math.max(120, requested));
+    setHeight(h);
+    setPosition({ left: Math.max(0, right - h * 9 / 16), top: Math.max(0, bottom - h) });
+  };
+  const pan = useRef([0, 0]);
+  const applyPan = () => {
+    const camera = hostRef.current?.game?.camera, frame = box.current;
+    if (!camera?.setViewOffset || !frame?.clientWidth || !frame.clientHeight) return;
+    const { clientWidth: w, clientHeight: h } = frame;
+    if (!pan.current.some(Boolean)) camera.clearViewOffset();
+    else camera.setViewOffset(w, h, pan.current[0] * w, pan.current[1] * h, w, h);
+  };
+  const [status, setStatus] = useState({ loading: true, error: '' });
+  useEffect(() => {
+    const host = new PlayableHost({ kind: 'preview', muted: true, onChange: (next) => { setStatus(next); applyPan(); } });
+    hostRef.current = host;
+    host.mount(box.current);
+    const refresh = () => host.rebuildSoon();
+    const offs = ['level', 'settings', 'assetfx', 'playtest.refresh'].map((event) => editor.on(event, refresh));
+    const size = new ResizeObserver(() => { host.resize(); applyPan(); });
+    size.observe(box.current);
+    return () => { size.disconnect(); offs.forEach((off) => off()); host.destroy(); hostRef.current = null; };
+  }, []);
+  const startDrag = (ev) => {
+    if (ev.button !== 0 && ev.button !== 2) return;
+    const tile = ev.currentTarget.parentElement;
+    drag.current = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, left: tile.offsetLeft, top: tile.offsetTop,
+      tile, pan: ev.shiftKey || ev.button === 2, offset: pan.current };
+    moved.current = false;
+    ev.currentTarget.setPointerCapture(ev.pointerId);
+  };
+  const moveDrag = (ev) => {
+    const d = drag.current;
+    if (!d || d.id !== ev.pointerId) return;
+    const dx = ev.clientX - d.x, dy = ev.clientY - d.y;
+    if (!moved.current && Math.hypot(dx, dy) < 5) return;
+    moved.current = true;
+    const { offsetWidth: w, offsetHeight: h, parentElement } = d.tile;
+    const clamp = (v, min, max) => Math.min(Math.max(min, max), Math.max(min, v));
+    if (d.pan) {
+      pan.current = [clamp(d.offset[0] - dx / w, -0.65, 0.65), clamp(d.offset[1] - dy / h, -0.65, 0.65)];
+      applyPan();
+    } else setPosition({ left: clamp(d.left + dx, 0, parentElement.clientWidth - w), top: clamp(d.top + dy, 0, parentElement.clientHeight - h) });
+  };
+  const reset = () => { pan.current = [0, 0]; applyPan(); setPosition(null); setHeight(null); };
+  return <div class="sc-campv" style={{ ...(position && { ...position, right: 'auto', bottom: 'auto' }), ...(height && { height }) }}>
+    <div class="sc-campv-frame" ref={box} inert />
+    {(status.loading || status.error) && <div class="sc-campv-status">{status.error || t('pt.loading')}</div>}
+    <button type="button" data-sc="cam-preview" title={t('scn.campv.tip')}
+      onPointerDown={startDrag} onPointerMove={moveDrag} onLostPointerCapture={() => { drag.current = null; }}
+      onContextMenu={(ev) => ev.preventDefault()} onKeyDown={(ev) => { if (ev.key === 'Home') { ev.preventDefault(); reset(); } }}
+      onClick={(ev) => {
+        if (moved.current && ev.detail) { moved.current = false; return; }
+        editor.run('layout.panel.playtest'); editor.emit('playtest.device', {});
+      }}><span>{t('scn.campv')}</span></button>
+    <button type="button" class="sc-campv-resize" data-sc="cam-preview-resize" title={t('scn.campv.resize')} aria-label={t('scn.campv.resize')}
+      onPointerDown={(ev) => {
+        if (ev.button !== 0) return;
+        const tile = ev.currentTarget.parentElement;
+        resizeDrag.current = { tile, x: ev.clientX, y: ev.clientY, height: tile.offsetHeight, right: tile.offsetLeft + tile.offsetWidth, bottom: tile.offsetTop + tile.offsetHeight };
+        ev.currentTarget.setPointerCapture(ev.pointerId);
+      }}
+      onPointerMove={(ev) => {
+        const d = resizeDrag.current;
+        if (d) resizeTile(d.tile, d.right, d.bottom, d.height - ((ev.clientY - d.y) + (ev.clientX - d.x) * 16 / 9) / 2);
+      }}
+      onLostPointerCapture={() => { resizeDrag.current = null; }}
+      onKeyDown={(ev) => {
+        if (!['ArrowUp', 'ArrowDown', 'Home'].includes(ev.key)) return;
+        ev.preventDefault();
+        if (ev.key === 'Home') { reset(); return; }
+        const tile = ev.currentTarget.parentElement;
+        resizeTile(tile, tile.offsetLeft + tile.offsetWidth, tile.offsetTop + tile.offsetHeight, tile.offsetHeight + (ev.key === 'ArrowUp' ? 16 : -16));
+      }} />
+  </div>;
+}
 
 let view = null;
 const pending = [];
@@ -150,8 +236,7 @@ function SceneRoot() {
       <div class="sc-stage">
         <div class="sc-host" ref={host} />
         {on && <><TopBar /><ToolRail /><StatusLine /></>}
-        {on && S.camPreview && !!editor.adapter.camera && <button type="button" class="sc-campv" data-sc="cam-preview" title={t('scn.campv.tip')}
-          onClick={() => { editor.run('layout.panel.playtest'); editor.emit('playtest.device', {}); }}><span>{t('scn.campv')}</span></button>}
+        {on && S.camPreview && !!editor.adapter.camera && <GameCameraPreview />}
         {help && on && <Help close={() => setHelp(false)} />}
       </div>
     </div>

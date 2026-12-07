@@ -1,6 +1,8 @@
 /* Scenario module (.sc-*) */
 .sc-panel{display:flex;flex-direction:column;min-height:0;height:100%}
-.sc-tabs{flex:none;padding:4px 6px}
+.sc-tabs{flex:none;min-height:35px;padding:4px 6px;overflow-x:auto;scrollbar-width:thin}
+.sc-tabs .tab{flex:none;cursor:grab;touch-action:none;white-space:nowrap}
+.sc-tab-actions{flex:none;padding:4px 8px}
 .sc-body{flex:1;overflow:auto;padding:4px 8px 16px}
 .sc-row{display:flex;align-items:center;gap:6px;margin:4px 0}
 .sc-row.end{justify-content:flex-end}.sc-row.wrap{flex-wrap:wrap}.sc-row .grow,.grow{flex:1}

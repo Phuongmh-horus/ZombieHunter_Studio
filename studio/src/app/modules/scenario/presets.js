@@ -47,22 +47,63 @@ export function downloadJson(name, obj) {
 export async function readJsonFile(file) { try { return JSON.parse(await file.text()); } catch { return null; } }
 
 // ---------------------------------------------------------------------------------------------------------------- sample overrides
-// The shipped sample scenarios (data/levels, "Màn chơi") are read-only. "Save changes to the sample" keeps the user's edited CONTENT of a sample here, per sample id; the studio
-// then opens that version (src/game/studio.js wraps assets.templateJson) until "Restore the original sample" removes it. Same guarded localStorage access as the presets.
+// Server mode stores sample content in data/sample-overrides. Standalone builds use browser storage.
+const files = new Map();
+const fileMode = () => globalThis.__ZH_SAMPLE_FILES__ === true;
+const sampleUrl = (id) => '/samples/' + encodeURIComponent(id);
 const SKEY = `${STUDIO_FLAT}.sampleOverrides.v1`;
 const sread = () => { try { const v = JSON.parse(localStorage.getItem(SKEY) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch { return {}; } };
 const swrite = (o) => { try { if (Object.keys(o).length) localStorage.setItem(SKEY, JSON.stringify(o)); else localStorage.removeItem(SKEY); return true; } catch { return false; } };
 /** content keys of a scenario document (what a preset / a sample override holds; identity keys such as StageId / DraftName stay the sample's) */
-export const SCENARIO_KEYS = ['map', 'weapons', 'rewardStats', 'zombieStats', 'lighting', 'player', 'rounds', 'mechanics', 'tutorial', 'fx', 'objective', 'camera', 'endcard', 'layout', 'weaponView'];
+export const SCENARIO_KEYS = ['map', 'weapons', 'rewardStats', 'zombieStats', 'lighting', 'player', 'rounds', 'mechanics', 'tutorial', 'fx', 'effects', 'objective', 'camera', 'endcard', 'layout', 'weaponView', 'hud', 'hudDoc', 'targetRing', 'cleanHud'];
 export const sampleOverrides = () => sread();
-export const hasSampleOverride = (id) => !!sread()[String(id)];
-export function saveSampleOverride(id, content) { const o = sread(); o[String(id)] = { content, savedAt: new Date().toISOString() }; return swrite(o); }
-export function clearSampleOverride(id) { const o = sread(); delete o[String(id)]; return swrite(o); }
+export const hasSampleOverride = (id) => fileMode() ? files.has(String(id)) : sread()[String(id)]?.reset ? false : files.has(String(id)) || !!sread()[String(id)];
+export async function saveSampleOverride(id, content) {
+  if (fileMode()) {
+    try {
+      const res = await fetch(sampleUrl(id), { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(content) });
+      if (!res.ok) return false;
+    } catch { return false; }
+    files.set(String(id), content);
+    return true;
+  }
+  const o = sread();
+  o[String(id)] = { content, savedAt: new Date().toISOString(), version: 2 };
+  return swrite(o);
+}
+export async function clearSampleOverride(id) {
+  if (fileMode()) {
+    try { if (!(await fetch(sampleUrl(id), { method: 'DELETE' })).ok) return false; }
+    catch { return false; }
+    files.delete(String(id));
+  }
+  const o = sread();
+  if (!fileMode() && files.has(String(id))) { o[String(id)] = { reset: true }; return swrite(o); }
+  if (!(String(id) in o)) return true;
+  delete o[String(id)];
+  return swrite(o);
+}
 /** the sample as the studio opens it: its identity, with the content the user saved over it (no override = the document untouched) */
-export function withSampleOverride(id, doc) {
-  const ov = sread()[String(id)];
-  if (!ov || !ov.content || !doc) return doc;
+export async function withSampleOverride(id, doc, bank) {
+  if (!doc) return doc;
+  const key = String(id);
+  if (fileMode()) {
+    const res = await fetch(sampleUrl(key));
+    if (!res.ok) throw new Error('Could not open saved sample ' + key);
+    const content = await res.json();
+    if (content) files.set(key, content); else files.delete(key);
+  } else {
+    const path = `sample-overrides/${key}.json`;
+    if (!files.has(key) && bank?.has(path)) files.set(key, await bank.json(path));
+  }
+  const local = fileMode() ? null : sread()[key];
+  const saved = files.get(key);
+  const content = local?.reset ? null : local?.content || saved;
+  if (!content) return doc;
   const out = { ...doc };
-  for (const k of SCENARIO_KEYS) delete out[k];
-  return Object.assign(out, JSON.parse(JSON.stringify(ov.content)));
+  // Older browser overrides predate the HUD keys and inherit the sample's presentation.
+  const replaceKeys = !local || local.version === 2 ? SCENARIO_KEYS : SCENARIO_KEYS.slice(0, SCENARIO_KEYS.indexOf('hud')).filter((k) => k !== 'effects');
+  for (const k of replaceKeys) delete out[k];
+  for (const k of SCENARIO_KEYS) if (k in content) out[k] = structuredClone(content[k]);
+  return out;
 }

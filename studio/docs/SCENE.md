@@ -52,7 +52,7 @@ scene: {
 - **Game camera preview** (2026-12-01, `docs/adr/0004`): a 9:16 box in the corner of the view renders the world through the game camera (Gizmos menu toggles it, saved as `camPreview`); a scene renderer marks helper objects `userData.editorOnly = true` to keep them out of it. Clicking it reveals the PlayTest tab and emits `playtest.device` (device mode, `docs/PLAYTEST.md`).
 - **Gizmos** replace what a game used to hard-code (spawn point, kill plane, colliders, stacking errors): `object` is added to the view (three space), `update` runs on every level change, `draw` on the 2D overlay of every frame; the Gizmos menu toggles them by `id` (default from `default`).
 - **hierarchy.issues** puts a red dot in the Hierarchy, a red outline and a badge in the view, and the text in the status line.
-- **settingsAffectsScene**: settings edits whose path starts with one of the prefixes (and `modelDetail`, a full settings reload, the `assetfx` topic) re-create the scene renderer. Other edits only refresh the frustum.
+- **settingsAffectsScene**: settings edits whose path starts with one of the prefixes (and `modelDetail` / `modelGlobal`, a full settings reload, the `assetfx` topic) re-create the scene renderer. Other edits only refresh the frustum.
 - **dropMime / drop**: dragging a library card (`dataTransfer` of that mime type; JSON when it parses) over the view shows a marker on the surface under the pointer (first entry hit, else the ground plane / the 2D view plane); dropping calls `drop(level, data, point, info)`, which adds the entry to the level in place and returns its key; the module records the undo step and selects it.
 
 ## 5. Camera <-> scene (with the Properties module)

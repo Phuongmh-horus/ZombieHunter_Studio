@@ -34,7 +34,7 @@ export class PlayableHost {
   /** @param o { kind: 'popup'|'tab', camId? (a video editor camera id, default 'c1'), muted?, track? (send ad.tracking.preview events), onChange(state) } */
   constructor({ kind, inst = 'playtest', muted = false, track = false, camId = 'c1', onChange }) {
     this.kind = kind; this.inst = inst; this.camId = camId; this.muted = muted; this.track = track; this.onChange = onChange || (() => {});
-    this.box = null; this.game = null; this.tracker = null; this.bot = false; this.speed = 1; this.seq = 0; this.timer = 0; this.t0 = 0;
+    this.box = null; this.game = null; this.tracker = null; this.bot = false; this.speed = 1; this.seq = 0; this.timer = 0; this.previewTimer = 0; this.t0 = 0;
     this.state = { loading: true, info: null, error: '', log: [] };
   }
   patch(p) { this.state = { ...this.state, ...p }; this.onChange(this.state); }
@@ -68,9 +68,12 @@ export class PlayableHost {
     this.patch({ loading: true, info: null, error: '', log: [] });
     const note = (...a) => { if (my === this.seq) this.note(...a); };
     let touched = false, g = null;
+    const preview = this.kind === 'preview';
+    const settings = playtestSettings(preview ? 'tab' : this.kind, this.camId);
+    if (preview) { settings.autoStart = false; settings.scenePreview = true; }
     try {
       g = new PlayableGame({
-        container: box, bank: bankForPlaytest(A, editor.assets.bank, editor.settings), level: clone(editor.level), settings: playtestSettings(this.kind, this.camId),
+        container: box, bank: bankForPlaytest(A, editor.assets.bank, editor.settings), level: clone(editor.level), settings,
         hooks: {
           onReady: () => note('ready'), onStart: () => note('start'), onEnd: (win, kind) => note('end', kind === 'time' ? { win, kind } : { win }), onEndCard: (win) => note('end-card', { win }),
           onInteraction: () => { if (!touched) { touched = true; note('first-interaction'); } }, onCTA: (source) => note('cta', { source: source || 'button' }), onRestart: () => note('restart'),
@@ -80,7 +83,13 @@ export class PlayableHost {
       g.advance = (dt, draw) => adv.call(g, dt * this.speed, draw);   // slow motion: the host loop calls this.advance
       await g.init();
       if (my !== this.seq) { g.dispose(); return; }
-      this.game = g; g.start(); g.resize();
+      this.game = g;
+      g.resize();
+      if (preview) {
+        g.advance(0.125, true);
+        // Converted models can finish loading after init. Draw their ready frame without stepping the simulation.
+        this.previewTimer = setInterval(() => g.advance(0.125, true), 125);
+      } else g.start();
       this.setMuted(this.muted); if (this.bot) this.setBot(true);
       this.patch({ loading: false });
     } catch (e) {
@@ -135,7 +144,7 @@ export class PlayableHost {
     return items;
   }
 
-  disposeGame() { if (this.game) { try { this.game.dispose(); } catch (e) { /* already gone */ } this.game = null; } }
+  disposeGame() { clearInterval(this.previewTimer); if (this.game) { try { this.game.dispose(); } catch (e) { /* already gone */ } this.game = null; } }
   destroy() {
     this.seq++; clearTimeout(this.timer);
     if (hosts.get(this.inst) === this) hosts.delete(this.inst);

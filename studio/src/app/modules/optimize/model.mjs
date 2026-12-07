@@ -134,7 +134,7 @@ export function sortRows(rows, key = 'bytes', dir = 'desc') {
 // ------------------------------------------------------------------------------------------------------------------------------------ presets
 /**
  * The three presets of the panel, built from the Assets module's own tables (`images` = IMAGE_PRESETS, `audio` = AUDIO_PRESETS of assets/fx.js) so a preset written here
- * reads as "Balanced / Tiny" in the Assets panel too. A preset writes settings.assetGlobal (image + audio), settings.quality.assetTier and, for 'quality', clears the model detail.
+ * reads as "Balanced / Tiny" in the Assets panel too. A preset writes settings.assetGlobal (image + audio), settings.quality.assetTier and, for 'quality', clears the model detail (own entries and the global setting).
  * `price` = the i18n key of what the player pays.
  */
 export function buildPresets(images, audio) {
@@ -150,7 +150,7 @@ export const tierOfSettings = (settings) => (settings && settings.quality && set
 /** which preset the settings match exactly ('custom' when none; 'none' = nothing set at all and the default tier) */
 export function presetState(settings, presets) {
   const g = (settings && settings.assetGlobal) || {}, tier = tierOfSettings(settings);
-  const hit = presets.find((p) => p.tier === tier && same(g.image, p.image) && same(g.audio, p.audio) && (!p.clearDetail || !(settings && settings.modelDetail)));
+  const hit = presets.find((p) => p.tier === tier && same(g.image, p.image) && same(g.audio, p.audio) && (!p.clearDetail || !(settings && (settings.modelDetail || settings.modelGlobal))));
   if (hit) return hit.id;
   return !g.image && !g.audio && tier === DEFAULT_TIER ? 'quality' : 'custom';
 }
@@ -164,6 +164,7 @@ export function presetPatches(settings, preset) {
   const tv = preset.tier === DEFAULT_TIER ? undefined : preset.tier;
   if (!same(s.quality && s.quality.assetTier, tv)) ops.push({ path: 'quality.assetTier', value: tv });
   if (preset.clearDetail && s.modelDetail && Object.keys(s.modelDetail).length) ops.push({ path: 'modelDetail', value: undefined });
+  if (preset.clearDetail && s.modelGlobal) ops.push({ path: 'modelGlobal', value: undefined });
   return ops;
 }
 /** apply patches to a plain settings object (node tests; the studio goes through editor.patch). Returns a new object. */
@@ -237,7 +238,7 @@ export function actionsFor(row, ctx = {}) {
 }
 /** has this row an edit of its own that a reset would remove */
 export function hasOwnEdit(row, ctx = {}) {
-  return !!((ctx.prefs && ctx.prefs[row.path]) || (ctx.modelId && ctx.detail && ctx.detail[ctx.modelId] < 1));
+  return !!((ctx.prefs && ctx.prefs[row.path]) || (ctx.modelId && ctx.detail && ctx.detail[ctx.modelId] != null));
 }
 
 // ------------------------------------------------------------------------------------------------------------------------------------ "exclude from build"

@@ -114,7 +114,7 @@ export function moveFloat(state, id, patch) {
 export function setMax(state, id) { const s = clone(state); s.max = id && locate(s, id) ? id : null; return s; }
 
 /**
- * Bring a layout up to date with the registered panels (`panels`: [{ id, defaultDock, rect, quiet }]):
+ * Bring a layout up to date with the registered panels (`panels`: [{ id, defaultDock, rect, quiet, parentPanel }]):
  * panels that vanished are removed; panels never seen before are placed at their default dock; closed panels stay closed.
  */
 export function reconcile(state, panels) {
@@ -129,7 +129,7 @@ export function reconcile(state, panels) {
   if (s.max && !ids.has(s.max)) s.max = null;
   if (s.focus && !ids.has(s.focus)) s.focus = null;
   for (const p of panels) {
-    if (s.seen.includes(p.id)) continue;
+    if (p.parentPanel || s.seen.includes(p.id)) continue;
     // a quiet panel (a mode panel whose mode is not on, e.g. "Kho hình" outside HUD) joins its zone's tabs without taking the zone's active tab or opening it
     const zn = p.quiet && s.zones[p.defaultDock];
     const keep = zn ? { active: zn.active, open: zn.open } : null;

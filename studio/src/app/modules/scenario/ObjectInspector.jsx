@@ -5,11 +5,11 @@ import { useState } from 'preact/hooks';
 import { t } from '../../core/i18n.js';
 import { editor } from '../../core/editor.js';
 import { useTopic } from '../../core/hooks.js';
-import { Section, Field, NumberField, Slider, Button, Chip, Badge } from '../../ui/kit.jsx';
+import { Section, Field, NumberField, Select, Slider, Button, Chip, Badge } from '../../ui/kit.jsx';
 import { sceneHook, keyOf } from '../scene/store.js';
 import { EditSession } from '../scene/edit.js';
 import { rewardOf, compileScenario, MAX_LIGHTS } from '../../../game/sim/scenario.mjs';
-import { addWaypoint, resetRoute, isEdited } from '../../../game/sim/routes.mjs';
+import { addWaypoint, resetRoute, isEdited, setLegKind } from '../../../game/sim/routes.mjs';
 import { FPS_VIEW_DEFAULT } from '../../../game/engine/fps-views.mjs';
 import { WEAPON_NAMES } from '../../../game/hud.mjs';
 import { ZOMBIES, REWARDS, openScenarioTab } from './ScenarioPanel.jsx';
@@ -149,7 +149,7 @@ function SpawnAttrs({ e }) {
 
 /** the waypoints of the route of a spawn point / waypoint: pick one, add one at the end, back to the map's route (layout.routePoints, sim/routes.mjs) */
 function RouteAttrs({ e }) {
-  const A = sceneHook(), lv = L(), route = (compileScenario(lv).geo.paths[e.type] || []).find((r, i) => (r.src ?? i) === e.route);
+  const A = sceneHook(), lv = L(), C = compileScenario(lv), route = (C.geo.paths[e.type] || []).find((r, i) => (r.src ?? i) === e.route);
   if (!A || !route) return null;
   const wps = A.entries(lv).filter((x) => x.kind === 'waypoint' && x.type === e.type && x.route === e.route);
   const meters = route.points.reduce((s, p, i) => (i ? s + Math.hypot(p[0] - route.points[i - 1][0], p[2] - route.points[i - 1][2]) : 0), 0);
@@ -159,6 +159,10 @@ function RouteAttrs({ e }) {
       <div class="sc-sub">{t('oi.route.title')}</div>
       <div class="hint">{t('oi.route.hint')}</div>
       <div class="oi-kv"><span>{t('oi.route.len')}</span><b>{meters.toFixed(1)} m</b></div>
+      {C.mech.terrain.enabled && e.kind === 'waypoint' && <Field label={t('oi.route.kind')}>
+        <Select value={route.kinds?.[e.index - 1] || 'walk'} options={['walk', 'ramp', 'jump'].map((value) => ({ value, label: t(`oi.route.${value}`) }))}
+          onChange={(kind) => editLayout(t('oi.route.kind'), (l) => setLegKind(l, e.type, e.route, e.index, kind) && keyOf(e))} />
+      </Field>}
       <div class="sc-row wrap" data-oi="route-points">
         <Chip on={e.kind === 'spawn'} onClick={() => { const s = A.entries(lv).find((x) => x.kind === 'spawn' && x.type === e.type && x.route === e.route); if (s) editor.selectItems([{ kind: 'spawn', id: s.id }], 'set'); }}>{t('oi.route.start')}</Chip>
         {wps.map((w) => <Chip key={w.id} on={e.kind === 'waypoint' && e.id === w.id} onClick={() => editor.selectItems([{ kind: 'waypoint', id: w.id }], 'set')} data-oi="wp-chip">{w.index}</Chip>)}

@@ -48,6 +48,7 @@ export function TopBar() {
   const projectMenu = (e) => { const svc = editor.service('workspace.projectMenu'); return svc ? svc(e.currentTarget) : builtinProjectMenu(e); };
   const builtinProjectMenu = (e) => showMenu(e.currentTarget, [
     { label: t('proj.save'), icon: 'save', shortcut: 'Ctrl+S', onClick: async () => { await saveCurrent(); editor.toast(t('proj.saved'), { kind: 'success' }); } },
+    ...registry.slotItems('project.menu', { anchor: e.currentTarget }).map((item) => item.menu(e.currentTarget)),
     { label: t('proj.open'), icon: 'upload', onClick: async () => { const f = await pickFile(); if (!f) return; try { await openFile(f); editor.toast(t('proj.opened', { name: f.name }), { kind: 'success' }); } catch (err) { editor.toast(t('proj.openFail', { msg: err.message }), { kind: 'error' }); } } },
     { divider: true },
     { label: t('proj.download'), icon: 'download', onClick: downloadProject },

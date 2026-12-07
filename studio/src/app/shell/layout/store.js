@@ -15,7 +15,7 @@ const cmdIds = new Set();
 
 const allIds = () => registry.list('panels').map((p) => p.id);
 // quiet: a panel whose `when` is off now joins its zone without taking the active tab (model.mjs reconcile)
-const modelDefs = () => registry.list('panels').map((p) => ({ id: p.id, defaultDock: dockOf(p.id, p), quiet: !!(p.when && !p.when(editor)) }));
+const modelDefs = () => registry.list('panels').map((p) => ({ id: p.id, parentPanel: p.parentPanel, defaultDock: dockOf(p.id, p), quiet: !!(p.when && !p.when(editor)) }));
 const defOf = (id) => registry.panels.get(id);
 
 // UI mode (core/uimode.js): in "Cơ bản" an expert panel is left out of what the shell shows (zones, floats, Window menu, palette) but keeps its place in

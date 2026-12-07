@@ -1,7 +1,7 @@
 // Optimize module, the state outside Preact. It measures the OPEN scenario with the real exporter (exportOne, the function the Publish panel runs; no automatic size levers, so an
 // over-budget build is shown as it is), turns the report into rows / categories / hints (model.mjs, footprint.mjs, hints.mjs) and writes the existing settings:
 //   settings.assetGlobal        shared image / audio quality (assets/fx.js setGlobal)         settings.assetPrefs[path]   one file's image / audio edit (assets/fx.js setPref)
-//   settings.modelDetail[id]    mesh detail of the Model Lab                                   settings.quality.assetTier  asset tier ('ad' | 'lite')
+//   settings.modelDetail[id] / modelGlobal   mesh detail of the Model Lab (own entry / one setting for all)                                   settings.quality.assetTier  asset tier ('ad' | 'lite')
 //   settings.audio.{bgm,enabled} what is left out of the build (Properties / Publish)
 // Every write is one undo step through editor.patch / editor.group. Nothing here is written to disk and the lossless tier is never touched.
 import { editor } from '../../core/editor.js';
@@ -14,7 +14,7 @@ import { exportOne } from '../../../export/matrix.js';
 import { collectAssets } from '../../../export/game-hooks.js';
 import { networkRows, formatBytes, sizeLevers } from '../../../export/report.js';
 import { getGameAdapter } from '../../../shared/game-adapter.mjs';
-import { bankForExport, ready as meshReady, simplifyModel, clampDetail, modelsJsonResolver } from '../../../shared/modelopt/index.js';
+import { bankForExport, ready as meshReady, simplifyModel, clampDetail, cleanGlobal, detailEntry, modelsJsonResolver } from '../../../shared/modelopt/index.js';
 import * as PS from '../publish/store.js';
 import { fx, isImage, isAudio, isDataAsset, originalOf, processImage, decodeAudio, processAudio, opusSupported, setPref, setGlobal, IMAGE_PRESETS, AUDIO_PRESETS } from '../assets/fx.js';
 import * as M from './model.mjs';
@@ -157,7 +157,7 @@ async function estimatePreset(p, mine) {
     if (isImage(f) && !own[f] && !isDataAsset(f)) packed = await editedSize(f, p.image, 'image');
     else if (isAudio(f) && !own[f]) packed = st.opus || !p.audio ? await editedSize(f, p.audio, 'audio') : (await originalOf(f)).length;
     else if (own[f] && !row) packed = await editedSize(f, own[f], isImage(f) ? 'image' : 'audio');
-    else if (p.clearDetail && row && st.models.has(f) && ((editor.settings.modelDetail || {})[st.models.get(f)] ?? 1) < 1) packed = deflated(await bank().bytes(f));
+    else if (p.clearDetail && row && st.models.has(f) && reducedNow(st.models.get(f))) packed = deflated(await bank().bytes(f));
     else if (!row) packed = guessPacked(f);
     if (row) { if (packed !== row.packed) resized[f] = packed; } else added[f] = packed;
     if (++n % 6 === 0) { st.est[p.id] = { state: 'run', done: n, total }; changed(); await yieldUi(); }
@@ -236,10 +236,13 @@ export async function applyFilePref(row, pref) {
 }
 export function resetFile(row) {
   const id = st.models.get(row.path);
-  if (id && (editor.settings.modelDetail || {})[id] < 1) { editor.patch('settings', `modelDetail.${id}`, undefined, { label: t('opt.undo.reset', { name: row.name }) }); return; }
+  if (id && (editor.settings.modelDetail || {})[id] != null) { editor.patch('settings', `modelDetail.${id}`, undefined, { label: t('opt.undo.reset', { name: row.name }) }); return; }
   if ((editor.settings.assetPrefs || {})[row.path]) setPref(row.path, undefined, t('opt.undo.reset', { name: row.name }));
 }
-export const detailOf = (row) => { const id = st.models.get(row.path); return id ? clampDetail(((editor.settings.modelDetail || {})[id]) ?? 1) : 1; };
+/** a model the settings reduce right now: an own entry below 1, or no own entry and a global setting (the 'quality' preset clears both) */
+const reducedNow = (id) => { const own = (editor.settings.modelDetail || {})[id]; return own !== undefined && own !== null ? clampDetail(own) < 1 : !!cleanGlobal(editor.settings.modelGlobal); };
+/** the detail of a mesh row: its own entry, else a plain global detail (a global fit to budget differs per model: shown as 1 here, the Model panel has the real value) */
+export const detailOf = (row) => { const id = st.models.get(row.path), g = cleanGlobal(editor.settings.modelGlobal); return id ? clampDetail(((editor.settings.modelDetail || {})[id]) ?? (g && g.detail) ?? 1) : 1; };
 /** stored (deflated) bytes of a mesh at detail d, before anything is written (the Model Lab's own simplifier) */
 export async function previewDetail(row, d) {
   const mo = adapter().modelOptimize;
@@ -253,7 +256,7 @@ export async function applyDetail(row, d) {
   await meshReady;
   const u8 = await bank().bytes(row.path), r = simplifyModel(mo.codec, u8, d), next = await previewDetail(row, d);
   const saved = M.rowSaving(row, next, st.factor);
-  editor.patch('settings', `modelDetail.${id}`, d < 1 ? d : undefined, { label: t('opt.undo.detail', { name: row.name }), coalesce: `ml:${id}` });
+  editor.patch('settings', `modelDetail.${id}`, detailEntry(d, editor.settings), { label: t('opt.undo.detail', { name: row.name }), coalesce: `ml:${id}` });
   note(row, row.bytes, row.bytes - saved);
   toast(saved, ` · ${r.stats.trisBefore} -> ${r.stats.trisAfter} tris`);
   return saved;

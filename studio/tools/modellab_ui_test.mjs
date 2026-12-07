@@ -1,5 +1,5 @@
-// Model Lab module in the studio (mock game build: GameAdapter.modelOptimize with the MSH1 codec): the command opens the dialog, a preset writes the undoable
-// settings.modelDetail, the table / stats / 3D preview follow, undo restores, no console errors.      node tools/modellab_ui_test.mjs [outPrefix]
+// Model Lab module in the studio (mock game build: GameAdapter.modelOptimize with the MSH1 codec): the command opens the dock panel, a preset writes the undoable
+// settings.modelDetail, the list / stats / 3D preview follow, the global box writes settings.modelGlobal (own entry wins), undo restores, no console errors.      node tools/modellab_ui_test.mjs [outPrefix]
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { openStudio } from './studio_test.mjs';
@@ -21,6 +21,7 @@ try {
   await s.ev((bytes) => { __studio.assets.bank.files.set('models/ball.msh', new Uint8Array(bytes)); }, Array.from(sphere(32)));
   await s.ev(() => { __studio.run('modellab.open'); });
   await page.waitForSelector('[data-ml=lab]', { timeout: 20000 });
+  await page.waitForSelector('[data-ml=row-ball]', { timeout: 20000 });
   await s.settle(400);
   ok(await page.locator('[data-ml=row-ball]').count() === 1, 'the model of the bank is listed');
   const tris0 = await page.evaluate(() => document.querySelector('[data-ml=view]').__mlTris);
@@ -49,11 +50,33 @@ try {
   await page.locator('[data-ml="preset-0.25"]').click(); await s.settle(400);
   ok(await source() === 'mesh', 'a throwing hook falls back to the mesh');
   await s.ev(() => { delete __studio.adapter.modelOptimize.preview; });
-  ok(/25%/.test(await page.locator('[data-ml=row-ball]').innerText()), 'table row shows 25 %');
+  ok(/25%/.test(await page.locator('[data-ml=row-ball]').innerText()), 'list row shows 25 %');
   await s.shot(`${prefix}_1.png`);
   for (let i = 0; i < 3 && await s.ev(() => (__studio.settings.modelDetail || {}).ball) !== undefined; i++) { await s.ev(() => __studio.undo()); await s.settle(300); }   // one undo step per preset click
   ok(await s.ev(() => (__studio.settings.modelDetail || {}).ball) === undefined, 'undo (3 preset edits) restores full detail');
   ok(await page.evaluate(() => document.querySelector('[data-ml=view]').__mlTris) === tris0, 'preview back to the full mesh');
+  // global box: preset -> draft only until applied; apply writes settings.modelGlobal; an own entry wins; undo restores
+  const glob = () => s.ev(() => __studio.settings.modelGlobal || null);
+  ok(await page.locator('[data-ml=global]').count() === 1, 'the global box is on top of the panel');
+  await page.locator('[data-ml="preset-global-small"]').click(); await s.settle(200);
+  ok(await glob() === null, 'a global preset is a draft until applied');
+  await page.locator('[data-ml="compare-global"]').click(); await page.waitForSelector('[data-ml=global-result]', { timeout: 20000 });
+  ok(/→/.test(await page.locator('[data-ml=global-result]').innerText()), 'compare shows before -> after of the whole set');
+  await page.locator('[data-ml="apply-global"]').click(); await s.settle(300);
+  ok(JSON.stringify(await glob()) === '{"detail":0.5}', 'apply writes settings.modelGlobal = { detail: 0.5 }');
+  await page.locator('[data-ml="preset-global-budget"]').click(); await s.settle(200);
+  ok(await page.locator('[data-ml=fit-hint]').count() === 1, 'the budget preset shows its explanation');
+  await page.locator('[data-ml="apply-global"]').click(); await s.settle(300);
+  ok(JSON.stringify(await glob()) === '{"fit":"budget"}', "apply writes settings.modelGlobal = { fit: 'budget' }");
+  await page.locator('[data-ml="undo-global"]').click(); await s.settle(300);
+  ok(JSON.stringify(await glob()) === '{"detail":0.5}', 'undo in the global box restores the previous global setting');
+  await page.locator('[data-ml="preset-0.1"]').click(); await s.settle(300);
+  ok(await s.ev(() => __studio.settings.modelDetail.ball) === 0.1 && JSON.stringify(await glob()) === '{"detail":0.5}', 'an own entry is written next to the global one');
+  ok(/own|riêng/i.test(await page.locator('[data-ml=source]').innerText()), 'the panel says the own setting is in use');
+  await page.locator('[data-ml="reset"]').click(); await s.settle(300);
+  ok(await s.ev(() => (__studio.settings.modelDetail || {}).ball) === undefined && /global|chung/i.test(await page.locator('[data-ml=source]').innerText()), 'reset drops the own entry: the model follows the global setting again');
+  await page.locator('[data-ml="preset-global-orig"]').click(); await page.locator('[data-ml="apply-global"]').click(); await s.settle(300);
+  ok(await glob() === null, 'the Original preset removes settings.modelGlobal');
   ok(s.errors.length === 0, `no console errors (${s.errors.slice(0, 3).join(' | ')})`);
 } finally { await s.close(); }
 console.log(`modellab_ui_test ${n}/${all}`);

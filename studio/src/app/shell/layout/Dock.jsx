@@ -27,42 +27,55 @@ export function zonePx(z, size) { return zoneSize(z, size, win()); }
 
 // ------------------------------------------------------------------------------------------------------------------------ tabs
 /** a tab strip whose tabs can be dragged (tab drag = reorder in place, to another zone or out to a float) and clicked (= reveal) */
-export function DockTabs({ zone, defs, active, icons }) {
+export function DockTabs({ zone, defs, active, icons, parentPanel, onSelect, class: className }) {
+  const select = (id) => onSelect ? onSelect(id) : layout.reveal(id);
   const onDown = (e, d) => {
     if (e.button !== 0) return;
     const el = e.currentTarget;
     const sx = e.clientX, sy = e.clientY;
     let dragging = false;
+    const pointer = e.pointerId;
     try { el.setPointerCapture(e.pointerId); } catch (err) { /* ignore: a synthetic event */ }
     const mv = (ev) => {
+      if (ev.pointerId !== pointer) return;
       if (!dragging) {
         if (Math.hypot(ev.clientX - sx, ev.clientY - sy) < 6) return;
         dragging = true;
-        beginDrag({ id: d.id, label: t(titleOf(d)), icon: d.icon, from: zone, x: ev.clientX, y: ev.clientY });
+        beginDrag({ id: d.id, label: t(titleOf(d)), icon: d.icon, from: zone || el.closest('[data-zone-el]')?.dataset.zoneEl || 'right', home: d.parentPanel, x: ev.clientX, y: ev.clientY });
       }
       moveDrag(ev.clientX, ev.clientY);
     };
-    const up = (ev) => {
+    const finish = (ev) => {
+      if (ev.pointerId !== pointer) return;
       el.removeEventListener('pointermove', mv);
-      el.removeEventListener('pointerup', up);
-      el.removeEventListener('pointercancel', up);
-      if (!dragging) { layout.reveal(d.id); return; }
+      el.removeEventListener('pointerup', finish);
+      el.removeEventListener('pointercancel', finish);
+      el.removeEventListener('lostpointercapture', finish);
+      if (ev.type !== 'pointerup') {
+        if (dragging) endDrag();
+        return;
+      }
+      if (!dragging) { select(d.id); return; }
+      const target = resolveDrop(ev.clientX, ev.clientY);
       const c = endDrag();
-      dropPanel(c, ev.clientX, ev.clientY);
+      dropPanel(c && { ...c, target }, ev.clientX, ev.clientY);
     };
     el.addEventListener('pointermove', mv);
-    el.addEventListener('pointerup', up);
-    el.addEventListener('pointercancel', up);
+    el.addEventListener('pointerup', finish);
+    el.addEventListener('pointercancel', finish);
+    el.addEventListener('lostpointercapture', finish);
     e.preventDefault();
   };
   return (
-    <div class={cx('tabs', icons && 'icons')} role="tablist" data-zone-tabs={zone}>
-      {defs.map((d, i) => (
-        <button type="button" role="tab" key={d.id} data-tab={d.id} data-drop="tab" data-zone={zone} data-index={i}
+    <div class={cx('tabs', icons && 'icons', className)} role="tablist" data-zone-tabs={zone} data-dock-home={parentPanel}>
+      {defs.map((d) => (
+        <button type="button" role="tab" key={d.id} data-tab={zone ? d.id : undefined} data-embedded-tab={parentPanel ? d.id : undefined}
+          data-dock-home={zone ? d.id : undefined} data-drop={zone ? 'tab' : undefined} data-zone={zone}
+          data-index={zone ? layout.get().zones[zone].tabs.indexOf(d.id) : undefined}
           class={cx('tab', active && active.id === d.id && 'on')} aria-selected={active && active.id === d.id}
-          aria-label={icons ? t(titleOf(d)) : undefined} title={!icons ? t(titleOf(d)) : undefined}
-          data-tip={icons ? t(titleOf(d)) : undefined}
-          onPointerDown={(e) => onDown(e, d)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); layout.reveal(d.id); } }}>
+          aria-label={icons ? t(titleOf(d)) : undefined}
+          data-tip={`${t(titleOf(d))} · ${t('layout.dragTab')}`}
+          onPointerDown={(e) => onDown(e, d)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(d.id); } }}>
           <Icon name={d.icon || 'dots'} size={16} />
           {(!icons || (active && active.id === d.id)) && t(titleOf(d))}
           {d.badge ? <Safe id={'badge.' + d.id} inline><d.badge /></Safe> : null}
@@ -75,6 +88,10 @@ export function DockTabs({ zone, defs, active, icons }) {
 /** a drop lands on a zone or float: docks the panel, or floats it at the pointer (a float that is moved keeps its size) */
 function dropPanel(c, x, y) {
   if (!c) return;
+  if (c.target?.home) {
+    registry.panels.get(c.id)?.returnToParent?.();
+    return;
+  }
   if (c.target) { layout.dock(c.id, c.target.zone, c.target.index); return; }
   if (outside(x, y)) { popOut(c.id, x, y); return; }
   const app = document.querySelector('.app'), A = app ? app.getBoundingClientRect() : { left: 0, top: 0 };
@@ -203,7 +220,7 @@ function FloatWin({ f }) {
     if (e.button !== 0 || e.target.closest('button')) return;
     const el = ref.current, r = el.getBoundingClientRect();
     layout.moveFloat(f.id, {});                      // raise
-    beginDrag({ id: f.id, label: t(def.title), icon: def.icon, from: 'float', x: e.clientX, y: e.clientY, ox: e.clientX - r.left, oy: e.clientY - r.top, el });
+    beginDrag({ id: f.id, label: t(def.title), icon: def.icon, from: 'float', home: def.parentPanel, x: e.clientX, y: e.clientY, ox: e.clientX - r.left, oy: e.clientY - r.top, el });
     const mv = (ev) => moveDrag(ev.clientX, ev.clientY);
     const up = (ev) => {
       window.removeEventListener('pointermove', mv);
@@ -284,6 +301,13 @@ export function DropLayer() {
   if (!d) return null;
   const rects = d.rects || edgeRects() || {};
   const tz = d.target ? d.target.zone : 'float';
+  const home = d.target?.home && registry.panels.get(d.target.home);
+  const side = d.from === 'right' ? 'bottom' : d.from === 'bottom' ? 'right' : null;
+  const view = side && document.querySelector('.area.view')?.getBoundingClientRect();
+  const hint = view && {
+    left: side === 'right' ? view.right - 12 : view.left + view.width / 2,
+    top: side === 'right' ? view.top + view.height / 2 : view.bottom - 12,
+  };
   let hi = null;
   if (d.target) {
     const zel = document.querySelector(`[data-zone-el="${d.target.zone}"]`);
@@ -297,11 +321,14 @@ export function DropLayer() {
         <div key={z} class={cx('dz-edge', 'e-' + z, d.target && d.target.zone === z && 'hot')} data-drop="edge" data-zone={z}
           style={{ position: 'fixed', left: rects[z].x + 'px', top: rects[z].y + 'px', width: rects[z].w + 'px', height: rects[z].h + 'px' }} />
       ))}
+      {hint && <div class={cx('dz-destination', 'to-' + side, tz === side && 'hot')} data-drop="zone" data-zone={side} style={hint}>
+        {t(side === 'right' ? 'layout.dropRight' : 'layout.dropBottom')}
+      </div>}
       {hi && <div class="dz-hi" style={{ position: 'fixed', left: hi.x + 'px', top: hi.y + 'px', width: hi.width + 'px', height: hi.height + 'px' }} />}
       <div class={cx('dz-ghost', tz === 'float' && 'float')} style={{ position: 'fixed', left: d.x + 16 + 'px', top: d.y + 14 + 'px' }}>
         <Icon name={d.icon || 'dots'} size={14} />
         <span>{d.label}</span>
-        <i>→ {t(ZONE_LABEL[tz])}</i>
+        <i>→ {t(home ? titleOf(home) : ZONE_LABEL[tz])}</i>
       </div>
     </div>
   );

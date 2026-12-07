@@ -15,7 +15,7 @@ const LEGACY_FORMATS = ['jelly-ui/1'];
 export const ANCHORS = ['tl', 'tc', 'tr', 'ml', 'mc', 'mr', 'bl', 'bc', 'br'];
 export const ELEMENT_TYPES = ['image', 'text', 'button', 'progress', 'group'];
 export const SCALE_MODES = ['fit', 'fill', 'width', 'height'];   // per element unit: min / max of the screen-to-design ratios, or one axis (absent = the parent's / the screen fit)
-export const IDLE_ANIMS = ['none', 'pulse', 'float', 'wiggle', 'tap', 'shine', 'blink'];
+export const IDLE_ANIMS = ['none', 'pulse', 'float', 'wiggle', 'swipe', 'tap', 'shine', 'blink'];
 export const IN_ANIMS = ['none', 'pop', 'fade', 'slideDown', 'slideUp', 'zoom'];
 export const ACTIONS = ['none', 'cta', 'retry'];
 export const TEXT_ALIGNS = ['left', 'center', 'right'];

@@ -25,6 +25,10 @@ export function edgeRects() {
 /** the drop target under the pointer: { zone, index } (index null = append) or null = float */
 export function resolveDrop(x, y) {
   const el = document.elementFromPoint(x, y);
+  const home = el?.closest('[data-dock-home]');
+  if (cur?.home && home?.dataset.dockHome === cur.home) {
+    return { home: cur.home, zone: home.closest('[data-zone-el]')?.dataset.zoneEl, index: null };
+  }
   const hit = el && el.closest ? el.closest('[data-drop]') : null;
   if (!hit) return null;
   const zone = hit.getAttribute('data-zone');

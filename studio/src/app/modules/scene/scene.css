@@ -45,7 +45,15 @@
 .sc-h-eye:hover { background: var(--bg-4); color: var(--tx); }
 .sc-wrap { display: inline-flex; }
 
-/* game camera preview (SceneView._camPreview draws into this box; 9:16 like the default frame) */
-.sc-campv { position: absolute; right: 12px; bottom: 44px; width: min(170px, 22%); aspect-ratio: 9 / 16; max-height: 45%; z-index: 4; padding: 0; background: transparent; border: 1px solid rgba(255,255,255,.55); border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.5); cursor: pointer; display: flex; align-items: flex-end; }
+/* Game camera preview uses the PlayTest opening frame at 9:16. */
+.sc-campv { position: absolute; right: 12px; bottom: 44px; height: min(302px, 45%); aspect-ratio: 9 / 16; z-index: 4; padding: 0; background: transparent; border: 1px solid rgba(255,255,255,.55); border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.5); cursor: pointer; display: flex; align-items: flex-end; }
+.sc-campv-frame, .sc-campv-status, .sc-campv > button { position: absolute; inset: 0; }
+.sc-campv { overflow: hidden; background: #0b0e15; }
+.sc-campv-frame { pointer-events: none; }
+.sc-campv-status { display: grid; place-items: center; padding: 8px; color: #fff; overflow: hidden; }
+.sc-campv > button { display: flex; align-items: flex-end; width: 100%; padding: 0; background: none; border: 0; color: inherit; cursor: grab; touch-action: none; user-select: none; }
+.sc-campv > button:active { cursor: grabbing; }
+.sc-campv > .sc-campv-resize { inset: 0 auto auto 0; width: 20px; height: 20px; cursor: nwse-resize; background: rgba(7,10,15,.75); border-radius: 0 0 5px 0; }
+.sc-campv-resize::after { content: ''; width: 8px; height: 8px; border-top: 2px solid #fff; border-left: 2px solid #fff; margin: 5px; align-self: flex-start; }
 .sc-campv:hover { border-color: var(--acc, #4cc9f0); }
-.sc-campv span { width: 100%; padding: 3px 6px; font-size: 12.5px; font-weight: 600; color: #fff; background: rgba(5,7,11,.7); border-radius: 0 0 5px 5px; text-align: left; }
+.sc-campv > button > span { width: 100%; padding: 3px 6px; font-size: 12.5px; font-weight: 600; color: #fff; background: rgba(5,7,11,.7); border-radius: 0 0 5px 5px; text-align: left; }
