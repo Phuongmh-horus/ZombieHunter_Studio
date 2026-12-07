@@ -1,5 +1,6 @@
 # Dependencies
 node_modules/
+data/
 .pnp
 .pnp.js
 
@@ -11,7 +12,8 @@ dist/
 studio/tools/test_runtime/bundle.js
 scratch/
 out/
-.cache
+projects/
+.cache/
 .parcel-cache
 
 # Run logs & tests
@@ -30,6 +32,7 @@ Thumbs.db
 $RECYCLE.BIN/
 *.lnk
 .idea/
+.claude/
 .vscode/*
 !.vscode/extensions.json
 !.vscode/launch.json
@@ -39,4 +42,4 @@ $RECYCLE.BIN/
 studio/data/unity/original/
 
 # delivery output (tools/zh_release.mjs), large: rebuilt on demand
-/release/
+release/
