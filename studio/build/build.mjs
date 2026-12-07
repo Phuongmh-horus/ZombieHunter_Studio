@@ -78,7 +78,7 @@ const esc = (s) => s.replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!
 export async function buildStudio(o = {}) {
   const identity = loadStudioIdentity(ROOT); // fail before any bundle/output is written
   const studioName = identity.name.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const { out = path.join(ROOT, 'dist', 'TemplateProject.html'), fast = false, data = true, modules = MODULE_NAMES, sourcemap = false, quiet = false, game = '' } = o;
+  const { out = path.join(ROOT, 'dist', 'TemplateProject.html'), fast = false, data = true, modules = MODULE_NAMES, sourcemap = false, quiet = false, game = '', snapshot = false } = o;
   const log = (...a) => { if (!quiet) console.log(...a); };
   const t0 = Date.now();
   const [rt, worker, trackingJs, prof] = await Promise.all([runtimeString(fast, game), buildWorkerBundle({ minify: !fast }), buildTracking({ minify: !fast }), buildProfiler({ minify: !fast })]);
@@ -106,7 +106,7 @@ export async function buildStudio(o = {}) {
   if (data) {
     const t2 = Date.now();
     const dir = path.join(ROOT, 'data');
-    const pack = await buildDataPack(dir);
+    const pack = await buildDataPack(dir, { snapshot });
     const zip = pack.zip;
     manifest = pack.manifest;
     zipBytes = zip.length;
@@ -133,6 +133,7 @@ ${data ? `<script id="sc-data" type="text/plain">${dataB64}</script>\n` : ''}<sc
 </body>
 </html>
 `;
+  if (out === null) return html;
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, html);
   const stat = { out, categories: manifest ? manifest.categories : null, bytes: Buffer.byteLength(html), jsBytes: js.length, cssBytes: css.length, runtimeBytes: rt.code.length, workerBytes: worker.bytes, dataBytes: zipBytes, ms: Date.now() - t0,
@@ -146,6 +147,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const mods = val('--modules');
   buildStudio({
     out: path.resolve(val('--out', path.join(ROOT, 'dist', 'TemplateProject.html'))), fast: flag('--fast'), data: !flag('--no-data'),
-    modules: mods ? mods.split(',').map((s) => s.trim()).filter(Boolean) : MODULE_NAMES, sourcemap: flag('--sourcemap'), quiet: flag('--quiet'), game: val('--game', ''),
+    modules: mods ? mods.split(',').map((s) => s.trim()).filter(Boolean) : MODULE_NAMES, sourcemap: flag('--sourcemap'), snapshot: flag('--snapshot'), quiet: flag('--quiet'), game: val('--game', ''),
   }).catch((e) => { console.error(e.errors ? e.errors.map((x) => `${x.location ? `${x.location.file}:${x.location.line}:${x.location.column}: ` : ''}${x.text}`).join('\n') : e); process.exit(1); });
 }

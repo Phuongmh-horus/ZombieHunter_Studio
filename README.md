@@ -13,8 +13,8 @@ ZombieHunter_Studio/
 ├── .gitmodules                             # Khai báo Submodule liên kết StudioCore_source
 ├── README.md                               # [BẠN ĐANG ĐỌC] Hướng dẫn vận hành
 ├── AGENTS.md, NOTES.md                     # Quy tắc cho AI agent; ghi chú đọc trước tiên sau khi mất ngữ cảnh
-├── package.json                            # Lệnh gọi từ gốc: npm run build | build:studio | build:server | studio
-├── ZombieHunterStudio.sh / .cmd            # Mở studio chế độ máy chủ (127.0.0.1:5191) bằng một lần bấm
+├── package.json                            # Lệnh gọi từ gốc: npm run build | npm start | npm run studio
+├── ZombieHunterStudio.sh / .cmd            # Mở studio chế độ máy chủ (127.0.0.1:5159) bằng một lần bấm
 ├── Input/                                  # Giao việc: Task/<n>/task.md (mẫu Input/TASK_TEMPLATE.md), Images/ ảnh tham chiếu
 ├── docs/                                   # Tài liệu dự án Zombie Hunter (xem mục 5)
 │   ├── adr/                                # Quyết định kiến trúc đã duyệt (0001 … 0007), đọc trước khi sửa lõi
@@ -28,7 +28,7 @@ ZombieHunter_Studio/
 │   └── core-deviations.json                #   mọi chỗ sửa lõi StudioCore, kèm lý do (ADR 0001 D1)
 ├── release/                                # Thư mục giao hàng (không commit): studio một file + bản xuất từng mạng
 ├── workflow/, pipeline/                    # Hợp đồng quy trình 12 stages, Pipeline Runner (Template v1)
-├── template-project/                       # Công cụ của template; `template-project/studio` là symlink → ../studio (ADR 0006)
+├── template-project/                       # Công cụ template cũ, tách khỏi Studio đang chạy
 ├── skills/                                 # Lối tắt trỏ tới bộ Skills (nội dung thật ở OtherProject/SKILLs)
 └── OtherProject/
     ├── StudioCore_source/                  # Git Submodule trỏ về Upstream Source-of-Truth
@@ -127,16 +127,19 @@ they are not automatically adopted by the updated Studio.
 Chạy từ gốc repo hoặc từ `studio/` (cùng lệnh):
 
 ```bash
-npm run build            # studio một file (dist/ZombieHunter.html) + bản máy chủ (dist/ZombieHunter.server.html)
-npm run studio           # mở studio chế độ máy chủ, phục vụ data/ (đủ 16 map WWZ); hoặc ./ZombieHunterStudio.sh
+npm run build            # tạo bản offline studio/dist/ZombieHunter.html theo yêu cầu
+npm start                # chạy Studio tại http://127.0.0.1:5159/; hoặc ./ZombieHunterStudio.sh
+npm run studio           # lệnh tương đương
 ```
 
 ```bash
 cd studio
-node pipeline/pack/studio-pack.mjs && npm run build && npm run build:server    # build đầy đủ (làm sau mỗi tác vụ, trước khi commit)
+npm run build                                                                   # chỉ cần khi muốn bản offline mới
 CHROME_PATH=/usr/bin/google-chrome node tools/test_all.mjs --jobs 3             # toàn bộ test (cần `npm run build:fast` trước)
 node tools/zh_release.mjs                                                        # release/: studio + bản xuất 15 mạng cho các màn 1..6
 ```
+
+Trang máy chủ biên dịch từ source khi tải trang và đọc asset từ `studio/data/`. Mẫu ghi đè được lưu tại `studio/data/sample-overrides/` (chia sẻ giữa các lần mở server). Khi chạy `npm run build`, bản offline chụp lại mẫu đã lưu và thư viện asset tại thời điểm đó. Thay đổi trên bản offline được lưu riêng trong trình duyệt. Dự án nháp lưu trong trình duyệt theo địa chỉ, vì vậy bản nháp ở cổng cũ cần xuất JSON từ địa chỉ cũ rồi nhập vào 5159.
 
 Các màn giao kèm (`studio/data/levels`): 1 = bản gốc PLA; 2 = kịch bản `KICHBAN.md` trên Map 1 (đợt 1 zombie thường + vật phẩm bắn nhanh → rơi minigun → đợt 2 boss + tên lửa). Muốn nhiều map: **Publish › Xuất file › Xuất hàng loạt** chọn map × mạng rồi xuất một lần (`docs/SCENARIOS.md`). Tài liệu: `docs/SCENARIOS.md`, `docs/GAMEPLAY.md`, `docs/CONTRACTS.md`, `docs/PLAYABLE_GUNS.md`, `docs/HUONG_DAN.md`.
 

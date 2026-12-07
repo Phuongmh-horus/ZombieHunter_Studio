@@ -1,9 +1,21 @@
 #!/usr/bin/env bash
-# Zombie Hunter Studio (server mode). Needs Node.js 20+. First run installs packages and builds the page.
+# Open the live Studio. Standalone HTML is built separately with npm run build.
 set -e
 cd "$(dirname "$0")/studio"
 [ -d node_modules ] || npm ci
-[ -f dist/ZombieHunter.server.html ] || npm run build:server
-PORT="${PORT:-5191}"
-( sleep 1; command -v xdg-open >/dev/null && xdg-open "http://127.0.0.1:$PORT/" >/dev/null 2>&1 ) &
+PORT="${PORT:-5159}"
+url="http://127.0.0.1:$PORT"
+if curl -fsS --max-time 1 "$url/api/info" 2>/dev/null | grep -q '"studio":"zombie-hunter"'; then
+  if command -v xdg-open >/dev/null; then xdg-open "$url/" >/dev/null 2>&1 || true; fi
+  exit 0
+fi
+(
+  for ((i=0; i<50; i++)); do
+    if curl -fsS --max-time 1 "$url/api/info" 2>/dev/null | grep -q '"studio":"zombie-hunter"'; then
+      if command -v xdg-open >/dev/null; then xdg-open "$url/" >/dev/null 2>&1 || true; fi
+      break
+    fi
+    sleep 0.2
+  done
+) &
 exec node tools/studio-server.mjs --port "$PORT"

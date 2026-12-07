@@ -4,9 +4,9 @@
   "private": true,
   "description": "Root entry for the Zombie Hunter Studio workspace: run npm scripts here instead of cd-ing into studio/.",
   "scripts": {
-    "build": "npm --prefix studio run build && npm --prefix studio run build:server",
+    "build": "npm --prefix studio run build",
     "build:studio": "npm --prefix studio run build",
-    "build:server": "npm --prefix studio run build:server",
-    "studio": "npm --prefix studio run studio"
+    "studio": "npm --prefix studio run studio",
+    "start": "npm --prefix studio start"
   }
 }

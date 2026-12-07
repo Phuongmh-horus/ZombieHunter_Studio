@@ -3,7 +3,8 @@
 //   buildDataPack(dir)     -> { zip, manifest, files }  zip = fflate zip read at run time by AssetBank.fromZip (contains pack.manifest.json)
 // The manifest (also printed by build.mjs and written to dist/build_report.json) gives bytes / packed bytes per category, so a size regression is visible per area.
 // Anything under data/ that is not excluded ships, so a new data folder (e.g. data/textures) is picked up automatically and reported under its own category.
-import { packAssets, zipEntryStats } from './pack.mjs';
+import { packFiles, zipEntryStats } from './pack.mjs';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -31,19 +32,32 @@ const walk = (dir, base = dir, out = []) => {
 
 export const categoryOf = (p) => (CATEGORIES.find((c) => c.match.test(p)) || { id: 'other:' + (p.includes('/') ? p.split('/')[0] : p) }).id;
 
-export function collectDataFiles(dir) {
+export function collectDataFiles(dir, { snapshot = false } = {}) {
   const all = walk(dir);
   // optional data/studio-pack.json { includeOnly: { '<prefix>': [paths] } }: under a listed prefix only the listed files ship (a game's generated allow-list)
   let only = {};
   try { only = JSON.parse(fs.readFileSync(path.join(dir, 'studio-pack.json'), 'utf8')).includeOnly || {}; } catch { /* no allow-list */ }
   const sets = Object.entries(only).map(([pre, list]) => [pre, new Set(list)]);
-  const out = (p) => EXCLUDE.some((r) => r.test(p)) || p === 'studio-pack.json' || sets.some(([pre, set]) => p.startsWith(pre) && !set.has(p));
+  const out = (p) => snapshot
+    ? /^unity\/original\//.test(p) || /(^|\/)\./.test(p) || p === 'studio-pack.json'
+    : EXCLUDE.some((r) => r.test(p)) || p === 'studio-pack.json' || sets.some(([pre, set]) => p.startsWith(pre) && !set.has(p));
   return { files: all.filter((p) => !out(p)), excluded: all.filter(out) };
 }
 
-export async function buildDataPack(dir) {
-  const { files, excluded } = collectDataFiles(dir);
-  const first = await packAssets(dir, files);
+export async function buildDataPack(dir, options) {
+  const { files, excluded } = collectDataFiles(dir, options);
+  const payload = new Map(), aliases = new Map(), byHash = new Map();
+  for (const p of files) {
+    const bytes = fs.readFileSync(path.join(dir, p));
+    if (options?.snapshot && p.startsWith('unity/') && bytes.length >= 1024) {
+      const hash = createHash('sha256').update(bytes).digest('hex');
+      const canonical = byHash.get(hash);
+      if (canonical && bytes.equals(payload.get(canonical))) { aliases.set(p, canonical); continue; }
+      byHash.set(hash, p);
+    }
+    payload.set(p, bytes);
+  }
+  const first = packFiles(payload);
   const packed = new Map(zipEntryStats(first).map((s) => [s.name, s.packed]));
   const categories = {};
   for (const p of files) {
@@ -53,7 +67,8 @@ export async function buildDataPack(dir) {
   const order = [...CATEGORIES.map((c) => c.id), ...Object.keys(categories).filter((k) => !CATEGORIES.some((c) => c.id === k)).sort()];
   const sorted = Object.fromEntries(order.filter((k) => categories[k]).map((k) => [k, categories[k]]));
   const manifest = { format: 'sc-datapack', version: 1, files: files.length, bytes: Object.values(sorted).reduce((n, c) => n + c.bytes, 0), categories: sorted, excluded: excluded.length };
-  const zip = await packAssets(dir, files, { extra: { 'pack.manifest.json': new TextEncoder().encode(JSON.stringify(manifest)) } });
+  payload.set('pack.manifest.json', JSON.stringify(aliases.size ? { ...manifest, aliases: Object.fromEntries(aliases) } : manifest));
+  const zip = packFiles(payload);
   manifest.zipBytes = zip.length;
   return { zip, manifest, files };
 }
