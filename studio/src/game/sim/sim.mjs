@@ -3,8 +3,10 @@
 // Every rule cites its C# source (PLA_ZombieHunter, read-only). Unity coordinates: x right, y up, z forward.
 import { mulberry32 } from '../../shared/rng.mjs';
 import { changeGun } from './scenario.mjs';
+import { routeLane } from './playable-routes.mjs';
 import { ARRIVALS, arrivalFor, jumpPoint, jumpTime } from './terrain.mjs';
-import { createMedals, MEDAL_TIERS, BOSS_SKILLS, GAS_PROP, OGRE_SKILLS, ogreClipTime, bigHandClipTime } from './p2.mjs';
+import ogreDetectors from './ogre-detectors.json' with { type: 'json' };
+import { createMedals, MEDAL_TIERS, BOSS_SKILLS, GAS_PROP, OIL_BARREL, OGRE_BLOB, OGRE_SLAM, OGRE_SLAM_TARGET, OGRE_SKILLS, ogreClipTime, bigHandClipTime } from './p2.mjs';
 
 const D2R = Math.PI / 180, R2D = 180 / Math.PI;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -19,7 +21,7 @@ const ZERO = [0, 0, 0];
 const BIG_HAND_IMPACTS = [[0.6667, [-1.47, 0, 2.02]], [1.5333, [1.72, 0, 1.2]], [2.5667, [-0.28, 0, 2.4]]];
 const REWARD_VOLS = [{ k: 'sphere', kind: 'body', c: [0, 0.4, 0], r: 0.5 }];
 
-export function createZhSim(C, { seed = 1 } = {}) {
+export function createZhSim(C, { seed = 1, getAspect = () => 412 / 915, worldOccludes } = {}) {
   const rng = mulberry32(seed >>> 0);
   const rand = (a, b) => a + (b - a) * rng();
   const events = [];   // ring of the last 400 events, each with a sequence number (renderer, FX rules and tests read by seq)
@@ -51,8 +53,11 @@ export function createZhSim(C, { seed = 1 } = {}) {
   const pathsUsed = new Map();
   let nextId = 1;
   const blobs = [];
-  const X = (C.props || []).map((q) => ({ id: nextId++, pos: q.slice(), done: false, fuse: -1 }));   // gas cylinders (mechanics.gasProps)
-  let cut = null, pendingUnlock = false;   // boss cutscene, rocket tutorial waiting for it
+  const X = (C.props || []).map((q, i) => {
+    const barrel = !!C.propBarrels?.[i];
+    return { id: nextId++, pos: q.slice(), barrel, hp: barrel ? OIL_BARREL.hp : 1, done: false, fuse: -1 };
+  });
+  let cut = null, pendingUnlock = false, rocketBoss = false;
   const sim = { time: 0, done: false, result: null, bot: null, frozen: null, kills: 0, totalKills: 0, round: -1, phase: 'play', timeScale: 1, slowT: 0, missiles: [], events };
   equip(C.player.weapon, true);
   const recentKills = [];
@@ -71,12 +76,7 @@ export function createZhSim(C, { seed = 1 } = {}) {
     const used = pathsUsed.get(botType);
     let pool = list.map((_, i) => i);
     if (lane) {
-      const yaw = G.forwardYaw * D2R;
-      const matching = pool.filter((i) => {
-        const d = sub(list[i].points[0], eye);
-        const x = d[0] * Math.cos(yaw) - d[2] * Math.sin(yaw);
-        return lane === (x < -4 ? 'left' : x > 4 ? 'right' : 'center');
-      });
+      const matching = pool.filter((i) => lane === routeLane(list[i].points[0], G));
       if (matching.length) pool = matching;
     }
     const free = pool.filter((i) => !used[i]);
@@ -85,12 +85,16 @@ export function createZhSim(C, { seed = 1 } = {}) {
   }
   const freePath = (z) => { const u = pathsUsed.get(z.botType); if (u && !z.pathShared) u[z.pathIdx] = false; };
 
-  function routeFrom(pts, frac, kinds) {   // the route from `frac` of its length on (the first point becomes the interpolated start)
+  function routeFrom(pts, frac, kinds, stopBefore) {   // the route from `frac` of its length on (the first point becomes the interpolated start)
     const seg = pts.slice(1).map((q, i) => len(sub(q, pts[i]))), total = seg.reduce((x, y) => x + y, 0);
     let want = total * frac, i = 0;
     while (i < seg.length - 1 && want > seg[i]) { want -= seg[i]; i++; }
+    if (stopBefore != null && (i >= stopBefore || (i === stopBefore - 1 && want >= seg[i]))) {
+      i = stopBefore - 1;
+      want = 0;
+    }
     const f = seg[i] > 0 && kinds?.[i] !== 'jump' ? want / seg[i] : 0, a = pts[i], b = pts[i + 1];
-    return { points: [a.map((v, k) => v + (b[k] - v) * f), ...pts.slice(i + 1)], kinds: kinds?.slice(i) };
+    return { points: [a.map((v, k) => v + (b[k] - v) * f), ...pts.slice(i + 1)], kinds: kinds?.slice(i), skipped: i };
   }
   function spawnZombie(cfg) {
     const T = C.zombies[cfg.zombie];
@@ -98,24 +102,31 @@ export function createZhSim(C, { seed = 1 } = {}) {
     const route = list[i], terrain = M.terrain.enabled;
     const arr = terrain ? arrivalFor(T.key, route, M.terrain) : null;
     let pts = route.points, kinds = terrain ? route.kinds : null;
-    const ogre = terrain && T.boss && T.key === 'boss_zom_ogre_optimize';
-    const fraction = cfg.startFrac || (ogre ? 0 : T.boss?.startFrac) || 0;
-    if (fraction && !arr && (!terrain || route.spawn !== 'roof')) ({ points: pts, kinds } = routeFrom(pts, fraction, kinds));
+    const ogre = T.boss && T.key === 'boss_zom_ogre_optimize';
+    const fraction = route.playable ? 0 : cfg.startFrac || (ogre ? 0 : T.boss?.startFrac) || 0;
+    // Scene labels waypoints from 1, with the spawn stored separately at points[0].
+    let rocketWaypoint = pendingUnlock && (!rocketBoss || T.boss) ? Math.min(2, pts.length - 1) : null;
+    if (fraction && !arr && (!terrain || route.spawn !== 'roof')) {
+      let skipped;
+      ({ points: pts, kinds, skipped } = routeFrom(pts, fraction, kinds, rocketWaypoint));
+      if (rocketWaypoint != null) rocketWaypoint -= skipped;
+    }
     if (terrain && T.isBoss && !ogre && route.attackPoints?.length) {
       const stop = route.attackPoints[Math.floor(rng() * route.attackPoints.length)];
       pts = [...pts, stop];
     }
     const pos = pts[0].slice();
     const toP = sub(eye, pos);
-    const z = { id: nextId++, key: T.key, T, botType: cfg.botType, pathIdx: i, pathShared: !!shared, pts, pos, yaw: Math.atan2(toP[0], toP[2]) * R2D,
+    const z = { id: nextId++, key: T.key, T, round: sim.round, rocketWaypoint, botType: cfg.botType, pathIdx: i, pathShared: !!shared, pts, pos, yaw: Math.atan2(toP[0], toP[2]) * R2D,
       hp: T.health, maxHp: T.health, state: T.haveStart ? 'start' : 'move', t: 0, moveIndex: T.behaviour !== 'suicide' ? T.moveStart : 0, initT: T.behaviour !== 'suicide' ? 0.1 : 0, weakDmg: 0, atkWait: -1, atkPh: 0,
       bs: T.boss ? { phase: 'intro', t: 0, skill: -1, hitIdx: 0, wp: null } : null, slow: false,
       rotating: false, atk: 0, exploded: false, deadT: 0, counted: !cfg.notCount, batTu: T.haveStart && T.start ? T.start.batTuKhiStart : false, immortal: false, frozen: false, lastHit: -9, hitBy: null };
+    if (ogre) {
+      z.ogre = { stops: route.attackPoints?.length ? route.attackPoints : [pts.at(-1)], stop: 0, roared: false, skill: 1 };
+      z.state = 'move';
+      z.moveIndex = 1;
+    }
     if (terrain) {
-      if (ogre) {
-        z.ogre = { stops: route.attackPoints?.length ? route.attackPoints : [pts.at(-1)], stop: 0, roared: false, skill: 1 };
-        z.state = 'move';
-      }
       z.kinds = kinds;
       z.moveIndex = 1;
       if (arr) {
@@ -129,13 +140,6 @@ export function createZhSim(C, { seed = 1 } = {}) {
     Z.push(z);
     emit('spawn', { id: z.id, zombie: z.key });
     if (arr) emit('arrive', { id: z.id, pose: arr.pose });
-    if (T.boss && T.boss.cutsceneSec > 0 && !cut) {   // playable 2: a short cutscene on the boss (ref SpawnBotManager.IECallBossZomSwat -> CutSceneCam)
-      cut = { t: 0, dur: T.boss.cutsceneSec, id: z.id, target: [pos[0], pos[1] + (z.key === 'boss_zom_ogre_optimize' ? 2.4 : 1.4), pos[2]] };
-      sim.phase = 'cutscene'; P.fireHeld = false; P.held = false;
-      emit('cutscene', { id: z.id, dur: cut.dur, target: cut.target.slice() });
-    } else if (pendingUnlock && !cut && terrain && (T.isBoss || T.key === 'bot_zom_bighand')) {
-      pendingUnlock = false; unlockMissile();
-    }
     return z;
   }
 
@@ -159,8 +163,10 @@ export function createZhSim(C, { seed = 1 } = {}) {
     if (r.lookAt) emit('lookAt', { yaw: r.lookAt[0], pitch: r.lookAt[1] || 0 });
     emit('roundStart', { round: idx, total: roundTotal });
     if (idx === 0 && M.tutorialZombie.enabled) spawnTutorialZombie();
-    if (M.missileSupport.enabled && idx === M.missileSupport.unlockRound && M.missileSupport.unlockRound > 0) {
-      if (r.bots.some((b) => { const q = C.zombies[b.zombie]; return q && q.boss && q.boss.cutsceneSec > 0; }) || M.terrain.enabled && M.missileSupport.tutorial && r.bots.some((b) => C.zombies[b.zombie]?.isBoss || b.zombie === 'bot_zom_bighand')) pendingUnlock = true;
+    pendingUnlock = false;
+    if (M.missileSupport.enabled && idx === M.missileSupport.unlockRound && idx > 0) {
+      rocketBoss = r.bots.some((b) => b.quantity > 0 && C.zombies[b.zombie]?.boss);
+      if (M.missileSupport.tutorial && r.bots.some((b) => b.quantity > 0)) pendingUnlock = true;
       else unlockMissile();
     }
   }
@@ -193,6 +199,54 @@ export function createZhSim(C, { seed = 1 } = {}) {
     tutZ = z;
     emit('tutorialZombie', { id: z.id });
   }
+  const bossTarget = (z) => [z.pos[0], z.pos[1] + (z.ogre ? 2.4 : 1.4), z.pos[2]];
+  const zombieIsLive = (z) => !z.dead && !z.hidden && z.state !== 'gone' && z.state !== 'dead';
+
+  function clearBossView(z, target, origin) {
+    if (occluded(target) || worldOccludes?.(origin, target)) return false;
+    if (!worldOccludes) return true;
+    const [x, , depth] = sub(target, origin);
+    const width = z.ogre ? 0.65 : 0.35;
+    const scale = width / Math.max(Math.hypot(x, depth), 0.01);
+    return [-scale, scale].every((s) => !worldOccludes(origin, [target[0] + depth * s, target[1], target[2] - x * s]));
+  }
+
+  function startBossCutscene() {
+    const fov = C.presentation?.camera?.fov || C.geo.fov || 37;
+    const halfHeight = Math.tan(fov * D2R / 2);
+    const origin = camPos();
+    for (const z of Z) {
+      if (!z.T.boss?.cutsceneSec || z.introduced || !zombieIsLive(z)) continue;
+      const target = bossTarget(z);
+      const [x, y, depth] = rotUp(rotY(sub(target, origin), -camYaw()), -camPitch());
+      if (depth <= (G.near || 0.28) || (z.ogre && depth > 32) || Math.abs(y) >= depth * halfHeight ||
+          Math.abs(x) >= depth * halfHeight * getAspect() || !clearBossView(z, target, origin)) continue;
+      z.introduced = true;
+      cut = { t: 0, dur: z.T.boss.cutsceneSec, id: z.id, target };
+      sim.phase = 'cutscene'; P.fireHeld = false; P.held = false;
+      emit('cutscene', { id: z.id, dur: cut.dur, target: target.slice() });
+      return;
+    }
+  }
+
+  function unlockAtWaypoint() {
+    if (!pendingUnlock) return;
+    const z = Z.find((z) => z.round === sim.round && zombieIsLive(z) && (!rocketBoss || z.bs));
+    if (!z?.reachedPoint2) return;
+    if (rocketBoss) {
+      if (z.T.boss.cutsceneSec > 0 && !z.introduced) return;
+      const target = bossTarget(z);
+      if (!clearBossView(z, target, camPos())) return;
+      for (let i = 0; i < 6; i++) {   // the camera offset rotates with aim
+        const [x, y, depth] = sub(target, camPos());
+        P.cur[0] = P.total[0] = angleDiff(G.forwardYaw, Math.atan2(x, depth) * R2D);
+        P.cur[1] = P.total[1] = Math.atan2(y, Math.hypot(x, depth)) * R2D - G.pitch0;
+      }
+    }
+    pendingUnlock = false;
+    unlockMissile();
+  }
+
   function unlockMissile() {   // the rocket button appears (tutorial cue); playable 2: the game freezes on it (ref RocketController.InstructRocket)
     emit('missileUnlock', { left: P.missilesLeft });
     if (M.missileSupport.tutorial) freeze('rocket');
@@ -297,7 +351,7 @@ export function createZhSim(C, { seed = 1 } = {}) {
   function end(result, now) {
     if (sim.done || (pendEnd && !now)) return;
     if (!now && C.endDelay > 0) { pendEnd = { result, t: C.endDelay }; sim.phase = 'ending'; P.fireHeld = false; return; }
-    pendEnd = null; sim.done = true; sim.result = result; sim.phase = 'end'; emit(result === 'won' ? 'win' : 'lose', {});
+    pendEnd = null; cut = null; sim.done = true; sim.result = result; sim.phase = 'end'; emit(result === 'won' ? 'win' : 'lose', {});
   }
 
   // ---------------- shooting (WeaponController.OnShooting / Shoot / FireFromMuzzle)
@@ -308,11 +362,12 @@ export function createZhSim(C, { seed = 1 } = {}) {
       if (z.state === 'dead' || z.state === 'gone' || z.hidden || (M.terrain.enabled && z.dead)) continue;
       const vols = z.T.hit || (z.key.includes('dog') ? DOG_VOLS : HUMAN_VOLS);
       const exposed = z.bs?.wp && vols.find((v) => v.kind === 'weak');
-      const weaknesses = z.ogre && z.bs.wp ? z.bs.wp.targets : null;
+      for (const part of z.ogre ? z.bs.wp?.targets || [] : []) {
+        if (part.hp > 0) consider(rayVolume(o, d, part.volume, z.pos, z.yaw), { z, weakPart: part, weak: true });
+      }
       for (const v of vols) {
-        const weakPart = weaknesses?.find((p) => p.volume === v && p.hp > 0);
-        if (v.kind === 'weak' && z.bs && (z.ogre ? !weakPart : v !== exposed)) continue;
-        consider(rayVolume(o, d, v, z.pos, z.yaw), { z, weakPart, weak: v.kind === 'weak', head: v.kind === 'head' && !z.T.isBoss });
+        if (v.kind === 'weak' && z.bs && (z.ogre || v !== exposed)) continue;
+        consider(rayVolume(o, d, v, z.pos, z.yaw), { z, weak: v.kind === 'weak', head: v.kind === 'head' && !z.T.isBoss });
       }
     }
     for (const r of R) {
@@ -320,8 +375,8 @@ export function createZhSim(C, { seed = 1 } = {}) {
       const vols = r.hit || REWARD_VOLS;
       for (const v of vols) consider(rayVolume(o, d, v, r.pos, r.spin), { reward: r });
     }
-    for (const blob of blobs) if (blob.hp > 0) consider(rayVolume(o, d, { k: 'sphere', c: ZERO, r: 0.45 }, blob.pos, 0), { blob });
-    for (const q of X) if (!q.done) consider(rayVolume(o, d, { k: 'capsule', ...GAS_PROP.capsule }, q.pos, 0), { prop: q });
+    for (const blob of blobs) if (blob.hp > 0) consider(rayVolume(o, d, OGRE_BLOB.hit, blob.pos, blob.yaw), { blob });
+    for (const q of X) if (!q.done) consider(rayVolume(o, d, q.barrel ? OIL_BARREL.hit : { k: 'capsule', ...GAS_PROP.capsule }, q.pos, 0), { prop: q });
     // static map colliders on the concrete / "tank" layers stop the ray (WeaponController raycast mask)
     for (const v of G.occluders || []) consider(rayVolume(o, d, v, ZERO, 0), { wall: v.kind });
     return best;
@@ -337,11 +392,11 @@ export function createZhSim(C, { seed = 1 } = {}) {
     W.shots++;
     const hit = raycast(camPos(), d);
     if (M.terrain.enabled && M.terrain.arrival.onAnyShot) for (const z of Z) if (z.state === 'sleep') wake(z, 'shot');
-    emit('shot', { from: camPos(), dir: d, hit: hit ? (hit.z ? 'zombie' : hit.reward ? 'reward' : hit.prop ? 'prop' : hit.wall) : 'world', dist: hit ? hit.t : 65, weak: !!(hit && hit.weak), electric: P.electric });
+    emit('shot', { from: camPos(), dir: d, hit: hit ? (hit.z ? 'zombie' : hit.reward ? 'reward' : hit.prop ? 'prop' : hit.blob ? 'blob' : hit.wall) : 'world', dist: hit ? hit.t : 65, weak: !!(hit && hit.weak), electric: P.electric });
     if (hit?.z) { damageZombie(hit.z, W.w.damage * (hit.head ? 2 : 1), hit.weak); if (hit.z.bs) bossWeakHit(hit.z, hit.weak, W.w.damage, hit.weakPart); }
     else if (hit?.blob) hit.blob.hp -= W.w.damage;
     else if (hit && hit.reward) collectHit(hit.reward, W.w.damage);
-    else if (hit && hit.prop) explodeProp(hit.prop);
+    else if (hit?.prop && (hit.prop.hp -= W.w.damage) <= 0) explodeProp(hit.prop);
   }
   function collectHit(r, dmg) {   // RewardNetwork.TakeCollect
     if (r.collected) return;
@@ -464,7 +519,8 @@ export function createZhSim(C, { seed = 1 } = {}) {
     }
     if (z.state === 'move') {
       if (z.bs && z.bs.phase === 'stun') { z.bs.t += dt; if (z.bs.t >= z.T.boss.stunSec) { z.bs.phase = 'intro'; z.bs.t = 0; emit('bossStunEnd', { id: z.id }); } return; }   // stunned on the way in: stands still, then walks on
-      if (z.initT > 0) { z.initT -= dt; return; }   // Move.EnterState: Invoke(Init, 0.1)
+      if (z.initT > 0) { z.initT -= dt; return; }
+      if (z.ogre && len(sub(z.pos, eye)) <= 24 && [1 / 3, 1].some((cue) => Math.floor((z.t - cue) / 1.4333333) > Math.floor((z.t - dt - cue) / 1.4333333))) emit('ogreStep', { id: z.id });   // Move.EnterState: Invoke(Init, 0.1)
       const kind = z.kinds?.[z.moveIndex - 1];
       if (kind === 'jump') {
         const from = z.pos, to = z.pts[z.moveIndex];
@@ -488,7 +544,7 @@ export function createZhSim(C, { seed = 1 } = {}) {
         if (!z.exploded && z.t >= T.explodeAt) {   // AnimEventBomber.TakeDamageToPlayer + HideBody
           z.exploded = true; z.hidden = true;
           hurtPlayer(T.damage, z.key);
-          emit('explode', { id: z.id, pos: z.pos.slice() });
+          emit('explode', { id: z.id, pos: z.pos.slice(), dog: z.key.includes('dog') });
           if (M.terrain.enabled) for (const other of Z) {
             if (other !== z && Math.abs(other.pos[1] - z.pos[1]) <= 1 && Math.hypot(other.pos[0] - z.pos[0], other.pos[2] - z.pos[2]) <= 2) {
               damageZombie(other, (other.T.isBoss || other.bs || other.key === 'bot_zom_bighand') ? 800 : other.hp, false, true);
@@ -657,13 +713,13 @@ export function createZhSim(C, { seed = 1 } = {}) {
   // ---------------- playable 2: gas cylinders, active reload, boss (ADR 0013; every function is only reached behind its mechanic switch)
   function explodeProp(q) {   // ref OxygenTanks.Explosion / CheckHitExplosion: every non-boss zombie in the radius dies, the boss takes `damage`
     if (q.done) return;
-    q.done = true; emit('propExplode', { id: q.id, pos: q.pos.slice() });
-    const G = M.gasProps, c = [q.pos[0], q.pos[1] + 0.5, q.pos[2]];
+    q.done = true; emit('propExplode', { id: q.id, pos: q.pos.slice(), barrel: q.barrel });
+    const G = M.gasProps, radius = q.barrel ? OIL_BARREL.radius : G.radius, c = [q.pos[0], q.pos[1] + 0.5, q.pos[2]];
     for (const z of Z) {
       if (z.dead || z.state === 'gone' || z.hidden) continue;
-      if (len(sub([z.pos[0], z.pos[1] + 0.9, z.pos[2]], c)) <= G.radius) damageZombie(z, z.bs ? G.damage : 999999, false, true);
+      if (len(sub([z.pos[0], z.pos[1] + 0.9, z.pos[2]], c)) <= radius) damageZombie(z, z.bs ? G.damage : 999999, false, true);
     }
-    for (const o of X) if (!o.done && o.fuse < 0 && len(sub(o.pos, q.pos)) <= G.radius) o.fuse = 0.18;   // a neighbouring cylinder goes with it
+    for (const o of X) if (!o.done && o.fuse < 0 && len(sub(o.pos, q.pos)) <= radius) o.fuse = 0.18;   // a neighbouring cylinder goes with it
   }
   function fastReload() {   // ref Canvas_GamePlay.IEAnimActiveReloadFast / WeaponBase.OnReloadFast: ends the reload now with extra rounds
     const AR = M.activeReload, perfect = W.reloadT / W.w.reloadTime <= AR.perfectFrac;
@@ -679,9 +735,11 @@ export function createZhSim(C, { seed = 1 } = {}) {
       pos: worldPoint(volume), pct: hp / (S.skill ? 600 : 1200),
     })) : null;
     const volume = S.wp && z.T.hit?.find((v) => v.kind === 'weak');
+    const clipTime = S.phase === 'skill' ? (z.ogre ? ogreTime(S) : bigHandClipTime(S.t, BOSS_SKILLS[S.skill])) : null;
     return {
       phase: S.phase, skill: S.skill < 0 ? null : z.ogre ? (S.skill ? 'swing' : 'quick') : BOSS_SKILLS[S.skill].id,
-      slow: z.slow, clipTime: S.phase === 'skill' ? (z.ogre ? ogreClipTime(S.t, OGRE_SKILLS[S.skill].rate) : bigHandClipTime(S.t, BOSS_SKILLS[S.skill])) : null,
+      slow: z.slow, clipTime,
+      ...(z.ogre ? { holdingBlob: S.skill === 0 && clipTime >= 1 && clipTime < OGRE_SKILLS[0].cue } : {}),
       weak: parts ? parts[0] || null : S.wp ? {
         pct: Math.max(0, S.wp.hp / S.wp.max),
         pos: volume ? worldPoint(volume) : [z.pos[0], z.pos[1] + 1.3, z.pos[2]],
@@ -711,6 +769,26 @@ export function createZhSim(C, { seed = 1 } = {}) {
     z.kinds = null; z.moveIndex = 1; z.state = 'move'; z.t = 0;
     z.bs.phase = 'intro'; z.bs.t = 0;
   }
+  function ogreTime(S) {
+    const { rate, slowUntil } = OGRE_SKILLS[S.skill];
+    return ogreClipTime(S.t, rate, slowUntil);
+  }
+
+  function poseOgreDetectors(S, clipTime) {
+    const frames = ogreDetectors.frames[S.skill], sample = clipTime * ogreDetectors.fps;
+    const index = Math.min(Math.floor(sample), frames.length - 1), frac = sample - Math.floor(sample);
+    const from = frames[index], to = frames[Math.min(index + 1, frames.length - 1)];
+    S.wp.targets.forEach(({ volume }, i) => {
+      const a = from[i], b = to[i];
+      volume.c = a.slice(0, 3).map((v, k) => v + (b[k] - v) * frac);
+      const qa = a.slice(3), qb = b.slice(3);
+      const sign = qa.reduce((sum, v, k) => sum + v * qb[k], 0) < 0 ? -1 : 1;
+      const q = qa.map((v, k) => v + (sign * qb[k] - v) * frac);
+      const length = Math.hypot(...q);
+      volume.q = q.map((v) => v / length);
+    });
+  }
+
   function tickOgre(z, dt) {
     const S = z.bs, O = z.ogre;
     S.t += dt;
@@ -721,24 +799,30 @@ export function createZhSim(C, { seed = 1 } = {}) {
     if (S.phase === 'intro') {
       S.phase = 'skill'; S.t = 0; S.hitIdx = 0; O.skill ^= 1; S.skill = O.skill;
       const weak = (z.T.hit || []).filter((v) => v.kind === 'weak');
-      const targets = (S.skill ? weak.slice(1, 3) : weak.slice(0, 1)).map((volume) => ({ volume, hp: S.skill ? 600 : 1200 }));
+      const targets = (S.skill ? weak.slice(1, 3) : weak.slice(0, 1)).map((volume) => ({ volume: { ...volume }, hp: S.skill ? 600 : 1200 }));
       S.wp = targets.length ? { targets, hp: 1200, max: 1200 } : null;
       emit('bossAttack', { id: z.id, skill: S.skill ? 'swing' : 'quick', weak: !!S.wp });
       if (S.wp) emit('bossWeak', { id: z.id, on: true });
     }
-    const skill = OGRE_SKILLS[S.skill], clipTime = ogreClipTime(S.t, skill.rate);
-    const slow = clipTime < 1;
+    const skill = OGRE_SKILLS[S.skill], clipTime = ogreTime(S);
+    const slow = clipTime < skill.slowUntil;
     if (slow !== z.slow) { z.slow = slow; emit('bossSlow', { id: z.id, on: slow }); }
     if (S.wp && clipTime >= skill.weakEnd) { S.wp = null; emit('bossWeak', { id: z.id, on: false }); }
+    if (S.wp) poseOgreDetectors(S, clipTime);
     if (!S.skill && !S.hitIdx && clipTime >= skill.cue) {
-      const from = z.pos.map((v, i) => v + (i === 1 ? 2.4 : 0));
-      blobs.push({ id: nextId++, from, to: eye.slice(), pos: from, hp: 200, t: 0, damage: z.T.damage, key: z.key });
+      const from = rotY(OGRE_BLOB.from, z.yaw).map((v, i) => v + z.pos[i]);
+      // LocalPlayer._posExplosion relative to the PLA camera rig, rotated with the map's turret.
+      const to = rotY(OGRE_BLOB.targetOffset, G.forwardYaw).map((v, i) => v + eye[i]);
+      blobs.push({ id: nextId++, owner: z, from, to, pos: from, hp: OGRE_BLOB.hp, t: 0, yaw: z.yaw });
+      emit('ogreThrow', { id: z.id, at: from });
       S.hitIdx = 1;
     }
     if (S.skill && S.hitIdx < 3 && clipTime >= skill.cue + S.hitIdx * 0.6) {
-      const f = (S.hitIdx + 1) / 3;
-      const at = z.pos.map((v, i) => v + ([eye[0], eye[1] - 2, eye[2]][i] - v) * f);
-      emit('ogreBlast', { at });
+      const f = S.hitIdx / 2;
+      const from = rotY(OGRE_SLAM, z.yaw).map((v, i) => v + z.pos[i]);
+      const to = rotY(OGRE_SLAM_TARGET, G.forwardYaw).map((v, i) => v + eye[i]);
+      const at = from.map((v, i) => i === 1 ? z.pos[1] : v + (to[i] - v) * f);
+      emit('ogreBlast', { at, final: S.hitIdx === 2 });
       if (++S.hitIdx === 3) { hurtPlayer(z.T.damage, z.key); emit('bossHit', { id: z.id, n: 3, skill: 'swing' }); }
     }
     if (clipTime >= skill.end) {
@@ -798,16 +882,29 @@ export function createZhSim(C, { seed = 1 } = {}) {
     // spawning
     if (!tutLive()) roundT += dt;
     if (sim.phase === 'play') while (!sim.frozen && pending.length && pending[0].at <= roundT + 1e-9) { const p = pending.shift(); if (p.bot) spawnZombie(p.bot); else spawnReward(p.reward); }
-    for (const z of Z) { if (sim.phase === 'cutscene' && !z.bs) continue; tickZombie(z, dt); }
+    // Hold the clear view during the reveal so the boss cannot walk behind another obstacle.
+    if (!cut) for (const z of Z) {
+      const from = z.moveIndex;
+      tickZombie(z, dt);
+      if (z.rocketWaypoint != null && from <= z.rocketWaypoint && z.moveIndex > z.rocketWaypoint) z.reachedPoint2 = true;
+    }
+    if (sim.phase === 'play' && !sim.frozen) {
+      if (M.bossFight.enabled) startBossCutscene();
+      if (sim.phase === 'play') unlockAtWaypoint();
+    }
     for (let i = blobs.length - 1; i >= 0; i--) {
-      const blob = blobs[i], u = Math.min(1, (blob.t += dt) / 3);
-      blob.pos = blob.from.map((v, j) => v + (blob.to[j] - v) * u);
-      blob.pos[1] += 8 * u * (1 - u);
-      if (blob.hp <= 0 || u === 1) {
-        emit('ogreBlast', { at: blob.pos });
-        if (blob.hp > 0) { hurtPlayer(blob.damage, blob.key); emit('bossHit', { skill: 'quick', n: 1 }); }
-        blobs.splice(i, 1);
+      const blob = blobs[i];
+      const broken = blob.hp <= 0 || blob.owner.dead;
+      if (!broken) {
+        const u = Math.min(1, (blob.t += dt) / OGRE_BLOB.duration);
+        blob.pos = blob.from.map((v, j) => v + (blob.to[j] - v) * u);
+        blob.pos[1] += 2 * OGRE_BLOB.curve * u * (1 - u);
+        if (u < 1) continue;
+        hurtPlayer(blob.owner.T.damage, blob.owner.key);
+        emit('bossHit', { skill: 'quick', n: 1 });
       }
+      emit('ogreBlobEnd', { at: blob.pos, broken });
+      blobs.splice(i, 1);
     }
     for (const q of X) if (q.fuse >= 0 && !q.done) { q.fuse -= dt; if (q.fuse <= 0) explodeProp(q); }
     if (medals) { const m = medals.tick(sim.time); if (m != null) emit('medal', { tier: m, name: MEDAL_TIERS[m].name, count: medals.counts[m] }); }
@@ -834,22 +931,12 @@ export function createZhSim(C, { seed = 1 } = {}) {
     tickPlayer(dt);
     if (pendEnd && (pendEnd.t -= hostDt) <= 0) end(pendEnd.result, true);
     // phases
-    if (sim.phase === 'cutscene') {
+    if (cut) {
       cut.t += dt;
-      if (cut.t >= cut.dur) {
-        const boss = Z.find((z) => z.id === cut.id && !z.dead);
-        if (boss && pendingUnlock && M.missileSupport.tutorial) {
-          const torso = [boss.pos[0], boss.pos[1] + (boss.key === 'boss_zom_ogre_optimize' ? 2.4 : 1.1), boss.pos[2]];
-          for (let i = 0; i < 6; i++) {
-            const [x, y, z] = sub(torso, camPos());
-            P.cur[0] = P.total[0] = ((Math.atan2(x, z) * R2D - G.forwardYaw + 540) % 360) - 180;
-            P.cur[1] = P.total[1] = Math.atan2(y, Math.hypot(x, z)) * R2D - G.pitch0;
-          }
-        }
-        sim.phase = 'play';
+      if (sim.phase !== 'cutscene' || cut.t >= cut.dur) {
+        if (sim.phase === 'cutscene') sim.phase = 'play';
         emit('cutsceneEnd', { id: cut.id });
         cut = null;
-        if (pendingUnlock) { pendingUnlock = false; unlockMissile(); }
       }
     } else if (sim.phase === 'revive') {
       reviveT -= dt;
@@ -881,9 +968,9 @@ export function createZhSim(C, { seed = 1 } = {}) {
   // ---------------- host seam
   // Pointers: 'hold' (PLA: Input.GetMouseButton(0) aims AND fires) or 'button' (sample: drag anywhere aims, the HUD fire circle holds fire; two fingers work).
   let aimId = null, fireId = null;
-  const inFireZone = (e) => {   // the fire button circle of the HUD document: anchor br, design canvas 1080 x 1920, u = min(w/1080, h/1920)
+  const inFireZone = (e) => {   // the fire button circle of the HUD document: anchor bc, design canvas 1080 x 1920, u = min(w/1080, h/1920)
     const fz = C.player.fireZone, aspect = e.aspect || 9 / 16, H = 1 / aspect, u = Math.min(1 / 1080, H / 1920);
-    const cx = 1 + fz.x * u, cy = H + fz.y * u;
+    const cx = 0.5 + (540 + fz.x) * u, cy = H + fz.y * u;
     return Math.hypot(e.x - cx, e.y * H - cy) <= fz.r * u;
   };
   sim.input = (e) => {
@@ -928,12 +1015,12 @@ export function createZhSim(C, { seed = 1 } = {}) {
     hp: P.hp, hpMax: P.hpMax, hpPct: P.hp / P.hpMax, lowHp: P.lowHp, immortal: P.immortalT > 0, respawnsLeft: M.respawn.enabled ? M.respawn.max - P.respawns : 0,
     yaw: P.cur[0], pitch: camPitch(), camYaw: camYaw(), eye: camPos(),
     weapon: W.id, reloadDuration: W.w.reloadTime, ammo: W.mag, mag: W.w.mag, reserve: W.reserve, infinite: W.w.infinite, reloading: W.reloadT >= 0, reloadPhase: W.reloadPhase, firing: W.shooting && W.canShoot, spin: W.spin, shots: W.shots,
-    swapping: P.swapT > 0, swapT: P.swapT, rapid: P.rapid != null, electric: P.electric, healCd: Math.max(0, P.healCd), missileCd: Math.max(0, P.missileCd), missilesLeft: P.missilesLeft, missileUnlocked: M.missileSupport.enabled && sim.round >= M.missileSupport.unlockRound && !pendingUnlock, missileMore: M.missileSupport.enabled && M.missileSupport.getMore && P.missilesLeft != null && P.missilesLeft <= 0 && sim.missiles.length === 0, giftCta: P.giftCtaT > 0, giftDrop: !!gift && gift.state === 'drop', timeScale: sim.timeScale,
+    swapping: P.swapT > 0, swapT: P.swapT, rapid: P.rapid != null, electric: P.electric, healCd: Math.max(0, P.healCd), missileCd: Math.max(0, P.missileCd), missilesLeft: P.missilesLeft, missileUnlocked: M.missileSupport.enabled && sim.round >= M.missileSupport.unlockRound && !pendingUnlock, missileMore: M.missileSupport.enabled && sim.round >= M.missileSupport.unlockRound && !pendingUnlock && M.missileSupport.getMore && P.missilesLeft != null && P.missilesLeft <= 0 && sim.missiles.length === 0, giftCta: P.giftCtaT > 0, giftDrop: !!gift && gift.state === 'drop', timeScale: sim.timeScale,
     // playable 2 (null / 0 / [] when its switches are off)
-    ...(blobs.length ? { blobs: blobs.map(({ id, pos }) => ({ id, pos })) } : {}),
-    frozen: sim.frozen ? sim.frozen.kind : null, cutscene: cut ? { t: cut.t, dur: cut.dur, target: cut.target } : null, killsAll: sim.totalKills, totalAll,
+    ...(blobs.length ? { blobs: blobs.map(({ id, pos, hp, yaw, t }) => ({ id, pos, yaw, t, pct: hp / OGRE_BLOB.hp })) } : {}),
+    frozen: sim.frozen ? sim.frozen.kind : null, cutscene: cut ? { id: cut.id, t: cut.t, dur: cut.dur, target: cut.target } : null, killsAll: sim.totalKills, totalAll,
     medals: medals ? medals.counts.slice() : null, reloadFrac: W.reloadT >= 0 ? Math.min(1, W.reloadT / W.w.reloadTime) : 0, perfectFrac: M.activeReload.enabled ? M.activeReload.perfectFrac : 0,
-    props: X.filter((q) => !q.done).map((q) => ({ id: q.id, pos: q.pos })),
+    props: X.filter((q) => !q.done).map((q) => ({ id: q.id, pos: q.pos, ...(q.barrel ? { barrel: true } : {}) })),
     zombies: Z.filter((z) => z.state !== 'gone').map((z) => ({ id: z.id, key: z.key, state: z.state, pos: z.pos, yaw: z.yaw, hp: z.hp, maxHp: z.maxHp, t: z.t, deadT: z.deadT, reloading: !!z.reloading && !(M.terrain.enabled && z.key === 'bot_zom_bighand' && z.swingT < 3.8), weakPct: z.T.weakness ? Math.min(1, z.weakDmg / z.T.weakness.threshold) : 0, hidden: !!z.hidden, frozen: z.frozen, hitAge: sim.time - z.lastHit, rotating: z.rotating, ...(z.bs ? { boss: bossView(z) } : {}),
       ...(z.state === 'arrive' || z.state === 'sleep' ? { pose: z.arr.pose, phaseT: z.t } : {}),
       ...(z.state === 'jump' ? { jumpLeft: z.jump.duration - z.t, jumpVariant: z.jump.variant } : {}) })),

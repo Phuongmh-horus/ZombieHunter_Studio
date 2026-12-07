@@ -40,9 +40,18 @@ function color(m, t, r) {
 }
 
 const VS = `attribute vec3 iPos; attribute vec2 iSize; attribute float iRot; attribute vec4 iColor; attribute vec4 iUv; attribute vec3 iVel;
-uniform float uMesh; uniform float uStretch; uniform float uLength; uniform float uVelScale; varying vec2 vUv; varying vec4 vColor;
+uniform float uMesh; uniform float uTumble; uniform float uStretch; uniform float uLength; uniform float uVelScale; varying vec2 vUv; varying vec4 vColor;
 void main(){ vec4 mv = modelViewMatrix * vec4(iPos, 1.0); vec2 c = position.xy;
- if (uMesh > 0.5) { float s = sin(iRot), k = cos(iRot); vec3 p = vec3(c.x * k - c.y * s, c.x * s + c.y * k, position.z) * iSize.x; mv = modelViewMatrix * vec4(iPos + p, 1.0); }
+ if (uMesh > 0.5) {
+   float s = sin(iRot), k = cos(iRot);
+   vec3 p = position;
+   if (uTumble > 0.5) {
+     float a = iRot * 0.7 + 1.0;
+     p.yz = mat2(cos(a), sin(a), -sin(a), cos(a)) * p.yz;
+   }
+   p.xy = mat2(k, s, -s, k) * p.xy;
+   mv = modelViewMatrix * vec4(iPos + p * iSize.x, 1.0);
+ }
  else if (uStretch > 0.5) { vec3 vv = (modelViewMatrix * vec4(iVel, 0.0)).xyz; float sp = length(vv.xy); vec2 d = sp > 1e-5 ? vv.xy / sp : vec2(0.0, 1.0); vec2 n = vec2(-d.y, d.x);
    float len = iSize.x * uLength + sp * uVelScale; mv.xy += d * (c.y * len - len * 0.5) + n * c.x * iSize.x; }
  else { float s = sin(iRot), k = cos(iRot); mv.xy += vec2(c.x * k - c.y * s, c.x * s + c.y * k) * iSize; }
@@ -89,14 +98,15 @@ export function createVfxLibrary({ bank, assets }) {
   }
 
   /** start an effect at a Unity-space pose under `parent` (a z-mirrored root). Returns { group, update(dt) -> alive, dispose } */
-  async function spawn(id, parent, pos = [0, 0, 0], quat = [0, 0, 0, 1], scale = 1, include = () => true) {
+  async function spawn(id, parent, pos = [0, 0, 0], quat = [0, 0, 0, 1], scale = 1, include = () => true, { manual = false, atOrigin = false } = {}) {
     const def = await load(id);
     if (!def) return null;
     const group = new THREE.Group(); group.position.set(...pos); group.quaternion.set(...quat); group.scale.setScalar(scale);
     parent.add(group);
-    const runs = def.systems.filter(({ s }) => include(s)).map((d) => makeRun(d, group));
+    const runs = def.systems.filter(({ s }) => include(s)).map((d) => makeRun(d, group, manual, atOrigin));
     return {
       group,
+      emit(n) { for (const r of runs) r.emit(n); },
       update(dt) { let alive = false; for (const r of runs) alive = r.update(dt) || alive; if (!alive) this.dispose(); return alive; },
       stop() { for (const r of runs) r.stopEmit = true; },
       dispose() { if (group.parent) group.parent.remove(group); for (const r of runs) r.dispose(); runs.length = 0; },
@@ -105,7 +115,8 @@ export function createVfxLibrary({ bank, assets }) {
   return { load, spawn };
 }
 
-function makeRun({ s, M, mesh: modelGeometry, tex, additive, tint }, group) {
+function makeRun({ s, M, mesh: modelGeometry, tex, additive, tint }, group, manual, atOrigin) {
+  if (atOrigin) M = M.clone().setPosition(0, 0, 0);
   const I = s.modules.InitialModule || {}, Sh = s.modules.ShapeModule, E = s.modules.EmissionModule, Col = s.modules.ColorModule, Sz = s.modules.SizeModule,
     Rot = s.modules.RotationModule, Vel = s.modules.VelocityModule, Frc = s.modules.ForceModule, Clamp = s.modules.ClampVelocityModule, UV = s.modules.UVModule;
   const on = (m) => m && m.enabled;
@@ -124,7 +135,7 @@ function makeRun({ s, M, mesh: modelGeometry, tex, additive, tint }, group) {
   const mat = new THREE.ShaderMaterial({
     vertexShader: VS, fragmentShader: FS, transparent: true, depthWrite: false, side: THREE.DoubleSide,
     blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
-    uniforms: { uMesh: { value: modelGeometry ? 1 : 0 }, uTex: { value: tex }, uHasTex: { value: tex ? 1 : 0 }, uStretch: { value: stretch ? 1 : 0 }, uLength: { value: s.renderer.lengthScale || 1 }, uVelScale: { value: s.renderer.velocityScale || 0 } },
+    uniforms: { uMesh: { value: modelGeometry ? 1 : 0 }, uTumble: { value: s.name === 'DropShells' ? 1 : 0 }, uTex: { value: tex }, uHasTex: { value: tex ? 1 : 0 }, uStretch: { value: stretch ? 1 : 0 }, uLength: { value: s.renderer.lengthScale || 1 }, uVelScale: { value: s.renderer.velocityScale || 0 } },
   });
   const mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false; mesh.renderOrder = 10; group.add(mesh);
   const P = [];
@@ -134,7 +145,7 @@ function makeRun({ s, M, mesh: modelGeometry, tex, additive, tint }, group) {
   const nodeQ = new THREE.Quaternion(), nodeP = new THREE.Vector3(), nodeS = new THREE.Vector3(); M.decompose(nodeP, nodeQ, nodeS);
   const shapeQ = Sh ? new THREE.Quaternion().setFromEuler(new THREE.Euler(...(Sh.m_Rotation || [0, 0, 0]).map((d) => d * Math.PI / 180), 'YXZ')) : new THREE.Quaternion();
   const g = 9.81, tilesX = on(UV) ? UV.tilesX || 1 : 1, tilesY = on(UV) ? UV.tilesY || 1 : 1;
-  const run = { stopEmit: false };
+  const run = { stopEmit: false, emit };
   const vel = new THREE.Vector3(), add = new THREE.Vector3();
   const shapeOffset = new THREE.Vector3(...(Sh?.m_Position || [0, 0, 0]));
 
@@ -171,7 +182,7 @@ function makeRun({ s, M, mesh: modelGeometry, tex, additive, tint }, group) {
     dt *= s.simulationSpeed ?? 1;
     t += dt;
     const tt = t - delay;
-    const emitting = !run.stopEmit && tt >= 0 && (s.looping || tt <= dur);
+    const emitting = !manual && !run.stopEmit && tt >= 0 && (s.looping || tt <= dur);
     if (emitting && on(E)) {
       const lt = s.looping ? tt % dur : tt;
       acc += curve(E.rateOverTime, lt / dur) * dt;
@@ -196,7 +207,7 @@ function makeRun({ s, M, mesh: modelGeometry, tex, additive, tint }, group) {
       if (on(Vel)) { add.set(curve(Vel.x, k, q.r[1]), curve(Vel.y, k, q.r[2]), curve(Vel.z, k, q.r[3])); if (!Vel.inWorldSpace) add.applyQuaternion(nodeQ); vel.add(add); }
       if (on(Clamp)) { const lim = curve(Clamp.magnitude, k), sp = q.v.length(); if (sp > lim) q.v.multiplyScalar(lerp(sp, lim, Clamp.dampen ?? 1) / sp); }
       q.p.addScaledVector(vel, dt);
-      q.rot += q.rv * dt;
+      q.rot += (s.name === 'DropShells' ? 7 : q.rv) * dt;
       const sz = q.size * (on(Sz) ? curve(Sz.curve, k, q.r[4]) : 1);
       let c = q.c0; if (on(Col)) { const cc = color(Col.gradient, k, q.r[0]); c = c.map((v, j) => v * cc[j]); }
       if (tint) c = c.map((v, j) => v * tint[j]);
@@ -208,7 +219,7 @@ function makeRun({ s, M, mesh: modelGeometry, tex, additive, tint }, group) {
     }
     geo.instanceCount = live;
     for (const k of Object.keys(A)) geo.getAttribute(k).needsUpdate = true;
-    return P.length > 0 || (s.looping ? !run.stopEmit : tt <= dur);
+    return P.length > 0 || (manual || s.looping ? !run.stopEmit : tt <= dur);
   };
   run.dispose = () => { group.remove(mesh); geo.dispose(); mat.dispose(); };
   return run;

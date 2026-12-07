@@ -10,7 +10,8 @@ import { locate } from '../../shell/layout/model.mjs';
 import { editor } from '../../core/editor.js';
 import { useTopic } from '../../core/hooks.js';
 import { Section, Field, Slider, NumberField, TextField, Select, Toggle, Check, Segmented, Button, IconButton, Chip, Badge, Empty } from '../../ui/kit.jsx';
-import { MECHANICS, WEAPON_IDS, weaponSource, compileScenario, plaBaseScenario, STEP, weapon as weaponOf, zombieType, lightingOf, withMap, MAX_LIGHTS } from '../../../game/sim/scenario.mjs';
+import { routeTypeName } from '../../../game/sim/playable-routes.mjs';
+import { MECHANICS, WEAPON_IDS, weaponSource, compileScenario, plaBaseScenario, STEP, weapon as weaponOf, zombieType, lightingOf, withMap, MAX_LIGHTS, setExplosivesCount } from '../../../game/sim/scenario.mjs';
 import { createZhSim } from '../../../game/sim/sim.mjs';
 import { WEAPON_NAMES } from '../../../game/hud.mjs';
 import PLA from '../../../../data/gameplay/pla.json' with { type: 'json' };
@@ -270,7 +271,7 @@ function PresetCard({ doc, onApply, extra, current, maps, edited, sampleId }) {
 function spanOf(b) { return (b.wait || 0) + Math.max(0, (b.quantity || 1) - 1) * (b.interval || 0); }
 function Pacing() {
   const rounds = L().rounds || [], C = compileScenario(L());
-  const paths = Object.entries(C.geo.paths).map(([value, list]) => ({ value, label: `${value} · ${list.length}` }));
+  const paths = Object.entries(C.geo.paths).map(([value, list]) => ({ value, label: t('sc.pace.routeOption', { name: routeTypeName(value), count: list.length }) }));
   const [check, setCheck] = useState(null);
   const setRounds = (next, label) => P('rounds', next, label);
   return (
@@ -325,7 +326,7 @@ function Round({ r, i, n, rounds, setRounds, paths, actual }) {
             <IconButton icon="trash" danger onClick={() => upd({ bots: bots.filter((_, j) => j !== k) }, 'delete group')} /></div>
           {b.terrainRole && !b.off && (() => {
             const live = actual[bots.slice(0, k).filter((x) => !x.off).length];
-            return live && <div class="hint">{t('sc.pace.resolved', { zombie: live.zombie.replace(/^bot_(zombie_nor_|zom_)/, ''), path: live.botType })}</div>;
+            return live && <div class="hint">{t('sc.pace.resolved', { zombie: ZOMBIES.find((z) => z.value === live.zombie)?.label || live.zombie, path: routeTypeName(live.botType) })}</div>;
           })()}
           <div class="sc-grid4">
             <Field label={t('sc.pace.qty')} stack><NumberField value={b.quantity} min={1} max={60} onChange={(v) => upd({ bots: bots.map((x, j) => (j === k ? { ...x, quantity: v } : x)) }, 'count')} /></Field>
@@ -405,6 +406,7 @@ function Player() {
 // ------------------------------------------------------------------------------------------------ mechanics
 function Mechanics() {
   const m = L().mechanics || {};
+  const placed = compileScenario(L()).props.length;
   return (
     <div>
       <div class="hint">{t('sc.m.hint')}</div>
@@ -415,13 +417,19 @@ function Mechanics() {
             <div class="sc-row"><Toggle value={cur.enabled} onChange={(x) => P(`mechanics.${k}`, { ...cur, enabled: x }, `${k} ${x ? 'on' : 'off'}`)} />
               <b class="grow">{t(`sc.m.${k}`)}</b><span title={def.origin}><Badge kind={origin === 'studio' ? 'warn' : 'info'}>{t(`sc.m.origin.${origin}`)}</Badge></span></div>
             {cur.enabled && <div class="sc-grid3">{Object.entries(def).filter(([p, dv]) => !['enabled', 'origin'].includes(p) && (dv === null || typeof dv !== 'object')).map(([p, dv]) => (
-              <Field key={p} label={t(`sc.m.p.${p}`)} stack>
+              <Field key={p} label={t(k === 'gasProps' && p === 'count' ? 'sc.m.props.count' : `sc.m.p.${p}`)} stack>
                 {p === 'gift' || p === 'weapon' ? <Select value={cur[p]} options={WEAPONS} onChange={(x) => P(`mechanics.${k}`, { ...cur, [p]: x }, p)} />
                   : p === 'reward' ? <Select value={cur.reward} options={REWARDS} onChange={(x) => P(`mechanics.${k}`, { ...cur, reward: x }, p)} />
+                    : k === 'gasProps' && p === 'count' ? <NumberField value={Array.isArray(L().layout?.explosives) ? placed : cur.count} min={0} max={99} step={1} onChange={(x) => {
+                      const next = structuredClone(L());
+                      setExplosivesCount(next, x);
+                      editor.replaceLevel(next, t('sc.m.props.count'));
+                    }} />
                     : p === 'count' ? <div class="sc-row"><Check value={cur.count == null} label={t('sc.m.p.unlimited')} onChange={(x) => P(`mechanics.${k}`, { ...cur, count: x ? null : 2 }, p)} />{cur.count != null && <NumberField value={cur.count} min={1} max={99} step={1} onChange={(x) => P(`mechanics.${k}`, { ...cur, count: x }, p)} />}</div>
                       : typeof dv === 'boolean' ? <Toggle value={cur[p]} onChange={(x) => P(`mechanics.${k}`, { ...cur, [p]: x }, p)} />
                         : <NumberField value={cur[p]} min={0} max={100000} step={dv < 1 ? 0.05 : 1} precision={dv < 1 ? 2 : 0} onChange={(x) => P(`mechanics.${k}`, { ...cur, [p]: x }, p)} />}
               </Field>))}</div>}
+            {k === 'gasProps' && cur.enabled && placed < cur.count && <div class="hint">{t('sc.m.props.placed', { placed })}</div>}
             {k === 'terrain' && cur.enabled && <div class="sc-grid3">
               {['fall', 'descend', 'emerge', 'sleep'].map((pose) => <Field key={pose} label={t(`sc.terrain.${pose}`)} stack>
                 <Toggle value={cur.arrival?.[pose] !== false} onChange={(value) => P('mechanics.terrain', { ...cur, arrival: { ...cur.arrival, [pose]: value } }, pose)} />

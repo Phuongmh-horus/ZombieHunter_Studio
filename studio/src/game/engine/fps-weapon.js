@@ -16,6 +16,12 @@ import { decodeZMesh } from './mesh-codec.js';
 export const FPS_WEAPON_IDS = ['play_carbine', 'play_lmg', 'play_minigun'];
 // [geometry + clip tier, texture tier] per asset tier name, as engine/provider.js TIERS
 const TIERS = { production: ['production', 'production'], ad: ['production', 'lite'], lite: ['lite', 'lite'] };
+// WWZ gun rig nodes and receiver openings. The packs contain the gun parts but no emitter anchor.
+const SHELL_PORTS = {
+  play_carbine: { node: 'carbine', pos: [0.024, 0.095, 0.14] },
+  play_lmg: { node: 'base', pos: [0.027, 0.027, -0.025] },
+  play_minigun: { node: 'MINIGUN', pos: [-0.12, 0.12, 0.14] },
+};
 const ORDER = 1000;   // renderOrder of the gun (view.js: depth clear is 900, the shot flash 1001)
 
 const VERT_NORMAL = '#if defined ( USE_ENVMAP ) || defined ( USE_SKINNING )';
@@ -107,11 +113,13 @@ export function createFpsWeapon({ THREE, bank, id, tier = 'ad', loadTexture = nu
   const mountG = new THREE.Group(); mountG.name = 'mount';
   object.add(mirror); mirror.add(mountG);
   const muzzle = new THREE.Object3D(); muzzle.name = 'muzzle';
+  const shellPort = new THREE.Object3D(); shellPort.name = 'shell-port';
 
   const api = {
     id, object, ready: null, rig: null, muzzle, mount: mountG,
     state: { current: null, held: false, reloading: false },
     fxParent: () => (api.rig ? muzzle : null),
+    shellParent: () => (shellPort.parent ? shellPort : null),
     play() { return false; }, update() {}, setFireHeld() {}, dispose() {},
   };
   const disposables = [];
@@ -189,13 +197,20 @@ export function createFpsWeapon({ THREE, bank, id, tier = 'ad', loadTexture = nu
     mountG.position.fromArray(view.pos);
     mountG.quaternion.setFromEuler(new THREE.Euler(view.eulerDeg[0] * Math.PI / 180, view.eulerDeg[1] * Math.PI / 180, view.eulerDeg[2] * Math.PI / 180, 'YXZ'));
     mountG.scale.setScalar(view.scale ?? 1);
-    // muzzle: no node in the pack; approximated as the farthest +Z point of the largest static mesh, on its centre line (ASSUMPTION)
-    let big = null, bigN = 0;
-    json.parts.forEach((p, i) => { if (!p.skin && json.meshes[p.id].verts > bigN) { bigN = json.meshes[p.id].verts; big = p; } });
-    if (big) {
-      const a = json.meshes[big.id].aabb;
-      muzzle.position.set((a.min[0] + a.max[0]) / 2, (a.min[1] + a.max[1]) / 2, a.max[2]);
-      nodes[big.node].add(muzzle);
+    // Place the flash at the barrel tip in the converted rig, above the receiver centre line.
+    const barrel = json.parts.find((p) => json.nodes[p.node].n === (id === 'play_minigun' ? 'barrels' : 'base'));
+    if (barrel) {
+      const a = json.meshes[barrel.id].aabb;
+      const height = { play_carbine: 0.085, play_lmg: 0.08, play_minigun: 0 }[id];
+      muzzle.position.set((a.min[0] + a.max[0]) / 2, height, a.max[2]);
+      nodes[barrel.node].add(muzzle);
+    }
+    const port = SHELL_PORTS[id];
+    const receiver = nodes.find((node) => node.userData.unityName === port?.node);
+    if (receiver) {
+      shellPort.position.fromArray(port.pos);
+      shellPort.rotation.set(0, Math.PI / 4, -0.2);   // PLA DropShells kicks left, then gravity drops the case out of frame.
+      receiver.add(shellPort);
     }
     api.rig = { json, nodes, meshes, skeletons, clips, actions, mixer, root, data };
 

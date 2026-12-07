@@ -48,6 +48,9 @@ export function createMedals(c, tiers = MEDAL_TIERS) {
 // ------------------------------------------------------------------------------------------------ explosive props
 /** OxygenTanks (PLA ManhGV/BinhGa, the reference's red gas cylinders): hit volume, blast numbers. Studio values where the prefab gives none (reported in docs/GAMEPLAY.md). */
 export const GAS_PROP = { capsule: { a: [0, 0.12, 0], b: [0, 1.05, 0], r: 0.32 } };
+// WWZ Barrel1A: BotNetwork.Health, EnemyExplosion.botRadius, and the bounds of its scaled Oil_Low mesh.
+export const OIL_BARREL = { hp: 100, radius: 5, hit: { k: 'box', c: [0, 0.477, 0], q: [0, 0, 0, 1], h: [0.29, 0.46, 0.29] } };
+export const isOilBarrel = (config, index) => !!config.barrels && index % 3 === 1;
 
 const qmul = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
 const qrot = (q, v) => { const p = qmul(qmul(q, [v[0], v[1], v[2], 0]), [-q[0], -q[1], -q[2], q[3]]); return [p[0], p[1], p[2]]; };
@@ -62,32 +65,57 @@ export function insideOccluder(p, occluders, pad = 0.25) {
   return false;
 }
 
-/** Where the gas cylinders stand on a map: deterministic, derived from the zombie routes of the map (no map data to regenerate, so one scenario works on every map and the batch export
- *  needs nothing per map). Candidates sit 1.4 m beside a route, between 30 and 70 % of its length, 7-32 m from the player and inside the aiming cone; they alternate sides, keep
- *  `gap` m between each other and stay out of static colliders. `n` points at most (a map with few routes may give fewer). */
-export function explosivePoints(geo, n, { gap = 3.2, minDist = 7, maxDist = 32, yawLimit = 36 } = {}) {
+/** Place shootable cylinders beside high-traffic waypoints (2–4 on the editor route). */
+export function explosivePoints(geo, n, { radius = 3.5, gap = Math.max(radius, OIL_BARREL.radius) + 0.35, minDist = 7, maxDist = 32, yawLimit = 42, bots, occupied = [] } = {}) {
   if (!geo || !(n > 0)) return [];
-  const routes = [];
-  for (const type of Object.keys(geo.paths || {}).sort()) for (const r of geo.paths[type]) if (r.points && r.points.length > 1) routes.push(r.points);
-  if (!routes.length) return [];
-  const eye = geo.eye, out = [];
-  for (let k = 0; out.length < n && k < n * 24; k++) {
-    const pts = routes[(k * 3 + (k >> 3)) % routes.length];
-    const seg = []; let total = 0;
-    for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][2] - pts[i - 1][2]); seg.push(d); total += d; }
-    if (total < 1) continue;
-    let want = (0.3 + ((k * 0.2113) % 0.4)) * total, i = 0;
-    while (i < seg.length - 1 && want > seg[i]) { want -= seg[i]; i++; }
-    const a = pts[i], b = pts[i + 1], f = seg[i] > 0 ? Math.min(1, want / seg[i]) : 0;
-    const tx = (b[0] - a[0]) / (seg[i] || 1), tz = (b[2] - a[2]) / (seg[i] || 1), side = (k % 2 ? 1 : -1) * 1.4;
-    const p = [a[0] + (b[0] - a[0]) * f - tz * side, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f + tx * side];
-    const dx = p[0] - eye[0], dz = p[2] - eye[2], dist = Math.hypot(dx, dz);
-    if (dist < minDist || dist > maxDist) continue;
-    const yaw = (Math.atan2(dx, dz) * 180) / Math.PI - (geo.forwardYaw || 0);
-    if (Math.abs(((yaw + 540) % 360) - 180) > yawLimit) continue;
-    if (insideOccluder([p[0], p[1] + 0.6, p[2]], geo.occluders)) continue;   // probed at the height of the cylinder's middle: floor slabs and curbs do not count
-    if (out.some((q) => Math.hypot(q[0] - p[0], q[2] - p[2]) < gap)) continue;
-    out.push(p.map((v) => +v.toFixed(2)));
+  const counts = new Map();
+  for (const b of bots || []) counts.set(b.botType, (counts.get(b.botType) || 0) + b.quantity);
+  const routes = [], candidates = [];
+  for (const [type, list] of Object.entries(geo.paths || {})) {
+    const count = bots ? counts.get(type) : 1;
+    if (!count) continue;
+    for (const route of list) {
+      const points = route.points;
+      const hot = [];
+      for (let i = 1; i < points.length; i++) {
+        if (route.kinds?.[i - 1] === 'jump') continue;
+        const point = points[i], prev = points[i - 1];
+        const dx = point[0] - prev[0], dz = point[2] - prev[2], length = Math.hypot(dx, dz);
+        if (length < 0.1) continue;
+        if (i >= Math.min(2, points.length - 1) && i <= 4) hot.push(point);
+        for (const fraction of [0, 0.25, 0.5, 0.75]) {
+          const back = fraction * length;
+          for (const side of [-2.4, -1.15, 1.15, 2.4]) {
+            candidates.push([
+              point[0] - (dz * side + dx * back) / length,
+              point[1] + (prev[1] - point[1]) * back / length,
+              point[2] + (dx * side - dz * back) / length,
+            ]);
+          }
+        }
+      }
+      if (hot.length) routes.push({ hot, weight: count / list.length });
+    }
+  }
+  const eligible = [];
+  for (const p of candidates) {
+    const dx = p[0] - geo.eye[0], dz = p[2] - geo.eye[2], dist = Math.hypot(dx, dz);
+    const yaw = Math.atan2(dx, dz) * 180 / Math.PI - (geo.forwardYaw || 0);
+    if (dist < minDist || dist > maxDist || Math.abs(((yaw + 540) % 360) - 180) > yawLimit) continue;
+    if (insideOccluder([p[0], p[1] + 0.6, p[2]], geo.occluders)) continue;
+    let score = 0;
+    for (const { hot, weight } of routes) {
+      const nearest = Math.min(...hot.map((q) => Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2])));
+      if (nearest <= radius) score += weight * (2 - nearest / radius);
+    }
+    const [x, y, z] = p.map((v) => +v.toFixed(2));
+    eligible.push({ p: [x, y, z], score });
+  }
+  const out = [];
+  for (const { p } of eligible.sort((a, b) => b.score - a.score)) {
+    if ([...occupied, ...out].some((q) => Math.hypot(q[0] - p[0], q[2] - p[2]) < gap)) continue;
+    out.push(p);
+    if (out.length === n) break;
   }
   return out;
 }
@@ -104,10 +132,16 @@ export const BOSS_SKILLS = [
 
 // Ogre clip cues are in animation seconds. Ground blasts after the first cue use sim seconds.
 export const OGRE_SKILLS = [
-  { rate: 0.6, cue: 3.3, weakEnd: 2.6666667, end: 4.8 },
-  { rate: 0.3, cue: 1.3333334, weakEnd: 1, end: 2.8 },
+  { rate: 0.6, slowUntil: 2.6666667, cue: 3.3, weakEnd: 2.6666667, end: 4.8 },
+  { rate: 0.3, slowUntil: 1, cue: 1.3333334, weakEnd: 1, end: 2.8 },
 ];
-export const ogreClipTime = (t, rate) => t < 1 / rate ? t * rate : 1 + t - 1 / rate;
+export const ogreClipTime = (t, rate, slowUntil = 1) => t < slowUntil / rate ? t * rate : slowUntil + t - slowUntil / rate;
+export const OGRE_BLOB = {
+  from: [1.01, 3.47, 1.2], targetOffset: [0, -0.64, 3.37], duration: 3, curve: 2, hp: 150,
+  hit: { k: 'box', c: [0, 0, 0.1], q: [0, 0, 0, 1], h: [0.9, 0.9, 0.9] },
+};
+export const OGRE_SLAM = [0, 0, 3];
+export const OGRE_SLAM_TARGET = [0, 0, 2.71];
 
 // The Big Hand stand-in has a different rig and clip. Align its contact poses with the reference skill's damage cues.
 export function bigHandClipTime(t, skill) {

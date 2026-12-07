@@ -13,6 +13,8 @@ import PLA from '../../../data/gameplay/pla.json' with { type: 'json' };
 const D2R = Math.PI / 180;
 export const CAMERA_DEFAULT = { fov: 37, near: 0.28, far: 2000 };   // scene_wwz02_section1 MainCamera / WeaponCamera
 
+export const bossWorldOcclusion = new WeakMap();
+
 export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
   const root = new THREE.Group(); root.name = 'ZombieHunter';
   scene.add(root);
@@ -20,6 +22,34 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
   const own = (x) => { disposables.push(x); return x; };
   const play = mode === 'playtest' || mode === 'playable';
   let C = null, assets = null, lastSeq = 0, audio = null;
+  let bossOccluded = null;
+
+  function mapOcclusion(world) {
+    // Some visible scene geometry (e.g. pillars and vehicles) is absent from the gameplay colliders.
+    world.updateWorldMatrix(true, true);
+    const meshes = [];
+    const opaque = (material) => material?.visible && !material.transparent && !material.alphaTest;
+    world.traverseVisible((object) => {
+      if (!object.isMesh) return;
+      const materials = Array.isArray(object.material) ? object.material : [object.material];
+      if (materials.some(opaque)) {
+        if (!object.geometry.boundingBox) object.geometry.computeBoundingBox();
+        meshes.push(object);
+      }
+    });
+    const ray = new THREE.Raycaster(), direction = new THREE.Vector3(), hits = [];
+    return (from, to) => {
+      ray.ray.origin.set(from[0], from[1], -from[2]);
+      direction.set(to[0], to[1], -to[2]).sub(ray.ray.origin);
+      ray.far = direction.length() - 0.3;
+      ray.ray.direction.copy(direction.normalize());
+      return meshes.some((mesh) => {
+        hits.length = 0;
+        ray.intersectObject(mesh, false, hits);
+        return hits.some(({ face }) => opaque(Array.isArray(mesh.material) ? mesh.material[face.materialIndex] : mesh.material));
+      });
+    };
+  }
 
   // every mode but 'scene' (the Scene view brings its own camera) looks through the game camera; in 'edit' the Core viewport then shows the player's view of the map
   const camera = mode !== 'scene' ? new THREE.PerspectiveCamera(CAMERA_DEFAULT.fov, 9 / 16, CAMERA_DEFAULT.near, CAMERA_DEFAULT.far) : null;
@@ -99,14 +129,20 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
 
   const api = {
     async setLevel(compiled, ctx) {
+      if (bossWorldOcclusion.get(C) === bossOccluded) bossWorldOcclusion.delete(C);
       C = compiled;
       assets = assets || await loadGameAssets({ THREE, bank, map: C.map, mode, settings, compiled: C });
       if (play && !settings?.scenePreview) audio?.dispose();
       if (play && !settings?.scenePreview) audio = createGameAudio({ bank, settings, compiled: C, overrides: C.presentation?.effects?.sounds, tier: (settings && settings.quality && settings.quality.assetTier) || 'ad' });
       if (rocket) root.remove(rocket);
       if (!rocket && play && C.mech.missileSupport.enabled) rocket = makeRocket();
+      shells?.handle?.dispose(); shells = null;
       lastSeq = 0; shake = null; if (audio) audio.reset(); if (screen) screen.reset();   // a retry is a new sim whose events count from 1 again
       if (assets.world && !assets.world.parent) root.add(assets.world);
+      if (play && assets.world && C.mech.bossFight.enabled) {
+        bossOccluded = mapOcclusion(assets.world);
+        bossWorldOcclusion.set(C, bossOccluded);
+      }
       if (assets.fog) scene.fog = assets.fog;
       if (assets.lights) for (const l of assets.lights) if (!l.parent) root.add(l);
       lighting.apply(C.lighting, assets.lights, assets.world);
@@ -164,11 +200,14 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
       for (const s of snap.blobs || []) {
         let blob = props.get(s.id);
         if (!blob) { blob = assets.reward('BloodBlobBullet'); root.add(blob.object); props.set(s.id, blob); }
-        setPosition(blob.object, s.pos); ps.add(s.id);
+        setPosition(blob.object, s.pos);
+        blob.object.rotation.set(s.t * 1.6, -s.yaw * D2R + s.t * 1.8, -s.t);
+        blob.object.scale.set(1 + 0.09 * Math.sin(s.t * 7), 1 - 0.09 * Math.sin(s.t * 7), 1);
+        ps.add(s.id);
       }
       for (const s of snap.props || []) {
         let q = props.get(s.id);
-        if (!q) { q = assets.prop ? assets.prop() : null; if (!q) continue; root.add(q.object); props.set(s.id, q); }
+        if (!q) { q = assets.prop ? assets.prop(s.barrel) : null; if (!q) continue; root.add(q.object); props.set(s.id, q); }
         setPosition(q.object, s.pos); ps.add(s.id);
       }
       for (const [id, q] of props) if (!ps.has(id)) { root.remove(q.object); props.delete(id); }
@@ -189,18 +228,22 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
       if (api._weapon && api._weapon.id !== snap.weapon) { weaponRoot.remove(api._weapon.object); api._weapon = assets.weaponView(snap.weapon, C.weaponView && C.weaponView[snap.weapon]); weaponRoot.add(api._weapon.object); }
       if (api._weapon) api._weapon.update(dt, snap);
       const shellFx = particleSettings(C.presentation?.effects, 'Weapon50');
-      const shellParent = shellFx.enabled && snap.firing && /^(w50|w87)$/.test(snap.weapon) ? api._weapon?.fxParent() : null;
+      const manualShells = !!api._weapon?.shellParent;
+      const shellParent = shellFx.enabled && (manualShells ? api._weapon.shellParent()
+        : snap.firing && /^(w50|w87)$/.test(snap.weapon) ? api._weapon?.fxParent() : null);
       if (shells?.parent !== shellParent) {
         shells?.handle?.stop();
-        shells = shellParent ? { parent: shellParent } : null;
+        shells = shellParent ? { parent: shellParent, shots: 0 } : null;
         if (shells) {
           const run = shells;
-          assets.vfx?.spawn('Weapon50', run.parent, undefined, undefined, shellFx.scale, (s) => s.looping).then((handle) => {
+          const scale = shellFx.scale * (manualShells ? 0.42 : 1);
+          assets.vfx?.spawn('Weapon50', run.parent, undefined, undefined, scale, (s) => s.name === 'DropShells', { manual: manualShells, atOrigin: manualShells }).then((handle) => {
             if (!handle) return;
             if (disposed || shells !== run) { handle.dispose(); return; }
             run.handle = handle;
+            if (run.shots) handle.emit(run.shots);
             handle.group.traverse((o) => { o.renderOrder = 1001; });
-            trackEffect(handle, shellFx.lifetime);
+            trackEffect(handle, manualShells ? Infinity : shellFx.lifetime);
           });
         }
       }
@@ -208,8 +251,13 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
       const evs = snap.events || [];
       for (const e of evs) {
         if (e.seq <= lastSeq) continue;
-        if (e.type === 'shot') { playShotFx(e); const r = SHAKE_RANGE[snap.weapon]; if (r) shake = { t: 0, dur: 0.1, mag: 0.05, range: r, seed: e.seq }; }   // WeaponController.ShakeCamera(0.1, 0.05)
-        else if (e.type === 'explode') fx('BomberExplotion_1', e.pos);
+        if (e.type === 'shot') {
+          if (manualShells && shells) {
+            if (shells.handle) shells.handle.emit(1);
+            else shells.shots = Math.min(3, shells.shots + 1);
+          }
+          playShotFx(e); const r = SHAKE_RANGE[snap.weapon]; if (r) shake = { t: 0, dur: 0.1, mag: 0.05, range: r, seed: e.seq }; }   // WeaponController.ShakeCamera(0.1, 0.05)
+        else if (e.type === 'explode') fx(e.dog ? 'BomberExplotion_2' : 'BomberExplotion_1', e.pos);
         else if (e.type === 'rewardCollect') fx(e.reward, e.pos); // PowerUpDisplay.CollectedEffect, by reward prefab
         else if (e.type === 'weakBurst') fx('BloodExplotionHead', e.pos);   // WeaknessExplosionController.explosionVFX (bot_zom_bighand)
         else if (e.type === 'missileBlast') {
@@ -218,8 +266,9 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
         }
         else if (e.type === 'slam') fx('bot_zom_bighand', e.at);
         else if (e.type === 'ogreRoar') shake = { t: 0, dur: 0.5, mag: 0.05, range: [-30, 30], seed: e.seq };
-        else if (e.type === 'ogreBlast') fx('ExplosionOgreOptimize', e.at);
-        else if (e.type === 'propExplode') fx('Oxygen_tanks_02', e.pos); // BinhGa.Explosion plays the cylinder's own ParticleSystem
+        else if (e.type === 'ogreBlast') fx('ExplosionOgreOptimize', e.at, undefined, fxRoot, 0, e.final ? 1 : 0.7);
+        else if (e.type === 'ogreBlobEnd') fx('BloodExplotionHead', e.at, undefined, fxRoot, 0, e.broken ? 0.6 : 0.9);
+        else if (e.type === 'propExplode') fx('Oxygen_tanks_02', e.pos, undefined, fxRoot, 0, e.barrel ? 1.2 : 1); // BinhGa.Explosion plays the cylinder's own ParticleSystem
         else if (e.type === 'bossHit' && C.mech.hitShake && C.mech.hitShake.enabled) shake = { t: 0, dur: 0.5, mag: 0.08, range: [-30, 30], seed: e.seq };   // ref EventAnim_BossZomSwat.ShakeCamera(0.5, 0.1)
         else if (e.type === 'playerHit') {
           if (screen && C.presentation?.effects?.screen?.playerHit?.enabled !== false) screen.hit(e.seq, C.presentation?.effects?.screen?.playerHit);
@@ -244,6 +293,7 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
     gameCamera: () => ({ projection: 'perspective', position: C ? C.geo.eye.slice() : [0, 1.6, 0], rotation: [C ? -(C.geo.pitch0 || 0) : 0, C ? C.geo.forwardYaw : 0, 0], fov: (C && C.presentation && C.presentation.camera.fov) || CAMERA_DEFAULT.fov, near: (C && C.geo.near) || CAMERA_DEFAULT.near, far: CAMERA_DEFAULT.far }),
     dispose() {
       for (const k of ['tut', 'weak', 'weak2']) if (marks[k]) root.remove(marks[k]);
+      if (bossWorldOcclusion.get(C) === bossOccluded) bossWorldOcclusion.delete(C);
       disposed = true;
       for (const h of effects) h.dispose();
       if (screen) screen.dispose();
@@ -276,11 +326,16 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
   const effects = [];
   let shells = null, disposed = false;
   const MAX_FX = 40;
-  function fx(id, pos, quat, parent = fxRoot, order = 0) {
+  function fx(id, pos, quat, parent = fxRoot, order = 0, gain = 1, atOrigin = false) {
     if (!assets?.vfx || effects.length >= MAX_FX) return;
     const { enabled, scale, lifetime } = particleSettings(C.presentation?.effects, id);
     if (!enabled) return;
-    assets.vfx.spawn(id, parent, pos, quat, scale, (s) => id !== 'Weapon50' || !s.looping).then((h) => {
+    const include = (s) => {
+      if (id === 'Weapon50') return !s.looping;
+      // Shuriken's opaque splash card and ten-metre flash hide the target in the first-person web view.
+      return !id.startsWith('BomberExplotion_') || (s.name !== 'Water' && s.name !== 'Bloodball');
+    };
+    assets.vfx.spawn(id, parent, pos, quat, scale * gain, include, { atOrigin }).then((h) => {
       if (!h) return;
       if (disposed) { h.dispose(); return; }
       if (order) h.group.traverse((o) => { o.renderOrder = order; });
@@ -299,10 +354,12 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
     });
   }
   function playShotFx(e) {
-    if (api._weapon && api._weapon.fxParent) { const p = api._weapon.fxParent(); if (p) fx('Weapon50', [0, 0, 0], [0, 0, 0, 1], p, 1001); }
+    const muzzle = api._weapon?.fxParent?.();
+    const fps = !!api._weapon?.shellParent;
+    if (muzzle) fx('Weapon50', [0, 0, 0], undefined, muzzle, 1001, fps ? 0.14 : 1, fps);
     if (e.hit === 'world' || !e.from) return;
     const d = e.dir, at = [e.from[0] + d[0] * e.dist, e.from[1] + d[1] * e.dist, e.from[2] + d[2] * e.dist];
-    fx(e.hit === 'zombie' ? 'BloodEffectZom' : e.hit === 'concrete' ? 'ConcreteImpact' : 'MetalImpact', at, [0, 0, 0, 1]);   // BulletAndEffect.EffectBullet[0 | 2 | 1]; Effect.Init(pos) sets the position only
+    fx(e.hit === 'zombie' || e.hit === 'blob' ? 'BloodEffectZom' : e.hit === 'concrete' ? 'ConcreteImpact' : 'MetalImpact', at, undefined, fxRoot, 0, e.hit === 'blob' ? 0.55 : 1);   // BulletAndEffect.EffectBullet[0 | 2 | 1]; Effect.Init(pos) sets the position only
   }
 
   // ---- playable 2: the camera of the boss cutscene, the red target rings
@@ -315,28 +372,41 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
   }
   function cutscenePose(snap) {
     const c = snap.cutscene, u = Math.min(1, c.t / c.dur), ease = (x) => x * x * (3 - 2 * x);
-    const k = ease(Math.min(1, u / 0.7));   // glide to the boss, then hold on it until the sim hands the camera back
-    const bz = snap.zombies.find((z) => z.id === c.id), t = bz ? [bz.pos[0], bz.pos[1] + (bz.key === 'boss_zom_ogre_optimize' ? 2.4 : 1.4), bz.pos[2]] : c.target;   // the camera follows the boss while it walks in
+    const k = ease(Math.min(1, u / 0.35));   // glide to the boss, then hold on it until the sim hands the camera back
+    const t = c.target;
     const eye = snap.eye, dx = t[0] - eye[0], dy = t[1] - eye[1], dz = t[2] - eye[2];
     const yaw = Math.atan2(dx, dz) / D2R, pitch = Math.atan2(dy, Math.hypot(dx, dz)) / D2R;
     const lerpA = (a, b, x) => a + (((b - a + 540) % 360) - 180) * x;
     const j = (n) => { const v = Math.sin(snap.time * 91.7 + n * 12.9) * 43758.5453; return v - Math.floor(v) - 0.5; };
-    return { yaw: lerpA(snap.camYaw, yaw, k), pitch: snap.pitch + (pitch - snap.pitch) * k, eye: [eye[0] + dx * 0.3 * k, eye[1], eye[2] + dz * 0.3 * k], fov: 37 - 8 * k, sx: j(1) * 1.2 * k, sy: j(2) * 1.2 * k };
+    return { yaw: lerpA(snap.camYaw, yaw, k), pitch: snap.pitch + (pitch - snap.pitch) * k, eye, fov: (C.presentation?.camera?.fov || CAMERA_DEFAULT.fov) - 8 * k, sx: j(1) * 1.2 * k, sy: j(2) * 1.2 * k };
   }
   // the target mark: PLA's Detector art (p2_target_outer_red = the spiky outer ring, p2_target_inner_red = the inner ring; bank, pipeline/unity/convert-playable2-ui.mjs); a drawn ring when the bank lacks them
-  const marks = { tut: null, weak: null, weak2: null }, ringTex = {};
-  const ringTexture = (key) => {
-    if (ringTex[key]) return ringTex[key];
-    const t = ringTex[key] = own(new THREE.Texture()); t.colorSpace = THREE.SRGBColorSpace;
+  const marks = { tut: null, weak: null, weak2: null }, blobMarks = [], ringTex = {};
+  const ringTexture = (key, amber) => {
+    const id = amber ? key + 'Amber' : key;
+    if (ringTex[id]) return ringTex[id];
+    const t = ringTex[id] = own(new THREE.Texture()); t.colorSpace = THREE.SRGBColorSpace;
     const doc = C && C.presentation && C.presentation.targetRing;
-    const drawn = () => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d'); g.strokeStyle = '#ff2020'; g.lineWidth = key === 'outer' ? 7 : 6; g.beginPath(); g.arc(64, 64, key === 'outer' ? 58 : 38, 0, Math.PI * 2); g.stroke(); t.image = cv; t.needsUpdate = true; };
+    const drawn = () => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d'); g.strokeStyle = amber ? '#ffca25' : '#ff2020'; g.lineWidth = key === 'outer' ? 7 : 6; g.beginPath(); g.arc(64, 64, key === 'outer' ? 58 : 38, 0, Math.PI * 2); g.stroke(); t.image = cv; t.needsUpdate = true; };
     if (typeof doc === 'string' && bank && bank.has && bank.has(doc)) {
-      bank.json(doc).then((j) => bank.url(`unity/${j.files[key].file}`)).then((u) => new THREE.TextureLoader().loadAsync(u)).then((l) => { t.image = l.image; t.needsUpdate = true; }).catch(drawn);
+      bank.json(doc).then((j) => bank.url(`unity/${j.files[key].file}`)).then((u) => new THREE.TextureLoader().loadAsync(u)).then((l) => {
+        if (amber) {
+          const canvas = document.createElement('canvas');
+          canvas.width = l.image.width; canvas.height = l.image.height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(l.image, 0, 0);
+          ctx.globalCompositeOperation = 'source-in'; ctx.fillStyle = '#ffca25';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          t.image = canvas;
+        } else t.image = l.image;
+        l.dispose();
+        t.needsUpdate = true;
+      }).catch(drawn);
     } else drawn();
     return t;
   };
-  function ringSprite() {   // two sprites that turn against each other
-    const g = new THREE.Group(), mk = (key, k) => { const sp = new THREE.Sprite(own(new THREE.SpriteMaterial({ map: ringTexture(key), transparent: true, depthTest: false, depthWrite: false }))); sp.renderOrder = 950; sp.scale.setScalar(k); g.add(sp); return sp; };
+  function ringSprite(amber = false) {   // two sprites that turn against each other
+    const g = new THREE.Group(), mk = (key, k) => { const sp = new THREE.Sprite(own(new THREE.SpriteMaterial({ map: ringTexture(key, amber), transparent: true, depthTest: false, depthWrite: false }))); sp.renderOrder = 950; sp.scale.setScalar(k); g.add(sp); return sp; };
     g.userData.outer = mk('outer', 1); g.userData.inner = mk('inner', 0.62); g.visible = false; root.add(g); return g;
   }
   const spinRing = (g, a) => { g.userData.outer.material.rotation += a; g.userData.inner.material.rotation -= a * 1.4; };
@@ -347,6 +417,14 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
       sp.position.copy(p); sp.scale.setScalar(Math.max(0.85, Math.hypot(tz.pos[0] - snap.eye[0], tz.pos[2] - snap.eye[2]) * 0.05));   // about the same size on screen near and far
       spinRing(sp, dt * 2.6); sp.visible = true;
     } else if (marks.tut) marks.tut.visible = false;
+    for (const [i, blob] of (snap.blobs || []).entries()) {
+      const mark = blobMarks[i] || (blobMarks[i] = ringSprite(true));
+      mark.position.copy(toThree(blob.pos));
+      mark.scale.setScalar(1.55 + 0.12 * Math.sin(snap.time * 9));
+      spinRing(mark, dt * 2.6);
+      mark.visible = true;
+    }
+    for (let i = snap.blobs?.length || 0; i < blobMarks.length; i++) blobMarks[i].visible = false;
     const bz = snap.zombies.find((z) => z.boss && z.boss.weak);
     const targets = bz ? bz.boss.weakParts || [bz.boss.weak] : [];
     for (const [index, key] of ['weak', 'weak2'].entries()) {
@@ -368,7 +446,7 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
       const holder = new THREE.Group(); holder.userData.sceneKey = `${e.kind}:${e.id}`;
       holder.position.copy(toThree(e.pos));
       const vis = e.kind === 'reward' ? assets.reward(REWARD_KEY[e.type] || e.type).object
-        : e.kind === 'prop' ? assets.prop().object
+        : e.kind === 'prop' ? assets.prop(e.barrel).object
         : e.kind === 'spawn' ? new THREE.Mesh(own(new THREE.CylinderGeometry(0.3, 0.3, 1.8, 10)), own(new THREE.MeshBasicMaterial({ color: 0xff5a4a, transparent: true, opacity: 0.45, depthWrite: false })))
           : e.kind === 'waypoint' ? new THREE.Mesh(own(new THREE.SphereGeometry(0.22, 12, 8)), own(new THREE.MeshBasicMaterial({ color: 0x5ad1ff, transparent: true, opacity: 0.8, depthTest: false })))
           : new THREE.Mesh(own(new THREE.ConeGeometry(0.25, 0.6, 12)), own(new THREE.MeshBasicMaterial({ color: 0x4ade80, wireframe: true })));

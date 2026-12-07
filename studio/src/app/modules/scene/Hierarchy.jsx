@@ -19,8 +19,8 @@ function Row({ it, e, on, issue, pick }) {
     <div class={'sc-h-row' + (on ? ' on' : '') + (hid ? ' hid' : '')} onClick={(ev) => pick(it, ev)} onMouseDown={(ev) => { if (ev.shiftKey) ev.preventDefault(); }} onDblClick={frame} data-sc-h={keyOf(it)}>
       <Icon name={e.icon || 'cube'} size={13} />
       {e.color ? <i class="sc-h-sw" style={{ '--c': e.color }} /> : <i class="sc-h-sw none" />}
-      <span class="sc-h-n mono">{e.id}</span>
-      <span class="sc-h-t ellipsis">{e.label}</span>
+      <span class="sc-h-n mono">{e.kind === 'spawn' ? '●' : e.kind === 'waypoint' ? e.index : e.id}</span>
+      <span class="sc-h-t ellipsis" title={e.description || e.label}>{e.label}</span>
       {issue && <i class="sc-h-bad" data-tip={String(issue)} data-sc="issue" />}
       <button type="button" class="sc-h-eye" data-tip={t(hid ? 'scn.h.show' : 'scn.h.hide')} data-sc="eye" onClick={(ev) => { ev.stopPropagation(); toggleHidden(it); }}><Icon name={hid ? 'eyeOff' : 'eye'} size={13} /></button>
     </div>

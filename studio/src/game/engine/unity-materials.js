@@ -64,6 +64,23 @@ export function createUnityMaterial(desc, tex, opts = {}) {
   let shadow = null;
   let approx = null;
   switch (name) {
+    case 'PoisonBall': {
+      material = new THREE.MeshMatcapMaterial({ matcap: tex('_Matcap') });
+      const detail = desc.colors._DetailColor || [0.02, 0.52, 0];
+      material.onBeforeCompile = (shader) => {
+        shader.uniforms.uPoisonNoiseA = { value: tex('_Noise1') };
+        shader.uniforms.uPoisonNoiseB = { value: tex('_Noise2') };
+        shader.uniforms.uPoisonColor = { value: new THREE.Vector3(...detail.slice(0, 3)) };
+        shader.fragmentShader = 'uniform sampler2D uPoisonNoiseA, uPoisonNoiseB;\nuniform vec3 uPoisonColor;\n' + shader.fragmentShader;
+        shader.fragmentShader = shader.fragmentShader.replace('vec3 outgoingLight = diffuseColor.rgb * matcapColor.rgb;', `
+          float rim = pow(1.0 - clamp(dot(normal, viewDir), 0.0, 1.0), 5.0);
+          vec3 noise = texture2D(uPoisonNoiseA, uv).rgb * texture2D(uPoisonNoiseB, uv * 0.5).rgb;
+          vec3 outgoingLight = matcapColor.rgb + uPoisonColor * (noise + rim);
+        `);
+      };
+      approx = 'PoisonBall matcap, two noise maps and Fresnel rim; motion comes from the projectile pose';
+      break;
+    }
     case 'Horus/BakeShadow': {
       material = new THREE.MeshBasicMaterial({ map, fog: false });
       Object.assign(material, { stencilWrite: true, stencilRef: 0, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.IncrementWrapStencilOp });

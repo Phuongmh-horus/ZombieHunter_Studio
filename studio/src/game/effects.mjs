@@ -3,10 +3,14 @@ export const PARTICLE_LIFETIME = {
   BloodEffectZom: 1.2,
   MetalImpact: 0.5,
   ConcreteImpact: 1,
-  BomberExplotion_1: 2,
-  Oxygen_tanks_02: 5,
+  BomberExplotion_1: 0.7,
+  BomberExplotion_2: 0.65,
+  ExplosionOgreOptimize: 1.1,
+  Oxygen_tanks_02: 1.8,
   BigExplosion_Rocket: 0.5,
 };
+
+const PARTICLE_SCALE = { BomberExplotion_1: 0.24, BomberExplotion_2: 0.20, ExplosionOgreOptimize: 0.68, BloodExplotionHead: 0.65, BloodEffectZom: 0.8, Oxygen_tanks_02: 0.72 };
 
 export function effectValue(value, fallback, min, max) {
   return Number.isFinite(value) ? Math.max(min, Math.min(max, value)) : fallback;
@@ -16,7 +20,7 @@ export function particleSettings(overrides, id) {
   const base = overrides?.particles?.[id];
   return {
     enabled: base?.enabled !== false,
-    scale: effectValue(base?.scale, 1, 0.1, 4),
+    scale: effectValue(base?.scale, PARTICLE_SCALE[id] ?? 1, 0.1, 4),
     lifetime: effectValue(base?.lifetime, PARTICLE_LIFETIME[id] ?? Infinity, 0.05, 30),
   };
 }

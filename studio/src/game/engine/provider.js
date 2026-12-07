@@ -23,11 +23,12 @@ const ZOMBIE_STATES = {
   bot_zom_bighand: { move: 'MoveStyle', attack: 'Shoot', reload: 'Reload', dead: 'DeathBlendTree', start: 'zom_nhayxuong', frozen: 'Reload', stun: 'Reload' },   // stun: the idle with a shake (BigHand has no stun clip: the reference boss's stun animation is not in WWZ / PLA, ADR 0013)
 };
 export const GAS_MODEL = 'Oxygen_tanks_02';
+const BARREL_MODEL = 'Oil_Barrel_Red';
 const WEAPON_MODEL = { w50: 'Weapon50', w87: 'Weapon87', w114: 'Weapon114' };
 // Effects the renderer plays from PLA prefabs. vfxFor restricts exports to the effects a scenario can trigger.
 const PICKUP_VFX = ['powerup_reward_hitable', 'Powerup_Lazer', 'Powerup_MachineGun'];
-export const VFX_USED = ['BloodEffectZom', 'MetalImpact', 'ConcreteImpact', 'BomberExplotion_1', 'Weapon50', 'Electric', 'BloodExplotionHead', 'BigExplosion_Rocket', 'Oxygen_tanks_02', 'bot_zom_bighand', 'ExplosionOgreOptimize', ...PICKUP_VFX];
-export const UNITY_PREFABS = ['boss_zom_ogre_optimize', 'bot_zombie_nor_nurse', ...Object.keys(ARRIVALS), 'bot_zom_dog_suicide', 'bot_zom_bomber', 'bot_zom_bighand', 'powerup_reward_hitable', 'Powerup_Lazer', 'Powerup_MachineGun', 'BloodBlobBullet', 'Weapon50', 'Weapon87', GAS_MODEL, ...FPS_WEAPON_IDS];
+export const VFX_USED = ['BloodEffectZom', 'MetalImpact', 'ConcreteImpact', 'BomberExplotion_1', 'BomberExplotion_2', 'Weapon50', 'Electric', 'BloodExplotionHead', 'BigExplosion_Rocket', 'Oxygen_tanks_02', 'bot_zom_bighand', 'ExplosionOgreOptimize', ...PICKUP_VFX];
+export const UNITY_PREFABS = ['boss_zom_ogre_optimize', 'bot_zombie_nor_nurse', ...Object.keys(ARRIVALS), 'bot_zom_dog_suicide', 'bot_zom_bomber', 'bot_zom_bighand', 'powerup_reward_hitable', 'Powerup_Lazer', 'Powerup_MachineGun', 'BloodBlobBullet', 'Weapon50', 'Weapon87', GAS_MODEL, BARREL_MODEL, ...FPS_WEAPON_IDS];
 const SCENE_OF_MAP = { wwz02: 'wwz02_section1' };   // rule for every other map: map id = scene id (wwz0N_sK, pipeline/unity/convert-wwz-maps.mjs, data/gameplay/maps/catalog.json)
 
 // asset tiers of an export / preview: geometry + clips tier and texture tier
@@ -94,7 +95,19 @@ export async function createUnityAssets({ bank, map, mode, compiled, tier = DEFA
     const S = ZOMBIE_STATES[key];
     if (!S) return null;
     const h = holder(key, (model) => { model.root.visible = !model.animator; });
-    let cur = null, action = null, sequence = 0, latestTime, outline;
+    let cur = null, action = null, sequence = 0, latestTime, outline, heldBlob;
+    if (key === 'boss_zom_ogre_optimize') {
+      h.ready.then((m) => {
+        const hand = m.nodes.find((o) => o.userData.unityName === 'BloodBlob');
+        if (!hand) return;
+        heldBlob = holder('BloodBlobBullet').object.children[0];
+        // The source hand anchor already sets the blob scale, also baked into the projectile model.
+        heldBlob.scale.set(1 / 0.35, 1 / 0.35, 1 / 0.35);
+        hand.add(heldBlob);
+        hand.visible = true;
+        heldBlob.visible = false;
+      }).catch(() => {});
+    }
     const play = (name, phaseTime) => {
       const animator = h.model.animator;
       if (!name || !animator) return;
@@ -128,8 +141,13 @@ export async function createUnityAssets({ bank, map, mode, compiled, tier = DEFA
         }
         const B = s.boss;   // playable 2 boss: idle between skills, the attack clip while a skill runs (slowed to 0.2 in its slow window), a shaking idle while stunned
         if (B && s.state !== 'dead') { if (B.phase === 'stun') want = S.stun || S.frozen; else if (B.phase === 'cool') want = S.reload || want; else if (B.phase === 'skill') want = (B.skill === 'swing' && S.swing) || S.attack; }
+        if (heldBlob) heldBlob.visible = !!B?.holdingBlob && s.hp > 0;
         if (s.state === 'roar') want = S.start;
         let phaseTime = s.state === 'attack' && B?.phase === 'skill' ? B.clipTime : undefined;
+        if (key === 'boss_zom_ogre_optimize') {
+          if (s.state === 'move' && B?.phase !== 'stun') phaseTime = s.t % 1.4333333;
+          if (s.state === 'roar') phaseTime = s.t;
+        }
         if (!s.frozen && s.pose) {
           const [name, at] = ARRIVALS[key].clips.findLast(([, time]) => s.phaseT >= time);
           want = name; phaseTime = s.phaseT - at;
@@ -151,7 +169,7 @@ export async function createUnityAssets({ bank, map, mode, compiled, tier = DEFA
   }
 
   /** playable 2: a gas cylinder (PLA ManhGV/BinhGa Oxygen_tanks_02) */
-  function prop() { return UNITY_PREFABS.includes(GAS_MODEL) ? { object: holder(GAS_MODEL).object } : null; }
+  function prop(barrel) { return { object: holder(barrel ? BARREL_MODEL : GAS_MODEL).object }; }
 
   /** KICHBAN first-person packs (hands + gun, skinned, Idle / Fire / Reload clips from Unity): data/unity/models/play_*.json, engine/fps-weapon.js.
    *  Swap (WeaponEvent): the old gun lowers over transitionTime (snap.swapping), the new one rises the same way. */
@@ -166,7 +184,7 @@ export async function createUnityAssets({ bank, map, mode, compiled, tier = DEFA
         w.object.position.y = s.swapping ? -DROP * (1 - s.swapT / ev.transitionTime) : -DROP * (1 - riseT / ev.transitionTime);
         w.update(dt, s);
       },
-      fxParent: () => w.fxParent(),
+      fxParent: () => w.fxParent(), shellParent: () => w.shellParent(),
     };
   }
 
@@ -236,18 +254,20 @@ export function prefabsFor(C) {
   for (const r of Object.values(C.rewards)) if (r.type === 'ChangeMachineGun' && !(C.mech.roundGift.enabled && r.key === C.mech.roundGift.reward)) w.add(changeGun(r.key));   // a plain pickup switches to Weapon87; the gift pickup to roundGift.weapon
   if (C.mech.softLose && C.mech.softLose.enabled) w.add(C.mech.softLose.gift);
   if (C.mech.roundGift && C.mech.roundGift.enabled) w.add(C.mech.roundGift.weapon);   // KICHBAN: the gun that drops after a round
-  return [...Object.keys(C.zombies), ...(C.mech.terrain.enabled && C.zombies.boss_zom_ogre_optimize?.boss ? ['BloodBlobBullet'] : []), ...Object.keys(C.rewards), ...(C.props && C.props.length ? [GAS_MODEL] : []), ...[...w].map((x) => WEAPON_PREFAB[x])].filter((id) => UNITY_PREFABS.includes(id));
+  return [...Object.keys(C.zombies), ...(C.zombies.boss_zom_ogre_optimize?.boss ? ['BloodBlobBullet'] : []), ...Object.keys(C.rewards), ...(C.props?.length ? [GAS_MODEL] : []), ...(C.propBarrels?.includes(true) ? [BARREL_MODEL] : []), ...[...w].map((x) => WEAPON_PREFAB[x])].filter((id) => UNITY_PREFABS.includes(id));
 }
 /** effects a compiled scenario can play: suicide explosions only with dogs / bombers, pickup impacts only with pickups or metal walls */
 export function vfxFor(C) {
   const out = new Set(['BloodEffectZom', 'Weapon50', 'ConcreteImpact', 'MetalImpact']);
-  if (!Object.values(C.zombies).some((z) => z.behaviour === 'suicide')) out.delete('BomberExplotion_1'); else out.add('BomberExplotion_1');
+  for (const z of Object.values(C.zombies)) {
+    if (z.behaviour === 'suicide') out.add(z.key.includes('dog') ? 'BomberExplotion_2' : 'BomberExplotion_1');
+  }
   if (C.mech.chainLightning && C.mech.chainLightning.enabled) out.add('Electric');   // canPlayEffectGiatDien: the chain hit effect
   if (Object.values(C.zombies).some((z) => z.weakness)) out.add('BloodExplotionHead');   // bighand WeaknessExplosionController.explosionVFX
   if (C.mech.missileSupport?.enabled) out.add('BigExplosion_Rocket');
   if (C.props?.length) out.add('Oxygen_tanks_02');
   if (C.mech.terrain.enabled && C.zombies.bot_zom_bighand) out.add('bot_zom_bighand');
-  if (C.mech.terrain.enabled && C.zombies.boss_zom_ogre_optimize?.boss) out.add('ExplosionOgreOptimize');
+  if (C.zombies.boss_zom_ogre_optimize?.boss) { out.add('ExplosionOgreOptimize'); out.add('BloodExplotionHead'); }
   for (const id of PICKUP_VFX) if (C.rewards[id]) out.add(id);
   return VFX_USED.filter((id) => out.has(id));
 }

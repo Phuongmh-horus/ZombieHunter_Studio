@@ -143,7 +143,15 @@ export function zhUiDoc(level) {
   if (warning?.enabled && warning.text?.trim?.()) {
     hud.push(el('bossWarning', 'text', { name: 'Cảnh báo boss', anchor: 'tc', y: 280, w: 1000, h: 130, text: warning.text, font: 'main', size: 82, color: '#ffce5c', stroke: 5, strokeColor: '#260000', when: 'bossWarning', anim: { in: 'pop' } }));
   }
-  for (const e of hud) if (e.anchor !== 'mc') e.safe = true;   // edge / corner HUD stays clear of notches and home bars (runtime `safe`, U3); centred items keep the full screen
+  // Keep the portrait spacing while attaching both sides of the HUD to the centre on wider screens.
+  for (const e of hud) {
+    const edge = /^([tmb])([lr])$/.exec(e.anchor);
+    if (edge) {
+      e.anchor = edge[1] + 'c';
+      e.x = (e.x || 0) + (edge[2] === 'l' ? -1 : 1) * base.design.w / 2;
+    }
+    if (e.anchor !== 'mc') e.safe = true;
+  }
   if (level?.cleanHud && !p2) hud.splice(hud.findIndex((e) => e.id === 'giftBtn'), 1);
   const start = level?.cleanHud || p2 ? [] : [
     el('tapHint', 'text', { name: 'Chạm để chơi', anchor: 'mc', x: 0, y: px(120), w: 900, h: 120, text: '{texts.tap}', font: 'main', size: px(26), color: '#ffffff', stroke: 4, strokeColor: '#000000', anim: { idle: 'pulse' } }),

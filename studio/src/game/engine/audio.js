@@ -32,11 +32,13 @@ export const SOUNDS = {
   // playable 2 (ADR 0013): the five medals of PLA's MedalsUI, the boss cutscene / stun, the perfect reload
   medal: { clips: [C('multikill-3d0dfc'), C('megakill-73e851'), C('unstoppable-bdf965'), C('Monsters_kill-974dcf'), C('Godlike_1-c3ec84')], vol: 0.9, src: 'PLA MedalsUI._medalAudioClips (the five medals of the prefab: multikill, megakill, unstoppable, Monsters_kill, Godlike)' },
   lowHealth: { clips: [C('you_got-6efaa3')], vol: 0.6, enabled: false },
-  bossStinger: { clips: [C('BossComingAlert_01-284332')], vol: 0.9, src: 'WWZ Sound_BH BossComingAlert_01 (the reference plays its own cutscene sounds, not in PLA / WWZ)' },
+  bossStinger: { clips: [C('BossComingAlert_01-284332')], vol: 0.72, src: 'WWZ Sound_BH BossComingAlert_01 (the reference plays its own cutscene sounds, not in PLA / WWZ)' },
   slam: { clips: [C('Tanker_rock_light-05da8a')], vol: 0.5 },
   bodyDrop: { clips: [C('zom_body_drop-1a7237')], vol: 0.6 },
   ogreRoar: { clips: [C('Tanker_Roar-6f4bc5')], vol: 0.8 },
-  ogreBlast: { clips: [C('HitHouse_3_baseraid-d224e8')], vol: 1, src: 'ExplosionOgreOptimize AudioSource' },
+  ogreStep: { clips: [C('Tanker_Footstep1-425744')], vol: 0.28, src: 'AnimEventBossOgre.soundOnStep[0]' },
+  ogreBlast: { clips: [C('HitHouse_3_baseraid-d224e8')], vol: 0.58, src: 'ExplosionOgreOptimize AudioSource' },
+  ogreBlob: { clips: [C('Tanker_WeaknessExplode-79077c')], vol: 0.42, src: 'PLA BloodBlobBullet impact AudioSource' },
   bossStun: { clips: [C('Tanker_Pain1-cc22d3')], vol: 1, src: 'PLA Zom_Crasher Tanker_Pain1 (stun cry stand-in)' },
   reloadFast: { clips: [C('you_got-6efaa3')], vol: 0.8, src: 'WWZ UI chime (the reference _reloadFastAudio is in neither project: stand-in)' },
   win: { clips: [C('Victory-c60c91')], vol: 1, src: 'ScreenImpactEffect.audioClips[2] on isWinGame (AudioSource volume 1)' },
@@ -66,7 +68,7 @@ export function soundsFor(C) {
   if (C.presentation?.effects?.sounds?.lowHealth?.enabled !== true) skip.add('lowHealth');
   if (!C.mech.terrain.enabled || !C.zombies.bot_zom_bighand) skip.add('slam');
   if (!C.mech.terrain.enabled || !C.zombies.bot_zombie_nor_bikini_Fall) skip.add('bodyDrop');
-  if (!C.mech.terrain.enabled || !C.zombies.boss_zom_ogre_optimize?.boss) { skip.add('ogreRoar'); skip.add('ogreBlast'); }
+  if (!C.zombies.boss_zom_ogre_optimize?.boss) { skip.add('ogreRoar'); skip.add('ogreStep'); skip.add('ogreBlast'); skip.add('ogreBlob'); }
   if (!z.some((q) => q.behaviour === 'suicide')) skip.add('explode');
   if (!z.some((q) => q.weakness)) { skip.add('weakBurst'); skip.add('bighandDeath'); }
   if (!z.some((q) => /nurse/.test(q.key))) { skip.add('zombieAttack'); skip.add('zombieDeath'); }
@@ -92,6 +94,7 @@ export async function audioFilesFor(bank, tierName = 'ad', keys = Object.keys(SO
 export function createGameAudio({ bank, settings = {}, overrides = {}, compiled, tier = 'ad' }) {
   const S = settings.audio || {}, master = S.masterVolume ?? 1, musicOn = S.bgm !== false;
   let ctx = null, ready = false, bgmNode = null, rocketNode = null, lastSeq = 0, n = 0, gun = null, gameOverT = null, wasLow = false;
+  let warning = null;
   const burst = new Set();   // ids whose weak point broke: their death is BotBigHandDeadExplosion
   const buffers = new Map();
   const Ctx = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
@@ -121,6 +124,24 @@ export function createGameAudio({ bank, settings = {}, overrides = {}, compiled,
   function weapon(key) { const node = play(key); if (node) { if (gun) try { gun.stop(); } catch { /* ended */ } gun = node; } }
   /** AudioEndGame swaps the clip of the music AudioSource (theme -> end clip, still looping) */
   function music(key) { if (bgmNode) { bgmNode.stop(); bgmNode = null; } bgmNode = play(key); }
+  function updateWarning(cut) {
+    if (!cut) {
+      warning?.source?.stop();
+      warning = null;
+      return;
+    }
+    if (warning?.id !== cut.id) warning = { id: cut.id, index: -1, source: null };
+    const buffer = buffers.get(soundClips('bossStinger', overrides)[0]);
+    if (!buffer) return;
+    const clip = buffer.duration / effectValue(overrides?.bossStinger?.pitch, 1, 0.5, 2);
+    const count = Math.max(1, Math.min(3, Math.floor((cut.dur + 0.15) / (clip + 0.15))));
+    const interval = count > 1 ? Math.min(clip + 0.3, (cut.dur - clip) / (count - 1)) : cut.dur;
+    const index = Math.min(count - 1, Math.floor(cut.t / interval));
+    if (index > warning.index && (index === 0 || cut.t + clip <= cut.dur + 0.05)) {
+      warning.index = index;
+      warning.source = play('bossStinger');
+    }
+  }
   return {
     /** snap.events = recent sim events (with seq); phase = host phase */
     update(snap) {
@@ -129,6 +150,7 @@ export function createGameAudio({ bank, settings = {}, overrides = {}, compiled,
       const low = snap.phase === 'play' && overrides?.lowHealth?.enabled === true && lowHealthActive(snap, compiled, true);
       if (low && !wasLow) play('lowHealth');
       wasLow = low;
+      updateWarning(snap.cutscene);
       for (const e of snap.events || []) {
         if (e.seq <= lastSeq) continue;
         n++;
@@ -151,8 +173,9 @@ export function createGameAudio({ bank, settings = {}, overrides = {}, compiled,
           case 'slam': play('slam'); break;
           case 'land': if (e.sound === 'zom_body_drop') play('bodyDrop'); break;
           case 'ogreRoar': play('ogreRoar'); break;
+          case 'ogreStep': play('ogreStep'); break;
           case 'ogreBlast': play('ogreBlast'); break;
-          case 'cutscene': play('bossStinger'); break;
+          case 'ogreBlobEnd': play('ogreBlob'); break;
           case 'bossStun': play('bossStun'); break;
           case 'propExplode': play('missileBoom'); break;
           case 'win': music('endWin'); play('win'); break;
@@ -164,6 +187,7 @@ export function createGameAudio({ bank, settings = {}, overrides = {}, compiled,
     },
     /** a new run (retry): the end music stops (the theme starts again on play, AudioEndGame OnGameLost(false)), event numbering restarts */
     reset() {
+      updateWarning(null);
       clearTimeout(gameOverT); wasLow = false; rocketNode?.stop(); rocketNode = null; lastSeq = 0; burst.clear();
       if (bgmNode) { try { bgmNode.stop(); } catch { /* ended */ } bgmNode = null; }
     },

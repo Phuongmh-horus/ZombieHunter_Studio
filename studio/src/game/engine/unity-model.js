@@ -137,7 +137,9 @@ export async function createUnityModel(assets, id, { shadows = true } = {}) {
     const host = nodes[part.node];
     const groupsMats = mats.map((m) => m.material);
     let mesh;
-    if (part.skin) {
+    // Unity uses SkinnedMeshRenderer for blendshape-only meshes, including BloodBlobBullet.
+    const skinned = part.skin?.bones.length > 0 && geometry.hasAttribute('skinIndex') && geometry.hasAttribute('skinWeight');
+    if (skinned) {
       mesh = new THREE.SkinnedMesh(geometry, groupsMats.length > 1 ? groupsMats : groupsMats[0]);
       const meshInfo = json.meshes[part.id];
       const bones = part.skin.bones.map((b) => (b >= 0 ? nodes[b] : host));
@@ -155,8 +157,8 @@ export async function createUnityModel(assets, id, { shadows = true } = {}) {
     const entry = { part, mesh, shadow: null };
     const shadowMat = mats.find((m) => m.shadow)?.shadow;
     if (shadows && shadowMat) {
-      const s = part.skin ? new THREE.SkinnedMesh(geometry, shadowMat) : new THREE.Mesh(geometry, shadowMat);
-      if (part.skin) s.bind(mesh.skeleton, new THREE.Matrix4());
+      const s = skinned ? new THREE.SkinnedMesh(geometry, shadowMat) : new THREE.Mesh(geometry, shadowMat);
+      if (skinned) s.bind(mesh.skeleton, new THREE.Matrix4());
       s.frustumCulled = false;
       s.renderOrder = 1;
       s.name = `${mesh.name}#shadow`;

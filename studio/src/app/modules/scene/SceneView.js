@@ -583,7 +583,7 @@ export class SceneView {
     }
     // selection: the Unity position label
     const s = this._entries(this._sel());
-    if (s.length === 1) { const e = s[0], b = M.boxOf(e), p = this.project([b.c[0] + b.size[0] / 2, b.c[1] + b.size[1] / 2, b.c[2]]); if (p[2] < 1) label(p[0] + 6, p[1], `x ${(+e.pos[0]).toFixed(2)}  y ${(+e.pos[1]).toFixed(2)}  z ${(+e.pos[2]).toFixed(2)}`, '#ffa31a'); }
+    if (s.length === 1) { const e = s[0], b = M.boxOf(e), p = this.project([b.c[0] + b.size[0] / 2, b.c[1] + b.size[1] / 2, b.c[2]]); if (p[2] < 1) label(p[0] + 6, p[1], e.kind === 'spawn' || e.kind === 'waypoint' ? e.label : `x ${(+e.pos[0]).toFixed(2)}  y ${(+e.pos[1]).toFixed(2)}  z ${(+e.pos[2]).toFixed(2)}`, '#ffa31a'); }
     // the game's gizmos draw their own labels; the game camera is labelled here
     const ctx = { project: (p) => this.project(p), level: editor.level, entries: this.entries, size: this.size };
     for (const { def, inst } of this.gz) if (inst.draw && gizmoOn(def.id, def.default)) { try { g.save(); inst.draw(g, ctx); g.restore(); } catch (e) { g.restore(); } }

@@ -69,8 +69,8 @@ export async function loadGameAssets({ THREE, bank, map, mode, settings, compile
   }
 
   // ---- playable 2: the gas cylinder (a labelled red stand-in until the model is converted)
-  function prop() {
-    if (real && real.prop) { const r = real.prop(); if (r) return r; }
+  function prop(barrel) {
+    if (real && real.prop) { const r = real.prop(barrel); if (r) return r; }
     placeholders.add('prop:gas');
     const o = new THREE.Group();
     const m = new THREE.Mesh(own(new THREE.CylinderGeometry(0.28, 0.28, 1.05, 12)), own(new THREE.MeshLambertMaterial({ color: 0xc02a1e })));

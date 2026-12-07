@@ -5,8 +5,9 @@ import { compileScenario, plaBaseScenario, MECHANICS, registerMap, registeredMap
 import { setWaypoint, addWaypoint, removeWaypoint, copyRoute, MIN_WAYPOINTS } from './sim/routes.mjs';
 import PLA from '../../data/gameplay/pla.json' with { type: 'json' };
 import { createZhSim } from './sim/sim.mjs';
+import { routeLane, routeTypeName } from './sim/playable-routes.mjs';
 import { createDirector } from './director.mjs';
-import { createZhRenderer } from './render/view.js';
+import { bossWorldOcclusion, createZhRenderer } from './render/view.js';
 import { zhUiDoc, hudScope, HUD_PREVIEW } from './hud.mjs';
 import { registerUnityAssets } from './render/assets.js';
 import { createUnityAssets, unityFilesFor, prefabsFor, vfxFor } from './engine/provider.js';
@@ -28,7 +29,11 @@ export function compileLevel(json) {
 }
 
 export function createSim(C, { seed = 1 } = {}) {
-  const sim = createZhSim(C, { seed });
+  const sim = createZhSim(C, {
+    seed,
+    getAspect: () => viewport.w / Math.max(1, viewport.h),
+    worldOccludes: (from, to) => bossWorldOcclusion.get(C)?.(from, to),
+  });
   const dir = createDirector(C.presentation || {});
   const step = sim.step, input = sim.input, snapshot = sim.snapshot;
   sim.step = (dt) => { step(dt); dir.update(sim, dt); };
@@ -88,9 +93,9 @@ function slimVfx({ nodes, systems, materials, textures }) {
   const used = new Set();
   const modules = ['InitialModule', 'ShapeModule', 'EmissionModule', 'ColorModule', 'SizeModule',
     'RotationModule', 'VelocityModule', 'ForceModule', 'ClampVelocityModule', 'UVModule'];
-  const packed = systems.map(({ node, renderer, startDelay, triggerDelay, duration, simulationSpeed, looping, modules: source }) => {
+  const packed = systems.map(({ name, node, renderer, startDelay, triggerDelay, duration, simulationSpeed, looping, modules: source }) => {
     if (renderer?.enabled) used.add(renderer.materials?.[0]);
-    return { node, renderer, startDelay, triggerDelay, duration, simulationSpeed, looping,
+    return { name, node, renderer, startDelay, triggerDelay, duration, simulationSpeed, looping,
       modules: Object.fromEntries(modules.filter((key) => source[key] && (key === 'InitialModule' || source[key].enabled)).map((key) => [key, source[key]])) };
   });
   const mats = {}, tex = {};
@@ -150,7 +155,6 @@ export function validateLevel(json) {
 }
 
 // Scene view seam (docs/SCENE.md): the player camera and the pickup spawn points; moving a pickup writes level.layout.rewardPoints (one undo step).
-const BOT_LABEL = { zombieNorsuit: 'Zombie vest', zombieNornurse: 'Nurse', zombieNornursemix: 'Nurse mix', zombieNorwormanmixClim: 'Zombie leo', zombieNorCrawl: 'Zombie bò', ZombieSuicide: 'Tự sát/chó', BossChainsaw: 'Big Hand', BossOgre: 'Boss Ogre', eat: 'Zombie đang ăn', dogJump: 'Chó nhảy', bomber: 'Bomber', sewer: 'Miệng cống' };
 const REWARD_LABEL = { RapidFire: 'Vật phẩm: Bắn nhanh', ChangeMachineGun: 'Vật phẩm: Đổi súng', ChangeRocket: 'Vật phẩm: Tên lửa' };
 const rewardTypeOf = (key) => PLA.rewards[key] && PLA.rewards[key].rewardType;
 const usedRewardTypes = (level) => new Set((level.rounds || []).flatMap((r) => (r.rewards || []).filter((b) => !b.off).map((b) => rewardTypeOf(b.reward))));
@@ -158,19 +162,36 @@ const sceneSeam = {
   entries(level) {
     const C = compileScenario(level), out = [], usedR = usedRewardTypes(level);
     Object.entries(C.geo.rewardPoints).forEach(([type, lists], i) => { if (usedR.has(type)) out.push({ kind: 'reward', id: i + 1, type, label: REWARD_LABEL[type] || type, group: 'Vật phẩm', pos: lists[0][0].slice(), rot: [0, 0, 0], scale: [1, 1, 1], size: [0.8, 0.8, 0.8], offset: [0, 0.4, 0], scalable: false, color: '#ffd34d' }); });
-    // zombie spawn points: the first point of each route of the bot types this scenario sends (moving one writes level.layout.spawns / routesAdd)
-    const used = [...new Set(C.rounds.flatMap((r) => r.bots.map((b) => b.botType)))].filter((ty) => C.geo.paths[ty]);
-    let n = 0;
-    for (const ty of used) C.geo.paths[ty].forEach((route, i) => { n++; const src = route.src ?? i; out.push({ kind: 'spawn', id: n, type: ty, route: src, label: `${BOT_LABEL[ty] || ty} · đường ${typeof src === 'string' ? `+${+src.slice(1) + 1}` : src + 1}`, group: 'Điểm ra zombie', pos: route.points[0].slice(), rot: [0, 0, 0], scale: [1, 1, 1], size: [0.6, 1.8, 0.6], offset: [0, 0.9, 0], scalable: false, color: '#ff5a4a', removable: C.geo.paths[ty].length > 1 }); });
-    // zombie waypoints: the points a route walks after its spawn point (moving / adding / removing one writes level.layout.routePoints, sim/routes.mjs)
-    let w = 0;
-    for (const ty of used) C.geo.paths[ty].forEach((route, i) => {
-      const src = route.src ?? i, name = `${BOT_LABEL[ty] || ty} · đường ${typeof src === 'string' ? `+${+src.slice(1) + 1}` : src + 1}`;
-      route.points.slice(1).forEach((p, k) => { w++; out.push({ kind: 'waypoint', id: w, type: ty, route: src, index: k + 1, count: route.points.length - 1, label: `${name} · điểm ${k + 1}`, group: 'Điểm đường đi', collapsed: true, pos: p.slice(), rot: [0, 0, 0], scale: [1, 1, 1], size: [0.4, 0.4, 0.4], offset: [0, 0.2, 0], scalable: false, color: '#5ad1ff', removable: route.points.length - 1 > MIN_WAYPOINTS }); });
-    });
+    const used = [...new Set(C.rounds.flatMap((r) => r.bots.filter((b) => b.quantity > 0).map((b) => b.botType)))];
+    let n = 0, w = 0;
+    for (const type of used) {
+      const routes = C.geo.paths[type] || [];
+      for (const [index, route] of routes.entries()) {
+        const src = route.src ?? index;
+        const group = `${routeTypeName(type)} · Tuyến ${index + 1}`;
+        const lane = routeLane(route.points[0], C.geo);
+        const waves = C.rounds.flatMap((round, r) => round.bots.some((b) => b.quantity > 0 && b.botType === type &&
+          (!b.lane || b.lane === lane || !routes.some((p) => routeLane(p.points[0], C.geo) === b.lane))) ? [r + 1] : []);
+        const use = waves.length ? `Dùng ở đợt ${waves.join(', ')}.` : 'Tuyến dự phòng. Đợt hiện tại ưu tiên hướng khác.';
+        const common = { type, route: src, group, collapsed: true, rot: [0, 0, 0], scale: [1, 1, 1], scalable: false };
+        out.push({ ...common, kind: 'spawn', id: ++n, label: 'Điểm xuất hiện', pos: route.points[0].slice(),
+          description: `${group}. Zombie xuất hiện tại đây. ${use}`, size: [0.6, 1.8, 0.6], offset: [0, 0.9, 0], color: '#ff5a4a', removable: routes.length > 1 });
+        const count = route.points.length - 1;
+        route.points.slice(1).forEach((pos, k) => {
+          const final = k + 1 === count;
+          const label = `Điểm ${k + 1}${final ? (route.attackPoints?.length ? ' · hết tuyến tiếp cận' : ' · tấn công') : ''}`;
+          out.push({ ...common, kind: 'waypoint', id: ++w, index: k + 1, count, label, description: `${group}. ${label}. ${use}`,
+            pos: pos.slice(), size: [0.4, 0.4, 0.4], offset: [0, 0.2, 0], color: '#5ad1ff', removable: count > MIN_WAYPOINTS });
+        });
+      }
+    }
     // movable lights (doc.lighting.lights, render/lighting.js): realtime point lights for the zombies, the gun and the pickups
     C.lighting && C.lighting.lights.forEach((l, i) => out.push({ kind: 'light', id: i + 1, label: `Đèn ${i + 1}`, group: 'Ánh sáng', pos: l.pos.slice(), rot: [0, 0, 0], scale: [1, 1, 1], size: [0.4, 0.4, 0.4], offset: [0, 0, 0], scalable: false, color: l.color, removable: true }));
-    C.props.forEach((pos, i) => out.push({ kind: 'prop', id: i + 1, label: `Bình gas ${i + 1}`, group: 'Bình gas', pos: pos.slice(), rot: [0, 0, 0], scale: [1, 1, 1], size: [0.5, 1.2, 0.5], offset: [0, 0.6, 0], scalable: false, removable: true, color: '#f8a344' }));
+    C.props.forEach((pos, i) => {
+      const barrel = C.propBarrels[i];
+      const label = barrel ? 'Thùng dầu' : 'Bình gas';
+      out.push({ kind: 'prop', id: i + 1, barrel, label: `${label} ${i + 1}`, group: 'Vật thể nổ', pos: pos.slice(), description: 'Bắn để nổ, kéo để đổi vị trí hoặc nhấn Del để xóa khỏi kịch bản.', rot: [0, 0, 0], scale: [1, 1, 1], size: barrel ? [0.6, 0.95, 0.6] : [0.5, 1.2, 0.5], offset: [0, barrel ? 0.48 : 0.6, 0], scalable: false, removable: true, color: '#f8a344' });
+    });
     out.push({ kind: 'player', id: 0, label: 'Camera người chơi (cố định theo scene Unity)', group: 'Người chơi', pos: C.geo.eye.slice(), rot: [-C.geo.pitch0, C.geo.forwardYaw, 0], scale: [1, 1, 1], size: [0.4, 0.4, 0.6], offset: [0, 0, 0], scalable: false, color: '#4ade80' });
     return out;
   },
@@ -221,7 +242,11 @@ const sceneSeam = {
     if (e.kind === 'waypoint') return removeWaypoint(level, e.type, e.route, e.index);
     if (e.kind === 'prop') {
       level.layout ||= {};
-      level.layout.explosives = compileScenario(level).props.filter((_, i) => i !== e.id - 1);
+      const C = compileScenario(level);
+      level.layout.explosives = C.props.filter((_, i) => i !== e.id - 1);
+      level.layout.explosiveBarrels = C.propBarrels.filter((_, i) => i !== e.id - 1);
+      level.mechanics ||= {};
+      level.mechanics.gasProps = { ...level.mechanics.gasProps, count: level.layout.explosives.length };
       return true;
     }
     if (e.kind === 'light') { level.lighting.lights.splice(e.id - 1, 1); return true; }

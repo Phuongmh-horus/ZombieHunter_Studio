@@ -38,7 +38,7 @@ export function editLayout(label, fn) {
   if (typeof key === 'string') { const [kind, id] = key.split(':'); editor.selectItems([{ kind, id: +id }], 'set'); } else editor.select({ kind: 'none' });
   return key;
 }
-export const canRemove = (e) => !!e && (e.kind === 'reward' || e.kind === 'light' || ((e.kind === 'spawn' || e.kind === 'waypoint') && e.removable));
+export const canRemove = (e) => !!e && (e.kind === 'reward' || e.kind === 'light' || e.kind === 'prop' || ((e.kind === 'spawn' || e.kind === 'waypoint') && e.removable));
 export function removeEntry(e) {
   if (!canRemove(e)) { if (e && (e.kind === 'spawn' || e.kind === 'waypoint')) editor.toast(t(e.kind === 'spawn' ? 'oi.del.last' : 'oi.del.lastPoint'), { kind: 'warn' }); return; }
   editLayout(t('oi.del.undo', { name: e.label }), (lv) => sceneHook().remove(lv, keyOf(e)));
@@ -77,10 +77,11 @@ export function ObjectInspector() {
   useTopic('selection', 'level');
   const e = selectedEntry();
   if (!e) return null;
-  const KIND = { reward: t('oi.k.reward'), spawn: t('oi.k.spawn'), waypoint: t('oi.k.waypoint'), light: t('oi.k.light'), player: t('oi.k.player') }[e.kind] || e.kind;
+  const KIND = { prop: t('oi.k.prop'), reward: t('oi.k.reward'), spawn: t('oi.k.spawn'), waypoint: t('oi.k.waypoint'), light: t('oi.k.light'), player: t('oi.k.player') }[e.kind] || e.kind;
   return (
     <Section id="oi" title={t('oi.title')} icon="box" actions={<Button size="sm" variant="ghost" icon="x" tip={t('oi.deselect')} onClick={() => editor.select({ kind: 'none' })} />}>
-      <div class="oi-head" data-oi={e.kind}><i class="oi-dot" style={{ background: e.color }} /><b class="grow ellipsis">{e.label}</b><Chip>{KIND}</Chip></div>
+      <div class="oi-head" data-oi={e.kind}><i class="oi-dot" style={{ background: e.color }} /><b class="grow ellipsis" title={e.description || e.label}>{e.label}</b><Chip>{KIND}</Chip></div>
+      {e.description && <div class="hint">{e.description}</div>}
       <div class="sc-sub">{t('oi.transform')}</div>
       <Field label={t('oi.pos')} stack tip={e.kind === 'player' ? t('oi.pos.fixed') : t('oi.pos.tip')}>
         <Vec3 value={e.pos} disabled={e.kind === 'player'} onChange={(p) => moveTo(e, p)} />
@@ -93,7 +94,7 @@ export function ObjectInspector() {
       {e.kind !== 'player' && <div class="sc-row end" data-oi="ops">
         {(e.kind === 'spawn' || e.kind === 'light') && <Button size="sm" icon="copy" onClick={() => duplicateEntry(e)} tip={t('oi.dup.tip')} data-oi="dup">{t('oi.dup')} <kbd>Ctrl+D</kbd></Button>}
         {e.kind === 'waypoint' && <Button size="sm" icon="plus" onClick={() => duplicateEntry(e)} tip={t('oi.wp.add.tip')} data-oi="wp-add">{t('oi.wp.add')} <kbd>Ctrl+D</kbd></Button>}
-        <Button size="sm" variant="danger" icon="trash" disabled={!canRemove(e)} onClick={() => removeEntry(e)} tip={e.kind === 'waypoint' ? (canRemove(e) ? t('oi.wp.del.tip') : t('oi.del.lastPoint')) : e.kind === 'spawn' ? (canRemove(e) ? t('oi.del.spawn.tip') : t('oi.del.last')) : t('oi.del.reward.tip')} data-oi="del">{t('oi.del')} <kbd>Del</kbd></Button>
+        <Button size="sm" variant="danger" icon="trash" disabled={!canRemove(e)} onClick={() => removeEntry(e)} tip={e.kind === 'waypoint' ? (canRemove(e) ? t('oi.wp.del.tip') : t('oi.del.lastPoint')) : e.kind === 'spawn' ? (canRemove(e) ? t('oi.del.spawn.tip') : t('oi.del.last')) : t(e.kind === 'prop' ? 'oi.del.prop.tip' : 'oi.del.reward.tip')} data-oi="del">{t('oi.del')} <kbd>Del</kbd></Button>
       </div>}
       {e.kind === 'reward' && <RewardAttrs e={e} />}
       {e.kind === 'spawn' && <SpawnAttrs e={e} />}
@@ -165,7 +166,7 @@ function RouteAttrs({ e }) {
       </Field>}
       <div class="sc-row wrap" data-oi="route-points">
         <Chip on={e.kind === 'spawn'} onClick={() => { const s = A.entries(lv).find((x) => x.kind === 'spawn' && x.type === e.type && x.route === e.route); if (s) editor.selectItems([{ kind: 'spawn', id: s.id }], 'set'); }}>{t('oi.route.start')}</Chip>
-        {wps.map((w) => <Chip key={w.id} on={e.kind === 'waypoint' && e.id === w.id} onClick={() => editor.selectItems([{ kind: 'waypoint', id: w.id }], 'set')} data-oi="wp-chip">{w.index}</Chip>)}
+        {wps.map((w) => <Chip key={w.id} on={e.kind === 'waypoint' && e.id === w.id} onClick={() => editor.selectItems([{ kind: 'waypoint', id: w.id }], 'set')} data-oi="wp-chip">{w.label}</Chip>)}
       </div>
       <div class="sc-row">
         <Button size="sm" icon="plus" onClick={endAdd} data-oi="wp-end">{t('oi.route.addEnd')}</Button>
