@@ -1,0 +1,940 @@
+{
+  "map": "wwz01_s1",
+  "zombieStats": {
+    "bot_zom_bighand": {
+      "health": 1500
+    }
+  },
+  "lighting": {
+    "lightmap": 1.75,
+    "brightness": 1.2,
+    "ambient": 1.2
+  },
+  "player": {
+    "hp": 500,
+    "weapon": "play_carbine",
+    "reserve": null,
+    "control": "button",
+    "view": {
+      "sensitivity": 1,
+      "slerp": 20,
+      "yaw": [
+        -37,
+        37
+      ],
+      "pitch": [
+        -30,
+        30
+      ],
+      "init": [
+        0,
+        0
+      ]
+    }
+  },
+  "rounds": [
+    {
+      "bots": [
+        {
+          "zombie": "bot_zombie_nor_nurse",
+          "botType": "zombieNornurse",
+          "quantity": 5,
+          "wait": 0.5,
+          "interval": 1.1,
+          "onKill": null,
+          "notCount": false,
+          "off": false
+        },
+        {
+          "zombie": "bot_zombie_nor_nurse",
+          "botType": "zombieNorsuit",
+          "quantity": 5,
+          "wait": 1,
+          "interval": 1.3,
+          "onKill": null,
+          "notCount": false,
+          "off": false
+        }
+      ],
+      "rewards": [
+        {
+          "reward": "powerup_reward_hitable",
+          "quantity": 1,
+          "interval": 0,
+          "wait": 10,
+          "onKill": null,
+          "off": false
+        }
+      ]
+    },
+    {
+      "bots": [
+        {
+          "zombie": "bot_zom_bighand",
+          "botType": "zombieNorsuit",
+          "quantity": 3,
+          "wait": 0.5,
+          "interval": 5,
+          "onKill": null,
+          "notCount": false,
+          "off": false
+        },
+        {
+          "zombie": "bot_zombie_nor_nurse",
+          "botType": "zombieNornurse",
+          "quantity": 7,
+          "wait": 1,
+          "interval": 2.1,
+          "onKill": null,
+          "notCount": false,
+          "off": false
+        }
+      ],
+      "rewards": []
+    }
+  ],
+  "mechanics": {
+    "softLose": {
+      "enabled": false,
+      "gift": "w87",
+      "freezeZombies": true,
+      "origin": "sample ad (Zombie Fire 3D): HP 0 -> weapon gift, zombies idle, CTA"
+    },
+    "lowHp": {
+      "enabled": true,
+      "pct": 30,
+      "origin": "WWZ lowHpWarningThreshold 0.3"
+    },
+    "undying": {
+      "enabled": false,
+      "atPct": 20,
+      "healPct": 30,
+      "origin": "WWZ UndyingRound (0 in every campaign level, -1 in the tutorial)"
+    },
+    "respawn": {
+      "enabled": false,
+      "max": 2,
+      "protectSec": 2,
+      "hpPct": 80,
+      "countdownSec": 15,
+      "origin": "WWZ Respawn: MaxRespawn 2, ProtectTime 2, Health 0.8, countdown 15 s"
+    },
+    "nearDeath": {
+      "enabled": false,
+      "maxPct": 50,
+      "minPct": 10,
+      "minDamagePct": 30,
+      "origin": "studio values: WWZ NearDeath formula exists but is null in all 72 levels"
+    },
+    "fewLeft": {
+      "enabled": false,
+      "threshold": 6,
+      "origin": "WWZ fewEnemiesWarning threshold 6"
+    },
+    "slowMoKill": {
+      "enabled": false,
+      "timeScale": 0.3,
+      "seconds": 5,
+      "origin": "WWZ slowmotion timeScale 0.3, 5 s"
+    },
+    "healSupport": {
+      "enabled": false,
+      "healPct": 50,
+      "cooldown": 5,
+      "origin": "WWZ support ticket 1 Healing"
+    },
+    "missileSupport": {
+      "enabled": true,
+      "damage": 1000,
+      "radius": 5,
+      "findRadius": 50,
+      "cooldown": 6,
+      "count": 2,
+      "unlockRound": 1,
+      "getMore": true,
+      "tutorial": false,
+      "origin": "WWZ support ticket 2 Ballistic Missile; count / unlockRound / getMore: KICHBAN.md (2 rockets from round 2, then a GET MORE store button); tutorial: ref RocketController.InstructRocket"
+    },
+    "chainLightning": {
+      "enabled": false,
+      "pct": 70,
+      "radius": 1,
+      "origin": "PLA GamePlayManager.CanPlayEffectGiatDien (0 in wwz02)"
+    },
+    "roundGift": {
+      "enabled": true,
+      "afterRound": 0,
+      "reward": "Powerup_MachineGun",
+      "weapon": "play_minigun",
+      "timeout": 5,
+      "ctaSec": 0,
+      "atLeft": 0,
+      "openStore": true,
+      "origin": "KICHBAN.md (playable brief): round 1 clear -> new gun drops -> store"
+    },
+    "medals": {
+      "enabled": false,
+      "killPoint": 1.8,
+      "cooldown": 3,
+      "delayCheck": 1,
+      "debuff": 3,
+      "reduction": 0.5,
+      "maxPoint": 10,
+      "origin": "ref AchievementEvaluator"
+    },
+    "gasProps": {
+      "enabled": true,
+      "count": 3,
+      "radius": 4,
+      "damage": 1000,
+      "origin": "ref OxygenTanks (radius, damage: studio)"
+    },
+    "activeReload": {
+      "enabled": false,
+      "slow": 0.5,
+      "goodBonus": 40,
+      "perfectBonus": 80,
+      "perfectFrac": 0.5,
+      "origin": "ref WeaponBase.Reload"
+    },
+    "reloadTutorial": {
+      "enabled": false,
+      "atAmmo": 3,
+      "origin": "ref Weapon26.InstructReload"
+    },
+    "bossFight": {
+      "enabled": false,
+      "cutsceneSec": 3.5,
+      "introSec": 2.5,
+      "cooldown": 2,
+      "weakHp": 800,
+      "weakLife": 5,
+      "stunSec": 3.5,
+      "startFrac": 0.8,
+      "origin": "ref BossZomSwat (startFrac: studio)"
+    },
+    "hitShake": {
+      "enabled": true,
+      "dur": 0.3,
+      "mag": 0.06,
+      "origin": "ref EventAnim_BossZomSwat"
+    },
+    "terrain": {
+      "enabled": true,
+      "flow": true,
+      "jump": {},
+      "arrival": {},
+      "origin": "WWZ BFMoveJump + PLA botZomNorsuitStart (docs/maps)"
+    }
+  },
+  "tutorial": {
+    "enabled": true,
+    "steps": [
+      {
+        "id": "swipe",
+        "text": "SWIPE TO KILL ZOMBIES",
+        "until": "aimMove"
+      },
+      {
+        "id": "rocket",
+        "text": "TAP TO LAUNCH A ROCKET",
+        "from": "missileUnlock",
+        "until": "support"
+      }
+    ]
+  },
+  "fx": {
+    "rules": [
+      {
+        "on": "roundStart",
+        "do": [
+          {
+            "kind": "banner",
+            "text": "ROUND {roundNo}",
+            "dur": 1.2
+          }
+        ]
+      },
+      {
+        "on": "booster",
+        "do": [
+          {
+            "kind": "banner",
+            "text": "{kind}",
+            "dur": 1.5
+          }
+        ]
+      },
+      {
+        "on": "giftDrop",
+        "do": [
+          {
+            "kind": "banner",
+            "text": "SHOOT THE GIFT!",
+            "dur": 2.5
+          }
+        ]
+      },
+      {
+        "on": "giftTaken",
+        "do": [
+          {
+            "kind": "banner",
+            "text": "NEW WEAPON: MINIGUN!",
+            "dur": 2.5
+          }
+        ]
+      },
+      {
+        "on": "missileUnlock",
+        "do": [
+          {
+            "kind": "banner",
+            "text": "BOSS INCOMING!",
+            "dur": 2
+          }
+        ]
+      },
+      {
+        "on": "hpLow",
+        "do": [
+          {
+            "kind": "banner",
+            "text": "LOW HP!",
+            "dur": 1.5
+          }
+        ]
+      }
+    ]
+  },
+  "objective": "KILL THEM ALL",
+  "endcard": {
+    "afterSeconds": 0,
+    "note": "end card on win and on lose; both buttons open the store"
+  },
+  "layout": {
+    "rewardPoints": {
+      "RapidFire": [
+        -1.3035,
+        1.1853,
+        10.5454
+      ]
+    },
+    "routePoints": {
+      "zombieNornurse:0": [
+        [
+          -9.715,
+          0.025,
+          41.335
+        ],
+        [
+          -8.215,
+          0.017,
+          34.085
+        ],
+        [
+          -7.965,
+          0.012,
+          29.835
+        ],
+        [
+          -7.715,
+          0,
+          21.585
+        ],
+        [
+          -4.14,
+          -0.015,
+          12.96
+        ],
+        [
+          -0.949,
+          0.022,
+          6.377
+        ]
+      ],
+      "zombieNornurse:1": [
+        [
+          -14.325,
+          0.023,
+          43.435
+        ],
+        [
+          -9.575,
+          0.019,
+          41.435
+        ],
+        [
+          -8.325,
+          0.01,
+          33.935
+        ],
+        [
+          -7.825,
+          0.006,
+          30.685
+        ],
+        [
+          -4.075,
+          -0.013,
+          14.685
+        ],
+        [
+          -2.97,
+          -0.015,
+          13.56
+        ],
+        [
+          -0.28,
+          0.022,
+          7.323
+        ]
+      ],
+      "zombieNornurse:2": [
+        [
+          -9.735,
+          0.029,
+          41.445
+        ],
+        [
+          -7.735,
+          0.013,
+          29.695
+        ],
+        [
+          -3.485,
+          -0.012,
+          12.945
+        ],
+        [
+          -2.37,
+          -0.015,
+          11.82
+        ],
+        [
+          0.092,
+          0.022,
+          6.065
+        ]
+      ],
+      "zombieNornurse:3": [
+        [
+          -7.563,
+          0.019,
+          52.435
+        ],
+        [
+          -5.313,
+          -0.01,
+          17.935
+        ],
+        [
+          -1.17,
+          -0.015,
+          13.56
+        ],
+        [
+          0.539,
+          0.022,
+          6.968
+        ]
+      ],
+      "zombieNornurse:4": [
+        [
+          -9.655,
+          0.031,
+          41.305
+        ],
+        [
+          -5.905,
+          0,
+          19.055
+        ],
+        [
+          0.15,
+          -0.015,
+          10.93
+        ],
+        [
+          0.765,
+          0.022,
+          6.457
+        ]
+      ],
+      "zombieNornurse:5": [
+        [
+          -7.479,
+          -0.035,
+          52.435
+        ],
+        [
+          -5.479,
+          -0.03,
+          41.185
+        ],
+        [
+          -5.229,
+          -0.021,
+          24.935
+        ],
+        [
+          -3.979,
+          -0.02,
+          23.435
+        ],
+        [
+          -3.729,
+          -0.019,
+          21.185
+        ],
+        [
+          -3.229,
+          -0.018,
+          18.685
+        ],
+        [
+          1.01,
+          -0.015,
+          13.56
+        ],
+        [
+          1.245,
+          0.022,
+          7.007
+        ]
+      ],
+      "zombieNornurse:6": [
+        [
+          10.945,
+          0.029,
+          45.755
+        ],
+        [
+          10.195,
+          0.015,
+          32.755
+        ],
+        [
+          8.945,
+          0,
+          22.255
+        ],
+        [
+          8.445,
+          -0.001,
+          21.505
+        ],
+        [
+          4.195,
+          -0.011,
+          15.505
+        ],
+        [
+          2.32,
+          -0.015,
+          13.13
+        ],
+        [
+          1.6,
+          0.022,
+          6.457
+        ]
+      ],
+      "zombieNornurse:7": [
+        [
+          10.955,
+          0.028,
+          45.735
+        ],
+        [
+          9.955,
+          0.009,
+          28.485
+        ],
+        [
+          8.455,
+          -0.002,
+          20.985
+        ],
+        [
+          4.205,
+          -0.011,
+          15.485
+        ],
+        [
+          3.955,
+          -0.013,
+          14.235
+        ],
+        [
+          3.33,
+          -0.015,
+          13.36
+        ],
+        [
+          2.31,
+          0.016,
+          7.627
+        ]
+      ],
+      "zombieNornurse:8": [
+        [
+          11.045,
+          0.027,
+          45.735
+        ],
+        [
+          10.295,
+          0.014,
+          32.735
+        ],
+        [
+          9.045,
+          0,
+          22.485
+        ],
+        [
+          8.295,
+          -0.002,
+          21.485
+        ],
+        [
+          4.045,
+          -0.012,
+          15.485
+        ],
+        [
+          4.045,
+          -0.014,
+          13.985
+        ],
+        [
+          4.42,
+          -0.015,
+          13.36
+        ],
+        [
+          2.378,
+          0.022,
+          6.457
+        ]
+      ],
+      "zombieNorsuit:0": [
+        [
+          -9.715,
+          0.025,
+          41.335
+        ],
+        [
+          -8.215,
+          0.017,
+          34.085
+        ],
+        [
+          -7.965,
+          0.012,
+          29.835
+        ],
+        [
+          -7.715,
+          0,
+          21.585
+        ],
+        [
+          -4.14,
+          -0.015,
+          12.96
+        ],
+        [
+          -0.949,
+          0.022,
+          6.377
+        ]
+      ],
+      "zombieNorsuit:1": [
+        [
+          -14.325,
+          0.023,
+          43.435
+        ],
+        [
+          -9.575,
+          0.019,
+          41.435
+        ],
+        [
+          -8.325,
+          0.01,
+          33.935
+        ],
+        [
+          -7.825,
+          0.006,
+          30.685
+        ],
+        [
+          -4.075,
+          -0.013,
+          14.685
+        ],
+        [
+          -2.97,
+          -0.015,
+          13.56
+        ],
+        [
+          -0.28,
+          0.022,
+          7.323
+        ]
+      ],
+      "zombieNorsuit:2": [
+        [
+          -9.735,
+          0.029,
+          41.445
+        ],
+        [
+          -7.735,
+          0.013,
+          29.695
+        ],
+        [
+          -3.485,
+          -0.012,
+          12.945
+        ],
+        [
+          -2.37,
+          -0.015,
+          11.82
+        ],
+        [
+          0.092,
+          0.022,
+          6.065
+        ]
+      ],
+      "zombieNorsuit:3": [
+        [
+          -7.563,
+          0.019,
+          52.435
+        ],
+        [
+          -5.313,
+          -0.01,
+          17.935
+        ],
+        [
+          -1.17,
+          -0.015,
+          13.56
+        ],
+        [
+          0.539,
+          0.022,
+          6.968
+        ]
+      ],
+      "zombieNorsuit:4": [
+        [
+          -9.655,
+          0.031,
+          41.305
+        ],
+        [
+          -5.905,
+          0,
+          19.055
+        ],
+        [
+          0.15,
+          -0.015,
+          10.93
+        ],
+        [
+          0.765,
+          0.022,
+          6.457
+        ]
+      ],
+      "zombieNorsuit:5": [
+        [
+          -7.479,
+          -0.035,
+          52.435
+        ],
+        [
+          -5.479,
+          -0.03,
+          41.185
+        ],
+        [
+          -5.229,
+          -0.021,
+          24.935
+        ],
+        [
+          -3.979,
+          -0.02,
+          23.435
+        ],
+        [
+          -3.729,
+          -0.019,
+          21.185
+        ],
+        [
+          -3.229,
+          -0.018,
+          18.685
+        ],
+        [
+          1.01,
+          -0.015,
+          13.56
+        ],
+        [
+          1.245,
+          0.022,
+          7.007
+        ]
+      ],
+      "zombieNorsuit:6": [
+        [
+          10.945,
+          0.029,
+          45.755
+        ],
+        [
+          10.195,
+          0.015,
+          32.755
+        ],
+        [
+          8.945,
+          0,
+          22.255
+        ],
+        [
+          8.445,
+          -0.001,
+          21.505
+        ],
+        [
+          4.195,
+          -0.011,
+          15.505
+        ],
+        [
+          2.32,
+          -0.015,
+          13.13
+        ],
+        [
+          1.6,
+          0.022,
+          6.457
+        ]
+      ],
+      "zombieNorsuit:7": [
+        [
+          10.955,
+          0.028,
+          45.735
+        ],
+        [
+          9.955,
+          0.009,
+          28.485
+        ],
+        [
+          8.455,
+          -0.002,
+          20.985
+        ],
+        [
+          4.205,
+          -0.011,
+          15.485
+        ],
+        [
+          3.955,
+          -0.013,
+          14.235
+        ],
+        [
+          3.33,
+          -0.015,
+          13.36
+        ],
+        [
+          2.31,
+          0.016,
+          7.627
+        ]
+      ],
+      "zombieNorsuit:8": [
+        [
+          11.045,
+          0.027,
+          45.735
+        ],
+        [
+          10.295,
+          0.014,
+          32.735
+        ],
+        [
+          9.045,
+          0,
+          22.485
+        ],
+        [
+          8.295,
+          -0.002,
+          21.485
+        ],
+        [
+          4.045,
+          -0.012,
+          15.485
+        ],
+        [
+          4.045,
+          -0.014,
+          13.985
+        ],
+        [
+          4.42,
+          -0.015,
+          13.36
+        ],
+        [
+          2.378,
+          0.022,
+          6.457
+        ]
+      ]
+    },
+    "explosives": [
+      [
+        -4.3401,
+        0,
+        19.8009
+      ],
+      [
+        8.38,
+        0.02,
+        23.03
+      ],
+      [
+        -1.17,
+        -0.01,
+        13.5278
+      ]
+    ]
+  },
+  "cleanHud": true
+}

@@ -52,7 +52,7 @@ export function exportSettingsFor({ adapter, compiled, settings, length } = {}) 
   const preset = compiled && adapter && typeof adapter.adPreset === 'function' ? adapter.adPreset(compiled, s.game, length ? { length } : undefined) : {};
   const game = { ...preset, ...(s.game || {}) };
   if (Object.keys(game).length) s.game = game;
-  delete s.modelDetail;                                  // editor-only (model-optimize): applied to the bank before the export, the ad never reads it
+  delete s.modelDetail; delete s.modelGlobal;            // editor-only (model-optimize): applied to the bank before the export, the ad never reads it
   delete s.assetPrefs; delete s.assetGlobal;                                   // editor-only (assets module): the edited bytes are already in the studio's bank; the command line packs the originals
   return s;
 }

@@ -37,7 +37,7 @@ try {
   ok('zombie health: one undo step, written to level.zombieStats, compiled');
 
   // the reset button and the back-to-original value remove the key (nothing left behind)
-  await page.locator('.sc-sec-zombies').getByRole('button', { name: /Về số gốc|Back to original/ }).click(); await studio.settle(200);
+  await page.locator('.sc-sec-zombies').getByRole('button', { name: /Về số mặc định|Back to default/ }).click(); await studio.settle(200);
   assert.equal(await ev(() => __studio.level.zombieStats), undefined, 'reset leaves no key');
   ok('reset removes the key');
   await ev(() => __studio.undo()); await studio.settle(200);

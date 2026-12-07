@@ -14,7 +14,7 @@
  "player": {
   "hp": 1000,
   "weapon": "play_carbine",
-  "reserve": 480,
+  "reserve": null,
   "control": "button",
   "view": {
    "sensitivity": 1,
@@ -39,22 +39,58 @@
     {
      "zombie": "bot_zombie_nor_nurse",
      "botType": "zombieNornurse",
-     "quantity": 5,
+     "quantity": 3,
      "wait": 0.5,
-     "interval": 1.1,
+     "interval": 0.8,
      "onKill": null,
      "notCount": false,
-     "off": false
+     "off": false,
+     "terrainRole": "opening"
     },
     {
      "zombie": "bot_zombie_nor_nurse",
      "botType": "zombieNorsuit",
      "quantity": 4,
-     "wait": 2,
+     "wait": 5,
+     "interval": 1.1,
+     "onKill": null,
+     "notCount": false,
+     "off": false,
+     "lane": "left",
+     "startFrac": 0.25
+    },
+    {
+     "zombie": "bot_zombie_nor_nurse",
+     "botType": "zombieNornursemix",
+     "quantity": 3,
+     "wait": 8,
      "interval": 1.3,
      "onKill": null,
      "notCount": false,
-     "off": false
+     "off": false,
+     "terrainRole": "emerge"
+    },
+    {
+     "zombie": "bot_zombie_nor_nurse",
+     "botType": "zombieNornursemix",
+     "quantity": 3,
+     "wait": 12,
+     "interval": 1.1,
+     "onKill": null,
+     "notCount": false,
+     "off": false,
+     "terrainRole": "feature"
+    },
+    {
+     "zombie": "bot_zombie_nor_nurse",
+     "botType": "zombieNornursemix",
+     "quantity": 2,
+     "wait": 18,
+     "interval": 1.2,
+     "onKill": null,
+     "notCount": false,
+     "off": false,
+     "terrainRole": "pressure"
     }
    ],
    "rewards": [
@@ -78,17 +114,20 @@
      "interval": 7,
      "onKill": null,
      "notCount": false,
-     "off": false
+     "off": false,
+     "terrainRole": "boss",
+     "startFrac": 0.35
     },
     {
      "zombie": "bot_zombie_nor_nurse",
-     "botType": "zombieNornurse",
+     "botType": "zombieNornursemix",
      "quantity": 4,
      "wait": 3,
      "interval": 2.2,
      "onKill": null,
      "notCount": false,
-     "off": false
+     "off": false,
+     "terrainRole": "closing"
     }
    ],
    "rewards": []
@@ -146,14 +185,14 @@
   },
   "missileSupport": {
    "enabled": true,
-   "damage": 220,
-   "radius": 6,
-   "findRadius": 45,
+   "damage": 1000,
+   "radius": 8,
+   "findRadius": 50,
    "cooldown": 6,
    "count": 2,
    "unlockRound": 1,
    "getMore": true,
-   "tutorial": false,
+   "tutorial": true,
    "origin": "WWZ support ticket 2 Ballistic Missile; count / unlockRound / getMore: KICHBAN.md (2 rockets from round 2, then a GET MORE store button); tutorial: ref RocketController.InstructRocket"
   },
   "chainLightning": {
@@ -165,12 +204,18 @@
   "roundGift": {
    "enabled": true,
    "afterRound": 0,
-   "reward": "Powerup_Lazer",
+   "reward": "Powerup_MachineGun",
    "weapon": "play_minigun",
    "timeout": 6,
    "ctaSec": 5,
    "atLeft": 0,
+   "openStore": true,
    "origin": "KICHBAN.md (playable brief): round 1 clear -> new gun drops -> store"
+  },
+  "tutorialZombie": {
+   "enabled": false,
+   "dist": 13,
+   "origin": "KICHBAN playable 2 (user, 2026-12-04): a frozen zombie with the tutorial ring placed on the map; the round starts when it dies"
   },
   "medals": {
    "enabled": false,
@@ -213,6 +258,13 @@
    "startFrac": 0.8,
    "origin": "ref BossZomSwat (startFrac: studio)"
   },
+  "terrain": {
+   "enabled": true,
+   "flow": true,
+   "jump": {},
+   "arrival": {},
+   "origin": "WWZ BFMoveJump + PLA botZomNorsuitStart (docs/maps)"
+  },
   "hitShake": {
    "enabled": false,
    "dur": 0.3,
@@ -220,8 +272,10 @@
    "origin": "ref EventAnim_BossZomSwat"
   }
  },
+ "cleanHud": true,
  "tutorial": {
   "enabled": true,
+  "outline": true,
   "steps": [
    {
     "id": "swipe",
@@ -237,9 +291,6 @@
   ]
  },
  "objective": "KILL THEM ALL",
- "lighting": {
-  "lightmap": 1.5
- },
  "fx": {
   "rules": [
    {

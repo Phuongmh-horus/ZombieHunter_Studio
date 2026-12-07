@@ -101,3 +101,21 @@ export const BOSS_SKILLS = [
   { id: 'rage', time: 7, slow: [0.4, 2.7], hits: [2.8, 3.666], weak: true },
   { id: 'swing', time: 5.55, slow: [0.9, 2.85], hits: [2.76], weak: true },
 ];
+
+// Ogre clip cues are in animation seconds. Ground blasts after the first cue use sim seconds.
+export const OGRE_SKILLS = [
+  { rate: 0.6, cue: 3.3, weakEnd: 2.6666667, end: 4.8 },
+  { rate: 0.3, cue: 1.3333334, weakEnd: 1, end: 2.8 },
+];
+export const ogreClipTime = (t, rate) => t < 1 / rate ? t * rate : 1 + t - 1 / rate;
+
+// The Big Hand stand-in has a different rig and clip. Align its contact poses with the reference skill's damage cues.
+export function bigHandClipTime(t, skill) {
+  const contacts = skill.id === 'rage' ? [0.6667, 1.5333] : [0.6667];
+  const clock = (x) => skill.slow ? x - 0.8 * Math.max(0, Math.min(x, skill.slow[1]) - skill.slow[0]) : x;
+  const times = [0, ...skill.hits, skill.time].map(clock);
+  t = clock(t);
+  const frames = [0, ...contacts, 3.8];
+  const i = times.findIndex((end, index) => index > 0 && t <= end);
+  return i < 1 ? 3.8 : frames[i - 1] + (frames[i] - frames[i - 1]) * (t - times[i - 1]) / (times[i] - times[i - 1]);
+}

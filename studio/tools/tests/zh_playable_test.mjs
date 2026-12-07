@@ -8,6 +8,7 @@ import { createZhSim } from '../../src/game/sim/sim.mjs';
 import { createDirector } from '../../src/game/director.mjs';
 import { FPS_VIEW_DEFAULT } from '../../src/game/engine/fps-views.mjs';
 import { vfxFor, unityFilesFor } from '../../src/game/engine/provider.js';
+import { findElement } from '../../src/shared/ui/doc.mjs';
 import { HUD_ASSETS, zhUiDoc } from '../../src/game/hud.mjs';
 import { SOUNDS, SHOT_SOUND, NO_BARREL } from '../../src/game/engine/audio.js';
 
@@ -39,9 +40,11 @@ for (const l of levels) {
   const C = compileScenario(l);
   ok(!C.geo.placeholder, `${l.map}: real map geometry (not the placeholder lanes)`);
   ok(C.player.weapon === 'play_carbine' && C.player.control === 'button' && C.turnEnd === 2, `${l.map}: carbine, swipe + FIRE button, 2 rounds`);
-  ok(C.weapons.play_carbine.damage === 30 && C.weapons.play_carbine.mag === 30 && C.weapons.play_carbine.reloadTime === 1, `${l.map}: carbine 30 dmg / 30 rounds / 1 s reload`);
+  ok(C.weapons.play_carbine.damage === 30 && C.weapons.play_carbine.mag === 30 && C.weapons.play_carbine.reloadTime === 2.5 && C.weapons.play_carbine.fireRate === 0.15 && C.weapons.play_carbine.reserve === 180, `${l.map}: carbine 30 dmg / 30 rounds / 0.15 s / 2.5 s reload / 180 reserve`);
 }
-ok(PLAYABLE_WEAPONS.play_minigun.damage === 100 && PLAYABLE_WEAPONS.play_lmg.bulletCount === 100, 'minigun = PLA Weapon50 numbers, LMG 100 rounds');
+const PW = PLAYABLE_WEAPONS;   // Playable/Zombie_Weapon_Value.md (2026-12-03)
+ok(PW.play_minigun.damage === 30 && PW.play_minigun.bulletCount === 100 && PW.play_minigun.FireRate === 0.08 && PW.play_minigun.reloadTime === 2.5 && PW.play_minigun.reserve === null, 'minigun 30 dmg / 100 / 0.08 s / 2.5 s / infinite reserve');
+ok(PW.play_lmg.damage === 20 && PW.play_lmg.bulletCount === 50 && PW.play_lmg.FireRate === 0.11 && PW.play_lmg.reloadTime === 3 && PW.play_lmg.reserve === 300, 'LMG 20 dmg / 50 / 0.11 s / 3 s / 300 reserve');
 
 // the full script, a bot that also taps the rocket button
 const L = levels[0];
@@ -57,7 +60,7 @@ ok(SOUNDS[SHOT_SOUND.play_carbine].clips[0] === 'SN_SCAR_FIRE-58a42f' && SOUNDS[
 ok(NO_BARREL.has('play_carbine') && NO_BARREL.has('play_lmg') && !NO_BARREL.has('play_minigun') && !NO_BARREL.has('w50'), 'the minigun barrel whirr is silent for the starting guns only');
 const noRockets = structuredClone(L); noRockets.mechanics.missileSupport.enabled = false;
 ok(!vfxFor(compileScenario(noRockets)).includes(rocket.id), 'scenarios with rockets disabled omit the explosion');
-const hand = zhUiDoc().screens.hud.find((item) => item.id === 'tutHand');
+const hand = findElement(zhUiDoc(), 'tutHand').el;
 ok(hand.fill === 'pointingHand' && bank.has(HUD_ASSETS[hand.fill]) && bank.has(HUD_ASSETS.hand), 'tutorial uses the supplied pointing hand while saved documents can load the old sprite');
 for (const [id, first] of [['powerup_reward_hitable', 'VFX_Sparks'], ['Powerup_Lazer', 'VFX_Harvest_Old'], ['Powerup_MachineGun', 'VFX_Sparks']]) {
   const fx = await bank.json(`unity/vfx/${id}.json`);

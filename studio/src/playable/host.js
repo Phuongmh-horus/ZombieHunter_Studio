@@ -124,7 +124,7 @@ export class GenericPlayable {
       const r = c.getBoundingClientRect();
       if (this.sim && this.sim.input) this.sim.input({ type, x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height, id: e.pointerId });
     };
-    this._onDown = (e) => { if (this.phase === 'ready') this._begin(); if (this.hooks.onInteraction) this.hooks.onInteraction(); send('down', e); };
+    this._onDown = (e) => { if (this._hold) { this._hold = false; this.setPaused(false); } if (this.phase === 'ready') this._begin();if (this.hooks.onInteraction) this.hooks.onInteraction(); send('down', e); };
     this._onMove = (e) => send('move', e);
     this._onUp = (e) => send('up', e);
     c.addEventListener('pointerdown', this._onDown); c.addEventListener('pointermove', this._onMove); c.addEventListener('pointerup', this._onUp); c.addEventListener('pointercancel', this._onUp);
@@ -171,7 +171,8 @@ export class GenericPlayable {
       this._acc += dt;
       while (this._acc >= STEP - 1e-9 && this.phase === 'running') {
         this.sim.step(STEP); this.stats.simSteps++; this._acc -= STEP; this.playSteps++;
-        if (this.sim.done) { this._finish(this.sim.result === 'won'); break; }                                    // a stage completed on the very step of the cap still wins
+        if (this.sim.storeRequest) { this._storeBreak(); break; }
+        if (this.sim.done) { this._finish(this.sim.result === 'won'); break; }                                  // a stage completed on the very step of the cap still wins
         if (this.timeCap > 0 && this.playSteps >= Math.ceil(this.timeCap / STEP - 1e-6)) { this._finish(false, 'time'); break; }
       }
     }
@@ -209,11 +210,17 @@ export class GenericPlayable {
     if (this.hooks.onEndCard) this.hooks.onEndCard(win);
   }
 
+  /** the sim asked for the store (`sim.storeRequest` = the source, e.g. the gun gift of playable 1): hold the game, open the store; entry.js applyPause resumes it when the player is back
+   *  (page visible / viewable again), and a tap on the game does too, for stores that leave the page showing */
+  _storeBreak() {
+    const source = this.sim.storeRequest; this.sim.storeRequest = null;
+    this._hold = true; this._acc = 0; this.setPaused(true); this.cta(source);
+  }
   cta(source = 'button') { if (this.hooks.onCTA) this.hooks.onCTA(source); }
   /** test / bot hook: finish the attempt now */
   forceEnd(win = false) { if (this.sim && this.sim.forceEnd) this.sim.forceEnd(win); this._finish(!!win); }
   setBot(params) { this.bot = params; if (this.sim && this.sim.setBot) this.sim.setBot(params); }
-  setPaused(p) { this.paused = !!p; if (!p) this._last = 0; }
+  setPaused(p) { this.paused = !!p; if (!p) { this._last = 0; this._hold = false; } }
 
   async restart() {
     this.attempt++;

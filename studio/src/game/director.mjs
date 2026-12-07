@@ -27,7 +27,7 @@ export function createDirector(doc = {}) {
 
   /** feed the sim events since the last call; dt = host seconds (banners use real time) */
   st.update = (sim, dt) => {
-    const quiet = sim.done || sim.phase === 'gift';
+    const quiet = sim.done || sim.phase === 'gift' || sim.phase === 'ending';
     if (quiet) st.tut = null;   // no tutorial over the end card / gift sequence
     if (st.bannerT > 0) { st.bannerT -= dt; if (st.bannerT <= 0) st.banner = ''; }
     const evs = sim.eventsSince(lastSeq);

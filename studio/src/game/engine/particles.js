@@ -40,9 +40,10 @@ function color(m, t, r) {
 }
 
 const VS = `attribute vec3 iPos; attribute vec2 iSize; attribute float iRot; attribute vec4 iColor; attribute vec4 iUv; attribute vec3 iVel;
-uniform float uStretch; uniform float uLength; uniform float uVelScale; varying vec2 vUv; varying vec4 vColor;
+uniform float uMesh; uniform float uStretch; uniform float uLength; uniform float uVelScale; varying vec2 vUv; varying vec4 vColor;
 void main(){ vec4 mv = modelViewMatrix * vec4(iPos, 1.0); vec2 c = position.xy;
- if (uStretch > 0.5) { vec3 vv = (modelViewMatrix * vec4(iVel, 0.0)).xyz; float sp = length(vv.xy); vec2 d = sp > 1e-5 ? vv.xy / sp : vec2(0.0, 1.0); vec2 n = vec2(-d.y, d.x);
+ if (uMesh > 0.5) { float s = sin(iRot), k = cos(iRot); vec3 p = vec3(c.x * k - c.y * s, c.x * s + c.y * k, position.z) * iSize.x; mv = modelViewMatrix * vec4(iPos + p, 1.0); }
+ else if (uStretch > 0.5) { vec3 vv = (modelViewMatrix * vec4(iVel, 0.0)).xyz; float sp = length(vv.xy); vec2 d = sp > 1e-5 ? vv.xy / sp : vec2(0.0, 1.0); vec2 n = vec2(-d.y, d.x);
    float len = iSize.x * uLength + sp * uVelScale; mv.xy += d * (c.y * len - len * 0.5) + n * c.x * iSize.x; }
  else { float s = sin(iRot), k = cos(iRot); mv.xy += vec2(c.x * k - c.y * s, c.x * s + c.y * k) * iSize; }
  gl_Position = projectionMatrix * mv; vUv = iUv.xy + uv * iUv.zw; vColor = iColor; }`;
@@ -68,14 +69,18 @@ export function createVfxLibrary({ bank, assets }) {
       const systems = [];
       for (const s of j.systems) {
         if (off[s.node] || !s.renderer || !s.renderer.enabled) continue;
-        if (s.renderer.renderModeName === 'Mesh') continue;   // missing meshes in the Unity project: Unity draws nothing either
+        const meshMode = s.renderer.renderModeName === 'Mesh';
+        const mesh = meshMode && s.renderer.mesh?.id
+          ? await assets.geometry(s.renderer.mesh.id).catch(() => null)
+          : null;
+        if (meshMode && !mesh) continue;
         const matId = (s.renderer.materials || [])[0], mat = matId && j.materials[matId];
         const texRef = mat && mat.textures && mat.textures._MainTex, texInfo = texRef && j.textures[texRef.tex];
         let tex = null;
         if (texInfo) { try { tex = await assets.texture(texRef.tex, texInfo); } catch { tex = null; } }
         const shader = mat ? mat.shader.name : '';
         const tint = mat && mat.colors && (mat.colors._TintColor || mat.colors._Color);
-        systems.push({ s, M: world[s.node], tex, additive: /Additive/.test(shader), tint: /Legacy Shaders\/Particles/.test(shader) && tint ? tint.map((v, i) => (i < 3 ? v * 2 : v * 2)) : null });
+        systems.push({ s, M: world[s.node], mesh, tex, additive: /Additive/.test(shader), tint: /Legacy Shaders\/Particles/.test(shader) && tint ? tint.map((v, i) => (i < 3 ? v * 2 : v * 2)) : null });
       }
       return { id, systems };
     })();
@@ -84,12 +89,12 @@ export function createVfxLibrary({ bank, assets }) {
   }
 
   /** start an effect at a Unity-space pose under `parent` (a z-mirrored root). Returns { group, update(dt) -> alive, dispose } */
-  async function spawn(id, parent, pos = [0, 0, 0], quat = [0, 0, 0, 1], scale = 1) {
+  async function spawn(id, parent, pos = [0, 0, 0], quat = [0, 0, 0, 1], scale = 1, include = () => true) {
     const def = await load(id);
     if (!def) return null;
     const group = new THREE.Group(); group.position.set(...pos); group.quaternion.set(...quat); group.scale.setScalar(scale);
     parent.add(group);
-    const runs = def.systems.map((d) => makeRun(d, group));
+    const runs = def.systems.filter(({ s }) => include(s)).map((d) => makeRun(d, group));
     return {
       group,
       update(dt) { let alive = false; for (const r of runs) alive = r.update(dt) || alive; if (!alive) this.dispose(); return alive; },
@@ -100,14 +105,18 @@ export function createVfxLibrary({ bank, assets }) {
   return { load, spawn };
 }
 
-function makeRun({ s, M, tex, additive, tint }, group) {
+function makeRun({ s, M, mesh: modelGeometry, tex, additive, tint }, group) {
   const I = s.modules.InitialModule || {}, Sh = s.modules.ShapeModule, E = s.modules.EmissionModule, Col = s.modules.ColorModule, Sz = s.modules.SizeModule,
     Rot = s.modules.RotationModule, Vel = s.modules.VelocityModule, Frc = s.modules.ForceModule, Clamp = s.modules.ClampVelocityModule, UV = s.modules.UVModule;
   const on = (m) => m && m.enabled;
   const max = Math.min(256, I.maxNumParticles || 64);
   const geo = new THREE.InstancedBufferGeometry();
-  const quad = new THREE.PlaneGeometry(1, 1);
-  geo.index = quad.index; geo.setAttribute('position', quad.getAttribute('position')); geo.setAttribute('uv', quad.getAttribute('uv'));
+  const base = modelGeometry || new THREE.PlaneGeometry(1, 1);
+  geo.setIndex(base.index?.clone() || null);
+  const pos = base.getAttribute('position');
+  geo.setAttribute('position', pos.clone());
+  geo.setAttribute('uv', base.getAttribute('uv')?.clone() || new THREE.BufferAttribute(new Float32Array(pos.count * 2), 2));
+  if (!modelGeometry) base.dispose();
   const A = { iPos: new Float32Array(max * 3), iSize: new Float32Array(max * 2), iRot: new Float32Array(max), iColor: new Float32Array(max * 4), iUv: new Float32Array(max * 4), iVel: new Float32Array(max * 3) };
   const sizes = { iPos: 3, iSize: 2, iRot: 1, iColor: 4, iUv: 4, iVel: 3 };
   for (const [k, arr] of Object.entries(A)) geo.setAttribute(k, new THREE.InstancedBufferAttribute(arr, sizes[k]).setUsage(THREE.DynamicDrawUsage));
@@ -115,16 +124,19 @@ function makeRun({ s, M, tex, additive, tint }, group) {
   const mat = new THREE.ShaderMaterial({
     vertexShader: VS, fragmentShader: FS, transparent: true, depthWrite: false, side: THREE.DoubleSide,
     blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
-    uniforms: { uTex: { value: tex }, uHasTex: { value: tex ? 1 : 0 }, uStretch: { value: stretch ? 1 : 0 }, uLength: { value: s.renderer.lengthScale || 1 }, uVelScale: { value: s.renderer.velocityScale || 0 } },
+    uniforms: { uMesh: { value: modelGeometry ? 1 : 0 }, uTex: { value: tex }, uHasTex: { value: tex ? 1 : 0 }, uStretch: { value: stretch ? 1 : 0 }, uLength: { value: s.renderer.lengthScale || 1 }, uVelScale: { value: s.renderer.velocityScale || 0 } },
   });
   const mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false; mesh.renderOrder = 10; group.add(mesh);
   const P = [];
-  const delay = (s.triggerDelay || 0) + curve(I.startDelay ?? s.startDelay, 0, rnd()), dur = s.duration || 1;
+  const delay = curve(I.startDelay ?? s.startDelay, 0, rnd()), dur = s.duration || 1;
+  let triggerLeft = s.triggerDelay || 0;
   let t = 0, acc = 0; const burstDone = new Map();
   const nodeQ = new THREE.Quaternion(), nodeP = new THREE.Vector3(), nodeS = new THREE.Vector3(); M.decompose(nodeP, nodeQ, nodeS);
   const shapeQ = Sh ? new THREE.Quaternion().setFromEuler(new THREE.Euler(...(Sh.m_Rotation || [0, 0, 0]).map((d) => d * Math.PI / 180), 'YXZ')) : new THREE.Quaternion();
   const g = 9.81, tilesX = on(UV) ? UV.tilesX || 1 : 1, tilesY = on(UV) ? UV.tilesY || 1 : 1;
   const run = { stopEmit: false };
+  const vel = new THREE.Vector3(), add = new THREE.Vector3();
+  const shapeOffset = new THREE.Vector3(...(Sh?.m_Position || [0, 0, 0]));
 
   function emit(n) {
     for (let i = 0; i < n && P.length < max; i++) {
@@ -141,7 +153,7 @@ function makeRun({ s, M, tex, additive, tint }, group) {
           pos.set(Math.cos(phi) * rho * rad, Math.sin(phi) * rho * rad, 0);
           const tilt = ang * rho; dir.set(Math.sin(tilt) * Math.cos(phi), Math.sin(tilt) * Math.sin(phi), Math.cos(tilt));
         }
-        pos.applyQuaternion(shapeQ).add(new THREE.Vector3(...(Sh.m_Position || [0, 0, 0]))); dir.applyQuaternion(shapeQ);
+        pos.applyQuaternion(shapeQ).add(shapeOffset); dir.applyQuaternion(shapeQ);
       }
       pos.applyMatrix4(M); dir.applyQuaternion(nodeQ);
       const speed = curve(I.startSpeed, 0, r[0]), life = Math.max(0.01, curve(I.startLifetime, 0, r[1]));
@@ -151,6 +163,12 @@ function makeRun({ s, M, tex, additive, tint }, group) {
   }
 
   run.update = (dt) => {
+    if (triggerLeft > 0) {
+      triggerLeft -= dt;
+      if (triggerLeft >= 0) return !run.stopEmit;
+      dt = -triggerLeft;
+    }
+    dt *= s.simulationSpeed ?? 1;
     t += dt;
     const tt = t - delay;
     const emitting = !run.stopEmit && tt >= 0 && (s.looping || tt <= dur);
@@ -173,9 +191,9 @@ function makeRun({ s, M, tex, additive, tint }, group) {
       if (q.age >= q.life) { P.splice(i, 1); continue; }
       const k = q.age / q.life;
       q.v.y -= g * gm * dt;
-      if (on(Frc)) q.v.add(new THREE.Vector3(curve(Frc.x, k), curve(Frc.y, k), curve(Frc.z, k)).multiplyScalar(dt));
-      const vel = q.v.clone();
-      if (on(Vel)) { const add = new THREE.Vector3(curve(Vel.x, k, q.r[1]), curve(Vel.y, k, q.r[2]), curve(Vel.z, k, q.r[3])); if (!Vel.inWorldSpace) add.applyQuaternion(nodeQ); vel.add(add); }
+      if (on(Frc)) q.v.addScaledVector(add.set(curve(Frc.x, k), curve(Frc.y, k), curve(Frc.z, k)), dt);
+      vel.copy(q.v);
+      if (on(Vel)) { add.set(curve(Vel.x, k, q.r[1]), curve(Vel.y, k, q.r[2]), curve(Vel.z, k, q.r[3])); if (!Vel.inWorldSpace) add.applyQuaternion(nodeQ); vel.add(add); }
       if (on(Clamp)) { const lim = curve(Clamp.magnitude, k), sp = q.v.length(); if (sp > lim) q.v.multiplyScalar(lerp(sp, lim, Clamp.dampen ?? 1) / sp); }
       q.p.addScaledVector(vel, dt);
       q.rot += q.rv * dt;

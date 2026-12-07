@@ -141,6 +141,26 @@ for (const [id, exp] of Object.entries(EXPECT)) {
     ok(h1 === h2, `${id}: Reload pose at 1.7 s is deterministic`);
     sw[id] = h1.slice(0, 12);
     w.dispose();
+    // 4. driven by the sim snapshot (user, 2026-12-04, LMG): the sim reloads in slow motion (active reload) or jumps ahead (fast reload), so the Reload clip follows snap.reloadFrac; a clip timed in
+    //    real seconds ended early, restarted (a second magazine swap) and drifted from the reload sounds, which the sim fires at its own thirds
+    {
+      const w2 = createFpsWeapon({ THREE, bank, id, tier: 'production', loadTexture: async () => new THREE.Texture() }); await w2.ready;
+      const snap = (f, reloading = true) => ({ reloading, reloadDuration: 3, reloadFrac: f, firing: false, events: [] }), rd = w2.rig.clips.Reload.duration;
+      w2.update(0.016, snap(0, false));
+      let starts = 0, prev = null, worst = 0;
+      for (let i = 0; i <= 100; i++) {   // 6 real seconds for a 3 s reload (half speed): the host draws a frame every 0.06 s
+        const f = Math.min(0.999, i / 100);
+        w2.update(0.06, snap(f));
+        if (w2.state.current === 'Reload' && prev !== 'Reload') starts++;
+        prev = w2.state.current;
+        if (i > 0) worst = Math.max(worst, Math.abs(w2.rig.actions.Reload.time / rd - f));
+      }
+      ok(starts === 1 && w2.state.current === 'Reload' && w2.state.reloading, `${id}: a slow-motion reload plays the Reload clip once, never restarts it (${starts} starts)`);
+      ok(worst < 0.02, `${id}: the clip time follows the sim's reload progress (worst gap ${worst.toFixed(3)} of the clip)`);
+      w2.update(0.06, snap(0, false)); w2.update(0.2, snap(0, false));
+      ok(w2.state.current === 'Idle' && !w2.state.reloading, `${id}: back to Idle when the sim's reload is over`);
+      w2.dispose();
+    }
   }
 }
 ok(clipRawAll < BUDGET.clipsRawAllGuns, `three guns' production clips ${clipRawAll} B < ${BUDGET.clipsRawAllGuns}`);

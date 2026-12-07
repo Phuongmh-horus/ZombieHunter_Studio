@@ -93,6 +93,8 @@ const SETTINGS_SCHEMA = {
   uiDoc: (v) => { if (v == null) return null; const r = validateDoc(v); return r.ok ? null : `a studio-ui/1 document (${r.errors.slice(0, 2).map((e) => e.message).join('; ')})`; },
   backgroundImage: (v) => (v == null || typeof v === 'string' ? null : 'string (bank path or data URL, empty = none)'),
   assetGlobal: (v) => (v == null || isObj(v) ? null : 'object { image?: { q, scale }, audio?: { gain, mono, kbps } }'),
+  modelDetail: (v) => (v == null || (isObj(v) && Object.values(v).every((x) => isNum(x) && x >= 0.05 && x <= 1)) ? null : 'object of model details { id: 0.05..1 }'),
+  modelGlobal: (v) => (v == null || (isObj(v) && (v.fit === 'budget' || (isNum(v.detail) && v.detail >= 0.05 && v.detail <= 1))) ? null : 'object { detail: 0.05..1 } or { fit: "budget" }'),
   assetPrefs: (v) => (v == null || (isObj(v) && Object.values(v).every(isObj)) ? null : 'object of per-file edits { path: { q, scale } | { trim, gain, mono, kbps } }'),
   endCardDelay: (v) => (isNum(v) && v >= 0 && v <= 30 ? null : 'number 0..30'),
   maxRetries: (v) => (Number.isInteger(v) && v >= 0 ? null : 'integer >= 0'),

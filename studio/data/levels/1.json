@@ -1,165 +1,165 @@
 {
- "StageId": 1,
- "DraftName": "PLA wwz02 (bản gốc)",
- "Grid": {
-  "Columns": 11,
-  "Rows": 23,
-  "CellSize": 1.0
- },
- "format": "zh-scenario",
- "version": 1,
- "id": "pla-wwz02",
- "name": "PLA wwz02 (bản gốc)",
- "map": "wwz02",
- "player": {
-  "hp": 1000,
-  "weapon": "w50",
-  "reserve": null,
-  "control": "hold",
-  "view": {
-   "sensitivity": 1,
-   "slerp": 20,
-   "yaw": [
-    -37,
-    37
-   ],
-   "pitch": [
-    -30,
-    30
-   ],
-   "init": [
-    0,
-    0
-   ]
-  }
- },
- "rounds": [
-  {
-   "bots": [
-    {
-     "zombie": "bot_zom_dog_suicide",
-     "botType": "ZombieSuicide",
-     "quantity": 5,
-     "interval": 6,
-     "wait": 0,
-     "onKill": null,
-     "notCount": false,
-     "off": false
+    "StageId": 1,
+    "DraftName": "wwz02 (bản gốc)",
+    "Grid": {
+        "Columns": 11,
+        "Rows": 23,
+        "CellSize": 1.0
     },
-    {
-     "zombie": "bot_zom_bomber",
-     "botType": "ZombieSuicide",
-     "quantity": 3,
-     "interval": 4,
-     "wait": 2,
-     "onKill": null,
-     "notCount": false,
-     "off": false
+    "format": "zh-scenario",
+    "version": 1,
+    "id": "pla-wwz02",
+    "name": "wwz02 (bản gốc)",
+    "map": "wwz02",
+    "player": {
+        "hp": 1000,
+        "weapon": "w50",
+        "reserve": null,
+        "control": "hold",
+        "view": {
+            "sensitivity": 1,
+            "slerp": 20,
+            "yaw": [
+                -37,
+                37
+            ],
+            "pitch": [
+                -30,
+                30
+            ],
+            "init": [
+                0,
+                0
+            ]
+        }
     },
-    {
-     "zombie": "bot_zombie_nor_nurse",
-     "botType": "zombieNornurse",
-     "quantity": 5,
-     "interval": 0.3,
-     "wait": 0,
-     "onKill": null,
-     "notCount": false,
-     "off": false
-    },
-    {
-     "zombie": "bot_zombie_nor_nurse",
-     "botType": "zombieNornurse",
-     "quantity": 5,
-     "interval": 0.3,
-     "wait": 5,
-     "onKill": null,
-     "notCount": false,
-     "off": false
+    "rounds": [
+        {
+            "bots": [
+                {
+                    "zombie": "bot_zom_dog_suicide",
+                    "botType": "ZombieSuicide",
+                    "quantity": 5,
+                    "interval": 6,
+                    "wait": 0,
+                    "onKill": null,
+                    "notCount": false,
+                    "off": false
+                },
+                {
+                    "zombie": "bot_zom_bomber",
+                    "botType": "ZombieSuicide",
+                    "quantity": 3,
+                    "interval": 4,
+                    "wait": 2,
+                    "onKill": null,
+                    "notCount": false,
+                    "off": false
+                },
+                {
+                    "zombie": "bot_zombie_nor_nurse",
+                    "botType": "zombieNornurse",
+                    "quantity": 5,
+                    "interval": 0.3,
+                    "wait": 0,
+                    "onKill": null,
+                    "notCount": false,
+                    "off": false
+                },
+                {
+                    "zombie": "bot_zombie_nor_nurse",
+                    "botType": "zombieNornurse",
+                    "quantity": 5,
+                    "interval": 0.3,
+                    "wait": 5,
+                    "onKill": null,
+                    "notCount": false,
+                    "off": false
+                }
+            ],
+            "rewards": [
+                {
+                    "reward": "powerup_reward_hitable",
+                    "quantity": 1,
+                    "interval": 0,
+                    "wait": 6,
+                    "onKill": null,
+                    "off": false
+                },
+                {
+                    "reward": "Powerup_MachineGun",
+                    "quantity": 1,
+                    "interval": 0,
+                    "wait": 10,
+                    "onKill": null,
+                    "off": false
+                }
+            ]
+        }
+    ],
+    "mechanics": {
+        "softLose": {
+            "enabled": false,
+            "gift": "w87",
+            "freezeZombies": true,
+            "origin": "sample ad (Zombie Fire 3D): HP 0 -> weapon gift, zombies idle, CTA"
+        },
+        "lowHp": {
+            "enabled": false,
+            "pct": 30,
+            "origin": "WWZ lowHpWarningThreshold 0.3"
+        },
+        "undying": {
+            "enabled": false,
+            "atPct": 20,
+            "healPct": 30,
+            "origin": "WWZ UndyingRound (0 in every campaign level, -1 in the tutorial)"
+        },
+        "respawn": {
+            "enabled": false,
+            "max": 2,
+            "protectSec": 2,
+            "hpPct": 80,
+            "countdownSec": 15,
+            "origin": "WWZ Respawn: MaxRespawn 2, ProtectTime 2, Health 0.8, countdown 15 s"
+        },
+        "nearDeath": {
+            "enabled": false,
+            "maxPct": 50,
+            "minPct": 10,
+            "minDamagePct": 30,
+            "origin": "studio values: WWZ NearDeath formula exists but is null in all 72 levels"
+        },
+        "fewLeft": {
+            "enabled": false,
+            "threshold": 6,
+            "origin": "WWZ fewEnemiesWarning threshold 6"
+        },
+        "slowMoKill": {
+            "enabled": false,
+            "timeScale": 0.3,
+            "seconds": 5,
+            "origin": "WWZ slowmotion timeScale 0.3, 5 s"
+        },
+        "healSupport": {
+            "enabled": false,
+            "healPct": 50,
+            "cooldown": 5,
+            "origin": "WWZ support ticket 1 Healing"
+        },
+        "missileSupport": {
+            "enabled": false,
+            "damage": 50,
+            "radius": 5,
+            "findRadius": 15,
+            "cooldown": 5,
+            "origin": "WWZ support ticket 2 Ballistic Missile"
+        },
+        "chainLightning": {
+            "enabled": false,
+            "pct": 70,
+            "radius": 1,
+            "origin": "PLA GamePlayManager.CanPlayEffectGiatDien (0 in wwz02)"
+        }
     }
-   ],
-   "rewards": [
-    {
-     "reward": "powerup_reward_hitable",
-     "quantity": 1,
-     "interval": 0,
-     "wait": 6,
-     "onKill": null,
-     "off": false
-    },
-    {
-     "reward": "Powerup_Lazer",
-     "quantity": 1,
-     "interval": 0,
-     "wait": 10,
-     "onKill": null,
-     "off": false
-    }
-   ]
-  }
- ],
- "mechanics": {
-  "softLose": {
-   "enabled": false,
-   "gift": "w87",
-   "freezeZombies": true,
-   "origin": "sample ad (Zombie Fire 3D): HP 0 -> weapon gift, zombies idle, CTA"
-  },
-  "lowHp": {
-   "enabled": false,
-   "pct": 30,
-   "origin": "WWZ lowHpWarningThreshold 0.3"
-  },
-  "undying": {
-   "enabled": false,
-   "atPct": 20,
-   "healPct": 30,
-   "origin": "WWZ UndyingRound (0 in every campaign level, -1 in the tutorial)"
-  },
-  "respawn": {
-   "enabled": false,
-   "max": 2,
-   "protectSec": 2,
-   "hpPct": 80,
-   "countdownSec": 15,
-   "origin": "WWZ Respawn: MaxRespawn 2, ProtectTime 2, Health 0.8, countdown 15 s"
-  },
-  "nearDeath": {
-   "enabled": false,
-   "maxPct": 50,
-   "minPct": 10,
-   "minDamagePct": 30,
-   "origin": "studio values: WWZ NearDeath formula exists but is null in all 72 levels"
-  },
-  "fewLeft": {
-   "enabled": false,
-   "threshold": 6,
-   "origin": "WWZ fewEnemiesWarning threshold 6"
-  },
-  "slowMoKill": {
-   "enabled": false,
-   "timeScale": 0.3,
-   "seconds": 5,
-   "origin": "WWZ slowmotion timeScale 0.3, 5 s"
-  },
-  "healSupport": {
-   "enabled": false,
-   "healPct": 50,
-   "cooldown": 5,
-   "origin": "WWZ support ticket 1 Healing"
-  },
-  "missileSupport": {
-   "enabled": false,
-   "damage": 50,
-   "radius": 5,
-   "findRadius": 15,
-   "cooldown": 5,
-   "origin": "WWZ support ticket 2 Ballistic Missile"
-  },
-  "chainLightning": {
-   "enabled": false,
-   "pct": 70,
-   "radius": 1,
-   "origin": "PLA GamePlayManager.CanPlayEffectGiatDien (0 in wwz02)"
-  }
- }
 }

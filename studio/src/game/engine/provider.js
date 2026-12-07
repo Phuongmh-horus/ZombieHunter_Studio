@@ -2,13 +2,23 @@
 // (paths under unity/), so the editor, the playtest and every export draw exactly the same bytes. Tier: settings.quality.assetTier ('ad' default | 'lite' | 'production').
 import * as THREE from 'three';
 import { createVfxLibrary } from './particles.js';
+import { ARRIVALS } from '../sim/terrain.mjs';
+import { changeGun } from '../sim/scenario.mjs';
 import PLA from '../../../data/gameplay/pla.json' with { type: 'json' };
 import { createFpsWeapon, FPS_WEAPON_IDS } from './fps-weapon.js';
 import { UnityAssets, createUnityModel, createUnityScene, createUnityRoot, createUnitySkybox, applyCullingMask } from './unity-model.js';
 
-const ZOMBIE_STATES = {   // sim state -> Animator state of the prefab's controller (data/unity/models/<id>.json animators[0])
-  bot_zombie_nor_nurse: { move: 'Move', attack: 'Shoot', reload: 'Reload', dead: 'Dead', start: 'idle', frozen: 'idle' },
-  bot_zom_dog_suicide: { move: 'Run', attack: 'ExplosionDie', dead: 'GunDie', start: 'bot_zom_dog_idle', frozen: 'bot_zom_dog_idle' },
+const ARRIVAL_WALKER = { move: 'Move', attack: 'Shoot', reload: 'Reload', dead: 'DeathBlendTree', frozen: 'Reload' };
+const isSewerLid = (path) => /\/SewerWithEffect(?: \(\d+\))?\/NapCong(?:\/|$)/i.test(path || '');
+const ZOMBIE_STATES = {
+  boss_zom_ogre_optimize: { move: 'Ogre_Move', attack: 'Ogre_Attack1', reload: 'Ogre_Idle', dead: 'Ogre_Dead', start: 'Ogre_Roar', frozen: 'Ogre_Idle', stun: 'Ogre_Hit', swing: 'Ogre_Attack2' },   // sim state -> Animator state of the prefab's controller (data/unity/models/<id>.json animators[0])
+  bot_zombie_nor_nurse: { move: 'Move', attack: 'Shoot', reload: 'Reload', dead: 'Dead', start: 'idle', frozen: 'idle', jump1: 'JumpLoop_1', jump2: 'JumpLoop_2', land: 'JumpEnd_2' },
+  ...Object.fromEntries(Object.entries(ARRIVALS).map(([key, a]) => [key, {
+    ...ARRIVAL_WALKER, start: a.clips[0][0],
+    ...Object.fromEntries(a.clips.map(([name], index) => [`arrival${index}`, name])),
+    ...(a.pose === 'emerge' ? { move: 'MoveStyle' } : {}),
+  }])),
+  bot_zom_dog_suicide: { move: 'Run', attack: 'ExplosionDie', dead: 'GunDie', start: 'bot_zom_dog_idle', frozen: 'bot_zom_dog_idle', jumpStart: 'StartJump', jump: 'bot_zom_dog_jump_onair', land: 'EndJump' },
   bot_zom_bomber: { move: 'walk', attack: 'deadExplose', dead: 'dead', start: 'walk', frozen: 'walk' },
   bot_zom_bighand: { move: 'MoveStyle', attack: 'Shoot', reload: 'Reload', dead: 'DeathBlendTree', start: 'zom_nhayxuong', frozen: 'Reload', stun: 'Reload' },   // stun: the idle with a shake (BigHand has no stun clip: the reference boss's stun animation is not in WWZ / PLA, ADR 0013)
 };
@@ -16,15 +26,15 @@ export const GAS_MODEL = 'Oxygen_tanks_02';
 const WEAPON_MODEL = { w50: 'Weapon50', w87: 'Weapon87', w114: 'Weapon114' };
 // Effects the renderer plays from PLA prefabs. vfxFor restricts exports to the effects a scenario can trigger.
 const PICKUP_VFX = ['powerup_reward_hitable', 'Powerup_Lazer', 'Powerup_MachineGun'];
-export const VFX_USED = ['BloodEffectZom', 'MetalImpact', 'ConcreteImpact', 'BomberExplotion_1', 'Weapon50', 'Electric', 'BloodExplotionHead', 'BigExplosion_Rocket', ...PICKUP_VFX];
-export const UNITY_PREFABS = ['bot_zombie_nor_nurse', 'bot_zom_dog_suicide', 'bot_zom_bomber', 'bot_zom_bighand', 'powerup_reward_hitable', 'Powerup_Lazer', 'Weapon50', 'Weapon87', GAS_MODEL, ...FPS_WEAPON_IDS];
+export const VFX_USED = ['BloodEffectZom', 'MetalImpact', 'ConcreteImpact', 'BomberExplotion_1', 'Weapon50', 'Electric', 'BloodExplotionHead', 'BigExplosion_Rocket', 'Oxygen_tanks_02', 'bot_zom_bighand', 'ExplosionOgreOptimize', ...PICKUP_VFX];
+export const UNITY_PREFABS = ['boss_zom_ogre_optimize', 'bot_zombie_nor_nurse', ...Object.keys(ARRIVALS), 'bot_zom_dog_suicide', 'bot_zom_bomber', 'bot_zom_bighand', 'powerup_reward_hitable', 'Powerup_Lazer', 'Powerup_MachineGun', 'BloodBlobBullet', 'Weapon50', 'Weapon87', GAS_MODEL, ...FPS_WEAPON_IDS];
 const SCENE_OF_MAP = { wwz02: 'wwz02_section1' };   // rule for every other map: map id = scene id (wwz0N_sK, pipeline/unity/convert-wwz-maps.mjs, data/gameplay/maps/catalog.json)
 
 // asset tiers of an export / preview: geometry + clips tier and texture tier
 export const TIERS = { production: ['production', 'production'], ad: ['production', 'lite'], lite: ['lite', 'lite'] };
 export const DEFAULT_TIER = 'ad';   // production geometry and clips, textures/lightmaps at the 512 px cap Luna used for the shipped PLA ad (luna.json)
 
-export async function createUnityAssets({ bank, map, mode, tier = DEFAULT_TIER }) {
+export async function createUnityAssets({ bank, map, mode, compiled, tier = DEFAULT_TIER }) {
   const [geoTier, texTier] = TIERS[tier] || TIERS[DEFAULT_TIER];
   if (!bank || !bank.has(`unity/scenes/${SCENE_OF_MAP[map] || map}.json`)) return null;
   const A = new UnityAssets({
@@ -35,7 +45,8 @@ export async function createUnityAssets({ bank, map, mode, tier = DEFAULT_TIER }
   });
   const sceneJson = await A.scene(SCENE_OF_MAP[map] || map);
   const mainCam0 = sceneJson.render.cameras.find((c) => /MainCamera/.test(c.node)) || sceneJson.render.cameras[0];
-  const sc = await createUnityScene(A, SCENE_OF_MAP[map] || map, { cullingMask: mainCam0.cullingMask });
+  const scene = { ...sceneJson, render: { ...sceneJson.render, objects: sceneJson.render.objects.filter((o) => !isSewerLid(o.path)) } };
+  const sc = await createUnityScene(A, scene, { cullingMask: mainCam0.cullingMask });
   const world = sc.root; world.name = `unity:${map}`;   // already a Unity-space root (scale.z = -1)
   const mainCam = sceneJson.render.cameras.find((c) => /MainCamera/.test(c.node)) || sceneJson.render.cameras[0];
   applyCullingMask(sc.objects, mainCam.cullingMask);   // MainCamera 4087 skips layer 3 (weapon layer objects of the scene)
@@ -48,7 +59,10 @@ export async function createUnityAssets({ bank, map, mode, tier = DEFAULT_TIER }
   const fog = sc.fog;
   const rig = sceneJson.gameplay.weaponRig;   // WWZ maps: the PLA gun rig (weapons + the MainCamera they hang under) copied from wwz02_section1
   const camPose = rig ? rig.camera : mainCam, weapons = rig ? rig.weapons : sceneJson.gameplay.weapons;
-  await Promise.all(UNITY_PREFABS.map((id) => A.model(id).catch(() => null)));   // warm the json cache (geometry and textures load on first instance)
+  // Warm only the models this scenario can use. The editor may instantiate others on demand.
+  if (compiled) for (const id of prefabsFor(compiled)) {
+    if (bank.has(`unity/models/${id}.json`)) A.model(id).catch(() => null);
+  }
 
   /** an object that fills itself when the model is ready (instantiation is async; the sim never waits for visuals) */
   function holder(id, init) {
@@ -57,25 +71,75 @@ export async function createUnityAssets({ bank, map, mode, tier = DEFAULT_TIER }
     return h;
   }
 
+  let outlineMaterial;
+  function outlineOf(object) {
+    if (!outlineMaterial) {
+      outlineMaterial = new THREE.MeshBasicMaterial({ color: 0xfd171e, side: THREE.BackSide });
+      outlineMaterial.onBeforeCompile = (shader) => {
+        shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += normal * 0.022;');
+      };
+    }
+    const meshes = [];
+    object.traverse((mesh) => { if (mesh.isMesh && mesh.visible) meshes.push(mesh); });
+    return meshes.map((mesh) => {
+      const shell = mesh.clone(false);
+      shell.material = outlineMaterial; shell.position.set(0, 0, 0);
+      shell.quaternion.identity(); shell.scale.setScalar(1); shell.matrix.identity();
+      mesh.add(shell);
+      return shell;
+    });
+  }
+
   function zombie(key) {
     const S = ZOMBIE_STATES[key];
     if (!S) return null;
-    const h = holder(key);
-    let cur = null;
-    const play = (name, opts) => { if (h.model && h.model.animator && cur !== name) { cur = name; try { h.model.animator.playState(name, opts); } catch { /* missing state */ } } };
+    const h = holder(key, (model) => { model.root.visible = !model.animator; });
+    let cur = null, action = null, sequence = 0, latestTime, outline;
+    const play = (name, phaseTime) => {
+      const animator = h.model.animator;
+      if (!name || !animator) return;
+      latestTime = phaseTime;
+      if (cur !== name) {
+        cur = name; action = null;
+        const request = ++sequence;
+        animator.playState(name).then((a) => {
+          if (request !== sequence) return;
+          action = a; h.model.root.visible = true;
+          if (a && latestTime != null) {
+            a.time = Math.min(latestTime, Math.max(0, a.getClip().duration - 1e-5));
+            animator.update(0);
+          }
+        }).catch(() => { if (request === sequence) h.model.root.visible = true; });
+      }
+      if (action && phaseTime != null) action.time = Math.min(phaseTime, Math.max(0, action.getClip().duration - 1e-5));
+    };
     return {
       object: h.object,
       update(dt, s) {
         if (!h.model) return;
-        let want = s.frozen ? S.frozen : s.state === 'start' ? S.start : s.state === 'move' ? S.move : s.state === 'dead' ? S.dead : S.move;
+        if (s.outline && !outline) outline = outlineOf(h.model.root);
+        if (outline) for (const mesh of outline) mesh.visible = !!s.outline;
+        let want = s.state === 'dead' ? S.dead : S.move;
+        if (s.state === 'idle') want = S.frozen || S.reload || S.start || S.move;
+        else if (s.frozen && s.state !== 'dead') want = S.frozen;
+        else if (s.state === 'start') want = S.start;
         if (s.state === 'attack') {
           want = s.reloading && S.reload ? S.reload : S.attack;   // AttackRoutine sets isReload for timeReload after each hit
         }
         const B = s.boss;   // playable 2 boss: idle between skills, the attack clip while a skill runs (slowed to 0.2 in its slow window), a shaking idle while stunned
-        if (B && s.state !== 'dead') { if (B.phase === 'stun') want = S.stun || S.frozen; else if (B.phase === 'cool') want = S.reload || want; else if (B.phase === 'skill') want = S.attack; }
-        play(want);
+        if (B && s.state !== 'dead') { if (B.phase === 'stun') want = S.stun || S.frozen; else if (B.phase === 'cool') want = S.reload || want; else if (B.phase === 'skill') want = (B.skill === 'swing' && S.swing) || S.attack; }
+        if (s.state === 'roar') want = S.start;
+        let phaseTime = s.state === 'attack' && B?.phase === 'skill' ? B.clipTime : undefined;
+        if (!s.frozen && s.pose) {
+          const [name, at] = ARRIVALS[key].clips.findLast(([, time]) => s.phaseT >= time);
+          want = name; phaseTime = s.phaseT - at;
+        } else if (!s.frozen && s.state === 'jump') {
+          want = s.t < 0.18 && S.jumpStart ? S.jumpStart
+            : s.jumpLeft <= 0.16 && S.land ? S.land : S.jump || S[`jump${s.jumpVariant}`] || S.move;
+        } else if (!s.frozen && s.state === 'land') want = S.land || S.frozen;
+        play(want, phaseTime);
         const inner = h.object.children[0]; if (inner) inner.rotation.z = B && B.phase === 'stun' ? Math.sin(s.t * 38) * 0.05 : 0;
-        h.model.animator && h.model.animator.update(B && B.slow ? dt * 0.2 : dt);
+        h.model.animator && h.model.animator.update(phaseTime != null ? 0 : dt);
       },
       dispose() {},
     };
@@ -154,12 +218,14 @@ export async function createUnityAssets({ bank, map, mode, tier = DEFAULT_TIER }
   }
 
   const vfx = createVfxLibrary({ bank, assets: A });
-  for (const id of VFX_USED) vfx.load(id);   // warm: the first hit should not wait for a fetch
+  if (compiled) for (const id of vfxFor(compiled)) {
+    if (compiled.presentation?.effects?.particles?.[id]?.enabled !== false) vfx.load(id).catch(() => null);
+  }
   // WWZ maps: every light is baked; the few renderers without a lightmap (grass cards, glass, far backdrops) are lit by Unity's ambient only.
   // shortcut: ambient = sky colour x intensity (Unity's Skybox ambient uses SH of the skybox); wwz02 keeps its exact PLA look (no ambient added)
   const amb = sceneJson.project === 'WWZ' && sceneJson.render.ambient;
   const ambient = amb && amb.sky ? new THREE.AmbientLight(new THREE.Color(amb.sky[0], amb.sky[1], amb.sky[2]), (amb.intensity || 1) * Math.PI) : null;
-  return { world, fog, lights: [sky, ambient].filter(Boolean), zombie, reward, prop, weaponView, vfx, dispose() {} };
+  return { world, fog, lights: [sky, ambient].filter(Boolean), zombie, reward, prop, weaponView, vfx, dispose() { outlineMaterial?.dispose(); } };
 }
 
 /** Every bank file a map + the playable prefabs need at one tier (scene / model JSON + the tier files they reference). */
@@ -167,10 +233,10 @@ const WEAPON_PREFAB = { w50: 'Weapon50', w87: 'Weapon87', w114: 'Weapon114', pla
 /** prefabs a compiled scenario needs: its zombies and pickups, the start weapon, Weapon87 when a pickup or the soft-lose gift can switch to it */
 export function prefabsFor(C) {
   const w = new Set([C.player.weapon]);
-  if (Object.values(C.rewards).some((r) => r.type === 'ChangeMachineGun' && !(C.mech.roundGift && C.mech.roundGift.enabled && r.key === C.mech.roundGift.reward))) w.add('w87');   // a plain pickup switches to Weapon87; the gift pickup to roundGift.weapon
+  for (const r of Object.values(C.rewards)) if (r.type === 'ChangeMachineGun' && !(C.mech.roundGift.enabled && r.key === C.mech.roundGift.reward)) w.add(changeGun(r.key));   // a plain pickup switches to Weapon87; the gift pickup to roundGift.weapon
   if (C.mech.softLose && C.mech.softLose.enabled) w.add(C.mech.softLose.gift);
   if (C.mech.roundGift && C.mech.roundGift.enabled) w.add(C.mech.roundGift.weapon);   // KICHBAN: the gun that drops after a round
-  return [...Object.keys(C.zombies), ...Object.keys(C.rewards), ...(C.props && C.props.length ? [GAS_MODEL] : []), ...[...w].map((x) => WEAPON_PREFAB[x])].filter((id) => UNITY_PREFABS.includes(id));
+  return [...Object.keys(C.zombies), ...(C.mech.terrain.enabled && C.zombies.boss_zom_ogre_optimize?.boss ? ['BloodBlobBullet'] : []), ...Object.keys(C.rewards), ...(C.props && C.props.length ? [GAS_MODEL] : []), ...[...w].map((x) => WEAPON_PREFAB[x])].filter((id) => UNITY_PREFABS.includes(id));
 }
 /** effects a compiled scenario can play: suicide explosions only with dogs / bombers, pickup impacts only with pickups or metal walls */
 export function vfxFor(C) {
@@ -178,7 +244,10 @@ export function vfxFor(C) {
   if (!Object.values(C.zombies).some((z) => z.behaviour === 'suicide')) out.delete('BomberExplotion_1'); else out.add('BomberExplotion_1');
   if (C.mech.chainLightning && C.mech.chainLightning.enabled) out.add('Electric');   // canPlayEffectGiatDien: the chain hit effect
   if (Object.values(C.zombies).some((z) => z.weakness)) out.add('BloodExplotionHead');   // bighand WeaknessExplosionController.explosionVFX
-  if ((C.mech.missileSupport && C.mech.missileSupport.enabled) || (C.props && C.props.length)) out.add('BigExplosion_Rocket');   // gas cylinders blow up with the same PLA blast (ADR 0013)
+  if (C.mech.missileSupport?.enabled) out.add('BigExplosion_Rocket');
+  if (C.props?.length) out.add('Oxygen_tanks_02');
+  if (C.mech.terrain.enabled && C.zombies.bot_zom_bighand) out.add('bot_zom_bighand');
+  if (C.mech.terrain.enabled && C.zombies.boss_zom_ogre_optimize?.boss) out.add('ExplosionOgreOptimize');
   for (const id of PICKUP_VFX) if (C.rewards[id]) out.add(id);
   return VFX_USED.filter((id) => out.has(id));
 }
@@ -195,7 +264,11 @@ export async function unityFilesFor(bank, map, tierName = DEFAULT_TIER, prefabs 
     out.add(d);
     const j = await bank.json(d);
     const { clips, ...rest } = j;
-    if (d.startsWith('unity/vfx/')) { for (const t of vfxTextures(j)) walk(t.tiers); continue; }   // only the textures of systems that render
+    if (d.startsWith('unity/vfx/')) {
+      for (const t of vfxTextures(j)) walk(t.tiers);
+      for (const id of Object.keys(j.meshes || {})) add(`unity/${tier}/meshes/${id}.zmesh`);
+      continue;
+    }   // only the textures of systems that render
     if (d.startsWith('unity/scenes/')) { sceneFiles(j, walk, add, tier); continue; }                 // only what the MainCamera draws
     walk(rest);
     for (const id of Object.keys(j.meshes || {})) add(`unity/${tier}/meshes/${id}.zmesh`);
@@ -223,7 +296,7 @@ function vfxTextures(j) {
   const off = []; j.nodes.forEach((n, i) => { off[i] = !!n.off || (n.p >= 0 && off[n.p]); });
   const out = new Set();
   for (const s of j.systems) {
-    if (off[s.node] || !s.renderer || !s.renderer.enabled || s.renderer.renderModeName === 'Mesh') continue;
+    if (off[s.node] || !s.renderer || !s.renderer.enabled) continue;
     const m = j.materials[(s.renderer.materials || [])[0]], t = m && m.textures && m.textures._MainTex;
     if (t && j.textures[t.tex]) out.add(j.textures[t.tex]);
   }
@@ -235,7 +308,7 @@ function sceneFiles(j, walk, add, tier) {
   const r = j.render, cam = r.cameras.find((c) => /MainCamera/.test(c.node)) || r.cameras[0], mask = cam ? cam.cullingMask : -1;
   const mats = new Set([r.skyboxMaterialId].filter(Boolean));
   for (const o of r.objects) {
-    if (!o.id || ((mask >>> (o.layer || 0)) & 1) !== 1) continue;
+    if (!o.id || isSewerLid(o.path) || ((mask >>> (o.layer || 0)) & 1) !== 1) continue;
     add(`unity/${tier}/meshes/${o.id}.zmesh`);
     for (const m of o.mats || []) mats.add(m);
   }

@@ -4,6 +4,7 @@
 // NOT imported by the game runtime (the ad's script is shipped raw: every byte counts against 5 MB): `pipeline/scenarios/build.mjs` kichban2() writes these elements, the sprites and the nine-slice
 // into the scenario document (`hudDoc`), hud.mjs zhUiDoc(level) builds the P2 HUD from there; the scope keys they read are produced by hud2scope.mjs.
 import { el } from '../shared/ui/doc.mjs';
+import { rocketEls, ROCKET_AT } from './hud.mjs';
 
 const K = 1080 / 406;
 const q = (v) => Math.round(v * K);
@@ -40,7 +41,7 @@ export function p2Elements() {
   A('hp2Bar', 'progress', { name: 'Thanh máu dọc', anchor: 'bl', pivot: [0.5, 0.5], x: q(38), y: -q(177), w: q(166), h: q(24), rot: -90, fill: '#3fd03a', frame: 'rgba(0,0,0,0)', bind: 'hpPct', inset: 0, when: 'hudP2' });
   A('hp2Plus', 'text', { name: 'Dấu cộng', anchor: 'bl', pivot: [0.5, 0.5], x: q(38), y: -q(112), w: q(24), h: q(24), text: '+', font: 'main', size: q(20), color: '#ffffff', stroke: 3, strokeColor: '#0a3a0a', when: 'hudP2' });
   A('ammoHex', 'button', { name: 'Ô đạn / nạp đạn', anchor: 'bl', pivot: [0.5, 0.5], x: q(51), y: -q(77), w: q(60), h: q(66), fill: 'hex', fit: 'contain', action: 'reload', when: 'hudP2' });
-  A('ammoHexGun', 'image', { name: 'Súng', anchor: 'bl', pivot: [0.5, 0.5], x: q(51), y: -q(88), w: q(38), h: q(22), fill: 'gunIcon', fit: 'contain', when: 'hudP2' });
+  A('ammoHexGun', 'text', { name: 'Súng', anchor: 'bl', pivot: [0.5, 0.5], x: q(51), y: -q(88), w: q(90), h: q(22), text: '{weaponName}', font: 'main', size: q(9), color: '#ffffff', stroke: 2, strokeColor: '#000000', when: 'hudP2' });
   A('ammoHexText', 'text', { name: 'Đạn', anchor: 'bl', pivot: [0.5, 0.5], x: q(51), y: -q(66), w: q(56), h: q(16), text: '{ammoP2}', font: 'main', size: q(11), color: '#ffffff', stroke: 2, strokeColor: '#000000', when: 'hudP2' });
   A('ammoHexSpin', 'image', { name: 'Đang nạp', anchor: 'bl', pivot: [0.5, 0.5], x: q(51), y: -q(77), w: q(40), h: q(40), fill: 'reloadIcon', fit: 'contain', when: 'reloadingP2', anim: { idle: 'pulse' } });
   // ---- active reload (ref Canvas_GamePlay): "RELOADING 1.9", an orange bar with a green first part, the marker sweeping across, "Tap to speed up"
@@ -50,8 +51,7 @@ export function p2Elements() {
   A('arText', 'text', { name: 'Đang nạp', anchor: 'tc', pivot: [0, 0], x: -q(118), y: q(136), w: q(150), h: q(14), text: 'RELOADING  {reloadLeft}', font: 'main', size: q(10), color: '#ffffff', stroke: 2, strokeColor: '#000000', align: 'left', when: 'arOn' });
   A('arHint', 'text', { name: 'Chạm để nhanh hơn', anchor: 'tc', pivot: [0.5, 0], x: 0, y: q(186), w: q(236), h: q(16), text: 'Tap to speed up', font: 'main', size: q(11), color: '#ffffff', stroke: 2, strokeColor: '#000000', when: 'arOn', anim: { idle: 'blink' } });
   // ---- rocket buttons of the P2 layout (bottom right: the classic ones sit bottom left where the hexagon is)
-  A('missileBtn2', 'button', { name: 'Tên lửa', anchor: 'br', pivot: [0.5, 0.5], x: -q(54), y: -q(120), w: q(84), h: q(58), fill: 'rgba(214,92,24,0.92)', radius: q(14), text: '{missileLabel}', font: 'main', size: q(15), color: '#ffffff', stroke: 3, strokeColor: '#000000', action: 'missile', when: 'missileOnP2' });
-  A('missileMore2', 'button', { name: 'Thêm tên lửa (store)', anchor: 'br', pivot: [0.5, 0.5], x: -q(54), y: -q(120), w: q(96), h: q(58), fill: '#22b24c', radius: q(14), text: 'GET MORE', font: 'main', size: q(15), color: '#ffffff', stroke: 3, strokeColor: '#000000', action: 'cta', when: 'missileMoreP2', anim: { in: 'pop', idle: 'pulse' } });
+  out.push(...rocketEls('missileBtn2', { on: 'missileOnP2', cool: 'missileCoolP2', more: 'missileMoreP2' }));   // the same button as the classic HUD (hud.mjs rocketEls), at the same place
   A('cta2', 'button', { name: 'CTA', anchor: 'br', pivot: [1, 1], x: -q(10), y: -q(12), w: q(110), h: q(34), fill: '#ffb200', radius: q(17), text: '{texts.cta}', font: 'main', size: q(15), color: '#1a1a1a', action: 'cta', when: 'ctaP2', anim: { idle: 'pulse' } });
   // ---- letterbox of the boss cutscene (the reference hides its gameplay canvas: the bars cover the top and bottom HUD)
   A('cutTop', 'image', { name: 'Dải đen trên', anchor: 'tc', pivot: [0.5, 0], x: 0, y: 0, w: 4000, h: q(120), fill: '#000000', when: 'cutscene', locked: true });
@@ -60,7 +60,7 @@ export function p2Elements() {
   const panel = (id, y, lines, when, h = 64) => {
     A(`${id}Panel`, 'image', { name: 'Khung hướng dẫn', anchor: 'tl', pivot: [0, 0], x: q(50), y: q(y), w: q(300), h: q(h), fill: 'tutPanel', when });
     A(`${id}Lady`, 'image', { name: 'Nhân vật hướng dẫn', anchor: 'tl', pivot: [0, 1], x: q(54), y: q(y + h + 2), w: q(78), h: q(104), fill: 'tutLady', fit: 'contain', when });
-    lines.forEach(([text, color], i) => A(`${id}Text${i}`, 'text', { name: `Chữ hướng dẫn ${i + 1}`, anchor: 'tl', pivot: [0, 0.5], x: q(150), y: q(y + h / 2 + (i - (lines.length - 1) / 2) * q(16) / K * 1.0), w: q(196), h: q(26), text, font: 'main', size: lines.length > 1 ? q(15) : q(26), color, stroke: 1, strokeColor: '#000000', align: 'left', when }));
+    lines.forEach(([text, color], i) => A(`${id}Text${i}`, 'text', { name: `Chữ hướng dẫn ${i + 1}`, anchor: 'tl', pivot: [0, 0.5], x: q(150), y: q(y + h / 2 + (i - (lines.length - 1) / 2) * q(16) / K * 1.0), w: q(196), h: q(26), text, font: 'main', size: lines.length > 1 ? q(15) : q(20), color, stroke: 1, strokeColor: '#000000', align: 'left', when }));
   };
   panel('tutHold', 185, [['HOLD TO SHOOT', '#f5a623']], 'tutHold');
   A('tutHoldZone', 'image', { name: 'Vùng giữ (nét đứt)', anchor: 'bl', pivot: [0.5, 0.5], x: q(203), y: -q(135), w: q(262), h: q(324), fill: 'tutZone', fit: 'contain', when: 'tutHold', locked: true });
@@ -71,12 +71,12 @@ export function p2Elements() {
   panel('tutReload', 395, [['TAP THIS BUTTON TO', '#ffffff'], ['RELOAD', '#f5a623']], 'tutReload', 52);
   A('focusHexGlow', 'image', { name: 'Viền sáng ô đạn', anchor: 'bl', pivot: [0.5, 0.5], x: q(51), y: -q(77), w: q(80), h: q(88), fill: 'hexGlow', fit: 'contain', when: 'tutReload', anim: { idle: 'pulse' } });
   A('focusHex', 'button', { name: 'Ô đạn (tiêu điểm)', anchor: 'bl', pivot: [0.5, 0.5], x: q(51), y: -q(77), w: q(60), h: q(66), fill: 'hex', fit: 'contain', action: 'reload', when: 'tutReload' });
-  A('focusHexGun', 'image', { name: 'Súng', anchor: 'bl', pivot: [0.5, 0.5], x: q(51), y: -q(88), w: q(38), h: q(22), fill: 'gunIcon', fit: 'contain', when: 'tutReload' });
+  A('focusHexGun', 'image', { name: 'Súng', anchor: 'bl', pivot: [0.5, 0.5], x: q(51), y: -q(88), w: q(90), h: q(22), text: '{weaponName}', font: 'main', size: q(9), color: '#ffffff', stroke: 2, strokeColor: '#000000', when: 'tutReload' });
   A('focusHexText', 'text', { name: 'Đạn', anchor: 'bl', pivot: [0.5, 0.5], x: q(51), y: -q(66), w: q(56), h: q(16), text: '{ammoP2}', font: 'main', size: q(11), color: '#ffffff', stroke: 2, strokeColor: '#000000', when: 'tutReload' });
   A('focusHexArrow', 'image', { name: 'Mũi tên chỉ ô đạn', anchor: 'bl', pivot: [0.5, 0.5], x: q(98), y: -q(86), w: q(46), h: q(46), fill: 'chevrons', fit: 'contain', rot: 135, when: 'tutReload', anim: { idle: 'float' } });
   panel('tutRocket', 150, [['TAP THE ROCKET BUTTON', '#ffffff'], ['TO LAUNCH A ROCKET', '#f5a623']], 'tutRocketFz', 52);
-  A('focusRocketGlow', 'image', { name: 'Viền sáng tên lửa', anchor: 'br', pivot: [0.5, 0.5], x: -q(54), y: -q(120), w: q(110), h: q(80), fill: 'rgba(255,214,77,0.55)', radius: q(22), when: 'tutRocketFz', anim: { idle: 'pulse' } });
-  A('focusRocket', 'button', { name: 'Tên lửa (tiêu điểm)', anchor: 'br', pivot: [0.5, 0.5], x: -q(54), y: -q(120), w: q(84), h: q(58), fill: 'rgba(214,92,24,0.97)', radius: q(14), text: '{missileLabel}', font: 'main', size: q(15), color: '#ffffff', stroke: 3, strokeColor: '#000000', action: 'missile', when: 'tutRocketFz' });
-  A('focusRocketHand', 'image', { name: 'Tay chỉ tên lửa', anchor: 'br', pivot: [0.3, 0.05], x: -q(40), y: -q(100), w: q(60), h: q(70), fill: 'tutHand', fit: 'contain', when: 'tutRocketFz', anim: { idle: 'float' } });
+  A('focusRocketGlow', 'image', { name: 'Viền sáng tên lửa', anchor: 'br', pivot: [0.5, 0.5], x: ROCKET_AT.x, y: ROCKET_AT.y, w: 320, h: 320, fill: 'rgba(255,214,77,0.55)', radius: 160, when: 'tutRocketFz', anim: { idle: 'pulse' } });
+  out.push(...rocketEls('focusRocket', { on: 'tutRocketFz' }));   // the button drawn above the dim: `focusRocket` is the one that fires
+  A('focusRocketHand', 'image', { name: 'Tay chỉ tên lửa', anchor: 'br', pivot: [0.3, 0.05], x: ROCKET_AT.x + 40, y: ROCKET_AT.y + 50, w: q(60), h: q(70), fill: 'tutHand', fit: 'contain', when: 'tutRocketFz', anim: { idle: 'float' } });
   return out;
 }

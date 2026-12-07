@@ -4,6 +4,7 @@ import PLA from '../../../data/gameplay/pla.json' with { type: 'json' };
 import HIT from '../../../data/gameplay/hitboxes.json' with { type: 'json' };
 import WWZ02 from '../../../data/gameplay/maps/wwz02.json' with { type: 'json' };
 import { explosivePoints } from './p2.mjs';
+import { ARRIVALS } from './terrain.mjs';
 
 const MAPS = { wwz02: WWZ02 };   // pipeline/gameplay/map-geometry.mjs; other maps (pipeline/gameplay/wwz-map-geometry.mjs) are registered at run time
 /** Make a `zh-map-gameplay` json (data/gameplay/maps/<id>.json) known to mapGeometry; the studio registers every map of catalog.json at startup. */
@@ -23,24 +24,32 @@ export const MECHANICS = {
   fewLeft: { enabled: false, threshold: 6, origin: 'WWZ fewEnemiesWarning threshold 6' },
   slowMoKill: { enabled: false, timeScale: 0.3, seconds: 5, origin: 'WWZ slowmotion timeScale 0.3, 5 s' },
   healSupport: { enabled: false, healPct: 50, cooldown: 5, origin: 'WWZ support ticket 1 Healing' },
-  missileSupport: { enabled: false, damage: 50, radius: 5, findRadius: 15, cooldown: 5, count: null, unlockRound: 0, getMore: false, tutorial: false, origin: 'WWZ support ticket 2 Ballistic Missile; count / unlockRound / getMore: KICHBAN.md (2 rockets from round 2, then a GET MORE store button); tutorial: ref RocketController.InstructRocket' },
+  missileSupport: { enabled: false, damage: 1000, radius: 8, findRadius: 50, cooldown: 6, count: null, unlockRound: 0, getMore: false, tutorial: false, origin: 'WWZ support ticket 2 Ballistic Missile; count / unlockRound / getMore: KICHBAN.md (2 rockets from round 2, then a GET MORE store button); tutorial: ref RocketController.InstructRocket' },
   chainLightning: { enabled: false, pct: 70, radius: 1, origin: 'PLA GamePlayManager.CanPlayEffectGiatDien (0 in wwz02)' },
   // KICHBAN.md (2026-12-02): clearing round `afterRound` drops a gun pickup (`reward`, a ChangeMachineGun pickup); taking it (shot, or `timeout` s later) equips `weapon`
   // and shows the store button for `ctaSec`. Plain pickups of the same type keep switching to `changeGun.weapon`.
   // atLeft (playable 2, "when most zombies are dead a minigun swap item drops"): > 0 drops the gun as soon as that many (or fewer) zombies of the round are left alive, instead of at the clear; the next round still waits for the clear.
-  roundGift: { enabled: false, afterRound: 0, reward: 'Powerup_Lazer', weapon: 'play_minigun', timeout: 6, ctaSec: 5, atLeft: 0, origin: 'KICHBAN.md (playable brief): round 1 clear -> new gun drops -> store' },
+  // openStore (playable 1: "taking the new gun opens the store, no button; back from the store = play on"): the host opens the store the moment the gun is taken and pauses the game until the player returns.
+  roundGift: { enabled: false, afterRound: 0, reward: 'Powerup_MachineGun', weapon: 'play_minigun', timeout: 6, ctaSec: 5, atLeft: 0, openStore: false, origin: 'KICHBAN.md (playable brief): round 1 clear -> new gun drops -> store' },
+  // playable 2 tutorial: the first zombie of round 1 stands still on the map `dist` m from the camera (the red ring is on it); the other spawns start once it is dead
+  tutorialZombie: { enabled: false, dist: 13, origin: 'KICHBAN playable 2 (user, 2026-12-04): a stationary zombie with the tutorial ring placed on the map; the round starts when it dies' },
   // ---- playable 2 (KICHBAN.md "Order playable 2", reference html_ZH14_op4_Playable_Tutorial_Manh.html, ADR 0013). Every switch is off and inert by default.
   medals: { enabled: false, killPoint: 1.8, cooldown: 3, delayCheck: 1, debuff: 3, reduction: 0.5, maxPoint: 10, origin: 'ref AchievementEvaluator' },
   gasProps: { enabled: false, count: 4, radius: 3.5, damage: 1500, origin: 'ref OxygenTanks (radius, damage: studio)' },
   activeReload: { enabled: false, slow: 0.5, goodBonus: 40, perfectBonus: 80, perfectFrac: 0.5, origin: 'ref WeaponBase.Reload' },
   reloadTutorial: { enabled: false, atAmmo: 3, origin: 'ref Weapon26.InstructReload' },
   bossFight: { enabled: false, cutsceneSec: 3.5, introSec: 2.5, cooldown: 2, weakHp: 800, weakLife: 5, stunSec: 3.5, startFrac: 0.8, origin: 'ref BossZomSwat (startFrac: studio)' },
+  terrain: { enabled: false, flow: false, jump: {}, arrival: {}, origin: 'WWZ BFMoveJump + PLA botZomNorsuitStart (docs/maps)' },
   hitShake: { enabled: false, dur: 0.3, mag: 0.06, origin: 'ref EventAnim_BossZomSwat' },
 };
 /** the zombie that plays the boss of `bossFight` (the reference's boss_zom_swat is not in WWZ / PLA: BigHand stands in, ADR 0013) */
 export const BOSS_ZOMBIE = 'bot_zom_bighand';
+/** the pause between "the stage is won / lost" and the end card (user, 2026-12-04: 1-2 s, the card used to pop up on the very frame of the last kill); a scenario's own `endDelay` wins */
+export const END_DELAY = 1.5;
+/** player max health of every scenario (Playable/Zombie_Weapon_Value.md; PLA's own is 500) */
+export const PLAYER_HP = 1000;
 /** the gun a plain ChangeMachineGun pickup switches to (WeaponEvent.OnChangeWeapon: Weapon87) */
-export const CHANGE_GUN = { weapon: 'w87' };
+export const changeGun = (reward) => reward === 'Powerup_MachineGun' ? 'w50' : 'w87';
 
 const clone = (v) => JSON.parse(JSON.stringify(v));
 
@@ -48,10 +57,10 @@ const clone = (v) => JSON.parse(JSON.stringify(v));
 export function plaBaseScenario() {
   const s = PLA.scene, cfg = PLA.configs[s.config];
   return {
-    format: 'zh-scenario', version: 1, id: 'pla-wwz02', name: 'PLA wwz02 (bản gốc)',
+    format: 'zh-scenario', version: 1, id: 'pla-wwz02', name: 'ww(bản gốc)',
     map: 'wwz02',
     player: {
-      hp: s.player.HPMax, weapon: 'w50', reserve: null, control: 'hold',
+      hp: PLAYER_HP, weapon: 'w50', reserve: null, control: 'hold',
       view: { sensitivity: s.view.sensitivity, slerp: s.view.slerpFactor, yaw: s.view.horizontal, pitch: s.view.vertical, init: s.view.initRotate },
     },
     rounds: cfg.rounds.map((r) => ({
@@ -84,19 +93,33 @@ export function mapGeometry(map, inline = null) {
 export const ZOMBIE_TUNABLE = ['health', 'damage', 'moveSpeed', 'timeReload'];
 export const zombieSource = (key) => PLA.zombies[key];
 export function zombieType(key, stats) {
-  const z = PLA.zombies[key];
+  const z = PLA.zombies[key] || (ARRIVALS[key]?.pose === 'sleep' ? PLA.zombies.bot_zombie_nor_nurse : null);
   if (!z) throw new Error(`unknown zombie ${key}`);
   const out = zombieBase(key, z), o = stats && stats[key];
   for (const k of ZOMBIE_TUNABLE) if (o && Number.isFinite(o[k]) && o[k] > 0) out[k] = o[k];
   return out;
 }
+/** Studio default numbers per zombie kind (Playable/Zombie_Weapon_Value.md, 2026-12-03), shared by EVERY scenario: they replace the PLA numbers of the zombie; a scenario's own
+ *  doc.zombieStats still wins. Normal walkers (nurse / patient / bikini...) 200 hp, 15 dmg, 3 m/s, 3 s between attacks; suicide dog 150 hp, 40 explosion dmg, 6.5 m/s
+ *  (the plain dog of the sheet, 20 dmg / 5 m/s / 2 s, has no zombie in the data); bomber 3000 hp, 100 dmg, 3 m/s; Big Hand 1000 / 50 / 3 / 3 s; Ogre 12000 / 55 / 3 / 3 s. */
+export const STUDIO_ZOMBIES = {
+  walker: { health: 200, damage: 15, moveSpeed: 3, timeReload: 3 },
+  bot_zom_dog_suicide: { health: 150, damage: 40, moveSpeed: 6.5, timeReload: 2 },
+  bot_zom_bomber: { health: 3000, damage: 100, moveSpeed: 3 },
+  bot_zom_bighand: { health: 1000, damage: 50, moveSpeed: 3, timeReload: 3 },
+  boss_zom_ogre_optimize: { health: 12000, damage: 55, moveSpeed: 3, timeReload: 3 },
+};
+export const studioZombie = (key, z) => STUDIO_ZOMBIES[key] || (/^bot_zombie_nor_/.test(key) && z && z.behaviour === 'walker' ? STUDIO_ZOMBIES.walker : null);
 function zombieBase(key, z) {
-  return { key, behaviour: z.behaviour, health: z.health, damage: z.damage, moveSpeed: z.moveSpeed, timeReload: z.timeReload, weakScale: z.damageScales.weakness ?? 1, normalScale: z.damageScales.normal ?? 1,
+  const S = studioZombie(key, z) || {};
+  return {
+    key, behaviour: z.behaviour, health: S.health ?? z.health, damage: S.damage ?? z.damage, moveSpeed: S.moveSpeed ?? z.moveSpeed, timeReload: S.timeReload ?? z.timeReload, weakScale: z.damageScales.weakness ?? 1, normalScale: z.damageScales.normal ?? 1,
     healthThreshold: z.HealthThreshold, canImmortal: !!z.isCanImmortal, moveStart: z.moveIndexList ? z.moveIndexList[1] : (z.moveIndexStart || 0), haveStart: !!z.haveStart, start: z.start || null,
     rotationSpeed: z.rotationSpeed ?? 10, rotationThreshold: z.rotationThreshold ?? 5, hideAfter: z.attack?.hideAfter ?? 2, lookRotationSpeed: z.attack?.lookRotationSpeed ?? 5,
     explodeAt: HIT[key]?.events?.TakeDamageToPlayer?.[0]?.time ?? 1.0,   // AnimEventBomber.TakeDamageToPlayer clip event (bomber 0.783 s, dog 0 s)
     attackDelay: z.attackDelay || null, weakness: z.weakness || null,
-    hit: HIT[key]?.volumes?.length ? HIT[key].volumes : null, isBoss: z.isBoss };
+    hit: HIT[key]?.volumes?.length ? HIT[key].volumes : null, isBoss: z.isBoss
+  };
 }
 
 export const REWARD_TUNABLE = ['maxHealth', 'value', 'spin'];   // shared by every pickup of a kind: doc.rewardStats[key] (object inspector)
@@ -112,19 +135,20 @@ export function rewardOf(key, stats) {
  *  studio values (typical assault rifle / LMG values, KICHBAN: "set values suited to the weapon type"); the minigun is the PLA Weapon50 SO.
  *  Same field names as PLA.weapons. Editable per scenario like any weapon (Kịch bản › Nhịp độ › Vũ khí). */
 export const PLAYABLE_WEAPONS = {
-  play_carbine: { source: 'studio value (assault rifle)', damage: 30, FireRate: 0.1, inaccuracy: 0.012, recoilAmount: 0.008, bulletCount: 30, reloadTime: 1, infiniteBullet: 0, WaitToShoot: 0, MaxSpeedRotaBarrel: 0, TimeMinSpeed: 0, MinSpeedRotaBarrel: 0, isGatlingGun: 0 },
-  play_lmg: { source: 'studio value (light machine gun)', damage: 50, FireRate: 0.08, inaccuracy: 0.015, recoilAmount: 0.01, bulletCount: 100, reloadTime: 2, infiniteBullet: 0, WaitToShoot: 0, MaxSpeedRotaBarrel: 0, TimeMinSpeed: 0, MinSpeedRotaBarrel: 0, isGatlingGun: 0 },
-  play_minigun: { source: 'PLA Weapon50.asset (minigun)', damage: 100, FireRate: 0.1, inaccuracy: 0.01, recoilAmount: 0.008, bulletCount: 80, reloadTime: 2, infiniteBullet: 0, WaitToShoot: 0.5, MaxSpeedRotaBarrel: 850, TimeMinSpeed: 1, MinSpeedRotaBarrel: 0, isGatlingGun: 1 },
+  play_carbine: { source: 'Playable/Zombie_Weapon_Value.md (assault rifle)', damage: 30, FireRate: 0.15, inaccuracy: 0.012, recoilAmount: 0.008, bulletCount: 30, reloadTime: 2.5, reserve: 180, infiniteBullet: 0, WaitToShoot: 0, MaxSpeedRotaBarrel: 0, TimeMinSpeed: 0, MinSpeedRotaBarrel: 0, isGatlingGun: 0 },
+  play_lmg: { source: 'Playable/Zombie_Weapon_Value.md (light machine gun)', damage: 20, FireRate: 0.11, inaccuracy: 0.015, recoilAmount: 0.01, bulletCount: 50, reloadTime: 3, reserve: 300, infiniteBullet: 0, WaitToShoot: 0, MaxSpeedRotaBarrel: 0, TimeMinSpeed: 0, MinSpeedRotaBarrel: 0, isGatlingGun: 0 },
+  play_minigun: { source: 'Playable/Zombie_Weapon_Value.md (minigun; PLA Weapon50 gun, reserve infinite)', damage: 30, FireRate: 0.08, inaccuracy: 0.01, recoilAmount: 0.008, bulletCount: 100, reloadTime: 2.5, reserve: null, infiniteBullet: 0, WaitToShoot: 0.5, MaxSpeedRotaBarrel: 850, TimeMinSpeed: 1, MinSpeedRotaBarrel: 0, isGatlingGun: 1 },
 };
 export const WEAPON_IDS = ['w50', 'w87', 'w114', 'w26', ...Object.keys(PLAYABLE_WEAPONS)];
 export const weaponSource = (id) => PLA.weapons[id] || PLAYABLE_WEAPONS[id];
-export const WEAPON_TUNABLE = ['damage', 'mag', 'fireRate', 'reloadTime'];   // per-scenario overrides: doc.weapons[id] (Kịch bản › Nhịp độ › Vũ khí)
+export const WEAPON_TUNABLE = ['damage', 'mag', 'fireRate', 'reloadTime'];   // + reserve (number, or null = infinite)   // per-scenario overrides: doc.weapons[id] (Kịch bản › Nhịp độ › Vũ khí)
 export function weapon(id, over) {
   const w = weaponSource(id);
   if (!w) throw new Error(`unknown weapon ${id}`);
-  const base = { id, damage: w.damage, fireRate: w.FireRate, inaccuracy: w.inaccuracy, recoil: w.recoilAmount, mag: w.bulletCount, reloadTime: w.reloadTime, infinite: !!w.infiniteBullet, waitToShoot: w.WaitToShoot, gatling: !!w.isGatlingGun, maxSpin: w.MaxSpeedRotaBarrel, spinDown: w.TimeMinSpeed || 1 };
+  const base = { id, damage: w.damage, fireRate: w.FireRate, inaccuracy: w.inaccuracy, recoil: w.recoilAmount, mag: w.bulletCount, reloadTime: w.reloadTime, infinite: !!w.infiniteBullet, reserve: w.reserve ?? null, waitToShoot: w.WaitToShoot, gatling: !!w.isGatlingGun, maxSpin: w.MaxSpeedRotaBarrel, spinDown: w.TimeMinSpeed || 1 };
   for (const k of WEAPON_TUNABLE) if (over && Number.isFinite(over[k]) && over[k] > 0) base[k] = k === 'mag' ? Math.round(over[k]) : over[k];
   if (over && typeof over.infinite === 'boolean') base.infinite = over.infinite;
+  if (over && (over.reserve === null || (Number.isFinite(over.reserve) && over.reserve >= 0))) base.reserve = over.reserve === null ? null : Math.round(over.reserve);
   return base;
 }
 
@@ -150,7 +174,7 @@ export function withMap(doc, m) {
   if (m.id !== (cur.map || 'wwz02')) {
     if (next.layout) {
       next.layout = { ...next.layout };
-      for (const key of ['rewardPoints', 'spawns', 'routesAdd', 'routesOff', 'routePoints', 'explosives']) delete next.layout[key];
+      for (const key of ['rewardPoints', 'spawns', 'routesAdd', 'routesOff', 'routePoints', 'routeKinds', 'explosives']) delete next.layout[key];
       if (!Object.keys(next.layout).length) delete next.layout;
     }
     if (next.lighting && next.lighting.lights) { const { lights, ...rest } = next.lighting; if (Object.keys(rest).length) next.lighting = rest; else delete next.lighting; }
@@ -183,11 +207,16 @@ const isPoint = (p) => Array.isArray(p) && p.length === 3 && p.every(Number.isFi
  *  (the first point stays the spawn point of `spawns` / `routesAdd`). An entry that is empty or has a bad point is ignored; without the key the paths are
  *  returned untouched (an old scenario compiles byte for byte as before). */
 export function applyRoutePoints(paths, layout) {
-  const rp = layout && layout.routePoints;
-  if (!rp || !Object.keys(rp).length) return paths;
+  const rp = layout?.routePoints || {}, rk = layout?.routeKinds || {};
+  if (!Object.keys(rp).length && !Object.keys(rk).length) return paths;
   const out = {};
   for (const [type, list] of Object.entries(paths)) {
-    out[type] = list.map((r, i) => { const tail = rp[`${type}:${r.src ?? i}`]; return Array.isArray(tail) && tail.length && tail.every(isPoint) ? { ...r, points: [r.points[0], ...tail.map((p) => p.slice())] } : r; });
+    out[type] = list.map((r, i) => {
+      const key = `${type}:${r.src ?? i}`, tail = rp[key];
+      const points = Array.isArray(tail) && tail.length && tail.every(isPoint) ? [r.points[0], ...tail.map((p) => p.slice())] : r.points;
+      const kinds = rk[key] ?? r.kinds;
+      return { ...r, points, ...(kinds ? { kinds: points.slice(1).map((_, j) => kinds[j] || 'walk') } : {}) };
+    });
   }
   return out;
 }
@@ -197,7 +226,25 @@ export function compileScenario(doc) {
   const d = doc && doc.format === 'zh-scenario' ? doc : plaBaseScenario();
   const mech = { ...clone(MECHANICS) };
   for (const [k, v] of Object.entries(d.mechanics || {})) if (mech[k]) mech[k] = { ...mech[k], ...v };
-  const geo = mapGeometry(d.map || 'wwz02', d.mapGeo && (!d.mapGeo.map || d.mapGeo.map === (d.map || 'wwz02')) ? d.mapGeo : null);
+  const map = d.map || 'wwz02';
+  const inline = d.mapGeo && (!d.mapGeo.map || d.mapGeo.map === map) ? d.mapGeo : null;
+  const geo = mapGeometry(map, inline);
+  if (!mech.terrain.enabled) for (const pool of ['eat', 'dogJump', 'bomber', 'sewer']) {
+    if (geo.paths[pool]) { geo.paths = { ...geo.paths }; delete geo.paths[pool]; }
+  }
+  const flow = mech.terrain.enabled && mech.terrain.flow ? (inline || MAPS[map])?.flow : null;
+  if (mech.terrain.enabled) {
+    geo.paths = Object.fromEntries(Object.entries(geo.paths).map(([type, routes]) => [
+      type, routes.map((r) => r.terrain ? { ...r, ...r.terrain } : r),
+    ]));
+    const j = { ...flow?.jump, ...mech.terrain.jump };
+    mech.terrain.jump = {
+      speed: clampNum(j.speed, 5, 0.1, 100), apex: clampNum(j.apex, 1.5, 0, 30),
+      apexAt: clampNum(j.apexAt, 0.4, 0.01, 0.99), hold: clampNum(j.hold, 1.75, 0, 10),
+      freeFallAbove: clampNum(j.freeFallAbove, 0, 0, 100),
+    };
+    mech.terrain.arrival ||= {};
+  }
   for (const [type, pt] of Object.entries((d.layout && d.layout.rewardPoints) || {})) if (Array.isArray(pt) && pt.length === 3) geo.rewardPoints = { ...geo.rewardPoints, [type]: [[pt.slice()]] };   // scenario layout: a moved pickup point
   // scenario layout: a moved zombie spawn point, key `<botType>:<route index>` -> the first point of that route
   for (const [k, pt] of Object.entries((d.layout && d.layout.spawns) || {})) {
@@ -208,25 +255,45 @@ export function compileScenario(doc) {
   geo.paths = applyRoutePoints(editRoutes(geo.paths, d.layout), d.layout);
   const zombies = {}, rewards = {};
   const rounds = (d.rounds || []).map((r) => ({
-    bots: (r.bots || []).filter((b) => !b.off).map((b) => { zombies[b.zombie] ||= zombieType(b.zombie, d.zombieStats); return { zombie: b.zombie, botType: b.botType || PLA.enums.botType[PLA.zombies[b.zombie].botType], quantity: b.quantity | 0, interval: +b.interval || 0, wait: +b.wait || 0, onKill: b.onKill ?? null, notCount: !!b.notCount }; }),
+    bots: (r.bots || []).filter((b) => !b.off).map((b) => {
+      const route = flow?.[b.terrainRole];
+      const mapped = route && b.zombie === 'bot_zombie_nor_nurse' ? { ...b, ...route, ...Object.fromEntries(['lane', 'startFrac'].filter((key) => b[key] != null).map((key) => [key, b[key]])) } : b;
+      let { zombie, botType, startFrac } = mapped;
+      if (flow && b.terrainRole === 'boss') {
+        if (zombie === 'boss_zom_ogre_optimize') {
+          if (flow.ogre) { botType = flow.ogre; startFrac ??= flow.bossStartFrac; }
+          else { zombie = BOSS_ZOMBIE; botType = 'BossChainsaw'; mech.bossFight.zombie = zombie; }
+        } else if (zombie === BOSS_ZOMBIE) botType = 'BossChainsaw';
+      }
+      zombies[zombie] ||= zombieType(zombie, d.zombieStats);
+      return { zombie, botType: botType || PLA.enums.botType[(PLA.zombies[zombie] || PLA.zombies.bot_zombie_nor_nurse).botType],
+        quantity: b.quantity | 0, interval: +b.interval || 0, wait: +b.wait || 0, onKill: b.onKill ?? null, notCount: !!b.notCount,
+        ...(mech.terrain.enabled ? { lane: mapped.lane, startFrac: clampNum(startFrac, 0, 0, 0.9) } : {}) };
+    }),
     rewards: (r.rewards || []).filter((b) => !b.off).map((b) => { const R = PLA.rewards[b.reward]; rewards[b.reward] ||= rewardOf(b.reward, d.rewardStats); return { reward: b.reward, quantity: b.quantity | 0, interval: +b.interval || 0, wait: +b.wait || 0, onKill: b.onKill ?? null }; }),
     lookAt: r.lookAt || null,
   }));
   if (mech.roundGift.enabled) rewards[mech.roundGift.reward] ||= rewardOf(mech.roundGift.reward, d.rewardStats);   // the dropped gun pickup is not in any round's list
-  if (mech.bossFight.enabled && zombies[BOSS_ZOMBIE]) Object.assign(zombies[BOSS_ZOMBIE], { boss: { ...mech.bossFight }, weakness: null, haveStart: true, start: { timeDelay: mech.bossFight.introSec, batTuKhiStart: false } });   // playable 2: sim.mjs tickBoss replaces BigHand's own weak-point rule
+  const boss = zombies[mech.bossFight.zombie || BOSS_ZOMBIE];
+  if (mech.bossFight.enabled && boss && flow && boss.key === BOSS_ZOMBIE && !d.zombieStats?.[boss.key]?.health) boss.health = 6000;
+  if (mech.bossFight.enabled && boss) Object.assign(boss, { boss: { ...mech.bossFight }, weakness: null, haveStart: true, start: { timeDelay: mech.bossFight.introSec, batTuKhiStart: false } });   // playable 2: sim.mjs tickBoss replaces BigHand's own weak-point rule
   const ex = d.layout && d.layout.explosives;   // gas cylinders: placed by the scenario (Scene view), else derived from the routes of the map
   const props = !mech.gasProps.enabled ? [] : Array.isArray(ex) && ex.every(isPoint) ? ex.map((q) => q.slice()) : explosivePoints(geo, mech.gasProps.count | 0);
   const p = d.player || {}, v = p.view || {};
+  const yaw = !v.yaw || (v.yaw[0] === -37 && v.yaw[1] === 37) ? flow?.viewYaw || v.yaw : v.yaw;
   const wo = d.weapons || {}, weapons = Object.fromEntries(WEAPON_IDS.map((id) => [id, weapon(id, wo[id])]));
   return {
     id: d.id || 'scenario', name: d.name || d.id, cols: 1, rows: 1, cell: 1, bounds: { minX: -0.5, maxX: 0.5, minY: -1, maxY: 0 },
     map: d.map || 'wwz02', geo,
-    player: { hp: p.hp ?? PLA.scene.player.HPMax, startHpPct: p.startHpPct ?? 100, weapon: p.weapon || 'w50', reserve: p.reserve ?? null, control: p.control || 'hold',
+    player: {
+      hp: p.hp ?? PLAYER_HP, startHpPct: p.startHpPct ?? 100, weapon: p.weapon || 'w50', reserve: p.reserve ?? null, control: p.control || 'hold',
       fireZone: { x: -205, y: -186, r: 190, ...(p.fireZone || {}) },   // design px from the bottom-right corner (HUD fireBtn: sample 412x915 frame centre 334,844, r 66 -> x2.62)
-      view: { sensitivity: v.sensitivity ?? 1, slerp: v.slerp ?? 20, yaw: v.yaw || [-37, 37], pitch: v.pitch || [-30, 30], init: v.init || [0, 0], axis: PLA.scene.inputAxisSensitivity, refWidth: 1080 } },
-    weapons, zombies, rewards, rounds, mech, weaponView: d.weaponView || {}, ...(d.lighting ? { lighting: lightingOf(d.lighting) } : {}),   // per weapon id { pos:[x,y,z], eulerDeg:[x,y,z], scale }: first-person pack pose override (Player camera inspector)
+      view: { sensitivity: v.sensitivity ?? 1, slerp: v.slerp ?? 20, yaw: yaw || [-37, 37], pitch: v.pitch || [-30, 30], init: v.init || [0, 0], axis: PLA.scene.inputAxisSensitivity, refWidth: 1080 }
+    },
+    weapons, zombies, rewards, rounds, mech, weaponView: d.weaponView || {}, ...(d.lighting || flow?.lightmap ? { lighting: lightingOf({ lightmap: flow?.lightmap, ...d.lighting }) } : {}),   // per weapon id { pos:[x,y,z], eulerDeg:[x,y,z], scale }: first-person pack pose override (Player camera inspector)
     turnEnd: rounds.length, props,
     swap: PLA.scene.weaponEvent || { posWeaponDefaultEnd: -0.306, posWeaponChangeEnd: -0.24, transitionTime: 0.25 },
+    endDelay: Number.isFinite(d.endDelay) ? Math.max(0, d.endDelay) : END_DELAY,   // seconds the world plays on after the last kill / the fatal hit before the end card (sim.mjs end)
     damageTick: 0.1, roundGap: 1,   // PlayerHP queue 0.1 s; GamePlayManager.TurnDelay 1 s (ClearPreviousBots 1 s runs in parallel)
   };
 }

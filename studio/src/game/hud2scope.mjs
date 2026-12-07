@@ -11,7 +11,7 @@ export function p2Scope(snap, dir, C, on) {
   for (let i = 0; i < MEDALS; i++) { out[`medalHas${i}`] = (medals[i] || 0) > 0; out[`medalCnt${i}`] = String(medals[i] || 0); }
   return Object.assign(out, {
     killPct: snap.totalAll ? Math.min(1, snap.killsAll / snap.totalAll) : 0, killText: `${snap.killsAll} / ${snap.totalAll}`,
-    ammoP2: `${snap.ammo} | ${snap.mag}`, reloadingP2: live && reloading, arOn: live && arOn && reloading && !frozen, reloadFrac: snap.reloadFrac || 0,
+    ammoP2: `${snap.ammo} | ${snap.reserve ?? '∞'}`, reloadingP2: live && reloading, arOn: live && arOn && reloading && !frozen, reloadFrac: snap.reloadFrac || 0,
     reloadLeft: ((1 - (snap.reloadFrac || 0)) * (snap.reloadDuration || 0)).toFixed(1),
     tutHold: live && !!(dir && dir.tut === 'hold') && !frozen, tutReload: live && frozen === 'reload', tutRocketFz: live && frozen === 'rocket', dimOn: live && !!frozen,
     cutscene: !!snap.cutscene, missileOnP2: live && !!snap.missileUnlocked && !snap.missileMore && !!(C && C.mech.missileSupport.enabled), missileMoreP2: live && !!snap.missileMore,

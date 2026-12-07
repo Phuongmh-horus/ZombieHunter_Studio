@@ -90,7 +90,7 @@ ok(idle.log.some((e) => e.type === 'explode'), 'a suicide zombie exploded on the
   const doc = plaBaseScenario(); doc.rounds = [{ bots: [{ zombie: 'bot_zom_bighand', botType: 'zombieNorsuit', quantity: 1, wait: 0, interval: 0 }], rewards: [] }];
   const idle = run(doc, { maxT: 200 });
   const hits = idle.log.filter((e) => e.type === 'playerHit').map((e) => e.t);
-  ok(hits.length >= 3 && idle.log.filter((e) => e.type === 'playerHit').every((e) => e.dmg === 25), `BigHand hits for 25 (${hits.length} hits)`);
+  ok(hits.length >= 3 && idle.log.filter((e) => e.type === 'playerHit').every((e) => e.dmg === 50), `BigHand hits for 50 (studio default, Zombie_Weapon_Value.md; ${hits.length} hits)`);
   const gaps = hits.slice(1).map((t, i) => t - hits[i]);
   ok(gaps.every((g) => g >= 1 + 1 + 3 - 0.05 && g <= 4 + 1 + 3 + 0.05), `BigHand cycle = Random(1,4) + 1 + reload 3 s (gaps ${gaps.map((g) => g.toFixed(2)).join(',')})`);
   ok(new Set(gaps.map((g) => g.toFixed(2))).size > 1, 'the delay is random per cycle (seeded)');

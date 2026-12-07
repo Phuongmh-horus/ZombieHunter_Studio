@@ -180,7 +180,7 @@ export class UnityAnimator {
     this.desc = desc;
     this.node = model.nodes[desc.node];
     this.mixer = new THREE.AnimationMixer(model.root);
-    this.clips = new Map();
+
     this.current = null;
     // Unity binding path (relative to the Animator/Animation GameObject) -> node.
     this.paths = new Map([['', this.node]]);
@@ -201,20 +201,21 @@ export class UnityAnimator {
 
   /** THREE.AnimationClip for a clip id (bound to this model). */
   async clip(id) {
-    if (this.clips.has(id)) return this.clips.get(id);
-    const c = await this.assets.clip(id);
-    const tracks = [];
-    const missing = [];
-    for (const t of c.tracks) {
-      const node = this.paths.get(t.path);
-      if (!node) { missing.push(t.path); continue; }
-      const Track = t.prop === 'quaternion' ? THREE.QuaternionKeyframeTrack : THREE.VectorKeyframeTrack;
-      tracks.push(new Track(`${node.name}.${t.prop}`, t.times, t.values));
-    }
-    const clip = new THREE.AnimationClip(c.name, c.duration, tracks);
-    clip.userData = { id, loop: c.loop, events: c.events, legacy: c.legacy, wrapMode: c.wrapMode, missingPaths: [...new Set(missing)] };
-    this.clips.set(id, clip);
-    return clip;
+    // Model instances share binding names (n0, n1, ...); each mixer still owns its actions.
+    return this.assets.once(`animation:${this.model.json.id}:${this.desc.node}:${id}`, async () => {
+      const c = await this.assets.clip(id);
+      const tracks = [];
+      const missing = [];
+      for (const t of c.tracks) {
+        const node = this.paths.get(t.path);
+        if (!node) { missing.push(t.path); continue; }
+        const Track = t.prop === 'quaternion' ? THREE.QuaternionKeyframeTrack : THREE.VectorKeyframeTrack;
+        tracks.push(new Track(`${node.name}.${t.prop}`, t.times, t.values));
+      }
+      const clip = new THREE.AnimationClip(c.name, c.duration, tracks);
+      clip.userData = { id, loop: c.loop, events: c.events, legacy: c.legacy, wrapMode: c.wrapMode, missingPaths: [...new Set(missing)] };
+      return clip;
+    });
   }
 
   /** Play a clip id. opts: { loop (default from clip), speed, fade (s), startTime }. Returns the AnimationAction. */

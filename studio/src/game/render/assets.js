@@ -7,12 +7,12 @@ let provider = null;
 /** src/game/index.js registers the pipeline/unity runtime (src/game/engine) here; without it every piece is a placeholder. */
 export const registerUnityAssets = (fn) => { provider = fn; };
 
-export async function loadGameAssets({ THREE, bank, map, mode, settings }) {
+export async function loadGameAssets({ THREE, bank, map, mode, settings, compiled }) {
   const disposables = [];
   const own = (x) => { disposables.push(x); return x; };
   const placeholders = new Set();
   let real = null;
-  if (provider) { try { real = await provider({ THREE, bank, map, mode, settings }); } catch (e) { console.warn('[zh] unity assets failed, placeholders used:', e && e.message); real = null; } }
+  if (provider) { try { real = await provider({ THREE, bank, map, mode, settings, compiled }); } catch (e) { console.warn('[zh] unity assets failed, placeholders used:', e && e.message); real = null; } }
 
   // ---- world
   let world = real && real.world, fog = real && real.fog, lights = real && real.lights;

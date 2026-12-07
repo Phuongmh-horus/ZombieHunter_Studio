@@ -9,7 +9,7 @@ import { createZhSim } from '../../src/game/sim/sim.mjs';
 import { createMedals, MEDAL_TIERS, explosivePoints, insideOccluder, BOSS_SKILLS } from '../../src/game/sim/p2.mjs';
 import { createSim, compileLevel } from '../../src/game/index.js';
 import { zhUiDoc, hudScope } from '../../src/game/hud.mjs';
-import { validateDoc } from '../../src/shared/ui/doc.mjs';
+import { validateDoc, walkElements } from '../../src/shared/ui/doc.mjs';
 
 const STUDIO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const J = (p) => JSON.parse(fs.readFileSync(path.join(STUDIO, p), 'utf8'));
@@ -230,7 +230,9 @@ const ev = (r, t) => r.log.filter((e) => e.type === t);
 
 // ------------------------------------------------------------------------------------------------ HUD + director
 {
-  const classic = zhUiDoc(), classicAgain = zhUiDoc({ hud: 'classic' }), doc = zhUiDoc(P2), hud = doc.screens.hud, byId = Object.fromEntries(hud.map((e) => [e.id, e]));
+  const classic = zhUiDoc(), classicAgain = zhUiDoc({ hud: 'classic' }), doc = zhUiDoc(P2), hud = [];
+  walkElements(doc.screens.hud, (e) => hud.push(e));
+  const byId = Object.fromEntries(hud.map((e) => [e.id, e]));
   ok(P2.hudDoc && P2.hudDoc.elements.length > 40 && !/from '\.\/hud2\.mjs'/.test(fs.readFileSync(path.join(STUDIO, 'src/game/hud.mjs'), 'utf8')) && !/hud2\.mjs/.test(fs.readFileSync(path.join(STUDIO, 'src/game/index.js'), 'utf8')), 'the P2 HUD elements live in the scenario document; the runtime does not import their generator (hud2.mjs): the ad script ships raw, every byte counts');
   ok(JSON.stringify(classic) === JSON.stringify(classicAgain) && JSON.stringify(classic) === JSON.stringify(zhUiDoc(P1)), 'a scenario without hud: p2 gets exactly the classic HUD document');
   ok(!classic.screens.hud.some((e) => /^(kb|medal|hp2|ammoHex|ar[A-Z]|tutDim|focus|cut)/.test(e.id)) && !('tutLady' in classic.assets) && !('medal0' in classic.assets) && !classic.nineSlice.tutPanel, 'the classic document carries nothing of playable 2 (no element, no sprite)');

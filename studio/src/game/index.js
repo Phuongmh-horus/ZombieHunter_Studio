@@ -10,10 +10,10 @@ import { createZhRenderer } from './render/view.js';
 import { zhUiDoc, hudScope, HUD_PREVIEW } from './hud.mjs';
 import { registerUnityAssets } from './render/assets.js';
 import { createUnityAssets, unityFilesFor, prefabsFor, vfxFor } from './engine/provider.js';
-import { audioFilesFor, soundsFor, AUDIO_EVENTS, SOUNDS } from './engine/audio.js';
+import { audioFilesFor, soundsFor, AUDIO_EVENTS, soundAssets } from './engine/audio.js';
 import { zmeshCodec } from './engine/zmesh-modelopt.js';
 
-registerUnityAssets(({ bank, map, mode, settings }) => createUnityAssets({ bank, map, mode, tier: (settings && settings.quality && settings.quality.assetTier) || undefined }));
+registerUnityAssets(({ bank, map, mode, settings, compiled }) => createUnityAssets({ bank, map, mode, compiled, tier: (settings && settings.quality && settings.quality.assetTier) || undefined }));
 
 let viewport = { w: 412, h: 915 };   // last playable/playtest size: the fire-button zone needs the aspect (shortcut: one shared value; fine while one game view runs at a time)
 
@@ -23,7 +23,7 @@ export function compileLevel(json) {
   C.cols = g.Columns || 1; C.rows = g.Rows || 1; C.cell = g.CellSize || 1;
   C.bounds = { minX: -C.cols * C.cell / 2, maxX: C.cols * C.cell / 2, minY: -C.rows * C.cell, maxY: 0 };
   if (json && json.StageId != null) C.id = json.StageId;
-  C.presentation = { hud: json && json.hud, targetRing: json && json.targetRing, tutorial: json && json.tutorial, fx: json && json.fx, objective: json && json.objective, camera: { fov: C.geo.fov || 37, ...((json && json.camera) || {}) } };   // WWZ maps: the LocalPlayer camera fov (60) unless the scenario sets one
+  C.presentation = { hud: json && json.hud, targetRing: json && json.targetRing, tutorial: json && json.tutorial, fx: json && json.fx, effects: json && json.effects, objective: json && json.objective, camera: { fov: C.geo.fov || 37, ...((json && json.camera) || {}) } };   // WWZ maps: the LocalPlayer camera fov (60) unless the scenario sets one
   return C;
 }
 
@@ -43,6 +43,7 @@ export function createSim(C, { seed = 1 } = {}) {
     }
     return s;
   };
+  if (C.presentation?.tutorial?.enabled && C.presentation.tutorial.prime) sim.step(0.02);
   sim.director = dir;
   return sim;
 }
@@ -50,7 +51,7 @@ export function createSim(C, { seed = 1 } = {}) {
 export function createRenderer(ctx) {
   const r = createZhRenderer(ctx);
   const resize = r.resize;
-  r.resize = (w, h) => { if (ctx.mode !== 'edit') viewport = { w, h }; resize(w, h); };
+  r.resize = (w, h) => { if (ctx.mode !== 'edit' && !ctx.settings?.scenePreview) viewport = { w, h }; resize(w, h); };
   return r;
 }
 
@@ -61,23 +62,53 @@ export async function assetManifest(C, settings = {}, { bank } = {}) {
   const music = !(settings.audio && settings.audio.bgm === false);
   const tr = C.presentation && C.presentation.targetRing, ringDoc = typeof tr === 'string' && bank.has(tr) ? await bank.json(tr) : null;
   const marks = ringDoc ? [tr, ...Object.values(ringDoc.files).map((f) => `unity/${f.file}`)].filter((f) => bank.has(f)) : [];   // the red target rings of the renderer (view.js): a document naming the files, as fxui.json does
-  const files = [...new Set([...marks, ...await unityFilesFor(bank, C.map, tier, prefabsFor(C), vfxFor(C)), ...(await audioFilesFor(bank, tier, soundsFor(C))).filter((p) => music || !/Background_BH1/.test(p))])].sort();
+  const soundOverrides = C.presentation?.effects?.sounds;
+  const soundKeys = soundsFor(C).filter((key) => soundOverrides?.[key]?.enabled !== false && (key !== 'bgm' || music));
+  const files = [...new Set([...marks, ...await unityFilesFor(bank, C.map, tier, prefabsFor(C), vfxFor(C).filter((id) => C.presentation?.effects?.particles?.[id]?.enabled !== false)), ...await audioFilesFor(bank, tier, soundKeys, soundOverrides)])].sort();
   // the map's scene json goes in slimmed: provenance the runtime never reads (WWZ house lists + prop colliders, already compiled into the map gameplay,
   // baked-off lights, per-object TRS duplicates of the matrix)
   const replace = {};
-  for (const p of files) if (p.startsWith('unity/scenes/')) replace[p] = slimScene(await bank.json(p));
-  if (files.includes('unity/audio.json')) replace['unity/audio.json'] = slimAudio(await bank.json('unity/audio.json'), new Set(soundsFor(C).flatMap((k) => SOUNDS[k].clips)), tier);
+  for (const p of files) {
+    if (p.startsWith('unity/scenes/')) replace[p] = slimScene(await bank.json(p));
+    if (p.startsWith('unity/vfx/')) replace[p] = slimVfx(await bank.json(p));
+    if (p.startsWith('unity/models/')) {
+      const { colliders, behaviours, components, warnings, ...model } = await bank.json(p);
+      replace[p] = model;
+    }
+  }
+  if (files.includes('unity/audio.json')) replace['unity/audio.json'] = slimAudio(await bank.json('unity/audio.json'), new Set(soundAssets(soundKeys, soundOverrides)), tier);
   return { files, replace, reasons: Object.fromEntries(files.map((p) => [p, `Unity ${tier}: map ${C.map} + playable prefabs`])) };
 }
 /** the audio index goes in slimmed: only the clips this scenario plays, only the tier it ships (the runtime reads `id` and `tiers[tier].file`; sources, importer settings, usedBy stay in the studio) */
 function slimAudio(meta, ids, tier) {
   return { format: meta.format, version: meta.version, clips: meta.clips.filter((c) => ids.has(c.id)).map((c) => ({ id: c.id, duration: c.duration, tiers: Object.fromEntries(Object.entries(c.tiers).filter(([k]) => k === tier).map(([k, v]) => [k, { file: v.file }])) })) };
 }
+// Keep the particle modules read by the renderer and the first material bound to each system.
+function slimVfx({ nodes, systems, materials, textures }) {
+  const used = new Set();
+  const modules = ['InitialModule', 'ShapeModule', 'EmissionModule', 'ColorModule', 'SizeModule',
+    'RotationModule', 'VelocityModule', 'ForceModule', 'ClampVelocityModule', 'UVModule'];
+  const packed = systems.map(({ node, renderer, startDelay, triggerDelay, duration, simulationSpeed, looping, modules: source }) => {
+    if (renderer?.enabled) used.add(renderer.materials?.[0]);
+    return { node, renderer, startDelay, triggerDelay, duration, simulationSpeed, looping,
+      modules: Object.fromEntries(modules.filter((key) => source[key] && (key === 'InitialModule' || source[key].enabled)).map((key) => [key, source[key]])) };
+  });
+  const mats = {}, tex = {};
+  for (const id of used) {
+    if (!materials[id]) continue;
+    const { shader, colors, textures: maps } = materials[id];
+    const main = maps?._MainTex;
+    mats[id] = { shader: { name: shader.name }, colors, textures: main && { _MainTex: main } };
+    if (main && textures[main.tex]) tex[main.tex] = textures[main.tex];
+  }
+  return { nodes, systems: packed, materials: mats, textures: tex };
+}
 function slimScene(j) {
-  const { colliders, mapConfig, ...gameplay } = j.gameplay || {};
-  const { lights, ...render } = j.render;
-  render.objects = render.objects.map(({ pos, rot, scl, euler, static: st, lightProbeUsage, castShadows, receiveShadows, ...o }) => o);
-  return { ...j, gameplay, render };
+  const { weaponRig, weapons } = j.gameplay || {};
+  const { ambient, cameras, fog, lightmaps, lightmapScale, materials, objects, skyboxMaterialId, textures } = j.render;
+  const render = { ambient, cameras, fog, lightmaps, lightmapScale, materials, skyboxMaterialId, textures };
+  render.objects = objects.map(({ pos, rot, scl, euler, static: st, lightProbeUsage, castShadows, receiveShadows, ...o }) => o);
+  return { format: j.format, version: j.version, id: j.id, project: j.project, gameplay: { weaponRig, weapons }, render };
 }
 
 /** export: a level on a map other than the built-in wwz02 carries that map's gameplay json (`mapGeo`), so the ad needs no map registry */
@@ -87,7 +118,20 @@ export async function exportLevel(json, { bank } = {}) {
   if (!id || id === 'wwz02') { if (json) delete json.mapGeo; return json; }
   let m = registeredMap(id);
   if (!m && bank && bank.has && bank.has(`gameplay/maps/${id}.json`)) { m = await bank.json(`gameplay/maps/${id}.json`); registerMap(id, m); }   // CLI exports: no studio registry
-  if (m) { const { pathSource, occluderSource, rewardPointsSource, camera, source, ...geo } = m; json.mapGeo = camera && camera.near ? { ...geo, near: camera.near } : geo; }   // near: LocalPlayer FPCamera (0.1 on WWZ maps)   // provenance stays in the studio
+  if (m) {
+    const { camera, ...geo } = m;
+    const C = compileScenario({ ...json, mapGeo: m });
+    const used = new Set(['zombieNornurse', ...C.rounds.flatMap((r) => r.bots.map((b) => b.botType))]);
+    json.mapGeo = {
+      map: m.map, head: m.head, camOffset: m.camOffset, camPitch0: m.camPitch0, camYaw0: m.camYaw0, fov: m.fov, near: camera?.near,
+      paths: Object.fromEntries(Object.entries(geo.paths).filter(([type]) => used.has(type)).map(([type, list]) => [type, list.map((r) => {
+        const p = C.mech.terrain.enabled && r.terrain ? { ...r, ...r.terrain } : r;
+        return { points: p.points, attackPoints: p.attackPoints, ...(C.mech.terrain.enabled ? { spawn: p.spawn, kinds: p.kinds } : {}) };
+      })])),
+      flow: C.mech.terrain.enabled ? m.flow : undefined, spawnCount: m.spawnCount, rewardPoints: m.rewardPoints,
+      occluders: m.occluders?.map(({ node, ...o }) => o),
+    };
+  }   // near: LocalPlayer FPCamera (0.1 on WWZ maps)   // provenance stays in the studio
   return json;
 }
 
@@ -106,7 +150,7 @@ export function validateLevel(json) {
 }
 
 // Scene view seam (docs/SCENE.md): the player camera and the pickup spawn points; moving a pickup writes level.layout.rewardPoints (one undo step).
-const BOT_LABEL = { zombieNorsuit: 'Zombie vest', zombieNornurse: 'Nurse', zombieNornursemix: 'Nurse mix', zombieNorwormanmixClim: 'Zombie leo', zombieNorCrawl: 'Zombie bò', ZombieSuicide: 'Tự sát/chó', BossChainsaw: 'Boss cưa', BossOgre: 'Boss Ogre' };
+const BOT_LABEL = { zombieNorsuit: 'Zombie vest', zombieNornurse: 'Nurse', zombieNornursemix: 'Nurse mix', zombieNorwormanmixClim: 'Zombie leo', zombieNorCrawl: 'Zombie bò', ZombieSuicide: 'Tự sát/chó', BossChainsaw: 'Big Hand', BossOgre: 'Boss Ogre', eat: 'Zombie đang ăn', dogJump: 'Chó nhảy', bomber: 'Bomber', sewer: 'Miệng cống' };
 const REWARD_LABEL = { RapidFire: 'Vật phẩm: Bắn nhanh', ChangeMachineGun: 'Vật phẩm: Đổi súng', ChangeRocket: 'Vật phẩm: Tên lửa' };
 const rewardTypeOf = (key) => PLA.rewards[key] && PLA.rewards[key].rewardType;
 const usedRewardTypes = (level) => new Set((level.rounds || []).flatMap((r) => (r.rewards || []).filter((b) => !b.off).map((b) => rewardTypeOf(b.reward))));
@@ -115,7 +159,7 @@ const sceneSeam = {
     const C = compileScenario(level), out = [], usedR = usedRewardTypes(level);
     Object.entries(C.geo.rewardPoints).forEach(([type, lists], i) => { if (usedR.has(type)) out.push({ kind: 'reward', id: i + 1, type, label: REWARD_LABEL[type] || type, group: 'Vật phẩm', pos: lists[0][0].slice(), rot: [0, 0, 0], scale: [1, 1, 1], size: [0.8, 0.8, 0.8], offset: [0, 0.4, 0], scalable: false, color: '#ffd34d' }); });
     // zombie spawn points: the first point of each route of the bot types this scenario sends (moving one writes level.layout.spawns / routesAdd)
-    const used = [...new Set((level.rounds || []).flatMap((r) => (r.bots || []).filter((b) => !b.off).map((b) => b.botType)))].filter((ty) => C.geo.paths[ty]);
+    const used = [...new Set(C.rounds.flatMap((r) => r.bots.map((b) => b.botType)))].filter((ty) => C.geo.paths[ty]);
     let n = 0;
     for (const ty of used) C.geo.paths[ty].forEach((route, i) => { n++; const src = route.src ?? i; out.push({ kind: 'spawn', id: n, type: ty, route: src, label: `${BOT_LABEL[ty] || ty} · đường ${typeof src === 'string' ? `+${+src.slice(1) + 1}` : src + 1}`, group: 'Điểm ra zombie', pos: route.points[0].slice(), rot: [0, 0, 0], scale: [1, 1, 1], size: [0.6, 1.8, 0.6], offset: [0, 0.9, 0], scalable: false, color: '#ff5a4a', removable: C.geo.paths[ty].length > 1 }); });
     // zombie waypoints: the points a route walks after its spawn point (moving / adding / removing one writes level.layout.routePoints, sim/routes.mjs)
@@ -126,6 +170,7 @@ const sceneSeam = {
     });
     // movable lights (doc.lighting.lights, render/lighting.js): realtime point lights for the zombies, the gun and the pickups
     C.lighting && C.lighting.lights.forEach((l, i) => out.push({ kind: 'light', id: i + 1, label: `Đèn ${i + 1}`, group: 'Ánh sáng', pos: l.pos.slice(), rot: [0, 0, 0], scale: [1, 1, 1], size: [0.4, 0.4, 0.4], offset: [0, 0, 0], scalable: false, color: l.color, removable: true }));
+    C.props.forEach((pos, i) => out.push({ kind: 'prop', id: i + 1, label: `Bình gas ${i + 1}`, group: 'Bình gas', pos: pos.slice(), rot: [0, 0, 0], scale: [1, 1, 1], size: [0.5, 1.2, 0.5], offset: [0, 0.6, 0], scalable: false, removable: true, color: '#f8a344' }));
     out.push({ kind: 'player', id: 0, label: 'Camera người chơi (cố định theo scene Unity)', group: 'Người chơi', pos: C.geo.eye.slice(), rot: [-C.geo.pitch0, C.geo.forwardYaw, 0], scale: [1, 1, 1], size: [0.4, 0.4, 0.6], offset: [0, 0, 0], scalable: false, color: '#4ade80' });
     return out;
   },
@@ -149,6 +194,14 @@ const sceneSeam = {
       if (l) l.pos = patch.pos.slice();
       return;
     }
+    if (kind === 'prop' && patch.pos) {
+      const props = compileScenario(level).props;
+      if (!props[+id - 1]) return;
+      level.layout ||= {};
+      props[+id - 1] = patch.pos.slice();
+      level.layout.explosives = props;
+      return;
+    }
     if (kind !== 'reward' || !patch.pos) return;
     const type = Object.keys(compileScenario(level).geo.rewardPoints)[+id - 1];
     if (!type) return;
@@ -166,6 +219,11 @@ const sceneSeam = {
       return true;
     }
     if (e.kind === 'waypoint') return removeWaypoint(level, e.type, e.route, e.index);
+    if (e.kind === 'prop') {
+      level.layout ||= {};
+      level.layout.explosives = compileScenario(level).props.filter((_, i) => i !== e.id - 1);
+      return true;
+    }
     if (e.kind === 'light') { level.lighting.lights.splice(e.id - 1, 1); return true; }
     if (e.kind === 'reward') {
       for (const r of level.rounds || []) for (const b of r.rewards || []) if (rewardTypeOf(b.reward) === e.type) b.off = true;
@@ -244,9 +302,16 @@ export const zhAdapter = {
   mechanics: MECHANICS,
   scene: sceneSeam,
   audioEvents: AUDIO_EVENTS,
-  // Model Lab (src/shared/modelopt): settings.modelDetail reduces the production meshes of the ad / production tiers; the studio adds models() (src/game/studio.js)
-  modelOptimize: { codec: zmeshCodec, resolve: async (bank, id) => `unity/production/meshes/${id}.zmesh`, budgets: { zombie: { tris: 6000 }, weapon: { tris: 8000 }, pickup: { tris: 4000 }, map: { tris: 12000 } } },
-  hasItem: (level, kind, id) => (kind === 'light' ? !!(level.lighting && level.lighting.lights && level.lighting.lights[+id - 1]) : kind === 'spawn' || kind === 'waypoint' ? sceneSeam.entries(level).some((e) => e.kind === kind && e.id === +id)
+  // Model Lab (src/shared/modelopt): settings.modelDetail / modelGlobal reduce the production meshes of the ad / production tiers. models() lists them from gameplay/meshes.json when
+  // the bank holds it (the command line exporter reads data/ from disk, so a global setting reaches every model there too); the studio replaces it with the imported list (src/game/studio.js)
+  modelOptimize: {
+    codec: zmeshCodec, resolve: async (bank, id) => `unity/production/meshes/${id}.zmesh`, budgets: { zombie: { tris: 6000 }, weapon: { tris: 8000 }, pickup: { tris: 4000 }, map: { tris: 12000 } },
+    models: ({ assets } = {}) => {
+      const raw = assets && assets.bank && assets.bank.files && assets.bank.files.get('gameplay/meshes.json');
+      try { return raw ? JSON.parse(new TextDecoder().decode(raw)).map((m) => ({ id: m.id, kind: m.kind, label: m.label })) : []; } catch (e) { return []; }
+    },
+  },
+  hasItem: (level, kind, id) => (kind === 'light' ? !!(level.lighting && level.lighting.lights && level.lighting.lights[+id - 1]) : kind === 'spawn' || kind === 'waypoint' || kind === 'prop' ? sceneSeam.entries(level).some((e) => e.kind === kind && e.id === +id)
     : kind !== 'reward' || +id >= 1 && +id <= Object.keys(compileScenario(level).geo.rewardPoints).length),
   newLevel: () => plaBaseScenario(),
 };

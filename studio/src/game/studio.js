@@ -52,7 +52,7 @@ if (OURS) editor.on('ready', () => {
   const A = editor.assets;
   if (!A || A.__zhSamples) return;
   const orig = A.templateJson.bind(A);
-  A.templateJson = async (id) => withSampleOverride(id, await orig(id));
+  A.templateJson = async (id) => withSampleOverride(id, await orig(id), A.bank);
   A.__zhSamples = true;
 });
 

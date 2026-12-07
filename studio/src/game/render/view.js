@@ -4,7 +4,9 @@
 // assets.js reports what is placeholder and the studio shows it).
 import { loadGameAssets } from './assets.js';
 import { createGameAudio } from '../engine/audio.js';
+import { effectValue, particleSettings } from '../effects.mjs';
 import { createScreenFx } from './screenfx.js';
+import { jumpPoint } from '../sim/terrain.mjs';
 import { createLighting } from './lighting.js';
 import PLA from '../../../data/gameplay/pla.json' with { type: 'json' };
 
@@ -41,13 +43,68 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
   let shake = null;   // { t, dur, mag, range, seed }: Euler(x, y) = Random(range) * magnitude, a new pick every frame (ShakeCamera)
 
   const zombies = new Map(), rewards = new Map(), props = new Map();
+  let rocket = null;
+  const seen = new Set(), rs = new Set(), ps = new Set();
+  const setPosition = (object, p) => object.position.set(p[0], p[1], -p[2]);
   const toThree = (p) => new THREE.Vector3(p[0], p[1], -p[2]);
+
+  const hpGeometry = own(new THREE.PlaneGeometry(1, 1));
+  const barInk = (color) => own(new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }));
+  const hpBack = barInk('#251a20'), hpGold = barInk('#ffcc57'), hpRed = barInk('#e44748'), hpElite = barInk('#ff9047');
+  function healthBar(s) {
+    const boss = !!s.boss || C.zombies[s.key]?.isBoss;
+    const elite = boss || !/nurse|norsuit/.test(s.key);
+    const width = boss ? 1.85 : elite ? 0.96 : 0.68;
+    const height = boss ? 0.14 : elite ? 0.10 : 0.065;
+    const group = new THREE.Group();
+    const layer = (material, w, h, depth) => {
+      const mesh = new THREE.Mesh(hpGeometry, material);
+      mesh.scale.set(w, h, 1);
+      mesh.position.z = depth;
+      group.add(mesh);
+      return mesh;
+    };
+    if (elite) layer(hpGold, width + 0.08, height + 0.065, 0);
+    layer(hpBack, width, height, 0.006);
+    const fill = layer(elite && !boss ? hpElite : hpRed, width, height * 0.67, 0.012);
+    root.add(group);
+    return { group, fill, width, y: /ogre/.test(s.key) ? 4.05 : boss || /bomber/.test(s.key) ? 2.85 : /dog/.test(s.key) ? 1.24 : 1.92 };
+  }
+
+  function makeRocket() {
+    const group = new THREE.Group();
+    const metal = own(new THREE.MeshStandardMaterial({ color: '#8797aa', metalness: 0.45, roughness: 0.38 }));
+    const trim = own(new THREE.MeshBasicMaterial({ color: '#df8547' }));
+    const flame = own(new THREE.MeshBasicMaterial({ color: '#ffd276', transparent: true, opacity: 0.82, depthWrite: false }));
+    const part = (geometry, material, z, direction = 1) => {
+      const mesh = new THREE.Mesh(own(geometry), material);
+      mesh.rotation.x = direction * Math.PI / 2;
+      mesh.position.z = z;
+      group.add(mesh);
+      return mesh;
+    };
+    part(new THREE.CylinderGeometry(0.13, 0.15, 0.68, 10), metal, 0);
+    part(new THREE.ConeGeometry(0.13, 0.37, 10), trim, 0.52);
+    part(new THREE.CylinderGeometry(0.16, 0.16, 0.08, 10), trim, -0.27);
+    for (let i = 0; i < 4; i++) {
+      const fin = new THREE.Mesh(own(new THREE.BoxGeometry(0.045, 0.36, 0.24)), metal);
+      fin.rotation.z = i * Math.PI / 2;
+      fin.position.set(-Math.sin(fin.rotation.z) * 0.13, Math.cos(fin.rotation.z) * 0.13, -0.27);
+      group.add(fin);
+    }
+    const exhaust = part(new THREE.ConeGeometry(0.12, 0.98, 10), flame, -0.83, -1);
+    group.userData.exhaust = exhaust;
+    return group;
+  }
 
   const api = {
     async setLevel(compiled, ctx) {
       C = compiled;
-      assets = assets || await loadGameAssets({ THREE, bank, map: C.map, mode, settings });
-      if (play && !audio) audio = createGameAudio({ bank, settings, tier: (settings && settings.quality && settings.quality.assetTier) || 'ad' });
+      assets = assets || await loadGameAssets({ THREE, bank, map: C.map, mode, settings, compiled: C });
+      if (play && !settings?.scenePreview) audio?.dispose();
+      if (play && !settings?.scenePreview) audio = createGameAudio({ bank, settings, compiled: C, overrides: C.presentation?.effects?.sounds, tier: (settings && settings.quality && settings.quality.assetTier) || 'ad' });
+      if (rocket) root.remove(rocket);
+      if (!rocket && play && C.mech.missileSupport.enabled) rocket = makeRocket();
       lastSeq = 0; shake = null; if (audio) audio.reset(); if (screen) screen.reset();   // a retry is a new sim whose events count from 1 again
       if (assets.world && !assets.world.parent) root.add(assets.world);
       if (assets.fog) scene.fog = assets.fog;
@@ -59,7 +116,7 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
         weaponRoot.add(w.object); api._weapon = w;
       }
       if (camera) { const near = C.geo.near || CAMERA_DEFAULT.near; if (camera.near !== near) { camera.near = near; camera.updateProjectionMatrix(); } pose(C.geo.forwardYaw, C.geo.pitch0, 0, 0, C.geo.eye); }   // WWZ maps: FPCamera near 0.1 (PLA 0.28)
-      for (const [, z] of zombies) z.dispose(); zombies.clear();
+      for (const [, z] of zombies) { z.dispose(); if (z.hpBar) root.remove(z.hpBar.group); } zombies.clear();
       for (const [, r] of rewards) root.remove(r.object); rewards.clear();
       for (const [, q] of props) root.remove(q.object); props.clear(); cutFov = null;
       if (mode === 'scene') { drawEditOverlay(); sceneEntries(ctx && ctx.entries); }   // the Core's Flat view is a front elevation for grid games: nothing useful to draw there
@@ -67,40 +124,86 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
     update(dt, snap) {
       if (!snap || !C || !assets) return;
       // zombies
-      const seen = new Set();
+      seen.clear();
       for (const s of snap.zombies) {
         let z = zombies.get(s.id);
         if (!z) { z = assets.zombie(s.key); root.add(z.object); zombies.set(s.id, z); }
-        z.object.position.copy(toThree(s.pos)); z.object.rotation.set(0, -s.yaw * D2R, 0);   // Unity yaw a -> three -a (the model sits in a z-mirrored Unity root)
+        setPosition(z.object, s.pos); z.object.rotation.set(0, -s.yaw * D2R, 0);   // Unity yaw a -> three -a (the model sits in a z-mirrored Unity root)
         z.object.visible = !s.hidden;
-        z.update(dt, s);
+        const outline = play && C.presentation?.tutorial?.outline && s.hp > 0 && !s.hidden && s.state !== 'arrive';
+        z.update(dt, outline ? { ...s, outline } : s);
+        const showHp = play && camera && !snap.cutscene && !s.hidden && s.hp > 0 && s.hitAge < 2.25;
+        if (showHp && !z.hpBar) z.hpBar = healthBar(s);
+        if (z.hpBar) {
+          const { group, fill, width, y } = z.hpBar;
+          group.visible = !!showHp;
+          if (showHp) {
+            const ratio = Math.min(1, s.hp / s.maxHp);
+            group.position.copy(z.object.position);
+            group.position.y += y;
+            group.quaternion.copy(camera.quaternion);
+            fill.scale.x = width * ratio;
+            fill.position.x = (ratio - 1) * width / 2;
+          }
+        }
         seen.add(s.id);
       }
-      for (const [id, z] of zombies) if (!seen.has(id)) { root.remove(z.object); z.dispose(); zombies.delete(id); }
+      for (const [id, z] of zombies) if (!seen.has(id)) { root.remove(z.object); if (z.hpBar) root.remove(z.hpBar.group); z.dispose(); zombies.delete(id); }
       // rewards
-      const rs = new Set();
+      rs.clear();
       for (const s of snap.rewards) {
         let r = rewards.get(s.id);
         if (!r) { r = assets.reward(s.key); root.add(r.object); rewards.set(s.id, r); }
-        r.object.position.copy(toThree(s.pos)); r.object.rotation.y = -s.spin * D2R;   // PowerUpDisplay rotates about Unity Y
+        setPosition(r.object, s.pos); r.object.rotation.y = -s.spin * D2R;   // PowerUpDisplay rotates about Unity Y
         r.object.visible = !s.collected;
         rs.add(s.id);
       }
       for (const [id, r] of rewards) if (!rs.has(id)) { root.remove(r.object); rewards.delete(id); }
       // playable 2: gas cylinders (a shot one is gone from the snapshot; the explosion is an event)
-      const ps = new Set();
+      ps.clear();
+      for (const s of snap.blobs || []) {
+        let blob = props.get(s.id);
+        if (!blob) { blob = assets.reward('BloodBlobBullet'); root.add(blob.object); props.set(s.id, blob); }
+        setPosition(blob.object, s.pos); ps.add(s.id);
+      }
       for (const s of snap.props || []) {
         let q = props.get(s.id);
         if (!q) { q = assets.prop ? assets.prop() : null; if (!q) continue; root.add(q.object); props.set(s.id, q); }
-        q.object.position.copy(toThree(s.pos)); ps.add(s.id);
+        setPosition(q.object, s.pos); ps.add(s.id);
       }
       for (const [id, q] of props) if (!ps.has(id)) { root.remove(q.object); props.delete(id); }
       if (camera && play) updateMarks(dt, snap);
       if (audio) audio.update(snap);
       if (!camera) return;
+      const missile = snap.missiles?.[0];
+      if (missile && rocket) {
+        if (!rocket.parent) root.add(rocket);
+        const target = toThree(missile.at);
+        rocket.position.copy(toThree(missile.from)).lerp(target, 1 - missile.t / missile.duration);
+        rocket.lookAt(target);
+        const exhaust = particleSettings(C.presentation?.effects, 'rocketExhaust');
+        rocket.userData.exhaust.visible = exhaust.enabled;
+        rocket.userData.exhaust.scale.set(exhaust.scale, exhaust.scale * (0.85 + 0.15 * Math.sin(snap.time * 90)), exhaust.scale);
+      } else if (rocket?.parent) root.remove(rocket);
       // weapon swap and per-weapon view
       if (api._weapon && api._weapon.id !== snap.weapon) { weaponRoot.remove(api._weapon.object); api._weapon = assets.weaponView(snap.weapon, C.weaponView && C.weaponView[snap.weapon]); weaponRoot.add(api._weapon.object); }
       if (api._weapon) api._weapon.update(dt, snap);
+      const shellFx = particleSettings(C.presentation?.effects, 'Weapon50');
+      const shellParent = shellFx.enabled && snap.firing && /^(w50|w87)$/.test(snap.weapon) ? api._weapon?.fxParent() : null;
+      if (shells?.parent !== shellParent) {
+        shells?.handle?.stop();
+        shells = shellParent ? { parent: shellParent } : null;
+        if (shells) {
+          const run = shells;
+          assets.vfx?.spawn('Weapon50', run.parent, undefined, undefined, shellFx.scale, (s) => s.looping).then((handle) => {
+            if (!handle) return;
+            if (disposed || shells !== run) { handle.dispose(); return; }
+            run.handle = handle;
+            handle.group.traverse((o) => { o.renderOrder = 1001; });
+            trackEffect(handle, shellFx.lifetime);
+          });
+        }
+      }
       // sim events since the last frame: what PLA plays for each
       const evs = snap.events || [];
       for (const e of evs) {
@@ -110,16 +213,19 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
         else if (e.type === 'rewardCollect') fx(e.reward, e.pos); // PowerUpDisplay.CollectedEffect, by reward prefab
         else if (e.type === 'weakBurst') fx('BloodExplotionHead', e.pos);   // WeaknessExplosionController.explosionVFX (bot_zom_bighand)
         else if (e.type === 'missileBlast') {
-          fx('BigExplosion_Rocket', e.at); // Rocket._explosion in the PLA prefab
+          fx('BigExplosion_Rocket', e.at); // ExplosionRocket._timeRelease in the PLA prefab
           shake = { t: 0, dur: 0.2, mag: 0.05, range: [-30, 30], seed: e.seq }; // RocketController (Map6_Zombie)
         }
-        else if (e.type === 'propExplode') { fx('BigExplosion_Rocket', e.pos); shake = { t: 0, dur: 0.2, mag: 0.05, range: [-30, 30], seed: e.seq }; }   // gas cylinder: the PLA rocket blast (the reference plays its own prefab VFX, ADR 0013)
+        else if (e.type === 'slam') fx('bot_zom_bighand', e.at);
+        else if (e.type === 'ogreRoar') shake = { t: 0, dur: 0.5, mag: 0.05, range: [-30, 30], seed: e.seq };
+        else if (e.type === 'ogreBlast') fx('ExplosionOgreOptimize', e.at);
+        else if (e.type === 'propExplode') fx('Oxygen_tanks_02', e.pos); // BinhGa.Explosion plays the cylinder's own ParticleSystem
         else if (e.type === 'bossHit' && C.mech.hitShake && C.mech.hitShake.enabled) shake = { t: 0, dur: 0.5, mag: 0.08, range: [-30, 30], seed: e.seq };   // ref EventAnim_BossZomSwat.ShakeCamera(0.5, 0.1)
         else if (e.type === 'playerHit') {
-          if (screen) screen.hit(e.seq);
+          if (screen && C.presentation?.effects?.screen?.playerHit?.enabled !== false) screen.hit(e.seq, C.presentation?.effects?.screen?.playerHit);
           const H = C.mech.hitShake; if (H && H.enabled && !(shake && shake.dur >= H.dur)) shake = { t: 0, dur: H.dur, mag: H.mag, range: [-30, 30], seed: e.seq };   // playable 2: the camera shakes when the player is hit
         }
-        else if (e.type === 'lose') { if (screen) screen.lose(e.seq); }
+        else if (e.type === 'lose') { if (screen && C.presentation?.effects?.screen?.glass?.enabled !== false) screen.lose(e.seq, C.presentation?.effects?.screen?.glass); }
         else if (e.type === 'hit' && e.chain) { const z = snap.zombies.find((q) => q.id === e.id); if (z) fx('Electric', [z.pos[0], z.pos[1] + 1, z.pos[2]]); }
       }
       for (let i = effects.length - 1; i >= 0; i--) if (!effects[i].update(dt)) effects.splice(i, 1);
@@ -128,7 +234,7 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
       if (shake) {
         shake.t += dt; shake.n = (shake.n || 0) + 1;
         if (shake.t >= shake.dur) shake = null;
-        else { const [a, b] = shake.range, r = (k) => { const x = Math.sin(shake.seed * 12.9898 + shake.n * 78.233 + k) * 43758.5453; return x - Math.floor(x); }; sx = (a + (b - a) * r(1)) * shake.mag; sy = (a + (b - a) * r(2)) * shake.mag; }
+        else { const [a, b] = shake.range, r = (k) => { const x = Math.sin(shake.seed * 12.9898 + shake.n * 78.233 + k) * 43758.5453; return x - Math.floor(x); }; const mag = shake.mag * effectValue(C.presentation?.effects?.screen?.shake?.strength, 1, 0, 4); sx = (a + (b - a) * r(1)) * mag; sy = (a + (b - a) * r(2)) * mag; }
       }
       if (snap.cutscene) { const c = cutscenePose(snap); pose(c.yaw, c.pitch, sx + c.sx, sy + c.sy, c.eye); setFov(c.fov); }   // boss cutscene (ref CutSceneCam.MoveFromAToB + a light shake)
       else { pose(snap.camYaw, snap.pitch, sx, sy, snap.eye); if (cutFov != null) setFov(null); }
@@ -137,11 +243,12 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
     resize(w, h) { if (camera) { camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix(); } api.viewport = { w, h }; },
     gameCamera: () => ({ projection: 'perspective', position: C ? C.geo.eye.slice() : [0, 1.6, 0], rotation: [C ? -(C.geo.pitch0 || 0) : 0, C ? C.geo.forwardYaw : 0, 0], fov: (C && C.presentation && C.presentation.camera.fov) || CAMERA_DEFAULT.fov, near: (C && C.geo.near) || CAMERA_DEFAULT.near, far: CAMERA_DEFAULT.far }),
     dispose() {
-      for (const k of ['tut', 'weak']) if (marks[k]) root.remove(marks[k]);
+      for (const k of ['tut', 'weak', 'weak2']) if (marks[k]) root.remove(marks[k]);
+      disposed = true;
       for (const h of effects) h.dispose();
       if (screen) screen.dispose();
       lighting.dispose();
-      for (const [, z] of zombies) z.dispose();
+      for (const [, z] of zombies) { z.dispose(); if (z.hpBar) root.remove(z.hpBar.group); }
       scene.remove(root); if (camera) scene.remove(camera);
       for (const d of disposables) d.dispose && d.dispose();
       if (assets && assets.dispose) assets.dispose();
@@ -167,10 +274,29 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
   // Unity VFX (engine/particles.js): world effects under a z-mirrored root, the muzzle flash under the weapon model (weapon layer)
   const fxRoot = new THREE.Group(); fxRoot.scale.z = -1; root.add(fxRoot);
   const effects = [];
+  let shells = null, disposed = false;
   const MAX_FX = 40;
   function fx(id, pos, quat, parent = fxRoot, order = 0) {
-    if (!assets || !assets.vfx || effects.length >= MAX_FX) return;
-    assets.vfx.spawn(id, parent, pos, quat).then((h) => { if (!h) return; if (order) h.group.traverse((o) => { o.renderOrder = order; }); effects.push(h); });
+    if (!assets?.vfx || effects.length >= MAX_FX) return;
+    const { enabled, scale, lifetime } = particleSettings(C.presentation?.effects, id);
+    if (!enabled) return;
+    assets.vfx.spawn(id, parent, pos, quat, scale, (s) => id !== 'Weapon50' || !s.looping).then((h) => {
+      if (!h) return;
+      if (disposed) { h.dispose(); return; }
+      if (order) h.group.traverse((o) => { o.renderOrder = order; });
+      trackEffect(h, lifetime);
+    });
+  }
+  function trackEffect(handle, lifetime) {
+    let age = 0;
+    effects.push(lifetime === Infinity ? handle : {
+      dispose: () => handle.dispose(),
+      update(dt) {
+        age += dt;
+        if (age >= lifetime) { handle.dispose(); return false; }
+        return handle.update(dt);
+      },
+    });
   }
   function playShotFx(e) {
     if (api._weapon && api._weapon.fxParent) { const p = api._weapon.fxParent(); if (p) fx('Weapon50', [0, 0, 0], [0, 0, 0, 1], p, 1001); }
@@ -189,8 +315,8 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
   }
   function cutscenePose(snap) {
     const c = snap.cutscene, u = Math.min(1, c.t / c.dur), ease = (x) => x * x * (3 - 2 * x);
-    const k = u < 0.7 ? ease(u / 0.7) : 1 - ease((u - 0.7) / 0.3) * 0.0;   // glide to the boss, then hold on it until the sim hands the camera back
-    const bz = snap.zombies.find((z) => z.id === c.id), t = bz ? [bz.pos[0], bz.pos[1] + 1.4, bz.pos[2]] : c.target;   // the camera follows the boss while it walks in
+    const k = ease(Math.min(1, u / 0.7));   // glide to the boss, then hold on it until the sim hands the camera back
+    const bz = snap.zombies.find((z) => z.id === c.id), t = bz ? [bz.pos[0], bz.pos[1] + (bz.key === 'boss_zom_ogre_optimize' ? 2.4 : 1.4), bz.pos[2]] : c.target;   // the camera follows the boss while it walks in
     const eye = snap.eye, dx = t[0] - eye[0], dy = t[1] - eye[1], dz = t[2] - eye[2];
     const yaw = Math.atan2(dx, dz) / D2R, pitch = Math.atan2(dy, Math.hypot(dx, dz)) / D2R;
     const lerpA = (a, b, x) => a + (((b - a + 540) % 360) - 180) * x;
@@ -198,7 +324,7 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
     return { yaw: lerpA(snap.camYaw, yaw, k), pitch: snap.pitch + (pitch - snap.pitch) * k, eye: [eye[0] + dx * 0.3 * k, eye[1], eye[2] + dz * 0.3 * k], fov: 37 - 8 * k, sx: j(1) * 1.2 * k, sy: j(2) * 1.2 * k };
   }
   // the target mark: PLA's Detector art (p2_target_outer_red = the spiky outer ring, p2_target_inner_red = the inner ring; bank, pipeline/unity/convert-playable2-ui.mjs); a drawn ring when the bank lacks them
-  const marks = { tut: null, weak: null }, ringTex = {};
+  const marks = { tut: null, weak: null, weak2: null }, ringTex = {};
   const ringTexture = (key) => {
     if (ringTex[key]) return ringTex[key];
     const t = ringTex[key] = own(new THREE.Texture()); t.colorSpace = THREE.SRGBColorSpace;
@@ -222,10 +348,14 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
       spinRing(sp, dt * 2.6); sp.visible = true;
     } else if (marks.tut) marks.tut.visible = false;
     const bz = snap.zombies.find((z) => z.boss && z.boss.weak);
-    if (bz) {
-      const sp = marks.weak || (marks.weak = ringSprite());
-      sp.position.copy(toThree(bz.boss.weak.pos)); sp.scale.setScalar(0.7 + 0.12 * Math.sin(snap.time * 12)); spinRing(sp, -dt * 3); sp.visible = true;
-    } else if (marks.weak) marks.weak.visible = false;
+    const targets = bz ? bz.boss.weakParts || [bz.boss.weak] : [];
+    for (const [index, key] of ['weak', 'weak2'].entries()) {
+      const point = targets[index];
+      if (!point) { if (marks[key]) marks[key].visible = false; continue; }
+      const mark = marks[key] || (marks[key] = ringSprite());
+      mark.position.copy(toThree(point.pos)); mark.scale.setScalar(0.7 + 0.12 * Math.sin(snap.time * 12));
+      spinRing(mark, -dt * 3); mark.visible = true;
+    }
   }
 
   // Scene view: one picking root per adapter.scene entry (userData.sceneKey = 'kind:id'), rebuilt on every level change
@@ -238,6 +368,7 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
       const holder = new THREE.Group(); holder.userData.sceneKey = `${e.kind}:${e.id}`;
       holder.position.copy(toThree(e.pos));
       const vis = e.kind === 'reward' ? assets.reward(REWARD_KEY[e.type] || e.type).object
+        : e.kind === 'prop' ? assets.prop().object
         : e.kind === 'spawn' ? new THREE.Mesh(own(new THREE.CylinderGeometry(0.3, 0.3, 1.8, 10)), own(new THREE.MeshBasicMaterial({ color: 0xff5a4a, transparent: true, opacity: 0.45, depthWrite: false })))
           : e.kind === 'waypoint' ? new THREE.Mesh(own(new THREE.SphereGeometry(0.22, 12, 8)), own(new THREE.MeshBasicMaterial({ color: 0x5ad1ff, transparent: true, opacity: 0.8, depthTest: false })))
           : new THREE.Mesh(own(new THREE.ConeGeometry(0.25, 0.6, 12)), own(new THREE.MeshBasicMaterial({ color: 0x4ade80, wireframe: true })));
@@ -259,7 +390,21 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
     for (const [type, list] of Object.entries(C.geo.paths)) {
       if (!C.rounds.some((r) => r.bots.some((b) => b.botType === type))) continue;
       const mat = own(new THREE.LineDashedMaterial({ color: colors[k++ % colors.length], dashSize: 0.4, gapSize: 0.25 }));
-      for (const p of list) { const ln = new THREE.Line(own(new THREE.BufferGeometry().setFromPoints(p.points.map(toThree))), mat); ln.computeLineDistances(); g.add(ln); }
+      const ramp = own(new THREE.LineBasicMaterial({ color: 0x4ade80 }));
+      const jump = own(new THREE.LineBasicMaterial({ color: 0xffa347 }));
+      for (const p of list) {
+        if (!C.mech.terrain.enabled || !p.kinds) {
+          const line = new THREE.Line(own(new THREE.BufferGeometry().setFromPoints(p.points.map(toThree))), mat);
+          line.computeLineDistances(); g.add(line);
+          continue;
+        }
+        for (const [i, b] of p.points.slice(1).entries()) {
+          const a = p.points[i], kind = p.kinds[i];
+          const points = kind === 'jump' ? Array.from({ length: 17 }, (_, j) => jumpPoint(a, b, j / 16, C.mech.terrain.jump)) : [a, b];
+          const line = new THREE.Line(own(new THREE.BufferGeometry().setFromPoints(points.map(toThree))), kind === 'jump' ? jump : kind === 'ramp' ? ramp : mat);
+          line.computeLineDistances(); g.add(line);
+        }
+      }
     }
     const eyeM = new THREE.Mesh(own(new THREE.SphereGeometry(0.25, 12, 8)), own(new THREE.MeshBasicMaterial({ color: 0x4ade80 })));
     eyeM.position.copy(toThree(C.geo.eye)); g.add(eyeM);

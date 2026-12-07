@@ -242,7 +242,13 @@ export function createFpsWeapon({ THREE, bank, id, tier = 'ad', loadTexture = nu
     api.update = (dt, snap) => {
       if (snap) {
         // sim snapshot: reloading wins, then the trigger; one 'shot' event restarts the Fire clip when the trigger is not simply held
-        if (snap.reloading) { if (!st.reloading) api.play('Reload', { duration: snap.reloadDuration || 0 }); }
+        // the Reload clip follows the sim's own reload progress (snap.reloadFrac): the sim reloads in slow motion (active reload) or jumps ahead (fast reload), a clip timed in real
+        // seconds would end early, restart (a second mag swap) and drift from the reload sounds, which the sim fires at its own thirds
+        if (snap.reloading) {
+          if (!st.reloading) { api.play('Reload', { duration: snap.reloadDuration || 0 }); st.synced = true; }
+          const a = actions.Reload, d = clips.Reload && clips.Reload.duration;
+          if (st.synced && st.current === 'Reload' && a && d) { a.timeScale = 0; a.time = Math.min(d - 1e-3, Math.max(0, (snap.reloadFrac || 0) * d)); }
+        } else if (st.synced) { st.synced = false; st.reloading = false; start('Idle', { loop: true, fade: 0.08 }); }
         else {
           api.setFireHeld(!!snap.firing);
           for (const e of snap.events || []) if (e.type === 'shot' && e.seq > lastSeq && !st.held) api.play('Fire');

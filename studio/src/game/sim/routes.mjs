@@ -15,9 +15,10 @@ export function routeOf(level, type, src) {
 /** current waypoints (without the spawn point) as fresh arrays */
 export const tailOf = (level, type, src) => { const r = routeOf(level, type, src); return r ? r.points.slice(1).map((p) => p.slice()) : null; };
 
-function write(level, type, src, tail) {
+function write(level, type, src, tail, kinds) {
   level.layout = level.layout || {};
   level.layout.routePoints = { ...(level.layout.routePoints || {}), [key(type, src)]: tail.map(round) };
+  if (kinds) level.layout.routeKinds = { ...level.layout.routeKinds, [key(type, src)]: kinds };
 }
 
 /** move waypoint `index` (1-based in the route's points: 1 = first waypoint) to `pos` */
@@ -36,7 +37,9 @@ export function addWaypoint(level, type, src, index) {
   if (b) p = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
   else { const prev = pts[index - 1] || a, d = [a[0] - prev[0], 0, a[2] - prev[2]], l = Math.hypot(d[0], d[2]) || 1; p = [a[0] + d[0] / l * 2, a[1], a[2] + d[2] / l * 2]; }
   pts.splice(index + 1, 0, p);
-  write(level, type, src, pts.slice(1));
+  const kinds = r.kinds?.slice();
+  kinds?.splice(index, 0, 'walk');
+  write(level, type, src, pts.slice(1), kinds);
   return index + 1;
 }
 
@@ -44,22 +47,37 @@ export function addWaypoint(level, type, src, index) {
 export function removeWaypoint(level, type, src, index) {
   const tail = tailOf(level, type, src);
   if (!tail || tail.length <= MIN_WAYPOINTS || index < 1 || index > tail.length) return false;
-  tail.splice(index - 1, 1); write(level, type, src, tail); return true;
+  const kinds = routeOf(level, type, src)?.kinds?.slice();
+  kinds?.splice(index - 1, 1);
+  tail.splice(index - 1, 1); write(level, type, src, tail, kinds); return true;
 }
 
 /** drop the scenario's override: the route goes back to the map's waypoints */
 export function resetRoute(level, type, src) {
   const rp = level.layout && level.layout.routePoints;
-  if (!rp || !(key(type, src) in rp)) return false;
-  const next = { ...rp }; delete next[key(type, src)];
+  const rk = level.layout?.routeKinds, id = key(type, src);
+  if (!rp?.[id] && !rk?.[id]) return false;
+  const next = { ...rp }; delete next[id];
+  if (rk?.[id]) { const kinds = { ...rk }; delete kinds[id]; level.layout.routeKinds = kinds; }
   if (Object.keys(next).length) level.layout.routePoints = next; else delete level.layout.routePoints;
   return true;
 }
-export const isEdited = (level, type, src) => !!(level.layout && level.layout.routePoints && level.layout.routePoints[key(type, src)]);
+export const isEdited = (level, type, src) => !!(level.layout?.routePoints?.[key(type, src)] || level.layout?.routeKinds?.[key(type, src)]);
+
+export function setLegKind(level, type, src, index, kind) {
+  const route = routeOf(level, type, src);
+  if (!route || index < 1 || index >= route.points.length || !['walk', 'ramp', 'jump'].includes(kind)) return false;
+  const kinds = route.points.slice(1).map((_, i) => route.kinds?.[i] || 'walk');
+  kinds[index - 1] = kind;
+  level.layout ||= {};
+  level.layout.routeKinds = { ...level.layout.routeKinds, [key(type, src)]: kinds };
+  return true;
+}
 
 /** a duplicated route (routesAdd entry `a<n>`) starts as a copy of the waypoints the source route has now */
 export function copyRoute(level, type, fromSrc, toSrc) {
   if (!isEdited(level, type, fromSrc)) return false;
-  level.layout.routePoints = { ...level.layout.routePoints, [key(type, toSrc)]: level.layout.routePoints[key(type, fromSrc)].map((p) => p.slice()) };
+  const route = routeOf(level, type, fromSrc);
+  write(level, type, toSrc, route.points.slice(1), route.kinds?.slice());
   return true;
 }

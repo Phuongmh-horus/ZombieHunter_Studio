@@ -62,8 +62,10 @@ try {
   await ev(() => __studio.patch('level', 'objective', 'OVERWRITTEN FROM OPEN', { label: 'test' })); await s.settle(300);
   await ev(() => __studio.run('scenario.open'));
   await page.getByRole('tab', { name: /^(Thư viện|Library)$/ }).click();
-  await page.locator(`[data-sc=preset][data-sample="${id}"] [data-sc=preset-more]`).click();
-  await page.getByText(/Ghi đè mẫu bằng kịch bản đang mở|Overwrite the sample with the open scenario/).first().click();
+  const targetName = await ev((i) => __studio.assets.templateJson(i).then((doc) => doc.DraftName || doc.name), id);
+  await page.locator('.topbar button').filter({ visible: true }).and(page.locator('[data-tip="Dự án"], [data-tip="Project"]')).click();
+  await page.locator('.menu').getByText(/Ghi đè mẫu bằng kịch bản đang mở|Overwrite the sample with the open scenario/).click();
+  await page.locator('.menu').getByText(targetName, { exact: true }).click();
   await page.getByRole('button', { name: /^(Ghi đè|Overwrite)( |$)/ }).last().click(); await s.settle(500);
   assert.equal(await ev((i) => __studio.assets.templateJson(i).then((d) => d.objective), id), 'OVERWRITTEN FROM OPEN', 'the sample now opens with the open scenario');
   ok('"Ghi đè mẫu bằng kịch bản đang mở" overwrites the sample');
