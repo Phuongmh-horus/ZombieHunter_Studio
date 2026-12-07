@@ -4,6 +4,20 @@
 
 **Cập nhật 2026-12-02 (ADR 0008, `Playable/KICHBAN.md`).** Màn giao hàng (`data/levels`): **1** = bản gốc PLA (`BotConfigGameZombie 1`, 18 zombie); **2–6** = kịch bản KICHBAN trên năm map; **7–11** = preset S0–S4 cũ (bảng bên dưới, nay là thư viện, không giao hàng). Sinh bằng `node pipeline/scenarios/build.mjs` (hàm thuần trên bản gốc PLA; `--check` chạy bot).
 
+## Giá trị mặc định chung của zombie và vũ khí (2026-12-03, `Playable/Zombie_Weapon_Value.md`)
+
+Áp dụng cho **mọi kịch bản** (kể cả màn gốc PLA); kịch bản vẫn sửa riêng được ở Kịch bản › Người chơi (nhãn "●" = khác số mặc định, nút "Về số mặc định"). Mã: `STUDIO_ZOMBIES`, `PLAYABLE_WEAPONS`, `PLAYER_HP`, `MECHANICS.missileSupport` trong `studio/src/game/sim/scenario.mjs`.
+
+| Đối tượng | Máu | Sát thương | Tốc độ | Nghỉ giữa 2 đòn |
+|---|---:|---:|---:|---:|
+| Zombie thường (nurse, patient, bikini… mọi `bot_zombie_nor_*`) | 200 | 15 | 3 m/s | 3,0 s |
+| Chó cảm tử (`bot_zom_dog_suicide`; bản đồ chưa có chó thường) | 150 | 40 (nổ) | 6,5 m/s | 2,0 s |
+| Bomber | 3000 | 100 | 3 m/s | — |
+| Big Hand | 1000 | 50 | 3 m/s | 3,0 s |
+| Boss Ogre | 12000 | 55 | 3 m/s | 3,0 s (sau đòn hoặc sau choáng) |
+
+Người chơi: máu tối đa **1000**. Súng: Assault Rifle 30 dmg / 30 viên / 0,15 s / nạp 2,5 s / dự trữ 180; LMG 20 / 50 / 0,11 s / 3 s / 300; Minigun 30 / 100 / 0,08 s / 2,5 s / dự trữ vô hạn (thân súng PLA Weapon50). **Đạn dự trữ theo từng súng** (`weapons[id].reserve`, `null` = vô hạn); đổi súng thì nạp lại dự trữ của súng mới; số trong `player.reserve` chỉ còn đặt cho súng khởi đầu. Tên lửa: 1000 sát thương, bán kính nổ 8 m, tầm tìm mục tiêu 50 m, hồi 6 s. Ô đạn hiện `băng/∞` khi dự trữ vô hạn. Tư thế súng cầm tay (`fps-views.mjs`, `convert-playable-guns.mjs`): Assault Rifle pos (0,02 / -0,12 / 0,15), xoay (-3,5° / -2,5°), cỡ 0,45; LMG như rifle nhưng ngang 0,035, nghiêng -5°; Minigun pos (0,035 / -0,15 / 0,40), xoay (-7° / -2°), cỡ 0,45. Tia lửa đầu nòng gắn vào thân súng nên đi theo tư thế.
+
 ## Xuất hàng loạt: một kịch bản × nhiều map × nhiều mạng (2026-12-03)
 
 **Publish › Xuất file › Xuất hàng loạt** (`src/app/modules/scenario/batch.js`): chọn kịch bản đang mở (đã sửa gì cũng tính), tích các map (17 map của catalog) và các mạng (mặc định cả 15), bấm một nút → một file zip `<map>/<mạng>/<file>` + `<map>/sizes.md` + `sizes.md` tổng (map × mạng, MB, "!" = lỗi/vượt giới hạn). Với mỗi map, kịch bản được chuyển bằng `withMap` (`sim/scenario.mjs`): đổi `map`, lấy FOV của map, **bỏ** những gì đặt trên map cũ (điểm ra/điểm vật phẩm đã kéo, đường đi thêm/bớt/sửa, đèn động) — phần còn lại giữ nguyên. Tab **Tối ưu** có mục **Bản xuất hàng loạt** dùng chung lựa chọn map, đo bản generic của từng map đã tích với đúng cài đặt tối ưu hiện tại và báo map nào vượt 5.000.000 byte (không tự cắt gì). Cài đặt tối ưu (mức chất lượng, asset riêng, nhạc) áp dụng cho mọi map.

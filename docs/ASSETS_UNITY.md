@@ -237,7 +237,7 @@ Ghi chú về scene: YAML có 327 tài liệu `MeshRenderer`. Sau khi bung 26 Pr
 
 - Âm thanh: 41 clip trong closure của scene (đi qua 243 tệp), khớp con số 41 của phân tích giai đoạn 1. original 1 351 669 B, production 1 035 869 B, lite 598 935 B. `usedBy` ghi script và field gọi tới clip, ví dụ `WeaponInfo.audioClip` (Firing loop W50/W87), `AudioStartBarrel/EndBarrel`, `AudioReloadIn/Out`, `AudioManager.AttackSounds`, `MedalsUI._medalAudioClips`, `ScreenImpactEffect.audioClips`, `AudioEndGame.*`.
 - VFX: 11 tệp. BloodEffectZom 5 hệ hạt, MetalImpact 4, ConcreteImpact 5, BomberExplotion 1 và 2 mỗi cái 12, Electric 2, LightningBeam 1 line, BloodExplotionHead 10, muzzle Weapon50 2. Projectile_Bullet_Norman/_E là mesh nên được xuất như model.
-- HUD (`ui.json referenceHud`): Unity có thanh HP (`HealthBar/ProcessBg`, `HPImage`), nút reload (`HUDObject/ReloadButton`, `IconReload`, `ReloadCircle`), crosshair (4 thanh `white`), icon súng (`NormalGroup/IconWeapon`, `WeaponIcon/Weapon53, Weapon98`, `Weapon114`). **Không có nguồn Unity** cho: icon trái tim, avatar cùng dòng "KILL THEM ALL", nút bắn tròn (PLA bắn bằng cách giữ ngón tay ở bất kỳ đâu), icon M4A1 và định dạng "28/480".
+- HUD (`ui.json referenceHud`): Unity có thanh HP (`HealthBar/ProcessBg`, `HPImage`), nút reload (`HUDObject/ReloadButton`, `IconReload`, `ReloadCircle`), crosshair (4 thanh `white`), icon súng (`NormalGroup/IconWeapon`, `WeaponIcon/Weapon53, Weapon98`, `Weapon114`). **Không có nguồn Unity** cho: icon trái tim, avatar cùng dòng "KILL THEM ALL", nút bắn tròn (PLA bắn bằng cách giữ ngón tay ở bất kỳ đâu), icon M4A1 và định dạng "28/240".
 
 ## 9. Chưa làm / giới hạn
 

@@ -121,3 +121,11 @@ Mỗi task nêu: lệnh đã chạy, số đếm, ảnh/video đã **mở xem**,
 | Vuốt xoay theo độ nhạy 15 | scene đặt `_sensitivity 1`, trục `Mouse X/Y` có `sensitivity 0.1` → 0,1°/px; giữ chuột vừa xoay vừa BẮN (một ngón) | `PlayerView.cs`, `WeaponController.OnShooting`, `InputManager.asset` |
 | Nurse đi từ waypoint 0 | `moveIndexList = [2,1]` → bắt đầu từ waypoint 1; `Move.Init` trễ 0,1 s | prefab `bot_zombie_nor_nurse` |
 | Bomber/chó tấn công lặp | Tới cuối đường: quay về người chơi, phát anim `isAttack`, sự kiện anim `TakeDamageToPlayer` trừ máu MỘT lần, ẩn thân, tính là 1 kill (`BotDeath`) | `AnimEventBomber.cs`, `BotBomberAttackState.cs` |
+
+### Địa hình zombie trong hai mẫu playable
+
+`mechanics.terrain.enabled` bật chuyển động theo kiểu chặng và trạng thái xuất hiện. `flow` áp vai trò của nhóm (`rounds[].bots[].terrainRole`) theo thiết lập map. `arrival` cho phép tắt riêng `fall`, `descend`, `emerge` hoặc `sleep`. Nhóm có thể ghi đè hướng bằng `lane` hoặc khoảng vào tuyến bằng `startFrac`.
+
+Dữ liệu map mô tả chặng bằng `kinds` hoặc một tuyến có kiểu chặng trong `terrain`. Một chặng chưa đặt kiểu dùng `walk`. Scene View và sim dùng chung cấu hình nhảy. `layout.routeKinds["botType:src"]` giữ kiểu chặng người dùng đã sửa theo thứ tự waypoint.
+
+Renderer và audio nhận các sự kiện `arrive`, `jumpStart`, `land`, `wake`, `slam`, `ogreRoar` và `ogreBlast`. Snapshot cung cấp `pose` và `phaseT` trong trạng thái xuất hiện để phát clip theo thời gian mô phỏng.

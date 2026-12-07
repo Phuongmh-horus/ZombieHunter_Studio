@@ -34,7 +34,7 @@ Mục tiêu: Zombie Hunter Playable Ads Studio (Three.js + Preact, một file HT
 - `data/unity/original/` (139 MB, lossless) không commit; `pipeline/unity` sinh lại từ Unity.
 
 ## Lệnh (trong `studio`)
-- **Chế độ máy chủ (mặc định từ 2026-12-01)**: `npm run build:server` (→ `dist/ZombieHunter.server.html`, ~4 MB, không nhúng data) rồi `npm run studio` (`tools/studio-server.mjs`, 127.0.0.1:5191, phục vụ `data/` trừ `unity/original/` + `/data/bank-index.json`). Launcher: `ZombieHunterStudio.{cmd,sh}` ở gốc repo. Bản một-file cũ vẫn build được nhưng chỉ có map wwz02.
+- **Chế độ máy chủ**: `npm run studio` chạy trực tiếp từ source tại 127.0.0.1:5159. `npm run build` chỉ tạo HTML offline theo yêu cầu, gồm các mẫu đã lưu trên đĩa và asset máy chủ phục vụ. Launcher: `ZombieHunterStudio.{cmd,sh}` ở gốc repo.
 - Build studio: `node pipeline/pack/studio-pack.mjs && node build/build.mjs` (tất định: 2 lần cùng sha256).
 - Test: `CHROME_PATH=/usr/bin/google-chrome node tools/test_all.mjs --jobs 3` (máy này không có trình duyệt của Playwright).
 - Sim/kịch bản: `node tools/tests/zh_sim_test.mjs`, `node pipeline/scenarios/build.mjs --check`.
@@ -44,7 +44,7 @@ Mục tiêu: Zombie Hunter Playable Ads Studio (Three.js + Preact, một file HT
 - `src/game/studio.js` và module `scenario` chạy cả trong build test của game mock → chỉ hoạt động khi adapter là `zombie-hunter`.
 - Level phải giữ `StageId`, `DraftName`, `Grid` và tên số `1..N.json` (lõi + suite mock đọc).
 - `export-cli --all` ghi đè kịch bản ở các mạng tên file cố định (`index.html`) → release xuất từng kịch bản một thư mục.
-- Bản một-file (`build`/`build:fast`) **không có catalog map**: số đo kích thước các map KICHBAN (Tối ưu › Bản xuất hàng loạt) và ảnh map trên thẻ chỉ đúng ở chế độ máy chủ (`build:server` + `PORT=5192 node tools/studio-server.mjs`, rồi `node tools/optimize_report.mjs http://127.0.0.1:5192/`). Đừng `pkill -f` theo tên lệnh trong cùng lệnh Bash (tự giết shell): tắt theo cổng.
+- `build:fast` là bản nhẹ cho test. Đo danh mục map với server hoặc bản offline từ `npm run build` đầy đủ.
 - Scene Unity: áp culling mask của MainCamera (vật thể layer vũ khí), dự án Gamma.
 
 ## Thời gian thực

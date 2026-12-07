@@ -6,9 +6,9 @@ Dành cho người làm quảng cáo (UA), dựng video (VE) và lập trình (D
 
 - Từ 2026-12-01 studio chạy bằng **máy chủ cục bộ** (17 bản đồ nằm trên đĩa, studio chỉ tải phần đang xem hoặc đang xuất). Cần Node.js 20+.
   - Windows: nháy đúp `ZombieHunterStudio.cmd` ở thư mục gốc repo. Linux/macOS: `./ZombieHunterStudio.sh`. Lần đầu tự cài thư viện và dựng trang.
-  - Hoặc trong `studio`: `npm run build:server` rồi `npm run studio`, mở `http://127.0.0.1:5191/` bằng **Google Chrome**.
+  - Hoặc trong `studio`: `npm run studio`, mở `http://127.0.0.1:5159/` bằng **Google Chrome**.
   - Không cần mạng. Đóng cửa sổ máy chủ (Ctrl+C) là tắt studio. Đổi cổng: biến `PORT` (dự án đã lưu gắn với địa chỉ trang, nên giữ cổng cố định).
-- Lần đầu mở: studio nạp kịch bản "PLA wwz02 (bản gốc)" và chuyển sang khung nhìn **3D**.
+- Lần đầu mở: studio nạp kịch bản " wwz02 (bản gốc)" và chuyển sang khung nhìn **3D**.
 - Studio tự lưu (khoảng 2 giây sau mỗi thay đổi) vào bộ nhớ của trình duyệt. Dự án lưu khi mở bản một-file cũ (`file://`) **không tự sang** bản máy chủ: dùng menu dự án › tải file dự án rồi mở lại ở bản mới.
 - Ngôn ngữ: nút **VI / EN** góc trên phải. Vai trò: **VE / UA / Dev** (mỗi vai trò thấy các bảng cần cho công việc của mình).
 
@@ -27,7 +27,7 @@ Dành cho người làm quảng cáo (UA), dựng video (VE) và lập trình (D
 ## 3. Panel Kịch bản
 
 ### 3.0 Bản đồ
-Lưới ảnh các bản đồ của game gốc: PLA wwz02 và khu 1, khu 3 của 8 bản đồ WorldWarZ (khu 1 = level đầu, khu 3 = level trùm). Lọc theo **Map 1…8**. Bấm một ảnh: sân khấu đổi sang bản đồ đó (cảnh, ánh sáng, sương mù, vị trí và góc camera người chơi, đường đi của zombie), FOV lấy theo bản đồ, các điểm đã kéo trên bản đồ cũ bị bỏ. Một bước hoàn tác. Rê chuột lên ảnh để xem file scene Unity gốc và dung lượng.
+Lưới ảnh các bản đồ của game gốc: wwz02 và khu 1, khu 3 của 8 bản đồ WorldWarZ (khu 1 = level đầu, khu 3 = level trùm). Lọc theo **Map 1…8**. Bấm một ảnh: sân khấu đổi sang bản đồ đó (cảnh, ánh sáng, sương mù, vị trí và góc camera người chơi, đường đi của zombie), FOV lấy theo bản đồ, các điểm đã kéo trên bản đồ cũ bị bỏ. Một bước hoàn tác. Rê chuột lên ảnh để xem file scene Unity gốc và dung lượng.
 
 ### 3.1 Thư viện
 Hai kịch bản có sẵn: bản gốc PLA và KICHBAN (`docs/SCENARIOS.md`). Menu ⋯ của thẻ mẫu có **Ghi đè mẫu bằng kịch bản đang mở**; menu ⋯ của preset của tôi có **Ghi đè lên mẫu…** (mẫu mở với nội dung mới từ giờ, **Khôi phục mẫu gốc** để quay lại). **Áp dụng** thay nội dung kịch bản đang mở bằng một bước hoàn tác (Ctrl+Z để quay lại). Dòng trên cùng cho biết kịch bản đang mở khác bản gốc PLA ở phần nào, và nút **Về bản gốc PLA**.
@@ -97,7 +97,9 @@ Nút **Giao diện** mở trình sửa UI: kéo thả, đổi chữ/màu/cỡ ch
 Bảng bên phải (inspector) của phần tử: **đổi loại** (ảnh / chữ / nút / thanh), **kích thước** có khoá giữ tỉ lệ, **Về kích thước gốc của ảnh**, **Về mặc định** (vị trí, cỡ, neo, xoay như HUD gốc của game), với ảnh: **Cách đặt ảnh** (kéo giãn / vừa khung / phủ kín); với chữ: **căn trái/giữa/phải**, **chữ đậm**, **đổ bóng**.
 
 ## 5. Tối ưu
-- **Model Lab** (nút **Model**): chọn model, kéo "Giữ lại" để giảm tam giác, so sánh trước/sau; áp dụng cho mọi bản xuất. Không giảm gì là mặc định.
+- **Model (lưới 3D)** (nút **Model** hoặc tab **Model** ở thanh dưới, cùng kiểu với tab Asset):
+  - **Cài đặt chung** (luôn ở trên cùng): một mức cho mọi model của game. Mẫu sẵn **Gốc / Cân bằng 75% / Nhỏ 50% / Rất nhỏ 25% / Vừa ngân sách** hoặc tự kéo. **Vừa ngân sách** giảm từng model vừa đủ để về dưới ngân sách tam giác của loại nó (zombie, súng, vật phẩm, map), model đã đạt giữ nguyên, tối đa giảm còn 10%. **So sánh trước / sau** đo tổng tam giác, dung lượng và số model vượt ngân sách (chưa ghi gì); **Áp dụng cho tất cả**, **Hoàn tác**.
+  - Chọn một model ở danh sách: phần chỉnh **riêng** (kéo "Giữ lại", so sánh gốc | đã giảm, ngân sách) hiện bên dưới và thắng cài đặt chung (chấm vàng = chỉnh riêng, chấm viền xanh = theo cài đặt chung; "Theo cài đặt chung" bỏ chỉnh riêng). Áp dụng cho Chơi thử và mọi bản xuất. Không giảm gì là mặc định. Chi tiết: `studio/docs/MODELLAB.md`.
 - **Asset (ảnh, âm thanh)**:
   - **Cài đặt chung** (luôn ở trên cùng): một mức cho mọi ảnh (hoặc mọi âm thanh) mà kịch bản đang mở dùng. Mẫu sẵn **Gốc / Cân bằng / Nhỏ / Rất nhỏ** hoặc tự kéo. **So sánh trước / sau** đo tổng dung lượng và cho xem file lớn nhất (ảnh: thanh kéo so sánh; âm thanh: nghe A/B). **Áp dụng cho tất cả**, **Hoàn tác** (hoặc Ctrl+Z). Ảnh dữ liệu (normal, mask…) không bị nén theo cài đặt chung.
   - Chọn một file ở danh sách: phần chỉnh **riêng** của file hiện bên dưới và thắng cài đặt chung (chấm vàng = chỉnh riêng, chấm viền xanh = theo cài đặt chung). Ô **Chỉ file màn này dùng** ẩn các file của bản đồ khác.
@@ -127,3 +129,6 @@ Tất cả chỉ mới kiểm bằng SDK giả lập (mock) của studio; mạng
 - *Không thấy dự án cũ?* Studio lưu theo trình duyệt + file. Mở bằng cùng Chrome, cùng file; hoặc nhập file dự án đã tải.
 - *Âm thanh không kêu trong chơi thử?* Trình duyệt chỉ cho phát âm thanh sau lần chạm đầu.
 - *Muốn khó hơn?* Tăng số chó/bomber, giảm giãn cách, hạ máu khởi đầu, chạy bot kiểm tra.
+
+### Cỡ chữ và cột nhãn
+Nút **thanh trượt** trên thanh trên (cạnh Giao diện): **Cỡ chữ panel** (90–150 %, chỉ phóng nội dung trong panel, khung nhìn và thanh trên giữ nguyên) và **Cột nhãn** (80–220 px, độ rộng phần tên trước ô nhập; nhãn dài tự xuống dòng). Lưu theo trình duyệt. Panel vẫn kéo rộng bằng thanh chia ở mép dock, thả nổi hoặc phóng to (F11); tab trong panel cuộn ngang khi hẹp.
