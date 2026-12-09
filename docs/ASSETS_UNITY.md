@@ -286,7 +286,7 @@ Số byte [ĐO, 2026-12-01]. Cột scene = file bank tier `ad` (mesh production 
 | wwz08_s1 | Map 8 · Khu 1 | 414 256 / 218 996 / 24 402 / 884 768 | 1 542 422 | 1 528 434 | 3 347 676 |
 | wwz08_s3 | Map 8 · Khu 3 | 383 640 / 218 996 / 15 206 / 564 045 | 1 181 887 | 1 167 863 | 3 284 284 |
 
-**5 map được chọn (2026-12-07, ADR 0016):** `wwz01_s1`, `wwz03_s3`, `wwz07_s1`, `wwz05_s3`, `wwz08_s1`. Số đo xuất Order 1 / Order 2 mới nằm ở `docs/SCENARIOS.md`; cột "ad S0 generic b85" ở trên là số của đợt 01/12 (kịch bản S0 cũ) và đã lỗi thời.
+**5 map được chọn (2026-12-09, ADR 0016):** `wwz01_s1`, `wwz03_s3`, `wwz07_s1`, `wwz05_s3`, `wwz04_s1`. Số đo xuất Order 1 / Order 2 mới nằm ở `docs/SCENARIOS.md`; cột "ad S0 generic b85" ở trên là số của đợt 01/12 (kịch bản S0 cũ) và đã lỗi thời.
 
 Mọi map WWZ nhẹ hơn wwz02 (3,28–4,15 MB so với 4,54 MB): texture WWZ là atlas (2–12 texture/khu), mesh 13–41 nghìn tam giác.
 

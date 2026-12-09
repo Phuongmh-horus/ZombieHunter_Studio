@@ -1,6 +1,6 @@
 Order playable 1.
 - 1 kịch bản chung, 5 map tự chọn, chỉ hiện những UI cơ bản giống ảnh ref 
-- (Ghi chú 2026-12-07) 5 map được chọn, dùng cho cả Order 1 và Order 2: Map 1 Khu 1 (`wwz01_s1`), Map 3 Khu 3 (`wwz03_s3`), Map 7 Khu 1 (`wwz07_s1`), Map 5 Khu 3 (`wwz05_s3`), Map 8 Khu 1 (`wwz08_s1`). Xem `docs/adr/0016-nam-map-duoc-chon.md`.
+- (Ghi chú 2026-12-09) 5 map được chọn, dùng cho cả Order 1 và Order 2: Map 1 Khu 1 (`wwz01_s1`), Map 3 Khu 3 (`wwz03_s3`), Map 7 Khu 1 (`wwz07_s1`), Map 5 Khu 3 (`wwz05_s3`), Map 4 Khu 1 (`wwz04_s1`). Xem `docs/adr/0016-nam-map-duoc-chon.md`.
 - Phía trên có thanh máu, text "Kill Them All" hoặc tương tự và lượng đạn giống ref: /mnt/DULIEU/GameGoc/WorldWarZ/Assets/_Game/Playable/Screenshot from 2026-11-30 11-28-50.png
 - Chọn model súng có cánh tay cầm(khởi đầu với assault rifle hoặc LMG), có nút Fire đỏ ở bottom-right:/mnt/DULIEU/GameGoc/WorldWarZ/Assets/_Game/Playable/fire_button.png
 - Text: Swipe To Kill Zombies nhấp nháy

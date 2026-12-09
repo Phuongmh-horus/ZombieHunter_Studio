@@ -37,8 +37,12 @@ const read = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || 'nu
 const write = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* private mode: the selection lasts for this page only */ } };
 let sel = read();
 const currentMap = () => (editor.level && editor.level.map) || 'wwz02';
-/** ticked map ids (nothing stored yet = the open scenario's own map) */
-export const selectedMaps = () => (Array.isArray(sel.maps) ? sel.maps : [currentMap()]);
+/** Keep saved choices. On first use, the two Order templates default to the delivery map list. */
+export function selectedMaps() {
+  if (Array.isArray(sel.maps)) return sel.maps;
+  const id = editor.level?.id;
+  return ['kichban-wwz01_s1', 'kichban2-wwz01_s1'].includes(id) ? studioConfig.orderMaps : [currentMap()];
+}
 /** ticked network ids (nothing stored yet = every network) */
 export const selectedNetworks = () => (Array.isArray(sel.networks) ? sel.networks : networkRows().map((n) => n.id));
 export function setMaps(ids) { sel = { ...sel, maps: [...new Set(ids)] }; write(sel); changed(); }

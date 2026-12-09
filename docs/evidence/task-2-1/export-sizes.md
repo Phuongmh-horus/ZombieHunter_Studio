@@ -1,6 +1,6 @@
 # Ma trận dung lượng Generic
 
-Dữ liệu mẫu thực tế sau áp dụng sample override, Base85, runtime thô, auto-fit tắt. Giới hạn Generic là 5.000.000 byte. Hai dòng cuối tái kiểm ngân sách lịch sử ngoài danh sách năm map đã chọn.
+Dữ liệu mẫu thực tế sau áp dụng sample override, Base85, runtime thô, auto-fit tắt. Giới hạn Generic là 5.000.000 byte. Bảng ghi lại lần đo với danh sách trước ngày 09/12/2026. Hai dòng cuối tái kiểm ngân sách cho các map ngoài danh sách lúc đó. Xem danh sách và số đo hiện hành trong [SCENARIOS.md](../../SCENARIOS.md).
 
 | Map | Order 1 (byte) | Order 2 (byte) |
 | --- | ---: | ---: |

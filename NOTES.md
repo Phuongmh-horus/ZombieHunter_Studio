@@ -27,8 +27,8 @@ Mục tiêu: Zombie Hunter Playable Ads Studio (Three.js + Preact, một file HT
 ## 2026-12-03 (phiên playable 2, ADR 0013)
 - Màn 3 = KICHBAN 2 (dựng lại playable `html_ZH14_op4_Playable_Tutorial_Manh.html`): `hud: 'p2'`, công tắc `medals / gasProps / activeReload / reloadTutorial / bossFight / hitShake`; phân tích `docs/analysis/PLAYABLE2_REF.md`. HUD P2 thay HUD cũ theo màn (`zhUiDoc(level)`), nên màn 1–2 không gánh ảnh P2. Boss BigHand là đồ thế chỗ. Map 6 vượt 5 MB (BUDGET); màn 1 còn 741 B dưới giới hạn (script runtime nhúng thô: mỗi byte mã tính; HUD P2 là dữ liệu `hudDoc` của màn 3, xem FeatureProgress mục 4).
 
-## 2026-12-07: 5 map được chọn
-- Order 1 và Order 2 dùng cùng 5 map: `wwz01_s1`, `wwz03_s3`, `wwz07_s1`, `wwz05_s3`, `wwz08_s1` (ADR 0016, `docs/SCENARIOS.md`). Danh sách cũ (Map 1, 3, 5, 6, 8 khu 1) đã thay. Tài liệu số liệu zombie/súng đã chỉnh theo `Playable/Zombie_Weapon_Value.md`.
+## 2026-12-09: 5 map được chọn
+- Order 1 và Order 2 dùng cùng 5 map: `wwz01_s1`, `wwz03_s3`, `wwz07_s1`, `wwz05_s3`, `wwz04_s1` (ADR 0016, `docs/SCENARIOS.md`). Danh sách cũ (Map 1, 3, 5, 6, 8 khu 1) đã thay. Tài liệu số liệu zombie/súng đã chỉnh theo `Playable/Zombie_Weapon_Value.md`.
 
 ## Bố cục
 - `docs/`: `HUONG_DAN.md` (hướng dẫn), `GAMEPLAY.md` (luật + nguồn C#), `SCENARIOS.md`, `ASSETS_UNITY.md` (agent trích xuất), `VERIFICATION.md`, `CONTRACTS.md`, `PHASE1_TONG_HOP.md`, `analysis/`, `img/`.

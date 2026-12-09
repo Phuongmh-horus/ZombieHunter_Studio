@@ -6,5 +6,6 @@
   "pascal": "ZombieHunter",
   "flat": "zombie_hunter",
   "projectExtension": "zombie_hunterproj",
+  "orderMaps": ["wwz01_s1", "wwz03_s3", "wwz07_s1", "wwz05_s3", "wwz04_s1"],
   "note": "Branding tokens of this project. tools/new_game.mjs replaces them (id -> kebab id, name -> display name, pascal -> file names, flat -> storage keys / package id)."
 }

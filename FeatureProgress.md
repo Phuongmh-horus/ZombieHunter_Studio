@@ -20,7 +20,7 @@ Studio Three.js một file HTML (`studio/`, Preact + Three.js) để người kh
 | Xuất hàng loạt map × mạng | **Xong** (ADR 0012): Publish › Xuất file, một zip `<map>/<mạng>/<file>` |
 | Zombie stats, ánh sáng, Loading, thẻ kết | **Xong** (ADR 0011, 0012); ánh sáng nướng của map không dời được |
 | Giá trị zombie/vũ khí mặc định, pose súng FPP, cỡ chữ + cột nhãn panel | **Xong** (2026-12-03, mục 3): số của `Playable/Zombie_Weapon_Value.md` áp dụng cho mọi kịch bản |
-| 5 map được chọn (2026-12-07, ADR 0016) | Map 1 Khu 1, Map 3 Khu 3, Map 7 Khu 1, Map 5 Khu 3, Map 8 Khu 1 cho cả Order 1 và Order 2. Xuất generic đo 07/12: Order 1 4,27–4,67 MB, Order 2 4,54–4,93 MB, đều dưới 5 MB (`docs/SCENARIOS.md`) |
+| 5 map được chọn (2026-12-09, ADR 0016) | Map 1 Khu 1, Map 3 Khu 3, Map 7 Khu 1, Map 5 Khu 3, Map 4 Khu 1 cho cả Order 1 và Order 2. Generic với runtime thô vượt 5 MB ở Order 2 trên Map 4 Khu 1 và Map 5 Khu 3 (`docs/SCENARIOS.md`) |
 | **Còn mở** | Asset thay thế, playtest boss (mục 4). Map 6 không còn trong danh sách được chọn |
 
 ## 3. Đã làm (tóm tắt, theo phiên)
@@ -57,7 +57,7 @@ Studio Three.js một file HTML (`studio/`, Preact + Three.js) để người kh
 
 **Còn lại**
 - **Order 2**: cần playtest trực tiếp để duyệt nhịp boss, cân âm lượng; nhân vật hướng dẫn và âm nạp nhanh dùng asset WWZ thay thế (báo người dùng tìm đường dẫn đúng).
-- **5 Dung lượng (BUDGET)**: *(cập nhật 07/12: Map 6 không nằm trong 5 map được chọn; 5 map được chọn đều dưới 5 MB, xem `docs/SCENARIOS.md`.)* Số cũ: Map 6 xuất ~5,30–5,33 MB (mọi kịch bản vượt trên Map 6); màn 1 PLA gốc 4.903.866 B và màn 2 4.961.377 B sau lần build cuối (số cũ 4.999.259 B / còn 741 B đã lỗi thời; Map 6 chưa đo lại); `facebook_html` (2 MB) vẫn vượt. Người dùng chọn preset Cân bằng hoặc giảm nội dung; không cắt logic để lách.
+- **5 Dung lượng (BUDGET)**: *(cập nhật 09/12: Map 6 nằm ngoài danh sách giao. Xem dung lượng hiện tại tại `docs/SCENARIOS.md`.)* Số cũ: Map 6 xuất ~5,30–5,33 MB (mọi kịch bản vượt trên Map 6); màn 1 PLA gốc 4.903.866 B và màn 2 4.961.377 B sau lần build cuối (số cũ 4.999.259 B / còn 741 B đã lỗi thời; Map 6 chưa đo lại); `facebook_html` (2 MB) vẫn vượt. Người dùng chọn preset Cân bằng hoặc giảm nội dung; không cắt logic để lách.
 - **BUDGET mới**: `zh_maps` báo màn 2 trên `wwz02_s3` 5.082.807 B (xem mục 8); phải điều tra phần thêm của phiên khác trước khi commit.
 - **Số mặc định mới ảnh hưởng cân bằng**: bot kiểm tra `build.mjs --check` vẫn thắng cả hai màn KICHBAN nhưng KICHBAN 2 khó hơn (máu thấp nhất 16–82 %); cần playtest và chỉnh nếu thấy quá khó. Chó thường (20 dmg, 5 m/s, 2 s) chưa có zombie trong dữ liệu nên chưa dùng.
 - **Gu ánh sáng**: `lightmap 1.5` chưa so ảnh Unity; nếu vẫn tối người dùng tự thêm đèn trong Scene.

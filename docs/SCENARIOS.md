@@ -4,19 +4,19 @@
 
 **Cập nhật 2026-12-02 (ADR 0008, `Playable/KICHBAN.md`).** Màn giao hàng (`data/levels`): **1** = bản gốc PLA (`BotConfigGameZombie 1`, 18 zombie); **2–6** = kịch bản KICHBAN trên năm map; **7–11** = preset S0–S4 cũ (bảng bên dưới, nay là thư viện, không giao hàng). Sinh bằng `node pipeline/scenarios/build.mjs` (hàm thuần trên bản gốc PLA; `--check` chạy bot).
 
-## 5 map được chọn cho Order 1 và Order 2 (2026-12-08, ADR 0016)
+## 5 map được chọn cho Order 1 và Order 2 (2026-12-09, ADR 0016)
 
-| Map | ID Studio | Preset vào màn | Order 1 / Order 2 (byte) |
+| Map | ID Studio | Tuyến vào màn | Order 1 / Order 2 (byte) |
 |---|---|---|---:|
-| Map 1 · Khu 1 | `wwz01_s1` | Lối phố bên hông và mái gần hơn | 4.323.203 / 4.585.433 |
-| Map 3 · Khu 3 | `wwz03_s3` | Lối hầm bên phải cho walker, chó chạy và bomber | 4.528.275 / 4.790.415 |
-| Map 7 · Khu 1 | `wwz07_s1` | Lối hai bên phố và cú rơi từ mép mái | 4.651.410 / 4.913.437 |
-| Map 5 · Khu 3 | `wwz05_s3` | Chó từ rail trên cao đáp xuống đường rồi chạy tới người chơi | 4.683.815 / 4.945.935 |
-| Map 8 · Khu 1 | `wwz08_s1` | Lối hành lang và cú rơi từ dưới trần | 4.289.238 / 4.551.370 |
+| Map 1 · Khu 1 | `wwz01_s1` | Lối phố bên hông và mái gần hơn | 4.369.958 / 4.632.176 |
+| Map 3 · Khu 3 | `wwz03_s3` | Lối hầm bên phải cho walker, chó chạy và bomber | 4.575.024 / 4.837.146 |
+| Map 7 · Khu 1 | `wwz07_s1` | Lối hai bên phố và cú rơi từ mép mái | 4.713.180 / 4.975.192 |
+| Map 5 · Khu 3 | `wwz05_s3` | Chó từ rail trên cao đáp xuống đường rồi chạy tới người chơi | 4.745.587 / **5.007.689** |
+| Map 4 · Khu 1 | `wwz04_s1` | Tuyến có sẵn dọc đường ray và qua dốc thoải | 4.981.148 / **5.243.431** |
 
-Đo bằng export CLI, profile generic và base85. Cả 10 bản đều dưới 5.000.000 byte. Tọa độ preset được lưu trong `studio/src/game/sim/route-presets.json`. Các route từ dữ liệu map vẫn có thể được giữ khi kịch bản chứa chỉnh sửa riêng cho route đó.
+Đo trên mẫu gốc (màn 2 và 3) bằng export CLI, profile Generic, Base85 và runtime thô. Order 2 trên Map 4 Khu 1 và Map 5 Khu 3 vượt 5.000.000 byte. Bật nén runtime (`--compress --no-fit`) cho hai bản Generic này cho kết quả lần lượt **4.708.061** và **4.472.319** byte. Tọa độ preset được lưu trong `studio/src/game/sim/route-presets.json`. Các route từ dữ liệu map vẫn có thể được giữ khi kịch bản chứa chỉnh sửa riêng cho route đó.
 
-Dữ liệu `data/levels` vẫn chỉ có màn 1 (PLA), 2 (Order 1 trên Map 1 Khu 1) và 3 (Order 2 trên Map 1 Khu 1). Map còn lại tạo bằng Publish › Xuất hàng loạt. Bản đồ khu 3 của Map 3 và Map 5 chưa có flow riêng trong `docs/maps/05_MAP_FLOWS.md` mục 3.10 ("ghi chú chung cho khu 3"). Bình gas và thùng dầu của Order 2 tự đặt theo tuyến đi của từng map.
+Dữ liệu `data/levels` vẫn chỉ có màn 1 (PLA), 2 (Order 1 trên Map 1 Khu 1) và 3 (Order 2 trên Map 1 Khu 1). Map còn lại tạo bằng Publish › Xuất hàng loạt. Hai mẫu Order mặc định chọn năm map ở bảng trên. Lựa chọn đã lưu trong trình duyệt được ưu tiên. Bản đồ khu 3 của Map 3 và Map 5 chưa có flow riêng trong `docs/maps/05_MAP_FLOWS.md` mục 3.10 ("ghi chú chung cho khu 3"). Bình gas và thùng dầu của Order 2 tự đặt theo tuyến đi của từng map.
 
 ## Giá trị mặc định chung của zombie và vũ khí (cập nhật 2026-12-07 theo `Playable/Zombie_Weapon_Value.md` và `STUDIO_ZOMBIES` trong `scenario.mjs`)
 
@@ -66,7 +66,7 @@ Dựng lại playable tham chiếu `html_ZH14_op4_Playable_Tutorial_Manh.html` v
 4. **Đợt 2**: **một boss** (cập nhật 07/12: **Ogre** thay BigHand, 12000 máu / 55 sát thương / 3 m/s theo số mặc định chung; lúc dựng ban đầu là BigHand 20 000 / 60 / 1,35 m/s) vào bằng cutscene 3,5 s + rung nhẹ; khi nó tấn công: hoạt ảnh chậm 0,2× + điểm yếu hiện (đỏ, 800 máu, 5 s; số lúc dựng, chưa đối chiếu lại sau khi chuyển sang Ogre), đủ sát thương → **choáng** (ngắt đòn, tiếng + rung), rocket nổ trúng cũng làm choáng; bị đánh → rung màn hình. Mở nút tên lửa kèm hướng dẫn đóng băng, 2 quả, hồi 6 s, hết thì GET MORE → store.
 5. **Kết**: như KICHBAN 1 (thẻ thắng / thua của ADR 0012: tên game, YOU WIN / YOU LOSE, PLAY NOW / REPLAY nhấp nháy → store).
 
-Bot kiểm tra (số đo cũ của 03/12, trước khi đổi số mặc định và boss, chưa đo lại): thắng 36–48 s; người đứng yên thua ~43 s. Bản xuất đo ngày 07/12 trên 5 map được chọn: 4,54–4,93 MB, tất cả dưới 5 MB (bảng ở mục "5 map được chọn"); số 03/12 (Map 1 4,89 MB, Map 6 5,30 MB) đã lỗi thời.
+Bot kiểm tra (số đo cũ của 03/12, trước khi đổi số mặc định và boss, chưa đo lại): thắng 36–48 s; người đứng yên thua ~43 s. Xem dung lượng Order 2 hiện hành ở mục “5 map được chọn”.
 
 ## Ánh sáng và số liệu (2026-12-02, ADR 0011)
 
