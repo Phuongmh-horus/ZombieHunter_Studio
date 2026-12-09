@@ -10,10 +10,10 @@ import './autotest.css';
 import { AutoTestPanel } from './AutoTest.jsx';
 import { available, run, cancel, R } from './store.js';
 
-const FOR_ADS = ['ua', 'dev'];
+const AUTHOR = ['dev'];
 
 export function register() {
-  registerPanel({ id: 'autotest', roles: FOR_ADS, slot: 'dock', order: 40, group: 'tools', title: 'panel.autotest', icon: 'activity', when: available, component: AutoTestPanel });
-  registerCommand({ id: 'autotest.open', roles: FOR_ADS, label: 'at.cmd.open', icon: 'activity', group: 'view', when: available, run: () => layout.reveal('autotest') });
+  registerPanel({ id: 'autotest', roles: AUTHOR, slot: 'dock', order: 40, group: 'tools', title: 'panel.autotest', icon: 'activity', when: available, component: AutoTestPanel });
+  registerCommand({ id: 'autotest.open', roles: AUTHOR, label: 'at.cmd.open', icon: 'activity', group: 'view', when: available, run: () => layout.reveal('autotest') });
   editor.provide('autotest', { run, cancel, available, state: R });
 }

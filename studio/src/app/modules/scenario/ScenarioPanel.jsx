@@ -10,7 +10,7 @@ import { locate } from '../../shell/layout/model.mjs';
 import { editor } from '../../core/editor.js';
 import { useTopic } from '../../core/hooks.js';
 import { Section, Field, Slider, NumberField, TextField, Select, Toggle, Check, Segmented, Button, IconButton, Chip, Badge, Empty } from '../../ui/kit.jsx';
-import { routeTypeName } from '../../../game/sim/playable-routes.mjs';
+import { routeTypeName, ROUTE_ZOMBIES } from '../../../game/sim/playable-routes.mjs';
 import { MECHANICS, WEAPON_IDS, weaponSource, compileScenario, plaBaseScenario, STEP, weapon as weaponOf, zombieType, lightingOf, withMap, MAX_LIGHTS, setExplosivesCount } from '../../../game/sim/scenario.mjs';
 import { createZhSim } from '../../../game/sim/sim.mjs';
 import { WEAPON_NAMES } from '../../../game/hud.mjs';
@@ -103,7 +103,7 @@ export function ScenarioPanel() {
   const active = tabs.find((tab) => tab.id === selected) || tabs[0];
   return (
     <div class="sc-panel" data-sc="panel">
-      <DockTabs defs={tabs} active={active} onSelect={setTab} parentPanel="scenario" icons class="sc-tabs" />
+      <DockTabs defs={tabs} active={active} onSelect={setTab} parentPanel="scenario" class="sc-tabs" />
       {active ? <ScenarioBody tab={active} /> : <Empty icon="sliders" title={t('sc.tab.allDocked')} />}
     </div>
   );
@@ -327,8 +327,12 @@ function Round({ r, i, n, rounds, setRounds, paths, actual }) {
       <div class="sc-sub">{t('sc.pace.zombies')}</div>
       {bots.map((b, k) => (
         <div class="sc-grp" key={k} data-sc="group">
-          <div class="sc-row"><Select value={b.zombie} options={ZOMBIES} onChange={(v) => upd({ bots: bots.map((x, j) => (j === k ? { ...x, zombie: v, terrainRole: undefined } : x)) }, 'zombie type')} />
-            <Select value={b.botType} options={paths} onChange={(v) => upd({ bots: bots.map((x, j) => (j === k ? { ...x, botType: v, terrainRole: undefined } : x)) }, 'path')} />
+          <div class="sc-row"><Select value={b.zombie} options={ZOMBIES} onChange={(v) => {
+              const matching = Object.keys(ROUTE_ZOMBIES).find((route) => ROUTE_ZOMBIES[route] === v && paths.some((p) => p.value === route));
+              const botType = matching || (ROUTE_ZOMBIES[b.botType] ? 'zombieNornurse' : b.botType);
+              upd({ bots: bots.map((x, j) => (j === k ? { ...x, zombie: v, botType, terrainRole: undefined } : x)) }, 'zombie type');
+            }} />
+            <Select value={b.botType} options={paths} onChange={(v) => upd({ bots: bots.map((x, j) => (j === k ? { ...x, botType: v, zombie: ROUTE_ZOMBIES[v] || (v === 'zombieNorwormanmixClim' && Object.values(ROUTE_ZOMBIES).includes(x.zombie) ? 'bot_zombie_nor_nurse' : x.zombie), terrainRole: undefined } : x)) }, 'path')} />
             <IconButton icon="trash" danger onClick={() => upd({ bots: bots.filter((_, j) => j !== k) }, 'delete group')} /></div>
           {b.terrainRole && !b.off && (() => {
             const live = actual[bots.slice(0, k).filter((x) => !x.off).length];
@@ -423,7 +427,7 @@ function Mechanics() {
             <div class="sc-row"><Toggle value={cur.enabled} onChange={(x) => P(`mechanics.${k}`, { ...cur, enabled: x }, `${k} ${x ? 'on' : 'off'}`)} />
               <b class="grow">{t(`sc.m.${k}`)}</b><span title={def.origin}><Badge kind={origin === 'studio' ? 'warn' : 'info'}>{t(`sc.m.origin.${origin}`)}</Badge></span></div>
             {cur.enabled && <div class="sc-grid3">{Object.entries(def).filter(([p, dv]) => !['enabled', 'origin'].includes(p) && (dv === null || typeof dv !== 'object')).map(([p, dv]) => (
-              <Field key={p} label={t(k === 'gasProps' && p === 'count' ? 'sc.m.props.count' : `sc.m.p.${p}`)} stack>
+              <Field key={p} label={t(k === 'gasProps' && p === 'count' ? 'sc.m.props.count' : `sc.m.p.${p}`)} stack={typeof dv !== 'boolean'} class={typeof dv === 'boolean' ? 'sc-wide' : undefined}>
                 {p === 'gift' || p === 'weapon' ? <Select value={cur[p]} options={WEAPONS} onChange={(x) => P(`mechanics.${k}`, { ...cur, [p]: x }, p)} />
                   : p === 'reward' ? <Select value={cur.reward} options={REWARDS} onChange={(x) => P(`mechanics.${k}`, { ...cur, reward: x }, p)} />
                     : k === 'gasProps' && p === 'count' ? <NumberField value={Array.isArray(L().layout?.explosives) ? placed : cur.count} min={0} max={99} step={1} onChange={(x) => {
@@ -432,12 +436,18 @@ function Mechanics() {
                       editor.replaceLevel(next, t('sc.m.props.count'));
                     }} />
                       : p === 'count' ? <div class="sc-row"><Check value={cur.count == null} label={t('sc.m.p.unlimited')} onChange={(x) => P(`mechanics.${k}`, { ...cur, count: x ? null : 2 }, p)} />{cur.count != null && <NumberField value={cur.count} min={1} max={99} step={1} onChange={(x) => P(`mechanics.${k}`, { ...cur, count: x }, p)} />}</div>
+                        : k === 'gasProps' && p === 'barrels' ? <Toggle value={cur.barrels} onChange={(x) => {   // the switch decides the type of EVERY prop: drop the per-prop types stored with the placed positions
+                          const next = structuredClone(L());
+                          next.mechanics = { ...next.mechanics, gasProps: { ...cur, barrels: x } };
+                          if (next.layout) delete next.layout.explosiveBarrels;
+                          editor.replaceLevel(next, t('sc.m.p.barrels'));
+                        }} />
                         : typeof dv === 'boolean' ? <Toggle value={cur[p]} onChange={(x) => P(`mechanics.${k}`, { ...cur, [p]: x }, p)} />
                           : <NumberField value={cur[p]} min={0} max={100000} step={dv < 1 ? 0.05 : 1} precision={dv < 1 ? 2 : 0} onChange={(x) => P(`mechanics.${k}`, { ...cur, [p]: x }, p)} />}
               </Field>))}</div>}
             {k === 'gasProps' && cur.enabled && placed < cur.count && <div class="hint">{t('sc.m.props.placed', { placed })}</div>}
             {k === 'terrain' && cur.enabled && <div class="sc-grid3">
-              {['fall', 'sleep'].map((pose) => <Field key={pose} label={t(`sc.terrain.${pose}`)} stack>
+              {['fall', 'sleep'].map((pose) => <Field key={pose} label={t(`sc.terrain.${pose}`)} class="sc-wide">
                 <Toggle value={cur.arrival?.[pose] !== false} onChange={(value) => P('mechanics.terrain', { ...cur, arrival: { ...cur.arrival, [pose]: value } }, pose)} />
               </Field>)}
             </div>}
@@ -516,9 +526,9 @@ function Ending() {
         {m.enabled && <Field label={t('sc.m.p.gift')} stack><Select value={m.gift} options={WEAPONS} onChange={(x) => P('mechanics.softLose', { ...m, gift: x }, 'gift')} /></Field>}
       </Section>
       <Section id="sc-tier" title={t('sc.end.tier')} icon="image">
-        <Segmented block value={(editor.settings.quality && editor.settings.quality.assetTier) || 'ad'} options={[{ value: 'ad', label: t('sc.end.tier.ad') }, { value: 'lite', label: t('sc.end.tier.lite') }]}
-          onChange={(x) => editor.patch('settings', 'quality.assetTier', x === 'ad' ? undefined : x, { label: 'asset tier' })} />
-        <div class="hint">{t((editor.settings.quality && editor.settings.quality.assetTier) === 'lite' ? 'sc.end.tier.lite.hint' : 'sc.end.tier.ad.hint')}</div>
+        <Segmented block value={(editor.settings.quality && editor.settings.quality.assetTier) || 'lite'} options={[{ value: 'ad', label: t('sc.end.tier.ad') }, { value: 'lite', label: t('sc.end.tier.lite') }]}
+          onChange={(x) => editor.patch('settings', 'quality.assetTier', x, { label: 'asset tier' })} />
+        <div class="hint">{t((editor.settings.quality && editor.settings.quality.assetTier) !== 'ad' ? 'sc.end.tier.lite.hint' : 'sc.end.tier.ad.hint')}</div>
         <div class="sc-row"><Button size="sm" icon="cube" onClick={() => editor.run('modellab.open')}>{t('sc.end.modellab')}</Button><Button size="sm" icon="image" onClick={() => editor.run('module.assets.open')}>{t('sc.end.assetlab')}</Button></div>
       </Section>
       <Section id="sc-store" title={t('sc.end.store')} icon="link">

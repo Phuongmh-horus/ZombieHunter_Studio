@@ -2,6 +2,12 @@
 
 Dành cho người làm quảng cáo (UA), dựng video (VE) và lập trình (Dev). Không cần biết lập trình để tạo, chơi thử và xuất playable.
 
+## Chọn vai trò
+
+Lần mở đầu, chọn **PLA** để biên tập toàn bộ, **UA** để tối ưu và xuất quảng cáo, hoặc **VE** để chỉnh camera quay và ghi hình. Studio hiển thị tour phù hợp sau khi chọn. Có thể đổi vai trò từ header và mở lại tour bằng nút **?**. Dự án đang mở tiếp tục được dùng khi đổi vai trò. [Xem ma trận panel, nút và lệnh](STUDIO_ROLES.md).
+
+Dùng **← / →** để chuyển vai trò hoặc tab đang focus, **Home / End** để đến mục đầu hoặc cuối. Có thể cuộn ngang dải tab khi dock hẹp. Khi focus thanh phân cách, dùng các phím mũi tên để đổi kích thước theo từng bước. Trong ô văn bản, **Enter** xác nhận giá trị và **Esc** bỏ bản nháp đang gõ. Với xuất một mạng, Studio hiện «Đang đóng gói file…» cho đến khi file sẵn sàng hoặc có lỗi.
+
 ## 1. Mở studio
 
 - Từ 2026-12-01 studio chạy bằng **máy chủ cục bộ** (17 bản đồ nằm trên đĩa, studio chỉ tải phần đang xem hoặc đang xuất). Cần Node.js 20+.
@@ -45,7 +51,7 @@ Hai kịch bản có sẵn: bản gốc PLA và KICHBAN (`docs/SCENARIOS.md`). M
 **Vũ khí** (đầu thẻ): chọn súng (chấm • = kịch bản đang dùng, ✎ = đã chỉnh), sửa **sát thương / viên**, **băng đạn**, **thời gian giữa 2 phát**, **thời gian nạp**, **không cần nạp**, và **đạn dự trữ**. Ô có chấm màu là khác số gốc (rê chuột xem số gốc); **Về số gốc** bỏ mọi chỉnh của súng đó. Dòng dưới cùng tính sẵn sát thương/giây, số phát hạ một Nurse và thời gian bắn hết băng. Số chỉnh lưu trong kịch bản (`weapons`), bot kiểm tra và bản xuất dùng đúng số này.
 
 Mỗi **đợt** (round) gồm các nhóm zombie và vật phẩm:
-- **Loại**: Nurse (100 HP, đi bộ), Chó tự sát (800 HP, chạy nhanh, nổ khi tới), Bomber (3000 HP, nổ khi tới), Big Hand (800 HP, trùm: bắn trúng điểm yếu ×1,5, đủ 600 sát thương vào điểm yếu thì chết ngay).
+- **Loại** (số mặc định chung, sửa riêng được ở Kịch bản › Người chơi › Zombie): Nurse và zombie thường khác (200 máu, 15 sát thương, đi bộ 2,5 m/s), Chó tự sát (150 máu, nổ 40 sát thương, chạy 4,5 m/s), Bomber (3000 máu, nổ khi tới), Big Hand (1000 máu, 50 sát thương, 3 m/s, trùm: bắn trúng điểm yếu ×1,5, đủ 600 sát thương vào điểm yếu thì chết ngay).
 - **Đường đi**: nhóm đường đi trong scene Unity (số sau tên = số đường).
 - **Số lượng**, **Chờ (s)** (bắt đầu sau bao lâu), **Giãn cách (s)** (giữa hai con).
 - **Ra khi đủ kill**: 0 = theo thời gian; N = xuất hiện khi số kill trong đợt đạt đúng N (dùng cho bất ngờ, phục kích).

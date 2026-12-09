@@ -3,11 +3,12 @@ import { t, hasString } from '../core/i18n.js';
 import { shortcutLabel } from '../core/util.js';
 import { Icon } from '../ui/icons.jsx';
 import { openModal } from '../ui/overlay.jsx';
+import { shownInMode } from '../core/uimode.js';
 
 function Body() {
   const groups = new Map();
-  for (const c of registry.list('commands', (x) => x.shortcut)) { const g = c.group || 'app'; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(c); }
-  for (const tl of registry.list('tools', (x) => x.shortcut)) { if (!groups.has('tools')) groups.set('tools', []); groups.get('tools').push({ ...tl, icon: tl.icon }); }
+  for (const c of registry.list('commands', (x) => x.shortcut && shownInMode(x))) { const g = c.group || 'app'; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(c); }
+  for (const tl of registry.list('tools', (x) => x.shortcut && shownInMode(x))) { if (!groups.has('tools')) groups.set('tools', []); groups.get('tools').push({ ...tl, icon: tl.icon }); }
   return (
     <div class="pad" style="display:grid;grid-template-columns:repeat(2,1fr);gap:18px 28px">
       <div style="grid-column:1/-1" class="hint row"><Icon name="info" size={15} />{t('help.panTip')}</div>

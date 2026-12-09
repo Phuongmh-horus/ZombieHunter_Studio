@@ -2,6 +2,7 @@
 // The exporter runs in the page (it is browser safe); the runtime IIFE comes from the build (`virtual:playable-runtime`), the data bank from the studio's data pack.
 // The document stays in `editor` (level, settings, ad): this store never keeps a copy of it, only results keyed by a hash of the inputs.
 import { editor } from '../../core/editor.js';
+import { t } from '../../core/i18n.js';
 import { registry } from '../../core/registry.js';
 import { Emitter } from '../../core/events.js';
 import { downloadBlob } from '../../core/util.js';
@@ -42,6 +43,7 @@ export const state = {
   results: new Map(),                            // network id -> { key, status:'running'|'done'|'error', row, ms, at }
   html: null,                                    // { network, key, text } the html of the last finished export (preview)
   running: 0, measureAll: null,                  // { n, total } while "measure every network" runs
+  oneBusy: null,
   all: null, allBusy: null,                      // last export-all result { rows, zip, csv, md } / { n, total, id }
   previewWin: null,                              // () => iframe window (the Preview tab registers it, poster capture uses it)
   lenInfo: null,                                 // { id, measured, seconds, tier, note } last length preset applied
@@ -144,26 +146,42 @@ export function saveBytes(bytes, name, mime) { downloadBlob(toBlob(bytes, mime),
 
 /** export the selected network and download it (also when it has errors: the toast says so) */
 export async function exportNow(network = selectedNetwork()) {
-  if (!hasLevel()) { editor.toast('No stage is open', { kind: 'warning' }); return null; }
+  if (!hasLevel()) { editor.toast(t('pub.noLevel.hint'), { kind: 'warning' }); return null; }
+  if (state.oneBusy || state.allBusy) return null;
   const key = inputKey(network);
-  let bytes = null, row = null;
-  try {
-    row = await exportOne({ level: editor.level, settings: exportSettings(), ad: effectiveAd(), network, bank: await bankForExport(adapter(), editor.assets.bank, editor.settings), runtimeJs, trackingJs, options: { name: exportName(network), encoding: options.encoding, compressRuntime: options.compressRuntime, ...extraOptions() } });
-  } catch (e) { row = { error: String(e && e.message || e) }; }
-  if (!row || row.error || !row.bytes) { editor.toast(`${row && row.error ? row.error : 'export failed'}`.slice(0, 220), { kind: 'error', duration: 6000 }); return row; }
-  bytes = row.bytes;
-  saveBytes(bytes, row.file, row.mime);
-  state.results.set(network, { key, status: 'done', row: { ...row, html: null, bytes: network === selectedNetwork() ? row.bytes : null }, ms: 0, at: Date.now() });
+  const exportOptions = { name: exportName(network), encoding: options.encoding, compressRuntime: options.compressRuntime, ...extraOptions() };
+  state.oneBusy = network;
   changed();
-  editor.toast(`${row.file} · ${(bytes.length / 1e6).toFixed(2)} MB${row.ok ? '' : ` · ${row.errors} errors`}`, { kind: row.ok ? 'success' : 'warning', duration: 4200 });
-  editor.emit('publish.exported', { network, file: row.file, ok: !!row.ok });          // extensions that are one-offs (the profiler box) reset here
-  return row;
+  try {
+    const { level, settings, ad, assetSettings } = structuredClone({
+      level: editor.level, settings: exportSettings(), ad: effectiveAd(), assetSettings: editor.settings,
+    });
+    const assets = editor.assets.bank;
+    const game = adapter();
+    // Let the disabled action and progress message render before packing.
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const bank = await bankForExport(game, assets, assetSettings);
+    const row = await exportOne({ level, settings, ad, network, bank, runtimeJs, trackingJs, options: exportOptions });
+    if (!row?.bytes || row.error) throw new Error(row?.error || t('pub.exp.fail'));
+    saveBytes(row.bytes, row.file, row.mime);
+    state.results.set(network, { key, status: 'done', row: { ...row, html: null, bytes: network === selectedNetwork() ? row.bytes : null }, ms: 0, at: Date.now() });
+    editor.toast(`${row.file} · ${(row.bytes.length / 1e6).toFixed(2)} MB${row.ok ? '' : ` · ${row.errors} ${t('pub.sev.error').toLowerCase()}`}`, { kind: row.ok ? 'success' : 'warning', duration: 4200 });
+    editor.emit('publish.exported', { network, file: row.file, ok: !!row.ok });
+    return row;
+  } catch (e) {
+    const error = String(e?.message || e);
+    editor.toast(t('pub.exp.failed', { msg: error.slice(0, 220) }), { kind: 'error', duration: 6000 });
+    return { error };
+  } finally {
+    state.oneBusy = null;
+    changed();
+  }
 }
 
 let cancelFlag = false;
 export function cancelExportAll() { cancelFlag = true; }
 export async function exportEveryNetwork() {
-  if (!hasLevel() || state.allBusy) return null;
+  if (!hasLevel() || state.oneBusy || state.allBusy) return null;
   cancelFlag = false;
   state.allBusy = { n: 0, total: networkRows().length, id: '' }; changed();
   try {

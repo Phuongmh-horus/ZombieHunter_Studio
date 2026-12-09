@@ -14,7 +14,7 @@ function Body({ close }) {
   const [sel, setSel] = useState(0);
   const ref = useRef(null);
   const list = useMemo(() => {
-    const all = [...registry.list('commands'), ...registry.list('tools').map((tl) => ({ id: 'tool.' + tl.id, label: tl.label, icon: tl.icon, shortcut: tl.shortcut, group: 'tools', run: () => editor.setTool(tl.id) }))]
+    const all = [...registry.list('commands'), ...registry.list('tools').map((tl) => ({ ...tl, id: 'tool.' + tl.id, label: tl.label, icon: tl.icon, shortcut: tl.shortcut, group: 'tools', run: () => editor.setTool(tl.id) }))]
       .filter((c) => shownInMode(c) && (!c.when || c.when(editor)));
     const f = fold(q.trim());
     if (!f) return all.filter((c) => !c.hidden);                       // `hidden` commands (one per palette item / layer / aspect) show up in searches only
@@ -31,12 +31,12 @@ function Body({ close }) {
   };
   useEffect(() => { document.querySelector('.cp-list .on')?.scrollIntoView({ block: 'nearest' }); }, [sel]);
   return (
-    <div class="cp">
+    <div class="cp" role="dialog" aria-modal="true" aria-label={t('top.palette')}>
       <div class="cp-in"><Icon name="search" size={18} /><input ref={ref} value={q} placeholder={t('palette.placeholder')} onInput={(e) => setQ(e.currentTarget.value)} onKeyDown={key} /></div>
       <div class="cp-list">
         {!list.length && <div class="empty">{t('palette.none')}</div>}
         {list.map((c, i) => (
-          <button type="button" key={c.id} class={i === sel ? 'on' : ''} onMouseEnter={() => setSel(i)} onClick={() => run(c)}>
+          <button type="button" key={c.id} class={i === sel ? 'on' : ''} data-command={c.id} onMouseEnter={() => setSel(i)} onClick={() => run(c)}>
             <Icon name={c.icon || 'dots'} size={16} /><span class="grow ellipsis">{t(c.label, c.labelArgs)}</span>
             {c.group && <span class="muted" style="font-size:13px">{hasString('group.' + c.group) ? t('group.' + c.group) : c.group}</span>}
             {c.shortcut && String(c.shortcut).split('|')[0] && <span class="kbd">{shortcutLabel(String(c.shortcut).split('|')[0])}</span>}

@@ -33,6 +33,7 @@ const vi = {
   'pub.pre.explain': 'Giải thích', 'pub.pre.fix': 'Cách xử lý', 'pub.pre.raw': 'Thông điệp gốc', 'pub.pre.code': 'Mã', 'pub.pre.blocked': 'Có lỗi: file xuất vẫn tải được để xem nhưng mạng sẽ từ chối',
   'pub.sev.error': 'Lỗi', 'pub.sev.warning': 'Cảnh báo', 'pub.sev.info': 'Ghi chú',
 
+  'pub.ad.tracking.error.url': 'Nhập địa chỉ bắt đầu bằng https:// hoặc http://.', 'pub.ad.tracking.error.id': 'Dùng chữ, số, dấu chấm, gạch dưới hoặc gạch nối. Bắt đầu bằng chữ hoặc số.',
   'pub.ad.tracking': 'Tracking (analytics)', 'pub.ad.tracking.on': 'Đưa tracking vào bản build', 'pub.ad.tracking.preview': 'Gửi tracking khi preview trong studio', 'pub.ad.tracking.preview.tip': 'Tắt (mặc định): tab Xem trước chạy đúng file xuất nhưng không gửi sự kiện, để dữ liệu trên server chỉ đến từ quảng cáo thật.', 'pub.prev.track.on': 'Tracking: đang gửi sự kiện từ bản xem trước (creative id có hậu tố _preview)', 'pub.prev.track.off': 'Tracking: tắt trong bản xem trước (bật ở tab Quảng cáo)', 'pub.ad.tracking.endpoint': 'Endpoint', 'pub.ad.tracking.appId': 'App id', 'pub.ad.tracking.creativeId': 'Creative id', 'pub.ad.tracking.creativeId.auto': 'tự động: tên file xuất',
   'pub.ad.tracking.pol.allowed': 'Mạng này cho phép request mạng: tracking được đưa vào file.', 'pub.ad.tracking.pol.discouraged': 'Mạng này không ghi rõ cho phép request mạng: tracking vẫn được đưa vào nhưng có thể bị chặn hoặc bị từ chối khi duyệt.', 'pub.ad.tracking.pol.forbidden': 'Mạng này cấm request mạng: tracking bị bỏ khỏi file xuất.',
   'pub.ad.store': 'Link cửa hàng', 'pub.ad.android': 'Google Play (Android)', 'pub.ad.ios': 'App Store (iOS)', 'pub.ad.default': 'Link dự phòng',
@@ -72,6 +73,7 @@ const vi = {
   'pub.prev.status': 'Trạng thái: {s}',
 
   'pub.exp.title': 'Xuất file', 'pub.exp.one': 'Xuất {network}', 'pub.exp.file': 'Tên file', 'pub.exp.all': 'Xuất tất cả mạng (zip)', 'pub.exp.all.sub': 'Một file zip: mỗi mạng một thư mục + bảng dung lượng sizes.csv / sizes.md.',
+  'pub.exp.building': 'Đang đóng gói file…', 'pub.exp.waitAll': 'Đợi lượt xuất nhiều mạng hoàn tất.',
   'pub.exp.running': 'Đang xuất {n}/{total}: {id}', 'pub.exp.done': 'Đã xuất {n} mạng, {ok} đạt', 'pub.exp.cancel': 'Dừng',
   'pub.exp.table': 'Bảng dung lượng', 'pub.exp.copyMd': 'Chép Markdown', 'pub.exp.copied': 'Đã chép bảng', 'pub.exp.csv': 'Tải CSV', 'pub.exp.col.network': 'Mạng', 'pub.exp.col.file': 'File', 'pub.exp.col.size': 'Dung lượng', 'pub.exp.col.limit': 'Giới hạn', 'pub.exp.col.status': 'Trạng thái',
   'pub.exp.ok': 'Đạt', 'pub.exp.fail': 'Lỗi', 'pub.exp.saved': 'Đã lưu {file}', 'pub.exp.failed': 'Xuất thất bại: {msg}', 'pub.exp.blocked': 'Có {n} lỗi chặn xuất: file vẫn được tải xuống để kiểm tra',
@@ -118,6 +120,7 @@ const en = {
   'pub.pre.explain': 'Explanation', 'pub.pre.fix': 'What to do', 'pub.pre.raw': 'Original message', 'pub.pre.code': 'Code', 'pub.pre.blocked': 'There are errors: the file can still be downloaded to inspect it, but the network would reject it',
   'pub.sev.error': 'Error', 'pub.sev.warning': 'Warning', 'pub.sev.info': 'Note',
 
+  'pub.ad.tracking.error.url': 'Enter an address starting with https:// or http://.', 'pub.ad.tracking.error.id': 'Use letters, numbers, periods, underscores or hyphens. Start with a letter or number.',
   'pub.ad.tracking': 'Tracking (analytics)', 'pub.ad.tracking.on': 'Include tracking in the build', 'pub.ad.tracking.preview': 'Send tracking from the studio preview', 'pub.ad.tracking.preview.tip': 'Off (default): the Preview tab runs the exported file without sending events, so the server only gets data from real ads.', 'pub.prev.track.on': 'Tracking: the preview sends events (creative id ends with _preview)', 'pub.prev.track.off': 'Tracking: off in the preview (switch it on in the Ad tab)', 'pub.ad.tracking.endpoint': 'Endpoint', 'pub.ad.tracking.appId': 'App id', 'pub.ad.tracking.creativeId': 'Creative id', 'pub.ad.tracking.creativeId.auto': 'auto: the export name',
   'pub.ad.tracking.pol.allowed': 'This network allows network requests: tracking is included.', 'pub.ad.tracking.pol.discouraged': 'This network does not document network requests as allowed: tracking is included but may be blocked or fail review.', 'pub.ad.tracking.pol.forbidden': 'This network forbids network requests: tracking is left out of the export.',
   'pub.ad.store': 'Store links', 'pub.ad.android': 'Google Play (Android)', 'pub.ad.ios': 'App Store (iOS)', 'pub.ad.default': 'Fallback link',
@@ -157,6 +160,7 @@ const en = {
   'pub.prev.status': 'Status: {s}',
 
   'pub.exp.title': 'Export file', 'pub.exp.one': 'Export {network}', 'pub.exp.file': 'File name', 'pub.exp.all': 'Export every network (zip)', 'pub.exp.all.sub': 'One zip: a folder per network + the size table sizes.csv / sizes.md.',
+  'pub.exp.building': 'Building the file…', 'pub.exp.waitAll': 'Wait for the multi-network export to finish.',
   'pub.exp.running': 'Exporting {n}/{total}: {id}', 'pub.exp.done': 'Exported {n} networks, {ok} passed', 'pub.exp.cancel': 'Stop',
   'pub.exp.table': 'Size table', 'pub.exp.copyMd': 'Copy Markdown', 'pub.exp.copied': 'Table copied', 'pub.exp.csv': 'Download CSV', 'pub.exp.col.network': 'Network', 'pub.exp.col.file': 'File', 'pub.exp.col.size': 'Size', 'pub.exp.col.limit': 'Limit', 'pub.exp.col.status': 'Status',
   'pub.exp.ok': 'Pass', 'pub.exp.fail': 'Fail', 'pub.exp.saved': 'Saved {file}', 'pub.exp.failed': 'Export failed: {msg}', 'pub.exp.blocked': '{n} blocking errors: the file is still downloaded so you can inspect it',

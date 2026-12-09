@@ -186,3 +186,11 @@ button.chip { cursor: pointer; transition: all var(--t-fast); } button.chip:hove
 /* issue / status pills */
 .sev { display: inline-flex; align-items: center; gap: 6px; font-weight: 650; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; }
 .sev.error { color: var(--err); } .sev.warning, .sev.warn { color: var(--warn); } .sev.info { color: var(--info); } .sev.ok { color: var(--ok); }
+
+.tabs { min-width: 0; overflow: auto hidden; scrollbar-width: thin; scrollbar-color: var(--line-3) transparent; }
+.tabs .tab { flex: none; white-space: nowrap; }
+.tabs .tab:hover { background: var(--bg-2); }
+.tabs .tab.on { background: var(--acc-dim); }
+@media (max-width: 640px) {
+  .modal-back { padding: 12px; }
+}

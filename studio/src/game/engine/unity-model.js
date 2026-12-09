@@ -92,18 +92,16 @@ export function toGeometry(dec) {
 }
 
 async function materialsFor(assets, json, ids, opts = {}) {
-  const out = [];
-  for (const id of ids) {
+  return Promise.all(ids.map(async (id) => {
     const desc = json.materials[id];
-    if (!desc) { out.push({ material: new THREE.MeshBasicMaterial({ color: 0xff00ff }), shadow: null }); continue; }
-    const tex = {};
-    for (const [prop, t] of Object.entries(desc.textures)) {
+    if (!desc) return { material: new THREE.MeshBasicMaterial({ color: 0xff00ff }), shadow: null };
+    const textures = await Promise.all(Object.entries(desc.textures).map(async ([prop, t]) => {
       const info = json.textures[t.tex];
-      if (info) tex[prop] = await assets.texture(t.tex, info);
-    }
-    out.push(createUnityMaterial(desc, (p) => tex[p] || null, opts));
-  }
-  return out;
+      return [prop, info ? await assets.texture(t.tex, info) : null];
+    }));
+    const tex = Object.fromEntries(textures);
+    return createUnityMaterial(desc, (p) => tex[p] || null, opts);
+  }));
 }
 
 /**
@@ -174,6 +172,11 @@ export async function createUnityModel(assets, id, { shadows = true } = {}) {
   return model;
 }
 
+/** The two dog jump clips carry a baked +7 m on the `root` bone (jump_start holds 7, jump_onair falls 7 -> 0 in 1 s): the original game puts the dog at the landing spot and lets
+ *  the clip fake the drop from the roof. The studio sim already flies the dog from the jump node to the landing node (terrain.mjs jumpPoint), so keeping the offset lifts the dog
+ *  up to 7 m above its own position when the jump starts (it seems to snap back to a high node whatever height the author gave the node). The sim owns the height: drop it. */
+const LIFTED_ROOT_CLIPS = /^bot_zom_dog_jump_(start|onair)_Fixed$/;
+
 /** Plays Unity clips on a model: by clip id, by Animator state name, or legacy Animation clip name. */
 export class UnityAnimator {
   constructor(assets, model, desc) {
@@ -201,14 +204,18 @@ export class UnityAnimator {
     return this.desc.controller?.layers?.[0]?.states || [];
   }
 
-  /** THREE.AnimationClip for a clip id (bound to this model). */
-  async clip(id) {
+  /** THREE.AnimationClip for a clip id (bound to this model). `inPlace` drops the clip's own travel: the position tracks of the animator node and of its first bone
+   *  (`root`), where an animation bakes a fall from height (the fall zombie's "Nhay": +5 m on `root`, +1.3 m on the node, both 0 at the landing). A caller that already
+   *  moves the model along the fall (the sim's jump leg) asks for this; the arrival state, where the clip IS the fall, does not. */
+  async clip(id, inPlace = false) {
     // Model instances share binding names (n0, n1, ...); each mixer still owns its actions.
-    return this.assets.once(`animation:${this.model.json.id}:${this.desc.node}:${id}`, async () => {
+    return this.assets.once(`animation:${this.model.json.id}:${this.desc.node}:${id}${inPlace ? ':inplace' : ''}`, async () => {
       const c = await this.assets.clip(id);
       const tracks = [];
       const missing = [];
       for (const t of c.tracks) {
+        if (inPlace && t.prop === 'position' && t.path.split('/').length <= 1) continue;
+        if (t.prop === 'position' && t.path === 'root' && LIFTED_ROOT_CLIPS.test(c.name)) continue;
         const node = this.paths.get(t.path);
         if (!node) { missing.push(t.path); continue; }
         const Track = t.prop === 'quaternion' ? THREE.QuaternionKeyframeTrack : THREE.VectorKeyframeTrack;
@@ -221,8 +228,8 @@ export class UnityAnimator {
   }
 
   /** Play a clip id. opts: { loop (default from clip), speed, fade (s), startTime }. Returns the AnimationAction. */
-  async play(id, { loop, speed = 1, fade = 0, startTime = 0 } = {}) {
-    const clip = await this.clip(id);
+  async play(id, { loop, speed = 1, fade = 0, startTime = 0, inPlace = false } = {}) {
+    const clip = await this.clip(id, inPlace);
     const action = this.mixer.clipAction(clip);
     const doLoop = loop ?? clip.userData.loop;
     action.setLoop(doLoop ? THREE.LoopRepeat : THREE.LoopOnce, Infinity);
@@ -238,7 +245,7 @@ export class UnityAnimator {
   }
 
   /** Play an Animator state by name (motion + state speed; 1D blend trees use `blend` to pick the nearest child). */
-  async playState(name, { fade = 0, blend = 0 } = {}) {
+  async playState(name, { fade = 0, blend = 0, inPlace = false } = {}) {
     const s = this.states.find((x) => x.name === name);
     if (!s) throw new Error(`state ${name} not in controller`);
     let motion = s.motion;
@@ -246,7 +253,7 @@ export class UnityAnimator {
       motion = motion.children.reduce((a, b) => (Math.abs(b.threshold - blend) < Math.abs(a.threshold - blend) ? b : a)).motion;
     }
     if (!motion) return null;
-    return this.play(motion, { speed: s.speed, fade });
+    return this.play(motion, { speed: s.speed, fade, inPlace });
   }
 
   /** Legacy Animation: clip by name (Fire, Idle, Reload_In ...). */
@@ -275,52 +282,65 @@ export async function createUnityScene(assets, id, { lightmaps = true, exrLoader
   const json = typeof id === 'string' ? await assets.scene(id) : id;
   const r = json.render;
   const root = createUnityRoot();
-  const lm = [];
-  if (lightmaps) {
-    for (const l of r.lightmaps || []) {
+  const lm = lightmaps
+    ? await Promise.all((r.lightmaps || []).map(async (l) => {
       const t = l.tiers?.[assets.texTier || assets.tier];
-      if (!t) { lm.push(null); continue; }
+      if (!t) return null;
       if (assets.tier === 'original') {
-        if (!exrLoader) { lm.push(null); continue; }
+        if (!exrLoader) return null;
         const tex = await exrLoader(assets.baseUrl + t.file);
         // Gamma project: Unity feeds the shader gamma-encoded lightmap values (sRGB transfer of the linear bake).
         const d = tex.image.data;
         for (let i = 0; i < d.length; i++) if ((i & 3) !== 3) d[i] = d[i] <= 0.0031308 ? d[i] * 12.92 : 1.055 * d[i] ** (1 / 2.4) - 0.055;
         tex.needsUpdate = true;
         tex.channel = 1;
-        lm.push({ tex, intensity: 1 });
-      } else {
-        const tex = await assets.loadTextureUrl(t.file);
-        tex.colorSpace = THREE.NoColorSpace;
-        tex.channel = 1;
-        lm.push({ tex, intensity: r.lightmapScale });
+        return { tex, intensity: 1 };
       }
-    }
-  }
+      const tex = await assets.loadTextureUrl(t.file);
+      tex.colorSpace = THREE.NoColorSpace;
+      tex.channel = 1;
+      return { tex, intensity: r.lightmapScale };
+    }))
+    : [];
   const ctx = { json: r, materials: r.materials, textures: r.textures, meshes: r.meshes };
+  const visible = r.objects.filter((o) => o.id && (cullingMask == null || ((cullingMask >>> (o.layer || 0)) & 1) === 1));
   const objects = [];
-  for (const o of r.objects) {
-    if (!o.id) continue;
-    if (cullingMask != null && ((cullingMask >>> (o.layer || 0)) & 1) !== 1) continue;   // never drawn by that camera: not built (and not shipped)
-    let geometry = await assets.geometry(o.id);
-    const lmi = o.lightmap && lm[o.lightmap.index];
-    if (lmi && geometry.attributes.uv1) {
-      // Per-renderer lightmap scale/offset (Unity: uv2 * ST.xy + ST.zw); meshes are shared so clone the uv1.
-      geometry = geometry.clone();
-      const a = geometry.attributes.uv1;
-      const [sx, sy, ox, oy] = o.lightmap.st;
-      for (let i = 0; i < a.count; i++) a.setXY(i, a.getX(i) * sx + ox, a.getY(i) * sy + oy);
+  // Bound simultaneous loads and add meshes in Unity order for transparent render ties.
+  for (let i = 0; i < visible.length; i += 32) {
+    const batch = await Promise.all(visible.slice(i, i + 32).map(async (o) => {
+      const lmi = o.lightmap && lm[o.lightmap.index];
+      const [geometry, mats] = await Promise.all([
+        assets.geometry(o.id),
+        materialsFor(assets, ctx, o.mats, lmi ? { lightMap: lmi.tex, lightMapIntensity: lmi.intensity } : {}),
+      ]);
+      return { o, geometry, mats, lmi };
+    }));
+    for (const loaded of batch) {
+      const { o, mats, lmi } = loaded;
+      let { geometry } = loaded;
+      if (lmi && geometry.attributes.uv1) {
+        // The lightmap transform differs per instance. Share the other vertex buffers.
+        const shared = geometry;
+        const a = shared.attributes.uv1.clone();
+        geometry = new THREE.BufferGeometry();
+        geometry.setIndex(shared.index);
+        geometry.attributes = { ...shared.attributes, uv1: a };
+        geometry.groups = shared.groups;
+        geometry.boundingBox = shared.boundingBox;
+        geometry.boundingSphere = shared.boundingSphere;
+        const [sx, sy, ox, oy] = o.lightmap.st;
+        for (let i = 0; i < a.count; i++) a.setXY(i, a.getX(i) * sx + ox, a.getY(i) * sy + oy);
+      }
+      const ms = mats.map((m) => m.material);
+      const mesh = new THREE.Mesh(geometry, ms.length > 1 ? ms : ms[0]);
+      mesh.name = o.path;
+      mesh.userData.layer = o.layer;
+      mesh.matrixAutoUpdate = false;
+      mesh.matrix.fromArray(o.matrix);
+      mesh.renderOrder = queueOrder(mesh.material);
+      root.add(mesh);
+      objects.push(mesh);
     }
-    const mats = await materialsFor(assets, ctx, o.mats, lmi ? { lightMap: lmi.tex, lightMapIntensity: lmi.intensity } : {});
-    const ms = mats.map((m) => m.material);
-    const mesh = new THREE.Mesh(geometry, ms.length > 1 ? ms : ms[0]);
-    mesh.name = o.path;
-    mesh.userData.layer = o.layer;
-    mesh.matrixAutoUpdate = false;
-    mesh.matrix.fromArray(o.matrix);
-    mesh.renderOrder = queueOrder(mesh.material);
-    root.add(mesh);
-    objects.push(mesh);
   }
   return { json, root, objects, cameras: r.cameras, fog: unityFog(r.fog) };
 }

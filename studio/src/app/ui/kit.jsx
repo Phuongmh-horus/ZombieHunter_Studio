@@ -2,6 +2,7 @@
 // Conventions: controlled components, `onChange(value)`; `tip` = tooltip text, `kbd` = shortcut shown in the tooltip.
 import { useEffect, useRef, useState, useMemo } from 'preact/hooks';
 import { Icon } from './icons.jsx';
+import { moveChoice } from './choice-keys.mjs';
 import { clamp, shortcutLabel, rgbaToHex, hexToRgba } from '../core/util.js';
 import { editor } from '../core/editor.js';
 import { useTopic } from '../core/hooks.js';
@@ -20,7 +21,7 @@ export function Button({ variant, size, icon, iconSize, block, on, class: c, chi
 }
 export function IconButton({ icon, size, on, tip, kbd, onClick, disabled, danger, iconSize, badge, class: c, ...rest }) {
   return (
-    <button type="button" class={cx('iconbtn', size, on && 'on', danger && 'danger', c)} disabled={disabled} onClick={onClick} {...tipAttrs(tip, kbd)} {...rest}>
+    <button type="button" class={cx('iconbtn', size, on && 'on', danger && 'danger', c)} disabled={disabled} onClick={onClick} aria-label={tip} {...tipAttrs(tip, kbd)} {...rest}>
       <Icon name={icon} size={iconSize || (size === 'sm' ? 15 : size === 'lg' ? 22 : 18)} />
       {badge != null && badge !== false && <span class="badge acc" style="position:absolute;top:-4px;right:-4px;min-width:15px;height:15px;font-size:11.5px">{badge}</span>}
     </button>
@@ -115,9 +116,17 @@ export function TextField({ value, onChange, placeholder, mono, invalid, onEnter
   const fire = (v) => { setText(null); if (v !== (value ?? '')) onChange?.(v); };
   return (
     <input class={cx('input', mono && 'mono', invalid && 'invalid', c)} type={type} value={shown} placeholder={placeholder} disabled={disabled}
+      aria-invalid={invalid || undefined}
       onInput={(e) => { setText(e.currentTarget.value); if (commit === 'input') onChange?.(e.currentTarget.value); }}
       onBlur={(e) => fire(e.currentTarget.value)}
-      onKeyDown={(e) => { if (e.key === 'Enter') { fire(e.currentTarget.value); onEnter?.(e.currentTarget.value); e.currentTarget.blur(); } else if (e.key === 'Escape') { setText(null); e.currentTarget.blur(); } }} {...rest} />
+      onKeyDown={(e) => {
+        const input = e.currentTarget;
+        if (e.key === 'Enter') { const text = input.value; input.blur(); onEnter?.(text); }
+        else if (e.key === 'Escape' && input.value !== String(value ?? '')) {
+          e.stopPropagation();
+          input.value = String(value ?? ''); setText(null); input.blur();
+        }
+      }} {...rest} />
   );
 }
 export function TextArea({ value, onChange, placeholder, rows = 3, disabled, class: c }) {
@@ -152,10 +161,11 @@ export function Segmented({ value, options, onChange, block, class: c }) {
   );
 }
 export function Tabs({ tabs, value, onChange, icons, class: c }) {
+  const current = tabs.some((tab) => tab.id === value) ? value : tabs[0]?.id;
   return (
-    <div class={cx('tabs', icons && 'icons', c)} role="tablist">
+    <div class={cx('tabs', icons && 'icons', c)} role="tablist" onKeyDown={(e) => moveChoice(e, '[role=tab]')}>
       {tabs.map((t) => (
-        <button type="button" role="tab" key={t.id} class={cx('tab', value === t.id && 'on')} aria-selected={value === t.id} aria-label={icons && value !== t.id && typeof t.label === 'string' ? t.label : undefined} onClick={() => onChange?.(t.id)} {...tipAttrs(icons ? t.label : '')}>
+        <button type="button" role="tab" key={t.id} class={cx('tab', value === t.id && 'on')} aria-selected={value === t.id} tabIndex={current === t.id ? 0 : -1} aria-label={icons && value !== t.id && typeof t.label === 'string' ? t.label : undefined} onClick={() => onChange?.(t.id)} {...tipAttrs(icons ? t.label : '')}>
           {t.icon && <Icon name={t.icon} size={16} />}
           {(!icons || value === t.id) && t.label}
           {t.badge}

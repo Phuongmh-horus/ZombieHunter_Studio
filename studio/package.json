@@ -8,7 +8,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "node build/build.mjs --snapshot --out dist/ZombieHunter.html",
+    "build": "node pipeline/pack/studio-pack.mjs && node build/build.mjs --snapshot --out dist/ZombieHunter.html",
     "build:fast": "node build/build.mjs --fast --out dist/dev.html",
     "studio": "node tools/studio-server.mjs",
     "start": "node tools/studio-server.mjs",

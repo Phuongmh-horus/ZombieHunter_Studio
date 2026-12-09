@@ -1,9 +1,11 @@
 // Studio roles (docs/LAYOUT.md section 3): the pure rules, shared by the state in role.js and by node tests. No DOM, no editor.
-//   VE  = video editor (records creatives)      UA = user acquisition (builds and publishes the ad)      Dev = developer (everything)
+// The stored 'dev' role is shown as PLA in the Studio. Keep the id used by saved UI preferences.
 // A registry entry (panel, top-bar item, command, slot item) may carry `roles: ['ua', 'dev']`: it is shown for those roles only. An entry with no `roles`
 // is shown for every role, except that the older `expert: true` flag still hides it from the UA role (UA runs in the basic UI mode).
 export const ROLES = Object.freeze(['ve', 'ua', 'dev']);
 export const isRole = (r) => ROLES.includes(r);
+export const canAuthor = (role) => role === 'dev';
+export const canRecord = (role) => role === 've' || canAuthor(role);
 
 /** the UI mode a role runs in: UA is "basic"; VE and Dev are "expert" */
 export const modeOfRole = (role) => (role === 'ua' ? 'basic' : 'expert');

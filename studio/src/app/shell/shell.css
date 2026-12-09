@@ -75,3 +75,23 @@
 .role-card { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px; text-align: left; border-radius: 10px; border: 1px solid #ffffff26; background: #ffffff0d; color: inherit; cursor: pointer; }
 .role-card:hover { border-color: #46e6ff; background: #46e6ff14; }
 .role-card span { font-size: 14px; opacity: .75; }
+
+.topbar > :is(.btn, .iconbtn, .seg) { flex-shrink: 0; }
+.topbar > .grow, .lvname, .lvname > .ellipsis { min-width: 0; }
+.lvname:focus-within .input { background: var(--bg-2); }
+@media (max-width: 1440px) {
+  .topbar { gap: 5px; }
+  .topbar .seg button { padding-inline: 7px; }
+  .topbar [data-lb="new"] .topbar-label, .topbar [data-ue="topbar"] .topbar-label { display: none; }
+}
+@media (max-width: 1280px) {
+  .topbar .logo .lt { display: none; }
+}
+@media (max-width: 1040px) {
+  .topbar .topbar-open .topbar-label, .topbar > .divider.v { display: none; }
+  .topbar .btn.sm { padding-inline: 6px; }
+}
+@media (max-width: 760px) {
+  .topbar { overflow-x: auto; scrollbar-width: thin; }
+  .topbar .lvname { flex: 0 0 115px; }
+}

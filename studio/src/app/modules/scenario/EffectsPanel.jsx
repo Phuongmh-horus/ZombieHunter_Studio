@@ -1,24 +1,25 @@
 import { useEffect, useState } from 'preact/hooks';
 import { editor } from '../../core/editor.js';
 import { t } from '../../core/i18n.js';
-import { Button, Check, Field, NumberField, Section, Segmented, Select, TextField } from '../../ui/kit.jsx';
+import { Button, Check, ColorField, Field, NumberField, Section, Segmented, Select, TextField } from '../../ui/kit.jsx';
+import { hexToRgba, rgbaToHex } from '../../core/util.js';
 import { VFX_USED } from '../../../game/engine/provider.js';
 import { SOUNDS, SOUND_CLIPS } from '../../../game/engine/audio.js';
 import { PARTICLE_LIFETIME } from '../../../game/effects.mjs';
 import { MECHANICS } from '../../../game/sim/scenario.mjs';
 
-const screenIds = ['bossWarning', 'lowHp', 'playerHit', 'glass', 'shake'];
+const screenIds = ['zombieOutline', 'bossWarning', 'lowHp', 'playerHit', 'glass', 'shake'];
 const fields = {
   opacity: [1, 0, 1, 0.05], duration: [0.5, 0.05, 5, 0.05], strength: [1, 0, 4, 0.1],
   scale: [1, 0.1, 4, 0.1], lifetime: [1, 0.05, 30, 0.05],
-  volume: [1, 0, 2, 0.05], pitch: [1, 0.5, 2, 0.05],
+  volume: [1, 0, 2, 0.05], pitch: [1, 0.5, 2, 0.05], width: [1, 0.2, 4, 0.1], maxPerSecond: [0, 0, 30, 0.1],
 };
 const label = (id) => t('ef.item.' + id);
 const clipLabel = (id) => id.replace(/-[\da-f]{6}$/i, '').replaceAll('_', ' ');
 
 export function EffectsPanel() {
   const [group, setGroup] = useState('screen');
-  const [picks, setPicks] = useState({ screen: 'bossWarning', particles: VFX_USED[0], sounds: 'bossStinger' });
+  const [picks, setPicks] = useState({ screen: 'zombieOutline', particles: VFX_USED[0], sounds: 'bossStinger' });
   const [sound, setSound] = useState(null);
   useEffect(() => () => sound?.pause(), [sound]);
   const level = editor.level;
@@ -60,7 +61,11 @@ export function EffectsPanel() {
       </>}
       {id === 'lowHp' && <Button size="sm" onClick={() => { setGroup('sounds'); setPicks({ ...picks, sounds: 'lowHealth' }); }}>{t('ef.lowSound')}</Button>}
       {id === 'lowHp' && <Field label={t('ef.threshold')}><NumberField value={current.threshold ?? hp.pct} min={1} max={100} unit="%" onChange={(v) => set('threshold', v)} /></Field>}
-      {['lowHp', 'playerHit', 'glass'].includes(id) && number('opacity')}
+      {['lowHp', 'playerHit', 'glass', 'zombieOutline'].includes(id) && number('opacity')}
+      {id === 'zombieOutline' && <>
+        <Field label={t('ef.color')}><ColorField value={hexToRgba(current.color || '#fd171e')} onChange={(c) => set('color', rgbaToHex(c))} /></Field>
+        {number('width')}
+      </>}
       {id === 'playerHit' && number('duration')}
       {id === 'shake' && number('strength')}
     </>}
@@ -76,6 +81,7 @@ export function EffectsPanel() {
     {group === 'sounds' && <>
       <Field label={t('ef.clip')}><Select value={current.clip || ''} options={[{ value: '', label: t('ef.sourceClip') }, ...SOUND_CLIPS.map((value) => ({ value, label: clipLabel(value) }))]} onChange={(v) => set('clip', v || undefined)} /></Field>
       {number('volume', SOUNDS[id].vol)}
+      <Field label={t('ef.maxPerSecond')} hint={t('ef.maxPerSecond.hint')}><NumberField value={current.maxPerSecond ?? SOUNDS[id].rate ?? 0} min={0} max={30} step={0.1} precision={1} onChange={(v) => set('maxPerSecond', v)} /></Field>
       {number('pitch')}
       <Button size="sm" onClick={audition}>{t('ef.listen')}</Button>
     </>}

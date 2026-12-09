@@ -12,7 +12,7 @@ import { SceneMount, sceneView, whenView } from './SceneUI.jsx';
 import { applyViewToCamera } from './camlink.js';
 import { PLANE_IDS } from './scene_math.mjs';
 
-const ROLES = ['ve', 'ua', 'dev'];
+const ROLES = ['ve', 'dev'];
 const avail = () => sceneAvailable();
 const hasCam = () => sceneAvailable() && !!editor.adapter.camera;
 const canSetCam = () => hasCam() && !editor.adapter.camera.readOnly;   // readOnly: look through the game camera only
@@ -33,15 +33,15 @@ export function register() {
   for (const p of PLANE_IDS) C({ id: 'scene.plane.' + p, label: 'scn.cmd.plane.' + p, icon: 'grid', when: () => avail() && S.mode === '2d' && S.plane !== p, run: () => setS({ plane: p }) });
   for (const [id, k, icon] of [['hand', 'q', 'hand'], ['move', 'w', 'move'], ['rotate', 'e', 'rotate'], ['scale', 'r', 'crop']]) {
     // while the right button is held Q / W / E go to the camera (fly): the command stays "on" so the Core's `w` does not run, and does nothing
-    C({ id: 'scene.tool.' + id, label: 'scn.tool.' + id, icon, shortcut: k, when: sceneOn, run: () => { if (!flying()) setS({ tool: id }); } });
+    C({ id: 'scene.tool.' + id, roles: id === 'scale' ? ['dev'] : ROLES, label: 'scn.tool.' + id, icon, shortcut: k, when: sceneOn, run: () => { if (!flying()) setS({ tool: id }); } });
   }
   C({ id: 'scene.fly', label: 'scn.k.fly', icon: 'move', shortcut: 'a|s|d', when: flying, run: () => {} });
   C({ id: 'scene.frame', label: 'scn.frame', icon: 'target', shortcut: 'f', when: () => sceneOn() && !!sceneView(), run: () => sceneView().frame() });
-  C({ id: 'scene.help', label: 'scn.help', icon: 'keyboard', when: sceneOn, run: () => editor.emit('scene.help') });
-  C({ id: 'scene.hier', label: 'scn.cmd.hier', icon: 'menu', when: avail, run: () => setS({ hierarchy: !S.hierarchy }) });
+  C({ id: 'scene.help', roles: ['dev'], label: 'scn.help', icon: 'keyboard', when: sceneOn, run: () => editor.emit('scene.help') });
+  C({ id: 'scene.hier', roles: ['dev'], label: 'scn.cmd.hier', icon: 'menu', when: avail, run: () => setS({ hierarchy: !S.hierarchy }) });
   C({ id: 'scene.align', label: 'scn.align', icon: 'camera', when: hasCam, run: align });
-  C({ id: 'scene.setCamera', label: 'scn.cam.set', icon: 'frame', when: () => canSetCam() && S.mode === '3d' && !S.iso && !!sceneView(), run: () => { applyViewToCamera(sceneView()); } });
-  C({ id: 'scene.link', label: 'scn.cmd.link', icon: 'link', when: canSetCam, run: () => setS({ link: !S.link }) });
+  C({ id: 'scene.setCamera', roles: ['dev'], label: 'scn.cam.set', icon: 'frame', when: () => canSetCam() && S.mode === '3d' && !S.iso && !!sceneView(), run: () => { applyViewToCamera(sceneView()); } });
+  C({ id: 'scene.link', roles: ['dev'], label: 'scn.cmd.link', icon: 'link', when: canSetCam, run: () => setS({ link: !S.link }) });
   editor.provide('scene', {
     view: sceneView, state: S, set: setS,
     frame: (items) => { const v = sceneView(); if (v) v.frame(items); },

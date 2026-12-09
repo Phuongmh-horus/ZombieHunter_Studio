@@ -3,7 +3,7 @@ import { registerStrings } from '../../core/i18n.js';
 
 registerStrings('vi', {
   'panel.recorder': 'Recorder', 'rc.cmd.open': 'Mở Recorder',
-  'rc.none': 'Chưa bật recorder nào.', 'rc.max': 'Tối đa 6 recorder.', 'rc.fallback': '{name}: trình duyệt này không quay được MP4, lưu WebM.', 'rc.nocodec': '{name}: trình duyệt này không mã hoá được video {w}x{h} {fps} fps. Chọn độ phân giải hoặc FPS thấp hơn.', 'rc.audio.none': 'Trình duyệt này không mã hoá được âm thanh: video không có tiếng.', 'rc.audio.fail': 'Không trộn được âm thanh: {msg}', 'rc.empty.take': 'Chưa quay được khung hình nào.', 've.rec.saving': 'Đang lưu…',
+  'rc.none': 'Chưa bật recorder nào.', 'rc.max': 'Tối đa 6 recorder.', 'rc.fallback': '{name}: trình duyệt này không quay được MP4, lưu WebM.', 'rc.nocodec': '{name}: trình duyệt này không mã hoá được video {w}x{h} {fps} fps. Chọn độ phân giải hoặc FPS thấp hơn.', 'rc.audio.none': 'Trình duyệt này không mã hoá được âm thanh: video không có tiếng.', 'rc.audio.fail': 'Không trộn được âm thanh: {msg}', 'rc.empty.take': 'Chưa quay được khung hình nào.', 've.rec.saving': 'Đang lưu…', 've.rec.preparing': 'Đang chuẩn bị quay…',
   'rc.fallback.hint': 'Trình duyệt này không quay được H.264 MP4: file sẽ là WebM.',
   'rc.playback': 'Playback', 'rc.constant': 'Constant', 'rc.variable': 'Variable', 'rc.fps': 'Target FPS', 'rc.cap': 'Cap FPS',
   'rc.add': 'Thêm Recorder', 'rc.dup': 'Nhân bản', 'rc.del': 'Xoá', 'rc.name': 'Tên', 'rc.type': 'Movie Recorder', 'rc.empty': 'Thêm một recorder.',
@@ -29,7 +29,7 @@ registerStrings('vi', {
 });
 registerStrings('en', {
   'panel.recorder': 'Recorder', 'rc.cmd.open': 'Open the Recorder',
-  'rc.none': 'No recorder is enabled.', 'rc.max': 'At most 6 recorders.', 'rc.fallback': '{name}: this browser cannot record MP4, saving WebM.', 'rc.nocodec': '{name}: this browser cannot encode {w}x{h} at {fps} fps. Pick a smaller resolution or a lower FPS.', 'rc.audio.none': 'This browser cannot encode audio: the video has no sound.', 'rc.audio.fail': 'The sound could not be mixed: {msg}', 'rc.empty.take': 'No frame was recorded.', 've.rec.saving': 'Saving…',
+  'rc.none': 'No recorder is enabled.', 'rc.max': 'At most 6 recorders.', 'rc.fallback': '{name}: this browser cannot record MP4, saving WebM.', 'rc.nocodec': '{name}: this browser cannot encode {w}x{h} at {fps} fps. Pick a smaller resolution or a lower FPS.', 'rc.audio.none': 'This browser cannot encode audio: the video has no sound.', 'rc.audio.fail': 'The sound could not be mixed: {msg}', 'rc.empty.take': 'No frame was recorded.', 've.rec.saving': 'Saving…', 've.rec.preparing': 'Preparing to record…',
   'rc.fallback.hint': 'This browser cannot record H.264 MP4: the file will be WebM.',
   'rc.playback': 'Playback', 'rc.constant': 'Constant', 'rc.variable': 'Variable', 'rc.fps': 'Target FPS', 'rc.cap': 'Cap FPS',
   'rc.add': 'Add Recorder', 'rc.dup': 'Duplicate', 'rc.del': 'Delete', 'rc.name': 'Name', 'rc.type': 'Movie Recorder', 'rc.empty': 'Add a recorder.',

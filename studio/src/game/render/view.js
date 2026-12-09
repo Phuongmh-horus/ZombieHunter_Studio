@@ -4,7 +4,7 @@
 // assets.js reports what is placeholder and the studio shows it).
 import { loadGameAssets } from './assets.js';
 import { createGameAudio } from '../engine/audio.js';
-import { effectValue, particleSettings } from '../effects.mjs';
+import { effectValue, particleSettings, zombieOutlineSettings } from '../effects.mjs';
 import { createScreenFx } from './screenfx.js';
 import { jumpPoint } from '../sim/terrain.mjs';
 import { createLighting } from './lighting.js';
@@ -22,6 +22,7 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
   const own = (x) => { disposables.push(x); return x; };
   const play = mode === 'playtest' || mode === 'playable';
   let C = null, assets = null, lastSeq = 0, audio = null;
+  let tutorialOutline = false, rimFx = null;
   let bossOccluded = null;
 
   function mapOcclusion(world) {
@@ -131,9 +132,12 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
     async setLevel(compiled, ctx) {
       if (bossWorldOcclusion.get(C) === bossOccluded) bossWorldOcclusion.delete(C);
       C = compiled;
+      tutorialOutline = !!C.presentation?.tutorial?.outline;
+      const outlineFx = zombieOutlineSettings(C.presentation?.effects);
+      rimFx = outlineFx.enabled ? outlineFx : null;
       assets = assets || await loadGameAssets({ THREE, bank, map: C.map, mode, settings, compiled: C });
       if (play && !settings?.scenePreview) audio?.dispose();
-      if (play && !settings?.scenePreview) audio = createGameAudio({ bank, settings, compiled: C, overrides: C.presentation?.effects?.sounds, tier: (settings && settings.quality && settings.quality.assetTier) || 'ad' });
+      if (play && !settings?.scenePreview) audio = createGameAudio({ bank, settings, compiled: C, overrides: C.presentation?.effects?.sounds, tier: (settings && settings.quality && settings.quality.assetTier) || 'lite' });
       if (rocket) root.remove(rocket);
       if (!rocket && play && C.mech.missileSupport.enabled) rocket = makeRocket();
       shells?.handle?.dispose(); shells = null;
@@ -166,8 +170,8 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
         if (!z) { z = assets.zombie(s.key); root.add(z.object); zombies.set(s.id, z); }
         setPosition(z.object, s.pos); z.object.rotation.set(0, -s.yaw * D2R, 0);   // Unity yaw a -> three -a (the model sits in a z-mirrored Unity root)
         z.object.visible = !s.hidden;
-        const outline = play && C.presentation?.tutorial?.outline && s.hp > 0 && !s.hidden && s.state !== 'arrive';
-        z.update(dt, outline ? { ...s, outline } : s);
+        const alive = play && s.hp > 0 && !s.hidden && s.state !== 'arrive';
+        z.update(dt, s, alive && tutorialOutline, alive ? rimFx : null);
         const showHp = play && camera && !snap.cutscene && !s.hidden && s.hp > 0 && s.hitAge < 2.25;
         if (showHp && !z.hpBar) z.hpBar = healthBar(s);
         if (z.hpBar) {
@@ -248,7 +252,7 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
         }
       }
       // sim events since the last frame: what PLA plays for each
-      const evs = snap.events || [];
+      const evs = snap.events || [], shots = [];
       for (const e of evs) {
         if (e.seq <= lastSeq) continue;
         if (e.type === 'shot') {
@@ -256,7 +260,7 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
             if (shells.handle) shells.handle.emit(1);
             else shells.shots = Math.min(3, shells.shots + 1);
           }
-          playShotFx(e); const r = SHAKE_RANGE[snap.weapon]; if (r) shake = { t: 0, dur: 0.1, mag: 0.05, range: r, seed: e.seq }; }   // WeaponController.ShakeCamera(0.1, 0.05)
+          shots.push(e); const r = SHAKE_RANGE[snap.weapon]; if (r) shake = { t: 0, dur: 0.1, mag: 0.05, range: r, seed: e.seq }; }   // WeaponController.ShakeCamera(0.1, 0.05)
         else if (e.type === 'explode') fx(e.dog ? 'BomberExplotion_2' : 'BomberExplotion_1', e.pos);
         else if (e.type === 'rewardCollect') fx(e.reward, e.pos); // PowerUpDisplay.CollectedEffect, by reward prefab
         else if (e.type === 'weakBurst') fx('BloodExplotionHead', e.pos);   // WeaknessExplosionController.explosionVFX (bot_zom_bighand)
@@ -287,6 +291,7 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
       }
       if (snap.cutscene) { const c = cutscenePose(snap); pose(c.yaw, c.pitch, sx + c.sx, sy + c.sy, c.eye); setFov(c.fov); }   // boss cutscene (ref CutSceneCam.MoveFromAToB + a light shake)
       else { pose(snap.camYaw, snap.pitch, sx, sy, snap.eye); if (cutFov != null) setFov(null); }
+      for (const shot of shots) playShotFx(shot);
       if (screen) screen.update(dt);
     },
     resize(w, h) { if (camera) { camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix(); } api.viewport = { w, h }; },
@@ -353,10 +358,52 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
       },
     });
   }
+  const bulletForward = new THREE.Vector3(0, 0, -1);
+  function shotTracer(muzzle, shot) {
+    if (!assets.bullet) return;
+    const start = muzzle.getWorldPosition(new THREE.Vector3());
+    const distance = Math.min(shot.dist, 24);
+    const end = new THREE.Vector3(...shot.from.map((v, i) => v + shot.dir[i] * distance));
+    end.z *= -1;
+    const direction = end.sub(start);
+    const length = direction.length();
+    if (length < 0.05 || distance < 0.6) return;
+    direction.normalize();
+    const bullet = assets.bullet.clone();
+    bullet.name = 'bullet-tracer';
+    bullet.position.copy(start);
+    bullet.quaternion.setFromUnitVectors(bulletForward, direction);
+    let trail, head;
+    bullet.traverse((node) => {
+      if (node.userData.unityName === 'Trail') trail = node;
+      if (node.userData.unityName === 'Norman') head = node;
+    });
+    trail.scale.x = 0;
+    const headScale = head.scale.clone();
+    head.scale.multiplyScalar(0.25);
+    root.add(bullet);
+    let age = 0;
+    // Show the departure from the barrel for the first few frames before reaching PLA's 300 m/s.
+    const departureSpeed = 18, flightSpeed = 300;
+    const departureDistance = Math.min(1.35, length);
+    const departureTime = departureDistance / departureSpeed;
+    trackEffect({
+      update(dt) {
+        age += dt;
+        const travelled = Math.min(age, departureTime) * departureSpeed + Math.max(0, age - departureTime) * flightSpeed;
+        bullet.position.copy(start).addScaledVector(direction, travelled);
+        trail.scale.x = Math.min(3.5, travelled / 4.54);
+        head.scale.copy(headScale).multiplyScalar(0.25 + 0.75 * Math.min(1, age / departureTime));
+        return true;
+      },
+      dispose() { bullet.removeFromParent(); },
+    }, departureTime + (length - departureDistance) / flightSpeed);
+  }
   function playShotFx(e) {
     const muzzle = api._weapon?.fxParent?.();
     const fps = !!api._weapon?.shellParent;
-    if (muzzle) fx('Weapon50', [0, 0, 0], undefined, muzzle, 1001, fps ? 0.14 : 1, fps);
+    if (muzzle && fps && e.from) shotTracer(muzzle, e);
+    if (muzzle) fx('Weapon50', [0, 0, 0], undefined, muzzle, 1001, fps ? 0.065 : 1, fps);
     if (e.hit === 'world' || !e.from) return;
     const d = e.dir, at = [e.from[0] + d[0] * e.dist, e.from[1] + d[1] * e.dist, e.from[2] + d[2] * e.dist];
     fx(e.hit === 'zombie' || e.hit === 'blob' ? 'BloodEffectZom' : e.hit === 'concrete' ? 'ConcreteImpact' : 'MetalImpact', at, undefined, fxRoot, 0, e.hit === 'blob' ? 0.55 : 1);   // BulletAndEffect.EffectBullet[0 | 2 | 1]; Effect.Init(pos) sets the position only
@@ -478,7 +525,7 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
         }
         for (const [i, b] of p.points.slice(1).entries()) {
           const a = p.points[i], kind = p.kinds[i];
-          const points = kind === 'jump' ? Array.from({ length: 17 }, (_, j) => jumpPoint(a, b, j / 16, C.mech.terrain.jump)) : [a, b];
+          const points = kind === 'jump' ? Array.from({ length: 17 }, (_, j) => jumpPoint(a, b, j / 16, p.drop ? { ...C.mech.terrain.jump, freeFallAbove: 0.01 } : C.mech.terrain.jump)) : [a, b];
           const line = new THREE.Line(own(new THREE.BufferGeometry().setFromPoints(points.map(toThree))), kind === 'jump' ? jump : kind === 'ramp' ? ramp : mat);
           line.computeLineDistances(); g.add(line);
         }

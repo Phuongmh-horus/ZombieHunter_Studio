@@ -460,7 +460,7 @@ function UiTab() {
   };
   const doc = live || base, screens = Object.keys(doc.screens);
   const [screen, setScreen] = useState('hud');
-  const [pvOpen, setPvOpen] = useState(false), [pv, setPv] = useState({}), [replay, setReplay] = useState(0);
+  const [pvOpen, setPvOpen] = useState(false), [pv, setPv] = useState(() => editor.adapter.ui?.previewDefaults?.(editor.level) || {}), [replay, setReplay] = useState(0);
   const previewControls = (editor.adapter && editor.adapter.ui && editor.adapter.ui.preview) || [];
   const [q, setQ] = useState(''), [zoom, setZoom] = useState(1), [shot, setShot] = useState(null), [sideW, setSideW] = useState(() => { try { return +localStorage.getItem(SIDE_KEY) || 300; } catch (e) { return 300; } });
   const set = (patch, co) => sel && saveUi(U.patchElement(doc, sel, patch, aspect), t('ue.edit'), co);

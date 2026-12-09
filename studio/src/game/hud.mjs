@@ -3,6 +3,7 @@
 import { defaultUiDoc, el, findElement } from '../shared/ui/doc.mjs';
 import { effectValue, lowHealthActive } from './effects.mjs';
 import { p2Scope } from './hud2scope.mjs';
+import { LOADING_LOGO } from './loading-logo.mjs';
 
 /** the classic HUD elements a playable-2 HUD keeps (everything else of the classic HUD is replaced by the scenario's `hudDoc.elements`) */
 const P2_KEEP = new Set(['crosshair', 'crosshairFiring', 'crossRing', 'healBtn', 'giftBtn', 'banner', 'lowHp']);
@@ -67,22 +68,51 @@ function groupHud(elements, id, name, match) {
   elements.splice(first, parts.length, el(id, 'group', { name, anchor: parts[0].anchor, safe: parts[0].safe, pivot: [0, 0], x, y, w, h, children }));
 }
 
+const RELOAD_MARKER = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 78" preserveAspectRatio="xMaxYMid meet"><path d="M2.5 1v76" stroke="#202327" stroke-width="5"/><path d="M2.5 2v74" stroke="#fff" stroke-width="2"/></svg>');
+const fastReloadElements = () => {
+  const w = 450, y = 417;
+  const box = { anchor: 'tc', pivot: [0.5, 0], when: 'arOn' };
+  const guide = { ...box, when: 'tutFastReload' };
+  const text = { font: 'main', color: '#ffffff', stroke: 1, strokeColor: '#101418' };
+  return [
+    el('arBg', 'image', { ...box, name: 'Khung nạp nhanh', x: 0, y, w, h: 88, fill: '#eef0ea', radius: 4 }),
+    el('arGreen', 'progress', { ...box, name: 'Vùng nạp hoàn hảo', x: 0, y: y + 4, w: w - 8, h: 80, fill: '#32d34e', frame: '#d9a132', bind: 'perfectFrac', inset: 0 }),
+    el('arMark', 'progress', { ...box, name: 'Vạch nạp nhanh', x: 0, y: y - 14, w, h: 116, fill: 'reloadMarker', frame: 'rgba(0,0,0,0)', bind: 'reloadFrac', inset: 0 }),
+    el('arText', 'text', { ...box, ...text, x: 0, y: y - 50, w, h: 42, size: 32, align: 'left', text: '⟳ RELOADING' }),
+    el('arTime', 'text', { ...box, ...text, x: 0, y: y - 50, w, h: 42, size: 32, align: 'right', text: '{reloadLeft}' }),
+    el('arHint', 'text', { ...box, ...text, x: 0, y: y + 94, w, h: 45, size: 34, text: 'Tap to speed up' }),
+    el('tutFastReloadPanel', 'image', { ...guide, name: 'Hướng dẫn nạp nhanh', x: 0, y: 137, w: 665, h: 205, fill: 'tutPanel' }),
+    el('tutFastReloadLady', 'image', { ...guide, x: -222, y: 136, w: 190, h: 205, fill: 'tutLady', fit: 'contain' }),
+    ...['TAP ANYWHERE WHEN THE', 'LINE IS IN THE GREEN ZONE', 'FOR PERFECT RELOAD AND', 'RECEIVE EXTRA AMMO'].map((line, i) =>
+      el(`tutFastReloadText${i}`, 'text', { ...guide, ...text, x: 92, y: 156 + i * 40, w: 440, h: 42, size: 32, align: 'left', text: line, ...(i === 1 ? { color: '#35ff37' } : {}) })),
+  ];
+};
+
+// Center the hex so the first opaque pixel (14/128 of its sprite) lines up with the HP frame at x = 24.
+const P2_AMMO_BOX = { x: 107, y: -107, w: 212, h: 212 };
+const P2_AMMO_GUN = { type: 'image', x: 107, y: -139, w: 142, h: 142, fill: 'gunIcon', fit: 'contain', text: undefined };
+const P2_AMMO_TEXT = { x: 107, y: -76, w: 148, h: 43, size: 34 };
 const P2_HUD_REF = {
   hp2Bg: { x: 64, y: -451, w: 83, h: 479, fill: 'hp2Frame', radius: 0 },
   hp2Bar: { x: 64, y: -451, w: 449, h: 64, fill: '#46bc23', clip: 'polygon(0 0, 90% 0, 100% 100%, 10% 100%)' },
   hp2Plus: { x: 64, y: -328 },
-  ammoHex: { x: 101, y: -167, w: 156, h: 188 },
-  ammoHexGun: { type: 'image', x: 101, y: -190, w: 126, h: 34, fill: 'gunIcon', fit: 'contain', text: undefined },
-  ammoHexText: { x: 101, y: -138, w: 137, size: 29 },   // 29 px: "50 | 300" stays inside the hexagon
-  ammoHexSpin: { x: 101, y: -167 },
-  focusHexGlow: { x: 101, y: -167 },
-  focusHex: { x: 101, y: -167, w: 156, h: 188 },
-  focusHexGun: { type: 'image', x: 101, y: -190, w: 126, h: 34, fill: 'gunIcon', fit: 'contain', text: undefined },
-  focusHexText: { x: 101, y: -138, w: 137, size: 29 },
-  focusHexArrow: { x: 225, y: -190 },
+  ammoHex: P2_AMMO_BOX,
+  ammoHexGun: P2_AMMO_GUN,
+  ammoHexText: P2_AMMO_TEXT,
+  ammoHexSpin: { x: 107, y: -107, w: 120, h: 120 },
+  focusHexGlow: { x: 107, y: -107, w: 310, h: 310 },
+  focusHex: P2_AMMO_BOX,
+  focusHexGun: P2_AMMO_GUN,
+  focusHexText: P2_AMMO_TEXT,
+  focusHexArrow: { x: 256, y: -135 },
 };
 
 // P2 replaces the classic HUD with the elements carried by its scenario.
+const weaponNameText = {
+  type: 'text', name: 'Tên súng', text: '{weaponName}', font: 'main', size: px(13), color: '#ffffff',
+  fill: undefined, fit: undefined,
+};
+
 export function zhUiDoc(level) {
   const hd = level && level.hud === 'p2' && level.hudDoc && Array.isArray(level.hudDoc.elements) ? level.hudDoc : null, p2 = !!hd;
   const base = defaultUiDoc();
@@ -97,8 +127,8 @@ export function zhUiDoc(level) {
     el('objText', 'text', { name: 'Nhiệm vụ', anchor: 'tl', pivot: [0, 0], x: px(54), y: px(41), w: px(168), h: px(24), text: '{objective}', font: 'main', size: px(17), color: '#ffffff', stroke: 2, strokeColor: '#9a0000' }),
     // top-right: weapon + ammo
     el('ammoBg', 'image', { name: 'Khung đạn', anchor: 'tr', pivot: [1, 0], x: -px(7), y: px(7), w: px(128), h: px(68), fill: PANEL }),
-    el('weaponIcon', 'text', { name: 'Biểu tượng súng', anchor: 'tr', pivot: [1, 0], x: -px(30), y: px(9), w: px(96), h: px(40), text: '{weaponName}', font: 'main', size: px(11), color: '#ffffff' }),
-    el('ammoText', 'text', { name: 'Đạn', anchor: 'tr', pivot: [1, 0], x: -px(48), y: px(50), w: px(80), h: px(22), text: '{ammoText}', font: 'main', size: px(19), color: '#ffffff' }),
+    el('weaponIcon', 'image', { name: 'Biểu tượng súng', anchor: 'tr', pivot: [1, 0], x: -px(18), y: px(10), w: px(109), h: px(36), fill: 'weaponIcon', fit: 'contain' }),
+    el('ammoText', 'text', { name: 'Đạn', anchor: 'tr', pivot: [1, 0], x: -px(48), y: px(50), w: px(85), h: px(22), text: '{ammoText}', font: 'main', size: px(22), color: '#ffffff' }),
     el('ammoIcon', 'text', { name: 'Biểu tượng đạn', anchor: 'tr', pivot: [1, 0], x: -px(12), y: px(50), w: px(30), h: px(22), text: '▮▮▮', font: 'main', size: px(12), color: '#ffffff' }),
     el('reloading', 'text', { name: 'Đang nạp', anchor: 'mc', x: 0, y: px(70), w: 700, h: 90, text: 'RELOADING', font: 'main', size: px(18), color: '#ffd34d', stroke: 3, strokeColor: '#000000', when: 'reloading' }),
     // The crosshair sits on the centre ray used by bullets and rocket targeting.
@@ -132,9 +162,14 @@ export function zhUiDoc(level) {
   ];
   // playable 2 (hud2.mjs): the shared elements (crosshair, gift button, banner, low-HP border ...) + the P2 ones, in place of the classic layout
   if (p2) hud.splice(0, hud.length, ...hud.filter((e) => P2_KEEP.has(e.id)).flatMap((e) => (e.id === 'banner' ? [...hd.elements.map((x) => ({ ...x, ...P2_HUD_REF[x.id] })), e] : [e])));
+  if (p2) {
+    for (let i = hud.length - 1; i >= 0; i--) if (/^ar(Bg|Green|Mark|Text|Hint)$/.test(hud[i].id)) hud.splice(i, 1);
+    hud.splice(hud.findIndex((e) => e.id === 'tutDim') + 1, 0, ...fastReloadElements());
+  }
   if (level?.cleanHud && !p2) {
     const face = hud.find((e) => e.id === 'avatar');
     if (face) Object.assign(face, { fill: 'objectivePortrait', fit: 'cover' });
+    Object.assign(hud.find((e) => e.id === 'weaponIcon'), weaponNameText);
   }
   if (level?.cleanHud) for (const id of ['banner', 'roundText', 'cta', 'cta2']) {
     const i = hud.findIndex((e) => e.id === id);
@@ -174,7 +209,8 @@ export function zhUiDoc(level) {
     ['holdGuideGroup', 'Hướng dẫn giữ để bắn', /^tutHold(Panel|Lady|Text)/],
     ['reloadPanelGroup', 'Hướng dẫn nạp đạn', /^tutReload(Panel|Lady|Text)/],
     ['rocketPanelGroup', 'Hướng dẫn tên lửa', /^tutRocket(Panel|Lady|Text\d)/],
-    ['quickReloadGroup', 'Nạp đạn nhanh', /^ar(Bg|Green|Mark|Text|Hint)$/],
+    ['quickReloadGroup', 'Nạp đạn nhanh', /^ar(Bg|Green|Mark|Text|Time|Hint)$/],
+    ['fastReloadTutorialGroup', 'Hướng dẫn nạp nhanh', /^tutFastReload/],
   ]) groupHud(hud, id, name, (key) => pattern.test(key));
   // KICHBAN end cards share the reference layout, with the WWZ game icon and title above the store button.
   const BTN = (win) => el(win ? 'winCta' : 'loseCta', 'button', { name: win ? 'Play Now' : 'Replay', y: 675, w: 600, h: 190, fill: '#f6a81c', radius: 28, text: win ? 'PLAY NOW' : 'REPLAY', font: 'main', size: 100, color: '#ffffff', stroke: 7, strokeColor: '#7a4300', action: 'cta', anim: { in: 'pop', delay: 0.3, idle: 'pulse' } });
@@ -186,19 +222,20 @@ export function zhUiDoc(level) {
     BTN(win),
   ];
   // loading page (UI editor page "Loading", src/playable/loading.js): drawn over the boot element while the asset pack unzips. No background element on purpose: the boot colour
-  // or the poster of Publish > Ad stays visible behind it. Only colours / text here (the pack is not readable yet).
+  // or the poster of Publish > Ad stays visible behind it. Only colours / text / data-URL images here (the pack is not readable yet): logo 600x600, LOADING..., game name below.
   const loading = [
-    el('loadName', 'text', { name: 'Tên game', y: -120, w: 1000, h: 150, text: GAME_NAME, font: 'main', size: 120, color: '#ffffff', stroke: 10, strokeColor: '#b00000' }),
+    el('loadLogo', 'image', { name: 'Logo game', y: -300, w: 600, h: 600, fill: 'loadLogo', fit: 'contain' }),
     el('loadText', 'text', { name: 'Đang tải', y: 70, w: 900, h: 90, text: 'LOADING...', font: 'main', size: 56, color: '#ffd34d', stroke: 4, strokeColor: '#000000', anim: { idle: 'blink' } }),
+    el('loadName', 'text', { name: 'Tên game', y: 225, w: 1000, h: 150, text: GAME_NAME, font: 'main', size: 120, color: '#ffffff', stroke: 10, strokeColor: '#b00000' }),
   ];
-  return { ...base, assets: { ...base.assets, ...HUD_ASSETS, swipeArrows: 'unity/ui/production/playable_swipe_arrows.webp', ...(p2 ? { ...hd.assets, hp2Frame: 'unity/ui/production/playable_hp_frame.webp' } : level?.cleanHud ? { objectivePortrait: 'unity/ui/production/p2_tutorial_lady.webp' } : {}) }, nineSlice: { ...base.nineSlice, ...(p2 ? hd.nineSlice : {}) }, fonts: { main: { family: 'Oswald, Impact, "Arial Narrow", system-ui', fallback: 'Arial, sans-serif' } }, screens: { ...base.screens, hud, start, win: card(true), lose: card(false), loading } };
+  return { ...base, assets: { ...base.assets, ...HUD_ASSETS, loadLogo: LOADING_LOGO, swipeArrows: 'unity/ui/production/playable_swipe_arrows.webp', ...(p2 ? { ...hd.assets, reloadMarker: RELOAD_MARKER, hp2Frame: 'unity/ui/production/playable_hp_frame.webp' } : level?.cleanHud ? { objectivePortrait: 'unity/ui/production/p2_tutorial_lady.webp' } : {}) }, nineSlice: { ...base.nineSlice, ...(p2 ? hd.nineSlice : {}) }, fonts: { main: { family: 'Oswald, Impact, "Arial Narrow", system-ui', fallback: 'Arial, sans-serif' } }, screens: { ...base.screens, hud, start, win: card(true), lose: card(false), loading } };
 }
 
 export const WEAPON_NAMES = { w50: 'MINIGUN', w87: 'TWIN GUN', w114: 'PLASMA', w26: 'RIFLE', play_carbine: 'ASSAULT RIFLE', play_lmg: 'LMG', play_minigun: 'MINIGUN' };
 
 /** UI editor "Preview values" (view only): fake scope values per control, labels in the uiedit strings (ue.pv.<key>) */
 export const HUD_PREVIEW = [
-  { key: 'hudP2', type: 'bool' }, { key: 'tutHold', type: 'bool' }, { key: 'tutReload', type: 'bool' }, { key: 'tutRocketFz', type: 'bool' }, { key: 'dimOn', type: 'bool' }, { key: 'arOn', type: 'bool' }, { key: 'cutscene', type: 'bool' },
+  { key: 'hudP2', type: 'bool' }, { key: 'tutHold', type: 'bool' }, { key: 'tutReload', type: 'bool' }, { key: 'tutFastReload', type: 'bool' }, { key: 'tutRocketFz', type: 'bool' }, { key: 'dimOn', type: 'bool' }, { key: 'arOn', type: 'bool' }, { key: 'cutscene', type: 'bool' },
   { key: 'hpPct', type: 'range', min: 0, max: 1, step: 0.01, default: 0.8 },
   { key: 'tutSwipe', type: 'bool' }, { key: 'tutRocket', type: 'bool' }, { key: 'objShow', type: 'bool' },
   { key: 'missileOn', type: 'bool' }, { key: 'missileCool', type: 'bool' }, { key: 'missileCdPct', type: 'range', min: 0, max: 1, step: 0.01, default: 0.6 }, { key: 'missileMore', type: 'bool' }, { key: 'giftCta', type: 'bool' },
@@ -207,13 +244,13 @@ export const HUD_PREVIEW = [
 
 /** HUD scope: what the document's templates and `when` read (snapshot + director state). */
 export function hudScope(snap, dir, C, settings) {
-  // sample values (UI editor preview): the P2 texts carry a realistic string, so a box can be sized to the text it will really show ("50 | 300", "0 / 17", the longest weapon name)
-  if (!snap) return { ...p2Scope({}, null, null, false), ammoP2: '50 | 300', killText: '0 / 17', killPct: 0.3, reloadLeft: '1.5', showCta: true, aimCrosshair: true, hpPct: 0.8, ammoText: '28/480', objective: 'KILL THEM ALL', weaponName: 'ASSAULT RIFLE', buttonMode: true, canReload: true, tutSwipe: false, tutTap: false };
+  // sample values (UI editor preview): the P2 texts use realistic strings so boxes can be sized in the editor
+  if (!snap) return { ...p2Scope({}, null, null, false), killPct: 0.3, showCta: true, hudP2: true, aimCrosshair: true, perfectFrac: 0.25, reloadFrac: 0.2, reloadLeft: '1.0', killText: '1 / 16', ammoP2: '28 | 300', hpPct: 0.8, ammoText: '28/480', objective: 'KILL THEM ALL', weaponName: 'ASSAULT RIFLE', buttonMode: true, canReload: true, tutSwipe: false, tutTap: false };
   const ammoText = snap.infinite ? '∞' : snap.reserve == null ? `${snap.ammo}/∞` : `${snap.ammo}/${snap.reserve}`;
   const M = C ? C.mech : {}, cd = snap.missileCd || 0, live = snap.phase !== 'end', p2 = !!(C && C.presentation && C.presentation.hud === 'p2'), P2 = p2Scope(snap, dir, C, p2);   // the end card sits over the HUD: its buttons and tutorial stop
   return {
     ...P2,
-    aimCrosshair: !snap.firing, firingCrosshair: !!snap.firing,
+    aimCrosshair: !snap.firing || !!snap.frozen, firingCrosshair: !!snap.firing && !snap.frozen,
     hpPct: snap.hpPct, ammoText, weaponName: WEAPON_NAMES[snap.weapon] || snap.weapon, reloading: snap.reloading,
     objective: (dir && dir.objective) || 'KILL THEM ALL',
     buttonMode: live && (C ? C.player.control === 'button' : true), canReload: live && !snap.infinite,
@@ -236,6 +273,20 @@ export function hudScope(snap, dir, C, settings) {
  *  keeps its offset from the hexagon. A document without both elements is returned as it is. */
 const HEX_LINKS = [['focusHex', 'ammoHex'], ['focusHexGun', 'ammoHexGun'], ['focusHexText', 'ammoHexText']];
 export function linkAmmoHex(doc) {
+  const weapon = findElement(doc, 'weaponIcon')?.el;
+  if (findElement(doc, 'avatar')?.el.fill === 'objectivePortrait' && weapon?.type === 'image' && weapon.fill === 'weaponIcon') {
+    Object.assign(weapon, weaponNameText);
+  }
+  // Older saved P2 UI documents can replace the default HUD and omit the new guide.
+  if (findElement(doc, 'ammoHex') && !findElement(doc, 'tutFastReloadPanel')) {
+    const hud = doc.screens.hud;
+    const guide = fastReloadElements();
+    const bar = hud.findIndex((element) => element.id === 'quickReloadGroup');
+    const existing = bar < 0 ? [] : hud.splice(bar, 1);
+    hud.push(...existing, ...guide.filter((element) => !findElement(doc, element.id) &&
+      (!existing.length || element.id.startsWith('tutFastReload'))).map((element) => ({ ...element, safe: true })));
+    doc.assets.reloadMarker ??= RELOAD_MARKER;
+  }
   const origin = (hit) => (hit.parent ? [hit.parent.x || 0, hit.parent.y || 0] : [0, 0]);
   const same = (a, b) => (!a && !b) || (a && b && a.anchor === b.anchor && JSON.stringify(a.pivot) === JSON.stringify(b.pivot));
   let spinMove = null;

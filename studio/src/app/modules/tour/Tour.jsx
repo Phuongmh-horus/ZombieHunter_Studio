@@ -1,6 +1,6 @@
 // Spotlight tour of the studio: "Next" goes on, "Back" returns, "Skip" ends the whole tour (also remembered as seen). The steps come from the registry (steps.js).
 import { render } from 'preact';
-import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../../core/i18n.js';
 import { useRole } from '../../core/role.js';
 import { Button, IconButton } from '../../ui/kit.jsx';
@@ -11,7 +11,8 @@ export const seen = () => { try { return localStorage.getItem(KEY) === '1'; } ca
 const markSeen = () => { try { localStorage.setItem(KEY, '1'); } catch (e) { /* private mode */ } };
 
 function Tour({ close }) {
-  const role = useRole();
+  const role = useRole(), card = useRef(null);
+  useLayoutEffect(() => { card.current?.querySelector('[data-testid=tour-next]')?.focus(); }, []);
   const [i, setI] = useState(0), [, tick] = useState(0);
   const list = tourSteps(role);
   const step = list[Math.min(i, list.length - 1)];
@@ -19,7 +20,20 @@ function Tour({ close }) {
   useEffect(() => { const f = () => tick((n) => n + 1); addEventListener('resize', f); return () => removeEventListener('resize', f); }, []);
   useEffect(() => {
     const k = (e) => {
-      if (e.key === 'Escape') close(); else if (e.key === 'ArrowRight' || e.key === 'Enter') { if (last) close(); else setI(i + 1); } else if (e.key === 'ArrowLeft' && i > 0) setI(i - 1); else return;
+      if (e.key === 'Tab') {
+        const buttons = [...(card.current?.querySelectorAll('button') || [])];
+        if (!buttons.length) return;
+        const index = buttons.indexOf(document.activeElement);
+        if (index < 0 || (e.shiftKey ? index === 0 : index === buttons.length - 1)) {
+          e.preventDefault();
+          buttons[e.shiftKey ? buttons.length - 1 : 0].focus();
+        }
+        return;
+      }
+      if (e.key === 'Escape') close();
+      else if (e.key === 'ArrowRight') { if (last) close(); else setI(i + 1); }
+      else if (e.key === 'ArrowLeft' && i > 0) setI(i - 1);
+      else return;
       e.preventDefault(); e.stopPropagation();
     };
     addEventListener('keydown', k, true); return () => removeEventListener('keydown', k, true);
@@ -39,9 +53,9 @@ function Tour({ close }) {
     <div class="tour" data-testid="tour" data-step={i} data-count={list.length}>
       <div class="tour-block" />
       {r ? <div class="tour-spot" data-testid="tour-spot" style={{ left: r.left - 4 + 'px', top: r.top - 4 + 'px', width: r.width + 8 + 'px', height: r.height + 8 + 'px' }} /> : <div class="tour-dim" />}
-      <div class="tour-card" data-testid="tour-card" data-target={step.target || ''} style={{ ...style, width: cw + 'px' }}>
+      <div class="tour-card" ref={card} role="dialog" aria-modal="true" aria-labelledby="studio-tour-title" data-testid="tour-card" data-target={step.target || ''} style={{ ...style, width: cw + 'px' }}>
         <div class="tour-n">{t('tour.step', { i: i + 1, n: list.length })}</div>
-        <b>{t(step.title)}</b>
+        <b id="studio-tour-title">{t(step.title)}</b>
         <p>{t(step.body)}</p>
         <div class="tour-btns">
           <Button size="sm" variant="ghost" onClick={close} data-testid="tour-skip">{t('tour.skip')}</Button>
@@ -57,8 +71,13 @@ function Tour({ close }) {
 let host = null;
 export function startTour() {
   if (host) return;
+  const opener = document.activeElement;
   host = document.createElement('div'); document.body.appendChild(host);
-  const close = () => { markSeen(); render(null, host); host.remove(); host = null; };
+  const close = () => {
+    markSeen();
+    render(null, host); host.remove(); host = null;
+    if (opener?.isConnected) opener.focus({ preventScroll: true });
+  };
   render(<Tour close={close} />, host);
 }
 

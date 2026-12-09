@@ -107,4 +107,36 @@ function stepUntil(sim, predicate) {
   assert.ok(Math.abs(guide.zombies[0].pos[2] - 17) < 0.1);
 }
 
-console.log('Rocket and boss introduction: 4/4 regression cases passed');
+{
+  const point1 = [17, 0, 16], point2 = [16, 0, 12];
+  const C = scenario(3, [[18, 0, 19], point1, point2, [15, 0, 8]]);
+  const sim = createZhSim(C, { getAspect: () => 0.5 });
+  const spawn = stepUntil(sim, (snap) => snap.zombies.length);
+  assert.equal(spawn.cutscene, null);
+  const warning = stepUntil(sim, (snap) => snap.cutscene);
+  assert.ok(Math.hypot(...warning.zombies[0].pos.map((v, i) => v - point1[i])) < 0.1);
+  assert.equal(warning.missileUnlocked, false);
+  const guide = stepUntil(sim, (snap) => snap.frozen === 'rocket');
+  assert.equal(guide.cutscene, null);
+  assert.ok(Math.hypot(...guide.zombies[0].pos.map((v, i) => v - point2[i])) < 0.1);
+  assert.ok(Math.abs(guide.camYaw - warning.camYaw) > 30);
+  assert.equal(guide.hp, spawn.hp);
+}
+
+{
+  const C = scenario(3, [[18, 0, 19], [17, 0, 16], [16, 0, 12]]);
+  C.mech.missileSupport.enabled = false;
+  let behindWall = true;
+  const sim = createZhSim(C, { worldOccludes: () => behindWall });
+  const spawn = stepUntil(sim, (snap) => snap.zombies.length);
+  for (let i = 0; i < 600; i++) sim.step(0.02);
+  assert.equal(sim.snapshot().cutscene, null);
+  assert.equal(sim.snapshot().hp, spawn.hp);
+  assert.equal(sim.drainEvents().some((e) => e.type === 'bossSkill' || e.type === 'ogreRoar'), false);
+  behindWall = false;
+  stepUntil(sim, (snap) => snap.cutscene);
+  stepUntil(sim, (snap) => !snap.cutscene);
+  assert.equal(sim.snapshot().frozen, null);
+}
+
+console.log('Rocket and boss introduction: 6/6 regression cases passed');

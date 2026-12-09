@@ -107,7 +107,7 @@ export function kichban2(map) {
     Object.assign(d.mechanics.missileSupport, { enabled: true, count: 2, unlockRound: 1, getMore: true, tutorial: true });
     Object.assign(d.mechanics.medals, { enabled: true });
     Object.assign(d.mechanics.gasProps, { enabled: true, count: 5 });
-    Object.assign(d.mechanics.activeReload, { enabled: true });
+    Object.assign(d.mechanics.activeReload, { enabled: true, goodBonus: 30, perfectBonus: 50, perfectFrac: 0.25 });
     Object.assign(d.mechanics.reloadTutorial, { enabled: true });
     Object.assign(d.mechanics.bossFight, { enabled: true, zombie: OGRE });
     Object.assign(d.mechanics.hitShake, { enabled: true });

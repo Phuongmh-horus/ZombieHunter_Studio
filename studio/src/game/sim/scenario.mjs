@@ -5,7 +5,9 @@ import HIT from '../../../data/gameplay/hitboxes.json' with { type: 'json' };
 import WWZ02 from '../../../data/gameplay/maps/wwz02.json' with { type: 'json' };
 import { explosivePoints, isOilBarrel } from './p2.mjs';
 import { ARRIVALS } from './terrain.mjs';
-import { playablePaths } from './playable-routes.mjs';
+import { playablePaths, ROUTE_ZOMBIES } from './playable-routes.mjs';
+
+import ROUTE_PRESETS from './route-presets.json' with { type: 'json' };
 
 const MAPS = { wwz02: WWZ02 };   // pipeline/gameplay/map-geometry.mjs; other maps (pipeline/gameplay/wwz-map-geometry.mjs) are registered at run time
 /** Make a `zh-map-gameplay` json (data/gameplay/maps/<id>.json) known to mapGeometry; the studio registers every map of catalog.json at startup. */
@@ -33,11 +35,11 @@ export const MECHANICS = {
   // openStore (playable 1: "taking the new gun opens the store, no button; back from the store = play on"): the host opens the store the moment the gun is taken and pauses the game until the player returns.
   roundGift: { enabled: false, afterRound: 0, reward: 'Powerup_MachineGun', weapon: 'play_minigun', timeout: 6, ctaSec: 5, atLeft: 0, openStore: false, origin: 'KICHBAN.md (playable brief): round 1 clear -> new gun drops -> store' },
   // playable 2 tutorial: the first zombie of round 1 stands still on the map `dist` m from the camera (the red ring is on it); the other spawns start once it is dead
-  tutorialZombie: { enabled: false, dist: 13, origin: 'KICHBAN playable 2 (user, 2026-12-04): a stationary zombie with the tutorial ring placed on the map; the round starts when it dies' },
+  tutorialZombie: { enabled: false, dist: 13, offsetDeg: 4, origin: 'KICHBAN playable 2 (user, 2026-12-04): a stationary zombie with the tutorial ring placed on the map; the round starts when it dies. Stands in the middle of the start view, offsetDeg to the left/right of the crosshair (user, 2026-12-08; capped to 45% of the narrow-phone half width)' },
   // ---- playable 2 (KICHBAN.md "Order playable 2", reference html_ZH14_op4_Playable_Tutorial_Manh.html, ADR 0013). Every switch is off and inert by default.
   medals: { enabled: false, killPoint: 1.8, cooldown: 3, delayCheck: 1, debuff: 3, reduction: 0.5, maxPoint: 10, origin: 'ref AchievementEvaluator' },
   gasProps: { enabled: false, count: 4, radius: 3.5, damage: 1500, barrels: true, origin: 'ref OxygenTanks (radius, damage: studio)' },
-  activeReload: { enabled: false, slow: 0.5, goodBonus: 40, perfectBonus: 80, perfectFrac: 0.5, origin: 'ref WeaponBase.Reload' },
+  activeReload: { enabled: false, slow: 0.5, goodBonus: 30, perfectBonus: 50, perfectFrac: 0.25, origin: 'studio tuning (ref 40 / 80, zones 2:2)' },
   reloadTutorial: { enabled: false, atAmmo: 3, origin: 'ref Weapon26.InstructReload' },
   bossFight: { enabled: false, cutsceneSec: 3.5, introSec: 2.5, cooldown: 2, weakHp: 800, weakLife: 5, stunSec: 3.5, startFrac: 0.8, origin: 'ref BossZomSwat (startFrac: studio)' },
   terrain: { enabled: false, flow: false, jump: {}, arrival: {}, origin: 'WWZ BFMoveJump + PLA botZomNorsuitStart (docs/maps)' },
@@ -180,7 +182,7 @@ export function withMap(doc, m) {
   if (m.id !== (cur.map || 'wwz02')) {
     if (next.layout) {
       next.layout = { ...next.layout };
-      for (const key of ['rewardPoints', 'spawns', 'routesAdd', 'routesOff', 'routePoints', 'routeKinds', 'explosives', 'explosiveBarrels']) delete next.layout[key];
+      for (const key of ['rewardPoints', 'spawns', 'routesAdd', 'routesOff', 'routePoints', 'routeKinds', 'routeStarts', 'explosives', 'explosiveBarrels']) delete next.layout[key];
       if (!Object.keys(next.layout).length) delete next.layout;
     }
     if (next.lighting && next.lighting.lights) { const { lights, ...rest } = next.lighting; if (Object.keys(rest).length) next.lighting = rest; else delete next.lighting; }
@@ -219,7 +221,10 @@ export function applyRoutePoints(paths, layout) {
   for (const [type, list] of Object.entries(paths)) {
     out[type] = list.map((r, i) => {
       const key = `${type}:${r.src ?? i}`, tail = rp[key];
-      const points = Array.isArray(tail) && tail.length && tail.every(isPoint) ? [r.points[0], ...tail.map((p) => p.slice())] : r.points;
+      const savedStart = layout.routeStarts?.[key];
+      const spawn = Number.isInteger(r.src ?? i) &&
+        !isPoint(layout.spawns?.[key]) && isPoint(savedStart) ? savedStart : r.points[0];
+      const points = Array.isArray(tail) && tail.length && tail.every(isPoint) ? [spawn.slice(), ...tail.map((p) => p.slice())] : r.points;
       const kinds = rk[key] ?? r.kinds;
       return { ...r, points, ...(kinds ? { kinds: points.slice(1).map((_, j) => kinds[j] || 'walk') } : {}) };
     });
@@ -244,7 +249,7 @@ export function setExplosivesCount(level, count) {
   const kept = level.layout.explosives.slice(0, n);
   const extra = automaticExplosives(C.geo, C.mech, C.rounds, n - kept.length, kept);
   level.layout.explosives = [...kept, ...extra];
-  level.layout.explosiveBarrels = level.layout.explosives.map((_, i) => C.propBarrels[i] ?? isOilBarrel(C.mech.gasProps, i));
+  level.layout.explosiveBarrels = level.layout.explosives.map((_, i) => C.propBarrels[i] ?? isOilBarrel(C.mech.gasProps));
 }
 
 /** Resolve a scenario document (+ optional extracted map data) into the compiled level. Deterministic, never mutates its input. */
@@ -259,10 +264,24 @@ export function compileScenario(doc) {
     if (geo.paths[pool]) { geo.paths = { ...geo.paths }; delete geo.paths[pool]; }
   }
   const flow = mech.terrain.enabled && mech.terrain.flow ? (inline || MAPS[map])?.flow : null;
+  const preset = mech.terrain.enabled ? ROUTE_PRESETS[map] : null;
   if (mech.terrain.enabled) {
     geo.paths = Object.fromEntries(Object.entries(geo.paths).map(([type, routes]) => [
       type, routes.map((r) => r.terrain ? { ...r, ...r.terrain } : r),
     ]));
+    if (preset) {
+      const curated = { ...preset, zombieNorsuit: preset.zombieNornurse, zombieNornursemix: preset.zombieNornurse };
+      for (const type of new Set([...Object.keys(geo.paths), ...Object.keys(curated)])) {
+        const legacy = (geo.paths[type] || []).flatMap((route, src) => {
+          const key = `${type}:${src}`;
+          return d.layout?.routePoints?.[key] || d.layout?.routeKinds?.[key] || d.layout?.spawns?.[key] ||
+            d.layout?.routesAdd?.[type]?.some((entry) => entry.from === src) ? [{ ...route, src }] : [];
+        });
+        const routes = (curated[type] || []).map((route, i) => ({ ...route, src: 1000 + i, preset: true, playable: true }));
+        if (routes.length || legacy.length) geo.paths[type] = [...routes, ...legacy];
+        else delete geo.paths[type];
+      }
+    }
     const j = { ...flow?.jump, ...mech.terrain.jump };
     mech.terrain.jump = {
       speed: clampNum(j.speed, 5, 0.1, 100), apex: clampNum(j.apex, 1.5, 0, 30),
@@ -271,13 +290,14 @@ export function compileScenario(doc) {
     };
     mech.terrain.arrival ||= {};
   }
-  for (const [type, pt] of Object.entries((d.layout && d.layout.rewardPoints) || {})) if (Array.isArray(pt) && pt.length === 3) geo.rewardPoints = { ...geo.rewardPoints, [type]: [[pt.slice()]] };   // scenario layout: a moved pickup point
+  for (const [type, pt] of Object.entries((d.layout && d.layout.rewardPoints) || {})) if (Array.isArray(pt) && pt.length === 3) { geo.rewardPoints = { ...geo.rewardPoints, [type]: [[pt.slice()]] }; geo.rewardPointsMoved = [...(geo.rewardPointsMoved || []), type]; }   // scenario layout: a moved pickup point (the sim then keeps it, e.g. the round gift is not re-placed)
   const zombies = {}, rewards = {};
   const rounds = (d.rounds || []).map((r) => ({
     bots: (r.bots || []).filter((b) => !b.off).map((b) => {
       const route = flow?.[b.terrainRole];
       const mapped = route && b.zombie === 'bot_zombie_nor_nurse' ? { ...b, ...route, ...Object.fromEntries(['lane', 'startFrac'].filter((key) => b[key] != null).map((key) => [key, b[key]])) } : b;
-      const zombie = LEGACY_ZOMBIES[mapped.zombie] || mapped.zombie;
+      const chosenZombie = preset?.[mapped.botType] && ROUTE_ZOMBIES[mapped.botType] || mapped.zombie;
+      const zombie = LEGACY_ZOMBIES[chosenZombie] || chosenZombie;
       let { botType, startFrac } = mapped;
       if (flow && b.terrainRole === 'boss') {
         if (zombie === 'boss_zom_ogre_optimize') {
@@ -295,7 +315,7 @@ export function compileScenario(doc) {
     rewards: (r.rewards || []).filter((b) => !b.off).map((b) => { const R = PLA.rewards[b.reward]; rewards[b.reward] ||= rewardOf(b.reward, d.rewardStats); return { reward: b.reward, quantity: b.quantity | 0, interval: +b.interval || 0, wait: +b.wait || 0, onKill: b.onKill ?? null }; }),
     lookAt: r.lookAt || null,
   }));
-  if (flow) geo.paths = playablePaths(geo, rounds.flatMap((r) => r.bots), d.layout);
+  if (flow || preset) geo.paths = playablePaths(geo, rounds.flatMap((r) => r.bots), d.layout);
   for (const [k, pt] of Object.entries(d.layout?.spawns || {})) {
     const [type, id] = k.split(':');
     if (!geo.paths[type] || !isPoint(pt)) continue;
@@ -322,7 +342,7 @@ export function compileScenario(doc) {
     },
     weapons, zombies, rewards, rounds, mech, weaponView: d.weaponView || {}, ...(d.lighting || flow?.lightmap ? { lighting: lightingOf({ lightmap: flow?.lightmap, ...d.lighting }) } : {}),   // per weapon id { pos:[x,y,z], eulerDeg:[x,y,z], scale }: first-person pack pose override (Player camera inspector)
     turnEnd: rounds.length, props,
-    propBarrels: props.map((_, i) => (Array.isArray(ex) ? d.layout.explosiveBarrels?.[i] : undefined) ?? isOilBarrel(mech.gasProps, i)),
+    propBarrels: props.map((_, i) => (Array.isArray(ex) ? d.layout.explosiveBarrels?.[i] : undefined) ?? isOilBarrel(mech.gasProps)),
     swap: PLA.scene.weaponEvent || { posWeaponDefaultEnd: -0.306, posWeaponChangeEnd: -0.24, transitionTime: 0.25 },
     endDelay: Number.isFinite(d.endDelay) ? Math.max(0, d.endDelay) : END_DELAY,   // seconds the world plays on after the last kill / the fatal hit before the end card (sim.mjs end)
     damageTick: 0.1, roundGap: 1,   // PlayerHP queue 0.1 s; GamePlayManager.TurnDelay 1 s (ClearPreviousBots 1 s runs in parallel)

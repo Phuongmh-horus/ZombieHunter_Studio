@@ -157,10 +157,10 @@ const ev = (r, t) => r.log.filter((e) => e.type === t);
   sim.step(STEP);
   eq(sim.timeScale, 0.5, 'reloading runs in slow motion (ref GameManager.slowMotionTimeScale 0.5)');
   for (let i = 0; i < 25; i++) sim.step(STEP);   // a little into the reload: still the first part of the bar
-  const frac = sim.snapshot().reloadFrac; ok(frac > 0 && frac < 0.5, `inside the perfect zone (${frac.toFixed(2)})`);
+  const frac = sim.snapshot().reloadFrac; ok(frac > 0 && frac < 0.25, `inside the perfect zone (${frac.toFixed(2)})`);
   sim.input({ type: 'down', x: 0.3, y: 0.3, id: 5 });
   const after = sim.snapshot();
-  eq([after.reloading, after.ammo], [false, 50 + 80], 'a tap in the green zone: reload ends at once with the perfect bonus (+80)');
+  eq([after.reloading, after.ammo], [false, 50 + 50], 'a tap in the green zone: reload ends at once with the perfect bonus (+50)');
   sim.step(STEP); eq(sim.timeScale, 1, 'normal speed again');
   // a tap late in the bar gives the normal bonus
   const doc2 = clone(doc); doc2.mechanics.reloadTutorial.enabled = false;
@@ -170,7 +170,7 @@ const ev = (r, t) => r.log.filter((e) => e.type === t);
   ok(s2.snapshot().reloading, 'the reload button starts a reload');
   for (let i = 0; i < 3000 && s2.snapshot().reloadFrac < 0.8; i++) s2.step(STEP);
   s2.input({ type: 'down', x: 0.3, y: 0.3, id: 2 });
-  eq(s2.snapshot().ammo, 50 + 40, 'a late tap: the normal bonus (+40)');
+  eq(s2.snapshot().ammo, 50 + 30, 'a late tap: the normal bonus (+30)');
   // no tutorial freeze when reloadTutorial is off; reloading is slow only with activeReload
   const doc3 = clone(doc); doc3.mechanics.reloadTutorial.enabled = false; doc3.mechanics.activeReload.enabled = false;
   const r3 = run(doc3, { seed: 2, bot: { skill: 1 }, maxT: 40 });

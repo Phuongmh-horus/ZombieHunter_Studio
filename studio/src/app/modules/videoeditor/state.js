@@ -1,15 +1,16 @@
 // The live VE state (ve.mjs rules), its persistence, and the two things it does to the page: the `ve-hideui` / `ve-handon` body classes and the hand cursor image.
-// Both only act for the VE role. A camera change tells the PlayTest tab through the topic 'playtest.refresh' (playtest/host.js).
+// Both act in the recording workspaces. A camera change tells the PlayTest tab through the topic 'playtest.refresh' (playtest/host.js).
 import { editor } from '../../core/editor.js';
 import { useEffect } from 'preact/hooks';
 import { getRole } from '../../core/role.js';
+import { canRecord } from '../../core/roles.mjs';
 import { t } from '../../core/i18n.js';
 import { loadVe, saveVe, normalizeVe, withVeCamera, veCameraPaths, hasCamOverride, camById, CAM1, HAND_SVG } from './ve.mjs';
 
 export { HAND_SVG };
 export const FRAME = '[data-fs="playtest-screen"]';   // the PlayTest tab's frame (playtest/Stage.jsx)
 export const ve = loadVe(globalThis.localStorage);
-export const veOn = () => getRole() === 've';
+export const veOn = () => canRecord(getRole());
 
 /** change the VE state: fn(ve), then clamp, save, re-apply, notify ('ve'); a camera change also refreshes the PlayTest tab */
 export function patchVe(fn) {

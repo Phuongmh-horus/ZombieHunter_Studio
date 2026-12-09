@@ -1,6 +1,8 @@
 // "Mở màn" modal: shipped stages (ids from data/levels/*.json), saved projects and file entry points. Stage thumbnails: GameAdapter.thumbnail (optional, later).
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { editor } from '../core/editor.js';
+import { getRole } from '../core/role.js';
+import { canAuthor } from '../core/roles.mjs';
 import { t } from '../core/i18n.js';
 import { Icon } from '../ui/icons.jsx';
 import { Tabs, cx, Spinner, TextField, Button } from '../ui/kit.jsx';
@@ -77,7 +79,7 @@ function Body({ close }) {
   return (
     <div class="lb">
       <div class="lb-actions">
-        {typeof editor.adapter?.newLevel === 'function' && <button type="button" class="lb-act accent" onClick={() => { close(true); editor.run('generate.open'); }} data-lb="new">
+        {canAuthor(getRole()) && typeof editor.adapter?.newLevel === 'function' && <button type="button" class="lb-act accent" onClick={() => { close(true); editor.run('generate.open'); }} data-lb="new">
           <Icon name="wand" size={26} /><div><b>{t('top.newLevel')}</b><span>{t('lv.generateSub')}</span></div>
         </button>}
         <button type="button" class="lb-act" onClick={fromFile}>

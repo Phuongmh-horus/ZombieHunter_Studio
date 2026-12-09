@@ -14,6 +14,9 @@ import { Safe } from './Safe.jsx';
 import { WindowButton } from './layout/menus.jsx';
 import { shownInMode } from '../core/uimode.js';
 import { RoleSwitch } from './RoleSwitch.jsx';
+import { slotItems } from './Slot.jsx';
+import { getRole } from '../core/role.js';
+import { canAuthor } from '../core/roles.mjs';
 import studioConfig from '../../../studio.config.json';
 const BRAND = (() => { const w = String(studioConfig.name || '').toUpperCase().split(/\s+/); return [w[0] || '', w.slice(1).join(' ')]; })();   // display name of the product (studio.config.json)
 
@@ -40,7 +43,7 @@ function HistoryMenu() {
 
 export function TopBar() {
   useTopic('history', 'project', 'level', 'registry', 'uimode');
-  const L = editor.level;
+  const L = editor.level, author = canAuthor(getRole());
   const lang = getLang();
   const [, tick] = useState(0);
   useEffect(() => { const h = setInterval(() => tick((x) => x + 1), 20000); return () => clearInterval(h); }, []);
@@ -48,13 +51,13 @@ export function TopBar() {
   const projectMenu = (e) => { const svc = editor.service('workspace.projectMenu'); return svc ? svc(e.currentTarget) : builtinProjectMenu(e); };
   const builtinProjectMenu = (e) => showMenu(e.currentTarget, [
     { label: t('proj.save'), icon: 'save', shortcut: 'Ctrl+S', onClick: async () => { await saveCurrent(); editor.toast(t('proj.saved'), { kind: 'success' }); } },
-    ...registry.slotItems('project.menu', { anchor: e.currentTarget }).map((item) => item.menu(e.currentTarget)),
+    ...slotItems('project.menu', { anchor: e.currentTarget }).map((item) => item.menu(e.currentTarget)),
     { label: t('proj.open'), icon: 'upload', onClick: async () => { const f = await pickFile(); if (!f) return; try { await openFile(f); editor.toast(t('proj.opened', { name: f.name }), { kind: 'success' }); } catch (err) { editor.toast(t('proj.openFail', { msg: err.message }), { kind: 'error' }); } } },
     { divider: true },
     { label: t('proj.download'), icon: 'download', onClick: downloadProject },
-    { label: t('proj.downloadLevel'), icon: 'download', onClick: downloadLevelJson },
+    ...(author ? [{ label: t('proj.downloadLevel'), icon: 'download', onClick: downloadLevelJson }] : []),
     { divider: true },
-    { label: t('proj.revert'), icon: 'restart', disabled: !/^\d+$/.test(editor.project.source || ''), onClick: async () => { if (await confirmDialog({ title: t('proj.revert'), message: t('proj.revertAsk'), danger: true })) editor.openTemplate(editor.project.source); } },
+    ...(author ? [{ label: t('proj.revert'), icon: 'restart', disabled: !/^\d+$/.test(editor.project.source || ''), onClick: async () => { if (await confirmDialog({ title: t('proj.revert'), message: t('proj.revertAsk'), danger: true })) editor.openTemplate(editor.project.source); } }] : []),
     { divider: true },
     { label: t('proj.shortcuts'), icon: 'keyboard', onClick: openShortcuts },
   ]);
@@ -64,13 +67,13 @@ export function TopBar() {
     <header class="topbar" data-tour="topbar">
       <Logo />
       <div class="divider v" />
-      <Button size="sm" icon="folder" onClick={openLevelBrowser} tip={t('top.openLevel')} kbd="ctrl+o">{t('top.openLevel')}</Button>
-      {typeof editor.adapter?.newLevel === 'function' && <Button size="sm" variant="ghost" icon="wand" onClick={() => editor.run('generate.open')} data-lb="new" tip={t('top.newLevel')}>{t('top.newLevel')}</Button>}
+      <Button size="sm" icon="folder" onClick={openLevelBrowser} tip={t('top.openLevel')} aria-label={t('top.openLevel')} class="topbar-open" kbd="ctrl+o"><span class="topbar-label">{t('top.openLevel')}</span></Button>
+      {author && typeof editor.adapter?.newLevel === 'function' && <Button size="sm" variant="ghost" icon="wand" onClick={() => editor.run('generate.open')} data-lb="new" tip={t('top.newLevel')} aria-label={t('top.newLevel')}><span class="topbar-label">{t('top.newLevel')}</span></Button>}
       <IconButton icon="chevDown" size="sm" tip={t('top.project')} onClick={projectMenu} />
       <div class="divider v" />
-      <div class="lvname" data-tip={t('top.levelName')}>
+      <div class="lvname" data-tip={editor.levelName || t('top.levelName')}>
         <span class={cx('dot', editor.project.dirty && 'dirty')} data-tip={editor.project.dirty ? t('top.unsaved') : t('top.saved')} />
-        {L && <TextField value={editor.levelName} onChange={(v) => editor.patch('level', 'DraftName', v.trim() || editor.levelName, { label: t('top.levelName') })} />}
+        {L && (author ? <TextField aria-label={t('top.levelName')} value={editor.levelName} onChange={(v) => editor.patch('level', 'DraftName', v.trim() || editor.levelName, { label: t('top.levelName') })} /> : <span class="ellipsis">{editor.levelName}</span>)}
       </div>
       {left.map((it) => <Safe key={it.id} id={it.id} inline><it.component /></Safe>)}
       <div class="grow" />
@@ -82,8 +85,8 @@ export function TopBar() {
       <div class="divider v" />
       <RoleSwitch />
       <WindowButton />
-      <div class="seg" data-tip={t('top.lang')}>
-        {['vi', 'en'].map((l) => <button type="button" key={l} class={lang === l ? 'on' : ''} onClick={() => { setLang(l); editor.setUi({ lang: l }); }}>{l.toUpperCase()}</button>)}
+      <div class="seg topbar-lang" data-tip={t('top.lang')}>
+        {['vi', 'en'].map((l) => <button type="button" key={l} class={lang === l ? 'on' : ''} aria-pressed={lang === l} onClick={() => { setLang(l); editor.setUi({ lang: l }); }}>{l.toUpperCase()}</button>)}
       </div>
       <IconButton icon="command" size="sm" tip={t('top.palette')} kbd="ctrl+k" onClick={openPalette} />
     </header>

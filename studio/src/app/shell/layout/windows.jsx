@@ -9,6 +9,7 @@ import { t } from '../../core/i18n.js';
 import { IconButton } from '../../ui/kit.jsx';
 import { Safe } from '../Safe.jsx';
 import { layout } from './store.js';
+import { shownInMode } from '../../core/uimode.js';
 import { locate } from './model.mjs';
 import { dockOf } from './presets.mjs';
 import { syncAll, watchDoc } from './docsync.js';
@@ -35,7 +36,7 @@ const Shell = ({ id, def, onBack }) => (
 /** open the panel in its own window; `at` = { x, y } screen position of the pointer. Returns false (the panel is floated instead) when the browser blocks the popup. */
 export function detach(id, at) {
   const def = registry.panels.get(id);
-  if (!def) return false;
+  if (!def || !shownInMode(def)) return false;
   const have = wins.get(id);
   if (have) { have.win.focus(); return true; }
   const f = (layout.get().floats.find((x) => x.id === id)) || {};
@@ -51,7 +52,8 @@ export function detach(id, at) {
   const host = d.createElement('div');
   host.className = 'app xwin';
   d.body.appendChild(host);
-  wins.set(id, { win, host });
+  const entry = { win, host, keepPlacement: false };
+  wins.set(id, entry);
   // styles and JS-loaded fonts of every window in every window, kept up to date (a game adds its CSS to the document it runs in; docsync.js)
   syncAll(allDocs());
   const unwatch = watchDoc(d, () => syncAll(allDocs()));
@@ -62,12 +64,20 @@ export function detach(id, at) {
     wins.delete(id);
     unwatch();
     render(null, host);
-    if (!leaving) layout.dock(id, dockOf(id, def));
+    if (!leaving && !entry.keepPlacement) layout.dock(id, dockOf(id, def));
     else editor.emit('layout', { kind: 'ext' });
   });
   editor.emit('layout', { kind: 'ext' });
   return true;
 }
+
+editor.on('uimode', () => {
+  for (const [id, entry] of wins) {
+    if (shownInMode(registry.panels.get(id))) continue;
+    entry.keepPlacement = true;
+    entry.win.close();
+  }
+});
 
 // a panel closed from the shell (layout.close, or its module removed) takes its window with it
 editor.on('layout', () => {

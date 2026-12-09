@@ -10,7 +10,7 @@ import { createDirector } from './director.mjs';
 import { bossWorldOcclusion, createZhRenderer } from './render/view.js';
 import { zhUiDoc, hudScope, HUD_PREVIEW, linkAmmoHex } from './hud.mjs';
 import { registerUnityAssets } from './render/assets.js';
-import { createUnityAssets, unityFilesFor, prefabsFor, vfxFor } from './engine/provider.js';
+import { createUnityAssets, DEFAULT_TIER, unityFilesFor, prefabsFor, vfxFor } from './engine/provider.js';
 import { audioFilesFor, soundsFor, AUDIO_EVENTS, soundAssets } from './engine/audio.js';
 import { zmeshCodec } from './engine/zmesh-modelopt.js';
 
@@ -63,7 +63,7 @@ export function createRenderer(ctx) {
 /** exactly the bank files a scenario needs (the exporter packs these): converted map + models once pipeline/unity has produced them */
 export async function assetManifest(C, settings = {}, { bank } = {}) {
   if (!bank) return { files: [], reasons: {} };
-  const tier = (settings.quality && settings.quality.assetTier) || 'ad';
+  const tier = (settings.quality && settings.quality.assetTier) || DEFAULT_TIER;
   const music = !(settings.audio && settings.audio.bgm === false);
   const tr = C.presentation && C.presentation.targetRing, ringDoc = typeof tr === 'string' && bank.has(tr) ? await bank.json(tr) : null;
   const marks = ringDoc ? [tr, ...Object.values(ringDoc.files).map((f) => `unity/${f.file}`)].filter((f) => bank.has(f)) : [];   // the red target rings of the renderer (view.js): a document naming the files, as fxui.json does
@@ -314,11 +314,14 @@ export const zhAdapter = {
   levelName: (json) => (json && (json.DraftName || json.name || json.id)) || 'Kịch bản',
   levelId: (json) => (json && json.StageId != null ? `stage_${json.StageId}` : String((json && json.id) || 'scenario').replace(/[^\w-]+/g, '-')),
   docPaths: [],
-  defaultSettings: () => ({}),
+  defaultSettings: () => ({ quality: { assetTier: DEFAULT_TIER } }),
   // the camera is the Unity pose of each map (+ the scenario's fov, ObjectInspector 'player'): one project-wide settings.camera cannot fit every map,
   // so the studio only looks through it (renderer.gameCamera) and never writes it (docs/adr/0002)
   camera: { readOnly: true },
-  ui: { defaultDoc: (level) => zhUiDoc(level), finalize: linkAmmoHex, hud: (snap, game) => hudScope(snap, snap && snap.dir, game && game.compiled, game && game.settings), sample: hudScope(null), preview: HUD_PREVIEW },
+  ui: { defaultDoc: (level) => zhUiDoc(level), finalize: linkAmmoHex, hud: (snap, game) => hudScope(snap, snap && snap.dir, game && game.compiled, game && game.settings), sample: hudScope(null), preview: HUD_PREVIEW,
+    previewDefaults: (level) => level?.hud === 'p2'
+      ? { __applyWhen: true, hudP2: true, buttonMode: false, arOn: true, tutFastReload: true, dimOn: true }
+      : { __applyWhen: true, hudP2: false, missileOn: !!level?.mechanics?.missileSupport?.enabled } },
   playtestStats: (snap) => [
     { icon: 'target', label: 'Kills', value: `${snap.kills}/${snap.total}` },
     { icon: 'heart', label: 'HP', value: `${Math.round(snap.hp)}/${snap.hpMax}` },

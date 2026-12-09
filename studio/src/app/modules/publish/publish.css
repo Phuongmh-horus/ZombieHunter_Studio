@@ -126,3 +126,12 @@
 
 .pb-hint { padding-left: 160px; margin-top: -4px; }
 .pb-card > h3 .pb-sub { text-transform: none; letter-spacing: 0; font-weight: 500; }
+
+.pb-card { container: publish-card / inline-size; }
+.pb-card .field > .lbl { line-height: 1.35; }
+@container publish-card (max-width: 340px) {
+  .pb-fields .field:has(.input) { flex-direction: column; align-items: stretch; gap: 5px; }
+  .pb-fields .field:has(.input) > .lbl { flex-basis: auto; }
+  .pb-fields .field:has(.input) > .ctl { flex: none; }
+}
+.pb-field-error { color: var(--err); }

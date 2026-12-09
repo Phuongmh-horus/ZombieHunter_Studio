@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compileScenario, applyRoutePoints, STEP } from '../../src/game/sim/scenario.mjs';
+import { compileScenario, applyRoutePoints, registerMap, withMap, STEP } from '../../src/game/sim/scenario.mjs';
 import { createZhSim } from '../../src/game/sim/sim.mjs';
 import { zhAdapter } from '../../src/game/index.js';
 import * as R from '../../src/game/sim/routes.mjs';
@@ -77,6 +77,24 @@ ok(JSON.stringify(R.tailOf(lv4, spawn.type, ne.route)[0]) === '[3,0,8]', 'the co
 const bad = structuredClone(base); bad.layout = { routePoints: { [`${spawn.type}:${spawn.route}`]: [[1, 2]], 'nope:9': [[1, 2, 3]] } };
 ok(JSON.stringify(compileScenario(bad).geo.paths) === JSON.stringify(paths), 'a bad point / unknown route is ignored');
 ok(R.setWaypoint(structuredClone(base), spawn.type, spawn.route, 99, [0, 0, 0]) === false, 'setWaypoint out of range: false');
+
+// The hospital corridor preset keeps its authored entrance after the first edit.
+{
+  const map = J('data/gameplay/maps/catalog.json').find((entry) => entry.id === 'wwz08_s1');
+  registerMap(map.id, J(`data/gameplay/maps/${map.id}.json`));
+  const level = withMap(base, map);
+  const routePool = compileScenario(level).geo.paths;
+  const entries = routePool.zombieNornurse.map((route) => ['zombieNornurse', route]);
+  const length = (r) => r.points.slice(1).reduce((sum, b, i) => sum + Math.hypot(...b.map((v, k) => v - r.points[i][k])), 0);
+  ok(entries.length > 0 && entries.every(([, route]) => route.preset && length(route) <= 29 && route.points.length <= 5),
+    'hospital entrances stay within the approach budget without excessive waypoints');
+  const [type, route] = entries.find(([, r]) => r.points.length > 2);
+  const edited = route.points[1].map((v, i) => i === 0 ? v + 0.2 : v);
+  R.setWaypoint(level, type, route.src, 1, edited);
+  const saved = R.routeOf(JSON.parse(JSON.stringify(level)), type, route.src);
+  ok(JSON.stringify(saved.points[0]) === JSON.stringify(route.points[0]), 'editing a waypoint preserves the optimized spawn after save');
+  ok(R.resetRoute(level, type, route.src) && level.layout.routeStarts === undefined, 'reset clears the saved route start');
+}
 
 console.log(`${fail ? 'FAIL' : 'PASS'} ${pass}/${pass + fail} checks`);
 process.exit(fail ? 1 : 0);

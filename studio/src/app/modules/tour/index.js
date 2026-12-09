@@ -11,14 +11,16 @@ import { TourButton, startTour, seen } from './Tour.jsx';
 
 // core steps: the shell zones and the top bar (orders 0..100; a module's steps go in between)
 const CORE_STEPS = [
-  { title: 'tour.welcome.t', body: 'tour.welcome.b', order: 0 },
+  ...ROLES.map((role) => ({ title: 'tour.welcome.' + role + '.t', body: 'tour.welcome.' + role + '.b', roles: [role], order: 0 })),
   { target: 'topbar', title: 'tour.top.t', body: 'tour.top.b', order: 10 },
-  { target: 'toolrail', title: 'tour.tools.t', body: 'tour.tools.b', order: 20 },
-  { target: 'view', title: 'tour.view.t', body: 'tour.view.b', order: 30 },
+  { target: 'toolrail', title: 'tour.tools.t', body: 'tour.tools.b', roles: ['dev'], order: 20 },
+  { target: 'pub-export', title: 'tour.export.t', body: 'tour.export.b', roles: ['ua'], order: 25 },
+  { target: 've-record', title: 'tour.record.t', body: 'tour.record.b', roles: ['ve'], order: 25 },
+  { target: 'view', title: 'tour.view.t', body: 'tour.view.b', roles: ['dev'], order: 30 },
   { target: 'dockzone-left', title: 'tour.left.t', body: 'tour.left.b', order: 40 },
   { target: 'dockzone-top', title: 'tour.zoneTop.t', body: 'tour.zoneTop.b', order: 45 },
-  { target: 'dockzone-right', title: 'tour.right.t', body: 'tour.right.b', order: 50 },
-  { target: 'dockzone-bottom', title: 'tour.bottom.t', body: 'tour.bottom.b', order: 60 },
+  { target: 'dockzone-right', title: 'tour.right.t', body: 'tour.right.b', roles: ['dev'], order: 50 },
+  { target: 'dockzone-bottom', title: 'tour.bottom.t', body: 'tour.bottom.b', roles: ['ua', 'dev'], order: 60 },
   { target: 'window', title: 'tour.window.t', body: 'tour.window.b', order: 70 },
   { target: 'role-switch', title: 'tour.role.t', body: 'tour.role.b', order: 90 },
   { target: 'tour-help', title: 'tour.help.t', body: 'tour.help.b', order: 100 },

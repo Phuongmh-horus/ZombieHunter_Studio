@@ -32,3 +32,10 @@ export function lowHealthActive(snap, compiled, soundEnabled = false) {
   return !!(soundEnabled || (settings?.enabled ?? mechanic?.enabled)) && snap.hpPct > 0
     && snap.hpPct * 100 <= effectValue(settings?.threshold, mechanic?.pct ?? 30, 1, 100);
 }
+
+/** task4: the outline of living zombies (effects.screen.zombieOutline): on by default; colour = WWZ Fresnel.shader _Color (red), width x1 = about 3 px, opacity 1 */
+export function zombieOutlineSettings(effects) {
+  const base = effects?.screen?.zombieOutline;
+  const color = typeof base?.color === 'string' && /^#[\da-f]{6}$/i.test(base.color) ? base.color : '#fd171e';
+  return { enabled: base?.enabled !== false, color, width: effectValue(base?.width, 1, 0.2, 4), opacity: effectValue(base?.opacity, 1, 0.1, 1) };
+}

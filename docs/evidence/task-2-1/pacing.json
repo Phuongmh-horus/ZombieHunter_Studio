@@ -1,0 +1,205 @@
+{
+  "source": "data/levels + embedded sample-overrides",
+  "clock": "simulation seconds",
+  "bot": {
+    "skill": 1,
+    "weak": true,
+    "missile": true
+  },
+  "orders": [
+    {
+      "stage": 2,
+      "map": "wwz05_s3",
+      "gift": {
+        "afterRound": 0,
+        "atLeft": 0
+      },
+      "tutorial": false,
+      "round1": [
+        [
+          "zombieNorsuit",
+          2,
+          4,
+          null
+        ],
+        [
+          "zombieNorsuit",
+          2,
+          5,
+          null
+        ],
+        [
+          "zombieNorsuit",
+          3,
+          3,
+          null
+        ],
+        [
+          "ZombieSuicide",
+          2,
+          4,
+          null
+        ],
+        [
+          "dogJump",
+          1,
+          0.5,
+          null
+        ]
+      ],
+      "runs": [
+        {
+          "seed": 3,
+          "result": "won",
+          "duration": 50.66,
+          "spawn": [
+            0.5,
+            2,
+            4.5,
+            7,
+            10,
+            12,
+            12,
+            13
+          ],
+          "death": 7.42,
+          "gift": 24.04,
+          "bossAttack": null
+        },
+        {
+          "seed": 5,
+          "result": "won",
+          "duration": 50.84,
+          "spawn": [
+            0.5,
+            2,
+            4.5,
+            7,
+            10,
+            12,
+            12,
+            13
+          ],
+          "death": 7.42,
+          "gift": 21.16,
+          "bossAttack": null
+        },
+        {
+          "seed": 13,
+          "result": "won",
+          "duration": 51.06,
+          "spawn": [
+            0.5,
+            2,
+            4.5,
+            7,
+            10,
+            12,
+            12,
+            13
+          ],
+          "death": 7.42,
+          "gift": 21.34,
+          "bossAttack": null
+        }
+      ]
+    },
+    {
+      "stage": 3,
+      "map": "wwz07_s1",
+      "gift": {
+        "afterRound": 0,
+        "atLeft": 5
+      },
+      "tutorial": true,
+      "round1": [
+        [
+          "zombieNorsuit",
+          3,
+          2,
+          null
+        ],
+        [
+          "zombieNorsuit",
+          3,
+          1.3,
+          null
+        ],
+        [
+          "dogJump",
+          3,
+          2,
+          null
+        ],
+        [
+          "zombieNorsuit",
+          3,
+          2,
+          null
+        ],
+        [
+          "zombieNorsuit",
+          2,
+          1,
+          null
+        ]
+      ],
+      "runs": [
+        {
+          "seed": 3,
+          "result": "won",
+          "duration": 52.34,
+          "spawn": [
+            0.02,
+            4.82,
+            4.82,
+            6.12,
+            6.82,
+            6.82,
+            7.42,
+            8.82
+          ],
+          "death": 1.84,
+          "gift": 22.96,
+          "bossAttack": 49.78
+        },
+        {
+          "seed": 5,
+          "result": "won",
+          "duration": 49.36,
+          "spawn": [
+            0.02,
+            5.3,
+            5.3,
+            6.6,
+            7.3,
+            7.3,
+            7.9,
+            9.3
+          ],
+          "death": 2.32,
+          "gift": 22,
+          "bossAttack": null
+        },
+        {
+          "seed": 13,
+          "result": "won",
+          "duration": 49.52,
+          "spawn": [
+            0.02,
+            4.94,
+            4.94,
+            6.24,
+            6.94,
+            6.94,
+            7.54,
+            8.94
+          ],
+          "death": 1.96,
+          "gift": 22.56,
+          "bossAttack": null
+        }
+      ]
+    }
+  ]
+}

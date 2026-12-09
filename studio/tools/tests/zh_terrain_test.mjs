@@ -46,13 +46,14 @@ for (let i = 0; i < 850; i++) {
 }
 
 const roof = withMap(load('levels/2.json'), catalog.find((m) => m.id === 'wwz07_s1'));
-const pool = 'zombieNorwormanmixClim', before = routeOf(roof, pool, 0).kinds.slice();
+const pool = 'zombieNorwormanmixClim', roofRoute = compileScenario(roof).geo.paths[pool][0].src;
+const before = routeOf(roof, pool, roofRoute).kinds.slice();
 const i = before.indexOf('jump');
 assert.ok(i >= 0);
-assert.equal(addWaypoint(roof, pool, 0, i), i + 1);
-assert.equal(routeOf(roof, pool, 0).kinds[i + 1], 'jump');
-assert.ok(removeWaypoint(roof, pool, 0, i + 1));
-assert.deepEqual(routeOf(roof, pool, 0).kinds, before);
+assert.equal(addWaypoint(roof, pool, roofRoute, i), i + 1);
+assert.equal(routeOf(roof, pool, roofRoute).kinds[i + 1], 'jump');
+assert.ok(removeWaypoint(roof, pool, roofRoute, i + 1));
+assert.deepEqual(routeOf(roof, pool, roofRoute).kinds, before);
 const config = compileScenario(roof).mech.terrain.jump;
 assert.equal(jumpTime([0, 0, 0], [10, 0, 0], config), 2);
 assert.equal(jumpPoint([0, 0, 0], [10, 0, 0], 0.4, config)[1], 1.5);

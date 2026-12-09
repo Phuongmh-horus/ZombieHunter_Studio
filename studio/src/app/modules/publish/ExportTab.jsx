@@ -36,7 +36,7 @@ export function ExportTab() {
   const n = rowOf(net);
   const e = S.entryOf(net);
   const rows = S.tableRows();
-  const busy = S.state.allBusy;
+  const busy = S.state.allBusy, single = S.state.oneBusy;
   const errs = S.countsOf(net).error;
   const stem = S.hasLevel() ? S.exportName(net) : '-';
   const copyMd = async () => {
@@ -50,9 +50,10 @@ export function ExportTab() {
         <div class="pb-card" data-pb="export-one">
           <h3>{t('pub.exp.title')}</h3>
           <div class="pb-kv"><b>{t('pub.exp.file')}</b><span class="pb-mono">{stem}{n.output === 'zip' ? '.zip' : '.html'}</span></div>
+          {(single || busy) && <div class="pb-row pb-sub" role="status"><Spinner size={14} />{t(single ? 'pub.exp.building' : 'pub.exp.waitAll')}</div>}
           {errs > 0 && <div class="pb-note err">{t('pub.exp.blocked', { n: errs })}</div>}
           <div class="pb-row">
-            <Button variant="primary" icon="download" onClick={() => S.exportNow(net)} disabled={!S.hasLevel() || !!busy} data-pb="export-now">{t('pub.exp.one', { network: n.name })}</Button>
+            <Button variant="primary" icon="download" onClick={() => S.exportNow(net)} disabled={!S.hasLevel() || !!busy || !!single} aria-busy={!!single} data-pb="export-now">{t('pub.exp.one', { network: n.name })}</Button>
             {e && e.row && e.row.measured ? <span class="pb-sub">{formatBytes(e.row.measured)}{e.row.limit ? ` / ${formatBytes(e.row.limit)}` : ''}</span> : null}
           </div>
         </div>
@@ -75,7 +76,7 @@ export function ExportTab() {
               <div style="flex:1;min-width:120px"><Progress value={busy.n / busy.total} /></div>
               <Button size="sm" onClick={S.cancelExportAll}>{t('pub.exp.cancel')}</Button>
             </>
-          ) : <Button icon="download" onClick={() => S.exportEveryNetwork()} disabled={!S.hasLevel()} data-pb="export-all-btn">{t('pub.exp.all')}</Button>}
+          ) : <Button icon="download" onClick={() => S.exportEveryNetwork()} disabled={!S.hasLevel() || !!single} data-pb="export-all-btn">{t('pub.exp.all')}</Button>}
           {S.state.all && !busy && <span class="pb-sub" data-pb="all-done">{t('pub.exp.done', { n: S.state.all.rows.length, ok: S.state.all.rows.filter((r) => r.ok).length })}</span>}
         </div>
       </div>

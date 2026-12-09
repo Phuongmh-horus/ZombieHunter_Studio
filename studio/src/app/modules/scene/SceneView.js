@@ -5,6 +5,8 @@
 import * as THREE from 'three';
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js';
 import { editor } from '../../core/editor.js';
+import { getRole } from '../../core/role.js';
+import { canAuthor } from '../../core/roles.mjs';
 import { t } from '../../core/i18n.js';
 import { previewBank } from '../../core/preview.js';
 import { bankForPlaytest } from '../../../shared/modelopt/index.js';
@@ -71,7 +73,7 @@ export class SceneView {
       editor.on('hover', () => { this._outlines(); this.dirty = 2; }),
       editor.on('scene', (p) => this._onPrefs(p || {})),
       editor.on('settings', (e) => { if (S.realtime || !e || e.full || this._settingsAffect(e.path)) this._makeRenderer(true); if (typeof editor.adapter.camera?.sceneOrigin === 'function') this.sync(); followGameCam(this); this._frustum(); }),
-      editor.on('role', () => { this._makeRenderer(true); this._frustum(); }),
+      editor.on('role', () => { this._makeRenderer(true); this._frustum(); this._syncProxy(); }),
       editor.on('ve', () => { this._frustum(); if (!this.g0) this._syncProxy(); }),
       editor.on('assetfx', () => this._makeRenderer(true)),                                    // an edited image / sound is in the bank now
     ];
@@ -376,7 +378,7 @@ export class SceneView {
       this.dirty = 2; return;
     }
     const list = this._gizmoItems();
-    if (!editor.level || !list.length || S.tool === 'hand' || S.mode === 'flat') { tc.detach(); this.dirty = 2; return; }
+    if (!canAuthor(getRole()) || !editor.level || !list.length || S.tool === 'hand' || S.mode === 'flat') { tc.detach(); this.dirty = 2; return; }
     const first = list[0], c = M.centreOf(M.rectOf(list)), p = S.pivot === 'pivot' ? first.pos : c;
     this.proxy.position.set(...M.u2t(p));
     if (S.space === 'local' || S.tool === 'scale') this.proxy.quaternion.set(...M.qu2t(M.eulerToQuat(first.rot || [0, 0, 0]))); else this.proxy.quaternion.set(0, 0, 0, 1);
@@ -392,6 +394,7 @@ export class SceneView {
   _applySnap() { const on = this._snapOn(); this.tc.setTranslationSnap(on ? S.snapMove : null); this.tc.setRotationSnap(on ? S.snapRot * D2R : null); }
   _gizmoStart() {
     if (this.camSel != null && this.fcs && this.fcs.get(this.camSel)) { this.g0 = { cam: this.camSel, base: this.fcs.get(this.camSel).c }; return; }
+    if (!canAuthor(getRole())) return;
     const items = this._gizmoItems(); if (!items.length) return;
     const op = t(S.tool === 'rotate' ? 'scn.op.rotate' : S.tool === 'scale' ? 'scn.op.scale' : 'scn.op.move');
     this.g0 = { s: new EditSession(op, items), items, centre: M.centreOf(M.rectOf(items)), p: this.proxy.position.toArray(), q: this.proxy.quaternion.toArray(), sc: this.proxy.scale.toArray() };
@@ -425,6 +428,7 @@ export class SceneView {
       const ch = this._camHit(sx, sy);
       if (ch) { editor.select({ kind: 'none' }); this.camSel = ch.id; selectSceneCam(ch.id); this._frustum(); this._syncProxy(); return; }
       if (this.camSel != null) { this.camSel = null; this._frustum(); this._syncProxy(); }
+      if (!canAuthor(getRole())) return;
       const hit = this.pick(sx, sy);
       if (hit) {
         if (e.ctrlKey || e.metaKey) editor.selectItems([hit], 'toggle');
@@ -472,7 +476,7 @@ export class SceneView {
       else { const [sx, sy] = pt(e), n = this._ndc(sx, sy), P = PLANES[S.plane] || PLANES.top; Object.assign(this.s2, M.zoom2(this.s2, k, [n.x, n.y], this.size.w / this.size.h, P.yaw, P.pitch)); }
       this.dirty = 2; navigated(this, true);
     };
-    const dbl = (e) => { const [sx, sy] = pt(e), h = this.pick(sx, sy); if (h) { editor.selectItems([h], 'set'); this.frame([h]); } };
+    const dbl = (e) => { if (!canAuthor(getRole())) return; const [sx, sy] = pt(e), h = this.pick(sx, sy); if (h) { editor.selectItems([h], 'set'); this.frame([h]); } };
     const leave = () => { if (!this.drag) editor.setHoverItem(null); };
     const key = (e) => {
       const isDown = e.type === 'keydown';
@@ -528,7 +532,7 @@ export class SceneView {
   /** commit a palette drop at a screen point (ONE undo step); returns the new entry's { kind, id } or null */
   dropAt(sx, sy, data) {
     this._marker(null);
-    const A = this.A(); if (!A || typeof A.drop !== 'function') return null;
+    const A = this.A(); if (!canAuthor(getRole()) || !A || typeof A.drop !== 'function') return null;
     const s = this._surfaceAt(sx, sy); if (!s) return null;
     const key = dropEntry(t('scn.op.drop'), data, s.p, { normal: s.n, hit: s.hit });
     if (key == null) return null;

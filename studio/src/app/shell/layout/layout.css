@@ -76,3 +76,9 @@
 .app.xwin { display: block; height: 100vh; }
 .xw { display: flex; flex-direction: column; height: 100%; background: var(--bg-1); }
 .xw > .dock-body { flex: 1 1 auto; min-height: 0; overflow: auto; }
+
+.dz > .dock-head .tabs { scrollbar-width: thin; scrollbar-color: var(--line-3) transparent; }
+.dz > .dock-head .tabs::-webkit-scrollbar { display: initial; height: 4px; }
+.dock-tab-label { overflow: hidden; text-overflow: ellipsis; }
+.tabs .tab:focus-visible { outline-offset: -3px; }
+.dz .splitter:focus-visible { background: var(--acc-line); }

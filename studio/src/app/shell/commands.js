@@ -6,7 +6,7 @@ import { saveCurrent, pickFile, openFile } from '../core/persist.js';
 import { openLevelBrowser } from './LevelBrowser.jsx';
 import { openShortcuts } from './Help.jsx';
 import { openPalette } from './CommandPalette.jsx';
-import { pickRole } from './RoleSwitch.jsx';
+import { canSwitchRole, pickRole } from './RoleSwitch.jsx';
 
 export function registerCoreCommands() {
   const C = (def) => registerCommand({ group: 'app', ...def });
@@ -19,7 +19,7 @@ export function registerCoreCommands() {
   C({ id: 'app.lang', label: 'cmd.lang', icon: 'globe', order: 7, run: () => { const l = getLang() === 'vi' ? 'en' : 'vi'; setLang(l); editor.setUi({ lang: l }); } });
   C({ id: 'app.toggleInspector', label: 'cmd.toggleInspector', icon: 'sliders', shortcut: 'ctrl+i', order: 8, run: () => editor.setUi({ inspectorOpen: !editor.ui.inspectorOpen }) });
   C({ id: 'app.toggleDock', label: 'cmd.toggleDock', icon: 'chart', shortcut: 'ctrl+j', order: 9, run: () => editor.setUi({ dockOpen: !editor.ui.dockOpen }) });
-  C({ id: 'role.pick', label: 'role.pick', icon: 'flag', order: 10, run: () => { pickRole(); } });
+  C({ id: 'role.pick', label: 'role.pick', when: canSwitchRole, icon: 'flag', order: 10, run: () => { pickRole(); } });
   const V = (def) => registerCommand({ group: 'view', ...def });
   V({ id: 'view.fit', label: 'cmd.fit', icon: 'fit', shortcut: 'w', order: 20, run: () => editor.focus({ fit: 'width' }) });
   V({ id: 'view.fitLevel', label: 'cmd.fitLevel', icon: 'fit', shortcut: 'f', order: 21, run: () => editor.focus({ fit: 'level' }) });

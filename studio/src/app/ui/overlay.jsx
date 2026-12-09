@@ -19,7 +19,7 @@ export function showMenu(anchor, items, opts = {}) {
   if (anchor && anchor.getBoundingClientRect) { const r = anchor.getBoundingClientRect(); rect = { x: r.left, y: r.bottom + 4, w: r.width, h: r.height, top: r.top }; }
   else if (anchor && 'clientX' in anchor) rect = { x: anchor.clientX, y: anchor.clientY, w: 0, h: 0, top: anchor.clientY };
   else rect = { x: anchor?.x || 0, y: anchor?.y || 0, w: 0, h: 0, top: anchor?.y || 0 };
-  bus.emit('menu', { id: ++menuSeq, rect, items, align: opts.align || 'left', minWidth: opts.minWidth });
+  bus.emit('menu', { id: ++menuSeq, rect, anchor: anchor?.getBoundingClientRect ? anchor : null, items, align: opts.align || 'left', minWidth: opts.minWidth });
 }
 export function closeMenu() { bus.emit('menu', null); }
 
@@ -42,15 +42,32 @@ function MenuLayer() {
   useEffect(() => {
     if (!m) return undefined;
     const down = (e) => { if (!ref.current?.contains(e.target)) closeMenu(); };
-    const key = (e) => { if (e.key === 'Escape') { e.stopPropagation(); closeMenu(); } };
+    const key = (e) => {
+      if (e.key === 'Escape' || e.key === 'Tab') {
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); }
+        m.anchor?.focus({ preventScroll: true });
+        closeMenu();
+        return;
+      }
+      if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+      const items = [...ref.current.querySelectorAll('button:not([disabled])')];
+      if (!items.length) return;
+      e.preventDefault(); e.stopPropagation();
+      const index = items.indexOf(document.activeElement);
+      const next = e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1
+        : index < 0 ? (e.key === 'ArrowUp' ? items.length - 1 : 0)
+          : (index + items.length + (e.key === 'ArrowUp' ? -1 : 1)) % items.length;
+      items[next].focus();
+    };
     addEventListener('pointerdown', down, true); addEventListener('keydown', key, true); addEventListener('resize', closeMenu); addEventListener('blur', closeMenu);
     return () => { removeEventListener('pointerdown', down, true); removeEventListener('keydown', key, true); removeEventListener('resize', closeMenu); removeEventListener('blur', closeMenu); };
   }, [m]);
+  useLayoutEffect(() => { if (m && pos) ref.current?.querySelector('button:not([disabled])')?.focus({ preventScroll: true }); }, [m, pos]);
   if (!m) return null;
   return (
     <div class="menu" ref={ref} style={{ left: pos?.x ?? -9999, top: pos?.y ?? -9999, minWidth: m.minWidth, maxHeight: pos?.maxH, overflowY: 'auto', visibility: pos ? 'visible' : 'hidden' }}>
       {m.items.map((it, i) => it.divider ? <div class="sep" key={i} /> : it.header ? <div class="mh" key={i}>{it.header}</div> : (
-        <button type="button" key={i} class={cx('mi', it.danger && 'danger', it.checked && 'on')} disabled={it.disabled} onClick={() => { closeMenu(); it.onClick?.(); }}>
+        <button type="button" key={i} class={cx('mi', it.danger && 'danger', it.checked && 'on')} disabled={it.disabled} onClick={() => { m.anchor?.focus({ preventScroll: true }); closeMenu(); it.onClick?.(); }}>
           {it.icon ? <Icon name={it.icon} size={16} /> : <span style="width:16px">{it.checked ? <Icon name="check" size={16} /> : null}</span>}
           <span class="grow ellipsis">{it.label}</span>
           {it.shortcut && <span class="k">{it.shortcut}</span>}
@@ -78,8 +95,8 @@ function TipLayer() {
         setTip({ text: cur.getAttribute('data-tip'), kbd: cur.getAttribute('data-kbd'), x: r.left + r.width / 2, y: r.bottom + 8, top: r.top });
       }, 420);
     };
-    addEventListener('pointerover', over, true); addEventListener('pointerdown', hide, true); addEventListener('keydown', hide, true); addEventListener('wheel', hide, { passive: true, capture: true });
-    return () => { removeEventListener('pointerover', over, true); removeEventListener('pointerdown', hide, true); removeEventListener('keydown', hide, true); removeEventListener('wheel', hide, true); clearTimeout(timer); };
+    addEventListener('focusin', over, true); addEventListener('focusout', hide, true); addEventListener('pointerover', over, true); addEventListener('pointerdown', hide, true); addEventListener('keydown', hide, true); addEventListener('wheel', hide, { passive: true, capture: true });
+    return () => { removeEventListener('focusin', over, true); removeEventListener('focusout', hide, true); removeEventListener('pointerover', over, true); removeEventListener('pointerdown', hide, true); removeEventListener('keydown', hide, true); removeEventListener('wheel', hide, true); clearTimeout(timer); };
   }, []);
   const ref = useRef(null);
   const [adj, setAdj] = useState(0);
@@ -111,16 +128,20 @@ function ModalLayer() {
     const c = bus.on('modal:close', ({ id, result }) => setStack((s) => { const m = s.find((x) => x.id === id); if (m) m.resolve(result); return s.filter((x) => x.id !== id); }));
     return () => { o(); c(); };
   }, []);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!stack.length) return undefined;
     const top = stack[stack.length - 1];
-    const key = (e) => { if (e.key === 'Escape' && top.opts.dismissible && !document.querySelector('.menu')) { e.stopPropagation(); e.preventDefault(); closeModal(top.id, undefined); } };   // an open menu takes the Escape first (menus opened from a dialog closed the dialog too)
-    addEventListener('keydown', key, true);
-    return () => removeEventListener('keydown', key, true);
+    const key = (e) => {
+      if (e.key !== 'Escape' || e.defaultPrevented || !top.opts.dismissible || document.querySelector('.menu')) return;
+      e.stopPropagation(); e.preventDefault(); closeModal(top.id, undefined);
+    };
+    // Editors and menus may consume Escape before it reaches the dialog.
+    document.addEventListener('keydown', key);
+    return () => document.removeEventListener('keydown', key);
   }, [stack]);
   // keyboard focus (UX audit, feature 020): a dialog takes the focus when it opens, Tab / Shift+Tab stay inside it, the focus goes back to where it was when it closes
   const prevIds = useRef([]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const ids = stack.map((m) => m.id);
     for (const id of ids) if (!restore.current.has(id)) restore.current.set(id, document.activeElement);
     for (const id of prevIds.current) {
@@ -133,14 +154,14 @@ function ModalLayer() {
     const top = stack[stack.length - 1];
     const dlg = () => document.querySelector(`.modal-back[data-mid="${top.id}"] .modal`);
     const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-    const focusables = (root) => [...root.querySelectorAll(FOCUSABLE)].filter((e) => e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden');
+    const focusables = (root) => [...root.querySelectorAll(FOCUSABLE)].filter((e) => e.tabIndex >= 0 && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden');
     const root = dlg();
     if (root && !root.contains(document.activeElement)) {
-      const first = root.querySelector('[autofocus], .mb input[type=text], .mb input[type=search], .mb textarea') || root;
+      const first = root.querySelector('[data-initial-focus], [autofocus], .mb input[type=text], .mb input[type=search], .mb textarea') || root;
       try { first.focus({ preventScroll: true }); } catch (e) { /* not focusable */ }
     }
     const trap = (e) => {
-      if (e.key !== 'Tab' || e.defaultPrevented) return;
+      if (e.key !== 'Tab' || e.defaultPrevented || document.activeElement?.closest('.menu')) return;
       const r = dlg(); if (!r) return;
       const list = focusables(r);
       if (!list.length) { e.preventDefault(); r.focus({ preventScroll: true }); return; }
@@ -155,11 +176,11 @@ function ModalLayer() {
     const close = (r) => closeModal(m.id, r);
     const { Component, props, opts } = m;
     return (
-      <div class="modal-back" key={m.id} data-mid={m.id} onPointerDown={(e) => { if (e.target === e.currentTarget && opts.dismissible) close(undefined); }}>
+      <div class="modal-back" key={m.id} data-mid={m.id} inert={m !== stack[stack.length - 1]} onPointerDown={(e) => { if (e.target === e.currentTarget && opts.dismissible) close(undefined); }}>
         {opts.chrome === false ? <div class={cx('modal', 'bare', opts.size)} tabIndex={-1}><Component close={close} {...props} /></div> : (
-          <div class={cx('modal', opts.size)} role="dialog" aria-modal="true" tabIndex={-1}>
+          <div class={cx('modal', opts.size)} role="dialog" aria-modal="true" aria-labelledby={opts.title ? `modal-title-${m.id}` : undefined} tabIndex={-1}>
             <div class="mh">
-              <div class="grow"><h2>{opts.title}</h2>{opts.subtitle && <div class="sub">{opts.subtitle}</div>}</div>
+              <div class="grow"><h2 id={`modal-title-${m.id}`}>{opts.title}</h2>{opts.subtitle && <div class="sub">{opts.subtitle}</div>}</div>
               {opts.dismissible && <IconButton icon="x" onClick={() => close(undefined)} tip={t('common.close')} />}
             </div>
             <div class="mb"><Component close={close} {...props} /></div>
@@ -172,7 +193,7 @@ function ModalLayer() {
 }
 export function confirmDialog({ title, message, confirm, cancel, danger } = {}) {
   const Body = ({ close }) => {
-    useEffect(() => { const k = (e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); close(true); } }; addEventListener('keydown', k, true); return () => removeEventListener('keydown', k, true); }, []);   // Enter confirms
+    useEffect(() => { const k = (e) => { if (e.key === 'Enter' && e.target.matches?.('.modal')) { e.preventDefault(); e.stopPropagation(); close(true); } }; addEventListener('keydown', k, true); return () => removeEventListener('keydown', k, true); }, []);   // Enter confirms
     return (
     <div style="padding:18px 20px">
       <div style="margin-bottom:18px;white-space:pre-line;color:var(--tx-2);font-size:15.5px">{message}</div>

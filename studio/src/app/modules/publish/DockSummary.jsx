@@ -32,7 +32,7 @@ export function DockSummary({ onOpen }) {
         </div>
       )}
       <Button variant="accent" icon="rocket" block onClick={() => onOpen && onOpen()} data-pb="dock-open">{t('pub.dock.open')}</Button>
-      <Button icon="download" block onClick={() => S.exportNow(net)} disabled={!S.hasLevel()} data-pb="dock-export">{t('pub.dock.export')}</Button>
+      <Button icon="download" block onClick={() => S.exportNow(net)} disabled={!S.hasLevel() || !!S.state.oneBusy || !!S.state.allBusy} aria-busy={!!S.state.oneBusy} data-pb="dock-export">{t(S.state.oneBusy ? 'pub.exp.building' : S.state.allBusy ? 'pub.exp.waitAll' : 'pub.dock.export')}</Button>
     </div>
   );
 }

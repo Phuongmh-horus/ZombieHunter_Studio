@@ -182,3 +182,43 @@ test('changing the count preserves authored positions and types while the toggle
   doc.mechanics.gasProps.enabled = true;
   assert.equal(compileScenario(doc).props.length, 5);
 });
+
+test('the reload tutorial advances immediately and a tap in the green zone grants the perfect bonus', () => {
+  const doc = structuredClone(preset);
+  doc.mechanics.tutorialZombie.enabled = false;
+  const C = compileScenario(doc);
+  const sim = createZhSim(C);
+  sim.input({ type: 'ui', action: 'fireDown' });
+  until(sim, (s) => s.frozen === 'reload');
+  sim.input({ type: 'ui', action: 'fireUp' });
+  sim.input({ type: 'ui', action: 'reload' });
+  const guide = sim.snapshot();
+  assert.equal(guide.frozen, null);
+  assert.equal(guide.tutorialReload, true);
+  assert.equal(guide.reloadFrac, 0);
+  const advancing = until(sim, (s) => s.reloadFrac >= 0.15);
+  assert.equal(advancing.tutorialReload, true);
+  assert.ok(advancing.reloadFrac < advancing.perfectFrac);
+  sim.input({ type: 'down', id: 1, x: 0.5, y: 0.7 });
+  const loaded = sim.snapshot();
+  assert.equal(loaded.frozen, null);
+  assert.equal(loaded.reloading, false);
+  assert.equal(loaded.ammo, C.weapons[loaded.weapon].mag + C.mech.activeReload.perfectBonus);
+});
+
+test('reloading manually before the low-ammo prompt still teaches fast reload', () => {
+  const doc = structuredClone(preset);
+  doc.mechanics.tutorialZombie.enabled = false;
+  const C = compileScenario(doc);
+  const sim = createZhSim(C);
+  sim.input({ type: 'ui', action: 'fireDown' });
+  until(sim, (s) => s.shots >= 1);
+  sim.input({ type: 'ui', action: 'fireUp' });
+  sim.input({ type: 'ui', action: 'reload' });
+  assert.equal(sim.snapshot().tutorialReload, true);
+  const late = until(sim, (s) => s.reloadFrac > s.perfectFrac);
+  assert.equal(late.tutorialReload, true);
+  sim.input({ type: 'down', id: 1, x: 0.5, y: 0.7 });
+  assert.equal(sim.snapshot().tutorialReload, false);
+  assert.ok(sim.drainEvents().some((e) => e.type === 'reload' && e.phase === 'fast' && !e.perfect));
+});

@@ -36,6 +36,15 @@ export function Tracking({ p = '' }) {
   const tr = editor.ad.tracking || {};
   const pol = getNetwork(S.selectedNetwork()).rules.networkRequests;
   const endpoint = tr.endpoint || TRACKING_DEFAULTS.endpoint;
+  const invalidEndpoint = !/^https?:\/\/[^/?#\s]+/i.test(endpoint);
+  const invalidApp = !isIdentifier(tr.appId);
+  const invalidCreative = !!tr.creativeId && !isIdentifier(tr.creativeId);
+  const hint = (key, show, text) => show && <span id={`${p}tracking-${key}-error`} class="pb-field-error">{t(text)}</span>;
+  const describe = (key, invalid) => ({
+    'aria-label': t('pub.ad.tracking.' + key),
+    'aria-describedby': invalid ? `${p}tracking-${key}-error` : undefined,
+    invalid,
+  });
   const set = (k, v) => setAd(`tracking.${k}`, v, `Tracking ${k}`);
   return (
     <div class="pb-card" data-pb={`${p}tracking`}>
@@ -44,9 +53,9 @@ export function Tracking({ p = '' }) {
         <Field label={t('pub.ad.tracking.on')}><Toggle value={!!tr.enabled} onChange={(v) => editor.group('Tracking enabled', () => { set('enabled', v); if (v && !tr.endpoint) set('endpoint', endpoint); })} /></Field>
         {tr.enabled && <>
           <Field label={t('pub.ad.tracking.preview')}><Toggle value={!!tr.preview} onChange={(v) => set('preview', v)} tip={t('pub.ad.tracking.preview.tip')} /></Field>
-          <Field label={t('pub.ad.tracking.endpoint')}><TextField mono value={endpoint} onChange={(x) => set('endpoint', x.trim())} invalid={!/^https?:\/\/[^/?#\s]+/i.test(endpoint)} /></Field>
-          <Field label={t('pub.ad.tracking.appId')}><TextField mono value={tr.appId || ''} onChange={(x) => set('appId', x.trim())} invalid={!isIdentifier(tr.appId)} /></Field>
-          <Field label={t('pub.ad.tracking.creativeId')}><TextField mono value={tr.creativeId || ''} placeholder={t('pub.ad.tracking.creativeId.auto')} onChange={(x) => set('creativeId', x.trim())} invalid={!!tr.creativeId && !isIdentifier(tr.creativeId)} /></Field>
+          <Field stack label={t('pub.ad.tracking.endpoint')} hint={hint('endpoint', invalidEndpoint, 'pub.ad.tracking.error.url')}><TextField mono {...describe('endpoint', invalidEndpoint)} value={endpoint} onChange={(x) => set('endpoint', x.trim())} /></Field>
+          <Field stack label={t('pub.ad.tracking.appId')} hint={hint('appId', invalidApp, 'pub.ad.tracking.error.id')}><TextField mono {...describe('appId', invalidApp)} value={tr.appId || ''} onChange={(x) => set('appId', x.trim())} /></Field>
+          <Field stack label={t('pub.ad.tracking.creativeId')} hint={hint('creativeId', invalidCreative, 'pub.ad.tracking.error.id')}><TextField mono {...describe('creativeId', invalidCreative)} value={tr.creativeId || ''} placeholder={t('pub.ad.tracking.creativeId.auto')} onChange={(x) => set('creativeId', x.trim())} /></Field>
           <div class={pol === 'forbidden' ? 'pb-flag' : 'pb-sub'} data-pb={`${p}tracking-policy`}>{pol === 'forbidden' && <Icon name="alert" size={14} />}{t(`pub.ad.tracking.pol.${pol}`)}</div>
         </>}
       </div>

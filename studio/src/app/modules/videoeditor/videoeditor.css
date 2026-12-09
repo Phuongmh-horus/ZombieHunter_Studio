@@ -18,3 +18,9 @@
 .rc-row.on { background: var(--bg-2); }
 .rc-right { flex: 1; min-width: 0; overflow: auto; padding: 6px 8px; }
 .rc-warn { color: var(--warn, #e0a030); }
+
+.rc-panel { container: recorder / inline-size; }
+@container recorder (max-width: 480px) {
+  .rc-body { flex-direction: column; }
+  .rc-list { width: auto; max-height: 132px; border-right: 0; border-bottom: 1px solid var(--line); }
+}

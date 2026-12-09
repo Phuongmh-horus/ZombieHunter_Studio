@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { compileScenario, plaBaseScenario, STEP, END_DELAY } from '../../src/game/sim/scenario.mjs';
+import { compileScenario, plaBaseScenario, registerMap, STEP, END_DELAY } from '../../src/game/sim/scenario.mjs';
 import { createZhSim } from '../../src/game/sim/sim.mjs';
 import { zhUiDoc, hudScope } from '../../src/game/hud.mjs';
 import { validateDoc } from '../../src/shared/ui/doc.mjs';
@@ -97,8 +97,41 @@ function play(doc, { seed = 5, maxT = 200, onStep } = {}) {
   ok(spawns[0].t < 0.1 && spawns.filter((e) => e.t < firstDeath.t).length === 1, 'before the first kill the tutorial zombie is the only spawn');
   ok(after.length > 0 && after[0].t - firstDeath.t < 1, `the other zombies start right after it dies (${after[0] && (after[0].t - firstDeath.t).toFixed(2)} s)`);
   ok(r.sim.result === 'won' && r.sim.totalKills === 15, `the stage is still won with all 15 kills (${r.sim.result}, ${r.sim.totalKills})`);
+  // user, 2026-12-08: in the middle of the start view, a little to one side of the crosshair, on every map (a small phone must see it)
+  const cat = JSON.parse(fs.readFileSync(path.join(STUDIO, 'data/gameplay/maps/catalog.json'), 'utf8')), D2R = Math.PI / 180, narrow = 412 / 915;
+  for (const m of cat) if (m.id !== 'wwz02') registerMap(m.id, JSON.parse(fs.readFileSync(path.join(STUDIO, 'data/gameplay/maps', `${m.id}.json`), 'utf8')));
+  for (const m of cat) {
+    const Cm = compileScenario({ ...L3, map: m.id }), sm = createZhSim(Cm, { seed: 4 });
+    for (let i = 0; i < 5; i++) sm.step(STEP);
+    const q = sm.snapshot().zombies[0], G = Cm.geo, dx = q.pos[0] - G.head[0], dz = q.pos[2] - G.head[2];
+    let dyaw = Math.atan2(dx, dz) / D2R - G.forwardYaw; dyaw = ((dyaw + 540) % 360) - 180;
+    const half = Math.atan(Math.tan((Cm.presentation?.camera?.fov || G.fov || 37) * D2R / 2) * narrow) / D2R;
+    ok(Math.abs(dyaw) <= half * 0.6 && Math.abs(dyaw) >= 0.5, `${m.id}: tutorial zombie ${Math.abs(dyaw).toFixed(1)}° off the crosshair, inside the narrow phone view (half ${half.toFixed(1)}°)`);
+  }
   const off = createZhSim(compileScenario(plaBaseScenario()), { seed: 4 }); for (let i = 0; i < 50; i++) off.step(STEP);
   ok(off.snapshot().zombies.every((q) => !q.frozen), 'a scenario without the switch has no frozen zombie');
+}
+
+// ---- the round gift floats well back from the camera, inside the view the player has when it drops (user, 2026-12-08)
+{
+  const cat = JSON.parse(fs.readFileSync(path.join(STUDIO, 'data/gameplay/maps/catalog.json'), 'utf8')), D2R = Math.PI / 180, narrow = 412 / 915;
+  for (const m of cat) {
+    const Cm = compileScenario({ ...level(2), map: m.id }), sm = createZhSim(Cm, { seed: 5 });
+    sm.setBot({ skill: 1, weak: true, missile: true, seed: 5 });
+    let at = null;
+    while (!sm.done && sm.time < 200 && !at) { sm.step(STEP); if (sm.drainEvents().some((e) => e.type === 'giftDrop')) at = sm.snapshot(); }
+    const r = at?.rewards.find((q) => q.type === 'ChangeMachineGun');
+    if (!r) { ok(false, `${m.id}: the gift drops`); continue; }
+    const dx = r.pos[0] - at.eye[0], dz = r.pos[2] - at.eye[2], dist = Math.hypot(dx, dz);
+    let dyaw = Math.atan2(dx, dz) / D2R - at.camYaw; dyaw = ((dyaw + 540) % 360) - 180;
+    const fov = Cm.presentation?.camera?.fov || Cm.geo.fov || 37, half = Math.atan(Math.tan(fov * D2R / 2) * narrow) / D2R, dp = Math.atan2(r.pos[1] - at.eye[1], dist) / D2R - at.pitch;
+    ok(dist >= 8 && Math.abs(dyaw) <= half * 0.6 && Math.abs(dp) <= fov / 2 * 0.9, `${m.id}: gift ${dist.toFixed(1)} m away, ${dyaw.toFixed(1)}° / ${dp.toFixed(1)}° off the view axis (narrow half ${half.toFixed(1)}°)`);
+  }
+  const L = level(2), moved = compileScenario({ ...L, layout: { ...(L.layout || {}), rewardPoints: { ChangeMachineGun: [0.5, 1.2, 4] } } }), sm = createZhSim(moved, { seed: 5 });
+  sm.setBot({ skill: 1, weak: true, missile: true, seed: 5 });
+  let at = null;
+  while (!sm.done && sm.time < 200 && !at) { sm.step(STEP); if (sm.drainEvents().some((e) => e.type === 'giftDrop')) at = sm.snapshot(); }
+  ok(at?.rewards.find((q) => q.type === 'ChangeMachineGun')?.pos.every((v, i) => v === [0.5, 1.2, 4][i]), 'a gift point placed by hand in the Scene view is kept');
 }
 
 // ---- rocket HUD

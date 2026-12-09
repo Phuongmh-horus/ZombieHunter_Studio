@@ -9,6 +9,7 @@ import { useTopic, useLang } from '../../core/hooks.js';
 import { Icon } from '../../ui/icons.jsx';
 import { IconButton, Button, cx } from '../../ui/kit.jsx';
 import { Safe } from '../Safe.jsx';
+import { moveChoice, revealChoice } from '../../ui/choice-keys.mjs';
 import { layout } from './store.js';
 import { zoneSize } from './model.mjs';
 import { beginDrag, moveDrag, endDrag, resolveDrop, dragBus, edgeRects } from './drag.js';
@@ -27,11 +28,16 @@ export function zonePx(z, size) { return zoneSize(z, size, win()); }
 
 // ------------------------------------------------------------------------------------------------------------------------ tabs
 /** a tab strip whose tabs can be dragged (tab drag = reorder in place, to another zone or out to a float) and clicked (= reveal) */
-export function DockTabs({ zone, defs, active, icons, parentPanel, onSelect, class: className }) {
+export function DockTabs({ zone, defs, active, parentPanel, onSelect, class: className }) {
+  const strip = useRef(null);
+  useLang();
+  const current = active?.id ?? defs[0]?.id, lang = getLang();
+  useLayoutEffect(() => { revealChoice(strip.current?.querySelector('[aria-selected=true]')); }, [current, lang, defs.length]);
   const select = (id) => onSelect ? onSelect(id) : layout.reveal(id);
   const onDown = (e, d) => {
     if (e.button !== 0) return;
     const el = e.currentTarget;
+    el.focus({ preventScroll: true });
     const sx = e.clientX, sy = e.clientY;
     let dragging = false;
     const pointer = e.pointerId;
@@ -67,17 +73,16 @@ export function DockTabs({ zone, defs, active, icons, parentPanel, onSelect, cla
     e.preventDefault();
   };
   return (
-    <div class={cx('tabs', icons && 'icons', className)} role="tablist" data-zone-tabs={zone} data-dock-home={parentPanel}>
+    <div class={cx('tabs', className)} ref={strip} role="tablist" onKeyDown={(e) => moveChoice(e, '[role=tab]')} data-zone-tabs={zone} data-dock-home={parentPanel}>
       {defs.map((d) => (
         <button type="button" role="tab" key={d.id} data-tab={zone ? d.id : undefined} data-embedded-tab={parentPanel ? d.id : undefined}
           data-dock-home={zone ? d.id : undefined} data-drop={zone ? 'tab' : undefined} data-zone={zone}
           data-index={zone ? layout.get().zones[zone].tabs.indexOf(d.id) : undefined}
-          class={cx('tab', active && active.id === d.id && 'on')} aria-selected={active && active.id === d.id}
-          aria-label={icons ? t(titleOf(d)) : undefined}
+          class={cx('tab', active && active.id === d.id && 'on')} aria-selected={active?.id === d.id} tabIndex={current === d.id ? 0 : -1}
           data-tip={`${t(titleOf(d))} · ${t('layout.dragTab')}`}
-          onPointerDown={(e) => onDown(e, d)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(d.id); } }}>
+          onPointerDown={(e) => onDown(e, d)} onClick={(e) => { if (e.detail === 0) select(d.id); }}>
           <Icon name={d.icon || 'dots'} size={16} />
-          {(!icons || (active && active.id === d.id)) && t(titleOf(d))}
+          <span class="dock-tab-label">{t(titleOf(d))}</span>
           {d.badge ? <Safe id={'badge.' + d.id} inline><d.badge /></Safe> : null}
         </button>
       ))}
@@ -120,33 +125,9 @@ export function ZoneView({ zone }) {
   const L = layout.get();
   const zn = L && L.zones[zone];
   const defs = L ? layout.tabsOf(zone) : [];
-  const head = useRef(null);
-  const [icons, setIcons] = useState(false);
-  const need = useRef(0);
-  const lang = getLang();
   const open = !!zn && zn.open && defs.length > 0;
   const bottomShut = zone === 'bottom' && !open && defs.length > 0;   // a shut bottom band keeps its header (tabs to reopen it); an empty one disappears
   const active = open || bottomShut ? (defs.find((d) => d.id === zn.active) || defs[0]) : null;
-
-  // narrow zones: the labelled strip is measured once (its natural width is remembered); below that the tabs show icons only
-  useEffect(() => { need.current = 0; setIcons(false); }, [lang, defs.length]);
-  useLayoutEffect(() => {
-    const el = head.current;
-    if (!el || !defs.length) return undefined;
-    const fit = () => {
-      const tabs = el.querySelector('.tabs'); if (!tabs) return;
-      const room = el.clientWidth - 90;                                 // minus the header actions
-      if (!icons) {
-        const all = tabs.querySelectorAll('.tab'), last = all[all.length - 1];
-        need.current = last ? last.offsetLeft + last.offsetWidth + 8 : tabs.scrollWidth;
-        if (need.current > room) setIcons(true);
-      } else if (need.current && room >= need.current) setIcons(false);
-    };
-    fit();
-    if (typeof ResizeObserver === 'undefined') return undefined;
-    const ro = new ResizeObserver(fit); ro.observe(el);
-    return () => ro.disconnect();
-  }, [icons, lang, defs.length, zn && layout.sizeOf(zone), open]);
 
   if (!L) return null;
   const shown = open || bottomShut;
@@ -156,8 +137,8 @@ export function ZoneView({ zone }) {
   const hide = () => (zone === 'bottom' ? layout.setZone('bottom', { open: !open }) : layout.setZone(zone, { open: false }));
   return (
     <section class={cls} data-zone-el={zone} data-zone={zone} data-tour={'dockzone-' + zone} style={shown ? style : { display: 'none' }}>
-      <div class="dock-head" ref={head} data-drop="zone" data-zone={zone}>
-        <DockTabs zone={zone} defs={defs} active={active} icons={icons} />
+      <div class="dock-head" data-drop="zone" data-zone={zone}>
+        <DockTabs zone={zone} defs={defs} active={active} />
         <div class="grow" data-drop="zone" data-zone={zone} />
         <div class="dz-acts">
           {open && active && <IconButton icon="monitor" size="sm" tip={t('layout.detach')} onClick={() => detach(active.id)} />}
@@ -181,6 +162,17 @@ export function ZoneView({ zone }) {
 
 /** resize a zone: the size follows the pointer live (CSS variable on .app), the value is committed on release */
 export function Splitter({ zone }) {
+  const size = zonePx(zone, layout.sizeOf(zone));
+  const min = zonePx(zone, 0), max = zonePx(zone, Number.MAX_SAFE_INTEGER);
+  const onKey = (e) => {
+    const [grow, shrink] = { left: ['ArrowRight', 'ArrowLeft'], right: ['ArrowLeft', 'ArrowRight'],
+      top: ['ArrowDown', 'ArrowUp'], bottom: ['ArrowUp', 'ArrowDown'] }[zone];
+    const next = e.key === grow ? size + 16 : e.key === shrink ? size - 16
+      : e.key === 'Home' ? min : e.key === 'End' ? max : null;
+    if (next == null) return;
+    e.preventDefault(); e.stopPropagation();
+    layout.setZone(zone, { size: zonePx(zone, next) });
+  };
   const onDown = (e) => {
     if (e.button !== 0) return;
     const handle = e.currentTarget, el = handle.parentElement;
@@ -207,7 +199,9 @@ export function Splitter({ zone }) {
     handle.addEventListener('pointercancel', up);
     e.preventDefault();
   };
-  return <div class={cx('splitter', isSide(zone) ? 'v' : 'h', 'sp-' + zone)} onPointerDown={onDown} role="separator" aria-orientation={isSide(zone) ? 'vertical' : 'horizontal'} />;
+  return <div class={cx('splitter', isSide(zone) ? 'v' : 'h', 'sp-' + zone)} onPointerDown={onDown} onKeyDown={onKey}
+    role="separator" tabIndex={0} aria-label={t(ZONE_LABEL[zone])} aria-valuemin={min} aria-valuemax={max} aria-valuenow={size}
+    aria-orientation={isSide(zone) ? 'vertical' : 'horizontal'} />;
 }
 export const VAR = { left: '--l-w', right: '--r-w', top: '--t-h', bottom: '--b-h' };
 

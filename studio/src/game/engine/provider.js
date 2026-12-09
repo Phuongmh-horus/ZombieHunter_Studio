@@ -33,12 +33,13 @@ const WEAPON_MODEL = { w50: 'Weapon50', w87: 'Weapon87', w114: 'Weapon114' };
 // Effects the renderer plays from PLA prefabs. vfxFor restricts exports to the effects a scenario can trigger.
 const PICKUP_VFX = ['powerup_reward_hitable', 'Powerup_Lazer', 'Powerup_MachineGun'];
 export const VFX_USED = ['BloodEffectZom', 'MetalImpact', 'ConcreteImpact', 'BomberExplotion_1', 'BomberExplotion_2', 'Weapon50', 'Electric', 'BloodExplotionHead', 'BigExplosion_Rocket', 'Oxygen_tanks_02', 'bot_zom_bighand', 'ExplosionOgreOptimize', ...PICKUP_VFX];
-export const UNITY_PREFABS = ['boss_zom_ogre_optimize', 'bot_zombie_nor_nurse', 'bot_zombie_nor_suit', 'bot_zombie_nor_nurse_mix', 'bot_zombie_nor_woman_mix', 'bot_zombie_nor_bikini', ...Object.keys(ARRIVALS), 'bot_zom_dog_suicide', 'bot_zom_bomber', 'bot_zom_bighand', 'powerup_reward_hitable', 'Powerup_Lazer', 'Powerup_MachineGun', 'BloodBlobBullet', 'Weapon50', 'Weapon87', GAS_MODEL, BARREL_MODEL, ...FPS_WEAPON_IDS];
+const PLAYER_BULLET = 'Projectile_Bullet_Norman';
+export const UNITY_PREFABS = ['boss_zom_ogre_optimize', 'bot_zombie_nor_nurse', 'bot_zombie_nor_suit', 'bot_zombie_nor_nurse_mix', 'bot_zombie_nor_woman_mix', 'bot_zombie_nor_bikini', ...Object.keys(ARRIVALS), 'bot_zom_dog_suicide', 'bot_zom_bomber', 'bot_zom_bighand', 'powerup_reward_hitable', 'Powerup_Lazer', 'Powerup_MachineGun', 'BloodBlobBullet', PLAYER_BULLET, 'Weapon50', 'Weapon87', GAS_MODEL, BARREL_MODEL, ...FPS_WEAPON_IDS];
 const SCENE_OF_MAP = { wwz02: 'wwz02_section1' };   // rule for every other map: map id = scene id (wwz0N_sK, pipeline/unity/convert-wwz-maps.mjs, data/gameplay/maps/catalog.json)
 
 // asset tiers of an export / preview: geometry + clips tier and texture tier
 export const TIERS = { production: ['production', 'production'], ad: ['production', 'lite'], lite: ['lite', 'lite'] };
-export const DEFAULT_TIER = 'ad';   // production geometry and clips, textures/lightmaps at the 512 px cap Luna used for the shipped PLA ad (luna.json)
+export const DEFAULT_TIER = 'lite';
 
 export async function createUnityAssets({ bank, map, mode, compiled, tier = DEFAULT_TIER }) {
   const [geoTier, texTier] = TIERS[tier] || TIERS[DEFAULT_TIER];
@@ -77,6 +78,21 @@ export async function createUnityAssets({ bank, map, mode, compiled, tier = DEFA
     return h;
   }
 
+  /** back-face shells of every visible mesh of an object, drawn with `material` (the model keeps its own materials) */
+  function shellsOf(object, material) {
+    const meshes = [];
+    object.traverse((mesh) => { if (mesh.isMesh && mesh.visible && !mesh.userData.shell) meshes.push(mesh); });
+    return meshes.map((mesh) => {
+      const shell = mesh.clone(false);
+      shell.userData.shell = true;
+      shell.material = material; shell.position.set(0, 0, 0);
+      shell.quaternion.identity(); shell.scale.setScalar(1); shell.matrix.identity();
+      mesh.add(shell);
+      return shell;
+    });
+  }
+
+  // KICHBAN tutorial outline: the Fresnel red, a fixed 2.2 cm shell
   let outlineMaterial;
   function outlineOf(object) {
     if (!outlineMaterial) {
@@ -85,22 +101,41 @@ export async function createUnityAssets({ bank, map, mode, compiled, tier = DEFA
         shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += normal * 0.022;');
       };
     }
-    const meshes = [];
-    object.traverse((mesh) => { if (mesh.isMesh && mesh.visible) meshes.push(mesh); });
-    return meshes.map((mesh) => {
-      const shell = mesh.clone(false);
-      shell.material = outlineMaterial; shell.position.set(0, 0, 0);
-      shell.quaternion.identity(); shell.scale.setScalar(1); shell.matrix.identity();
-      mesh.add(shell);
-      return shell;
-    });
+    return shellsOf(object, outlineMaterial);
+  }
+
+  // task4: an outline on every living zombie, so the dark maps do not swallow the far ones. The shell grows with the distance to the camera
+  // (about the same width in pixels near and far; a fixed shell would vanish beyond ~10 m). Colour default = the `_Color` of WWZ `_Game/Shader/Fresnel.shader`
+  // (PLCustoms/Fresnel, the red of the Weakpoint / target marks); width, colour and opacity come from effects.screen.zombieOutline.
+  const rimU = { uNdc: { value: 0.006 }, uMin: { value: 0.01 }, uMax: { value: 0.12 } };
+  let rimMaterial, lastRim;
+  function rimOf(object) {
+    if (!rimMaterial) {
+      rimMaterial = new THREE.MeshBasicMaterial({ color: 0xfd171e, side: THREE.BackSide });
+      rimMaterial.onBeforeCompile = (shader) => {
+        Object.assign(shader.uniforms, rimU);
+        shader.vertexShader = 'uniform float uNdc; uniform float uMin; uniform float uMax;\n' + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+float rimDepth = max(0.5, -(modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0)).z);
+transformed += normalize(normal) * clamp(uNdc * rimDepth / projectionMatrix[1][1], uMin, uMax);`);
+      };
+    }
+    return shellsOf(object, rimMaterial);
+  }
+  function applyRim(fx) {
+    if (fx === lastRim) return;
+    lastRim = fx;
+    rimMaterial.color.set(fx.color);
+    const clear = fx.opacity < 1;
+    if (rimMaterial.transparent !== clear) { rimMaterial.transparent = clear; rimMaterial.needsUpdate = true; }
+    rimMaterial.opacity = fx.opacity;
+    rimU.uNdc.value = 0.006 * fx.width; rimU.uMin.value = 0.01 * fx.width; rimU.uMax.value = 0.12 * fx.width;
   }
 
   function zombie(key) {
     const S = ZOMBIE_STATES[key];
     if (!S) return null;
     const h = holder(key, (model) => { model.root.visible = !model.animator; });
-    let cur = null, action = null, sequence = 0, latestTime, outline, heldBlob;
+    let cur = null, action = null, sequence = 0, latestTime, outline, rim, heldBlob;
     if (key === 'boss_zom_ogre_optimize') {
       h.ready.then((m) => {
         const hand = m.nodes.find((o) => o.userData.unityName === 'BloodBlob');
@@ -113,14 +148,15 @@ export async function createUnityAssets({ bank, map, mode, compiled, tier = DEFA
         heldBlob.visible = false;
       }).catch(() => {});
     }
-    const play = (name, phaseTime) => {
+    const play = (name, phaseTime, inPlace = false) => {
       const animator = h.model.animator;
       if (!name || !animator) return;
       latestTime = phaseTime;
-      if (cur !== name) {
-        cur = name; action = null;
+      const want = inPlace ? `${name}#inplace` : name;
+      if (cur !== want) {
+        cur = want; action = null;
         const request = ++sequence;
-        animator.playState(name).then((a) => {
+        animator.playState(name, { inPlace }).then((a) => {
           if (request !== sequence) return;
           action = a; h.model.root.visible = true;
           if (a && latestTime != null) {
@@ -133,10 +169,12 @@ export async function createUnityAssets({ bank, map, mode, compiled, tier = DEFA
     };
     return {
       object: h.object,
-      update(dt, s) {
+      update(dt, s, showOutline, rimFx) {
         if (!h.model) return;
-        if (s.outline && !outline) outline = outlineOf(h.model.root);
-        if (outline) for (const mesh of outline) mesh.visible = !!s.outline;
+        if (showOutline && !outline) outline = outlineOf(h.model.root);
+        if (outline) for (const mesh of outline) mesh.visible = showOutline;
+        if (rimFx && !rim) rim = rimOf(h.model.root);
+        if (rim) { for (const mesh of rim) mesh.visible = !!rimFx; if (rimFx) applyRim(rimFx); }
         let want = s.state === 'dead' ? S.dead : S.move;
         if (s.state === 'idle') want = S.frozen || S.reload || S.start || S.move;
         else if (s.frozen && s.state !== 'dead') want = S.frozen;
@@ -148,7 +186,7 @@ export async function createUnityAssets({ bank, map, mode, compiled, tier = DEFA
         if (B && s.state !== 'dead') { if (B.phase === 'stun') want = S.stun || S.frozen; else if (B.phase === 'cool') want = S.reload || want; else if (B.phase === 'skill') want = (B.skill === 'swing' && S.swing) || S.attack; }
         if (heldBlob) heldBlob.visible = !!B?.holdingBlob && s.hp > 0;
         if (s.state === 'roar') want = S.start;
-        let phaseTime = s.state === 'attack' && B?.phase === 'skill' ? B.clipTime : undefined;
+        let phaseTime = s.state === 'attack' && B?.phase === 'skill' ? B.clipTime : undefined, fallInPlace = false;
         if (key === 'boss_zom_ogre_optimize') {
           if (s.state === 'move' && B?.phase !== 'stun') phaseTime = s.t % 1.4333333;
           if (s.state === 'roar') phaseTime = s.t;
@@ -157,10 +195,12 @@ export async function createUnityAssets({ bank, map, mode, compiled, tier = DEFA
           const [name, at] = ARRIVALS[key].clips.findLast(([, time]) => s.phaseT >= time);
           want = name; phaseTime = s.phaseT - at;
         } else if (!s.frozen && s.state === 'jump') {
-          want = s.t < 0.18 && S.jumpStart ? S.jumpStart
+          // the fall zombie's arrival clip ("Nhay") falls from +6.3 m by itself; on a jump leg the sim already moves the zombie down, so play it in place
+          fallInPlace = ARRIVALS[key]?.pose === 'fall';
+          want = fallInPlace ? S.arrival0 : s.t < 0.18 && S.jumpStart ? S.jumpStart
             : s.jumpLeft <= 0.16 && S.land ? S.land : S.jump || S[`jump${s.jumpVariant}`] || S.move;
-        } else if (!s.frozen && s.state === 'land') want = S.land || S.frozen;
-        play(want, phaseTime);
+        } else if (!s.frozen && s.state === 'land') want = S.land || (ARRIVALS[key]?.pose === 'fall' && S.arrival1) || S.frozen;
+        play(want, phaseTime, fallInPlace);
         const inner = h.object.children[0]; if (inner) inner.rotation.z = B && B.phase === 'stun' ? Math.sin(s.t * 38) * 0.05 : 0;
         h.model.animator && h.model.animator.update(phaseTime != null ? 0 : dt);
       },
@@ -248,7 +288,18 @@ export async function createUnityAssets({ bank, map, mode, compiled, tier = DEFA
   // shortcut: ambient = sky colour x intensity (Unity's Skybox ambient uses SH of the skybox); wwz02 keeps its exact PLA look (no ambient added)
   const amb = sceneJson.project === 'WWZ' && sceneJson.render.ambient;
   const ambient = amb && amb.sky ? new THREE.AmbientLight(new THREE.Color(amb.sky[0], amb.sky[1], amb.sky[2]), (amb.intensity || 1) * Math.PI) : null;
-  return { world, fog, lights: [sky, ambient].filter(Boolean), zombie, reward, prop, weaponView, vfx, dispose() { outlineMaterial?.dispose(); } };
+  let bullet = null, bulletGlow = null;
+  if (compiled && prefabsFor(compiled).includes(PLAYER_BULLET) && bank.has(`unity/models/${PLAYER_BULLET}.json`)) {
+    const projectile = holder(PLAYER_BULLET);
+    if (await projectile.ready.catch(() => null)) {
+      bullet = projectile.object;
+      const tail = bullet.getObjectByName('Trail#mesh');
+      bulletGlow = tail.material.clone();
+      bulletGlow.blending = THREE.AdditiveBlending;
+      tail.material = bulletGlow;
+    }
+  }
+  return { world, fog, bullet, lights: [sky, ambient].filter(Boolean), zombie, reward, prop, weaponView, vfx, dispose() { outlineMaterial?.dispose(); rimMaterial?.dispose(); bulletGlow?.dispose(); } };
 }
 
 /** Every bank file a map + the playable prefabs need at one tier (scene / model JSON + the tier files they reference). */
@@ -259,7 +310,7 @@ export function prefabsFor(C) {
   for (const r of Object.values(C.rewards)) if (r.type === 'ChangeMachineGun' && !(C.mech.roundGift.enabled && r.key === C.mech.roundGift.reward)) w.add(changeGun(r.key));   // a plain pickup switches to Weapon87; the gift pickup to roundGift.weapon
   if (C.mech.softLose && C.mech.softLose.enabled) w.add(C.mech.softLose.gift);
   if (C.mech.roundGift && C.mech.roundGift.enabled) w.add(C.mech.roundGift.weapon);   // KICHBAN: the gun that drops after a round
-  return [...Object.keys(C.zombies), ...(C.zombies.boss_zom_ogre_optimize?.boss ? ['BloodBlobBullet'] : []), ...Object.keys(C.rewards), ...(C.props?.length ? [GAS_MODEL] : []), ...(C.propBarrels?.includes(true) ? [BARREL_MODEL] : []), ...[...w].map((x) => WEAPON_PREFAB[x])].filter((id) => UNITY_PREFABS.includes(id));
+  return [...Object.keys(C.zombies), ...(C.zombies.boss_zom_ogre_optimize?.boss ? ['BloodBlobBullet'] : []), ...Object.keys(C.rewards), ...([...w].some((id) => FPS_WEAPON_IDS.includes(id)) ? [PLAYER_BULLET] : []), ...(C.props?.length ? [GAS_MODEL] : []), ...(C.propBarrels?.includes(true) ? [BARREL_MODEL] : []), ...[...w].map((x) => WEAPON_PREFAB[x])].filter((id) => UNITY_PREFABS.includes(id));
 }
 /** effects a compiled scenario can play: suicide explosions only with dogs / bombers, pickup impacts only with pickups or metal walls */
 export function vfxFor(C) {

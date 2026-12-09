@@ -105,7 +105,7 @@ export async function loadGameAssets({ THREE, bank, map, mode, settings, compile
   }
 
   return {
-    world, fog, lights, zombie, reward, prop, weaponView, vfx: (real && real.vfx) || null,
+    world, fog, lights, bullet: real?.bullet, zombie, reward, prop, weaponView, vfx: (real && real.vfx) || null,
     placeholders: () => [...placeholders],
     dispose() { for (const d of disposables) d.dispose && d.dispose(); if (real && real.dispose) real.dispose(); },
   };

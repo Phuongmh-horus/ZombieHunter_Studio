@@ -21,7 +21,7 @@ export function openStudio(tab = 'network') {
   return openModal(PublishStudio, { tab }, { size: 'full', chrome: false }).finally(() => { studioOpen = false; });
 }
 
-const ExportButton = () => <Button size="sm" variant="primary" icon="download" onClick={() => editor.run('publish.open')} data-pb="topbar-export">{t('top.export')}</Button>;
+const ExportButton = () => <Button size="sm" variant="primary" icon="download" onClick={() => editor.run('publish.open')} data-pb="topbar-export" data-tour="pub-export">{t('top.export')}</Button>;
 const Dock = () => <DockSummary onOpen={() => openStudio('network')} />;
 
 const FOR_ADS = ['ua', 'dev'];   // building and exporting the ad: not for the video editor
@@ -34,7 +34,7 @@ export function register() {
   registerCommand({ id: 'module.publish.open', roles: FOR_ADS, label: 'cmd.openPublish', icon: 'download', group: 'publish', run: () => editor.setUi({ dockOpen: true, dockTab: 'publish' }) });
   registerCommand({ id: 'publish.exportNow', roles: FOR_ADS, label: 'pub.cmd.exportNow', icon: 'download', group: 'publish', when: () => S.hasLevel(), run: () => { S.exportNow(); } });
   registerCommand({ id: 'publish.exportAll', roles: FOR_ADS, label: 'pub.cmd.exportAll', icon: 'download', group: 'publish', when: () => S.hasLevel(), run: () => { S.exportEveryNetwork(); } });
-  registerCommand({ id: 'generate.open', label: 'top.newLevel', icon: 'wand', group: 'app', when: () => typeof editor.adapter?.newLevel === 'function', run: async () => {
+  registerCommand({ id: 'generate.open', roles: ['dev'], label: 'top.newLevel', icon: 'wand', group: 'app', when: () => typeof editor.adapter?.newLevel === 'function', run: async () => {
     if (editor.dirty) await saveCurrent();
     const level = editor.adapter.newLevel();
     if (!level) return;

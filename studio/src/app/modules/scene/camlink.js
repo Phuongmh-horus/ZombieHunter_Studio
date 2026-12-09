@@ -5,6 +5,8 @@
 //   navigated(view)       link (a): while the user navigates, the game camera follows (throttled; a burst of navigation = ONE undo step)
 //   followGameCam(view)   link (b): the view follows the game camera when it changes (Properties, undo ...)
 import { editor } from '../../core/editor.js';
+import { getRole } from '../../core/role.js';
+import { canAuthor } from '../../core/roles.mjs';
 import { t } from '../../core/i18n.js';
 import { deepClone, getPath, setPath } from '../../core/util.js';
 import { normalizeCam, camFromSettings, camToSettings } from '../properties/camera.mjs';
@@ -34,12 +36,12 @@ const settingsMap = (cam, hook) => {
   return camToSettings(stored, hook, editor.settings);
 };
 const nearCam = (a, b) => a.position.every((v, i) => Math.abs(v - b.position[i]) < 2e-3) && a.rotation.every((v, i) => Math.abs(M.wrapDeg(v - b.rotation[i])) < 2e-3);
-const active = (view) => S.link && !!editor.adapter.camera && !editor.adapter.camera.readOnly && view.is3D() && !S.iso;
+const active = (view) => canAuthor(getRole()) && S.link && !!editor.adapter.camera && !editor.adapter.camera.readOnly && view.is3D() && !S.iso;
 
 /** write the Cam through the adapter's mapping: one undo step (`patchMany` handles one path too) */
 export function applyViewToCamera(view) {
   const hook = editor.adapter.camera, cam = view.viewAsGameCamera();
-  if (!hook || !cam) return false;
+  if (!canAuthor(getRole()) || !hook || !cam) return false;
   guard = true;
   try { editor.patchMany('settings', settingsMap(cam, hook), { label: t('scn.cam.set') }); } finally { guard = false; }
   return true;
@@ -67,7 +69,7 @@ export function navigated(view, end = false) {
   cur = view;
   if (performance.now() - lastWrite >= THROTTLE) write(view); else dirtyNav = true;
   clearTimeout(idle);
-  idle = setTimeout(() => { if (dirtyNav && cur) write(cur); endBurst(); }, end ? 60 : IDLE);
+  idle = setTimeout(() => { if (dirtyNav && cur && active(cur)) write(cur); endBurst(); }, end ? 60 : IDLE);
 }
 /** the game camera changed (not by us): the view follows it, keeping its own distance */
 export function followGameCam(view) {

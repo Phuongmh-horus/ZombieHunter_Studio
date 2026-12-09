@@ -66,6 +66,7 @@ Bố cục kịch bản `layout` (studio, 2026-12-01, ADR 0003; vắng mặt = m
 - `weaponView{weaponId:{pos?,eulerDeg?,scale?}}` pose của súng cầm tay (gói `play_*`) trong khung nhìn, ghi đè mặc định (ADR 0008);
 - `mechanics.roundGift{enabled,afterRound,reward,weapon,timeout,ctaSec}`, `missileSupport.{count,unlockRound,getMore}` (GAMEPLAY.md mục 2); tutorial step `{id,text,from?,until}` (`from` = sự kiện bắt đầu hiện bước);
 - `routePoints{"botType:src": [[x,y,z], ...]}` các điểm **sau** điểm ra của đường đó (ADR 0007); điểm hỏng bị bỏ qua, vắng khoá = điểm của map;
+- `routeStarts{"botType:src": [x,y,z]}` lưu điểm spawn tự động tại lúc sửa waypoint của route playable. Điểm spawn đặt thủ công trong `spawns` được ưu tiên.
 - `zombieStats{zombieKey:{health?,damage?,moveSpeed?,timeReload?}}` số liệu zombie theo loại trong kịch bản, cùng kiểu `weapons`; giá trị không dương / không phải số bị bỏ, vắng khoá = số PLA (ADR 0011);
 - `lighting{brightness?,ambient?,lights?:[{pos,color,intensity,range}]}` ánh sáng của kịch bản (ADR 0011): `brightness` 0,5–2 (độ sáng khung hình, 1 = Unity), `ambient` 0–3 (ánh sáng lên zombie/súng/vật phẩm), `lights` ≤ 8 đèn điểm động, chỉ chiếu lên đối tượng động (ánh sáng map đã nướng). Sim không đọc; vắng khoá = không thêm gì vào cảnh, biên dịch y như cũ;
 - `presetSource{id,name}` chỉ cho studio (preset gốc của kịch bản), bị bỏ khi xuất.

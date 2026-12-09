@@ -38,17 +38,20 @@ export function collectDataFiles(dir, { snapshot = false } = {}) {
   let only = {};
   try { only = JSON.parse(fs.readFileSync(path.join(dir, 'studio-pack.json'), 'utf8')).includeOnly || {}; } catch { /* no allow-list */ }
   const sets = Object.entries(only).map(([pre, list]) => [pre, new Set(list)]);
-  const out = (p) => snapshot
-    ? /^unity\/original\//.test(p) || /(^|\/)\./.test(p) || p === 'studio-pack.json'
-    : EXCLUDE.some((r) => r.test(p)) || p === 'studio-pack.json' || sets.some(([pre, set]) => p.startsWith(pre) && !set.has(p));
+  const out = (p) => p === 'studio-pack.json' || sets.some(([pre, set]) => p.startsWith(pre) && !set.has(p)) ||
+    (snapshot ? /^unity\/original\//.test(p) || /(^|\/)\./.test(p) : EXCLUDE.some((r) => r.test(p)));
   return { files: all.filter((p) => !out(p)), excluded: all.filter(out) };
 }
 
 export async function buildDataPack(dir, options) {
   const { files, excluded } = collectDataFiles(dir, options);
+  const compactUiPng = options?.snapshot ? (await import('../pipeline/pack/ui-png.mjs')).compactUiPng : null;
   const payload = new Map(), aliases = new Map(), byHash = new Map();
   for (const p of files) {
-    const bytes = fs.readFileSync(path.join(dir, p));
+    let bytes = fs.readFileSync(path.join(dir, p));
+    if (compactUiPng && /^unity\/ui\/original\/[^/]+\.png$/i.test(p) && bytes.length >= 16384) {
+      bytes = await compactUiPng(bytes);
+    }
     if (options?.snapshot && p.startsWith('unity/') && bytes.length >= 1024) {
       const hash = createHash('sha256').update(bytes).digest('hex');
       const canonical = byHash.get(hash);
@@ -62,7 +65,7 @@ export async function buildDataPack(dir, options) {
   const categories = {};
   for (const p of files) {
     const id = categoryOf(p), c = categories[id] || (categories[id] = { files: 0, bytes: 0, packed: 0 });
-    c.files++; c.bytes += fs.statSync(path.join(dir, p)).size; c.packed += packed.get(p) ?? 0;
+    c.files++; c.bytes += payload.get(aliases.get(p) ?? p).byteLength; c.packed += packed.get(p) ?? 0;
   }
   const order = [...CATEGORIES.map((c) => c.id), ...Object.keys(categories).filter((k) => !CATEGORIES.some((c) => c.id === k)).sort()];
   const sorted = Object.fromEntries(order.filter((k) => categories[k]).map((k) => [k, categories[k]]));

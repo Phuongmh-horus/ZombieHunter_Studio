@@ -21,7 +21,7 @@ editor.on('playtest.device', (d) => { const p = loadPref(); savePref({ ...p, fra
 
 /** `inst` = the instance id: 'playtest' (the first) or a copy 'playtest@2' (always muted). The camera list comes from the service `ve.cams` (video editor module): [{ id, name }] */
 export function PlayTestScene({ inst = ROOT }) {
-  useTopic('ve', 'services');
+  useTopic('ve', 'services', 'role');
   const { box, host, state } = usePlayable({ kind: 'tab', inst, muted: true, watch: true, camId: camOf(inst) });
   const copy = isCopy(inst), [hud, setHudOn] = useState(hudOf(inst));
   const [pref, setPrefState] = useState(() => (inst === ROOT ? loadPref() : { ...loadPref(), frame: '9:16' }));

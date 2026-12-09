@@ -50,7 +50,8 @@ export function createMedals(c, tiers = MEDAL_TIERS) {
 export const GAS_PROP = { capsule: { a: [0, 0.12, 0], b: [0, 1.05, 0], r: 0.32 } };
 // WWZ Barrel1A: BotNetwork.Health, EnemyExplosion.botRadius, and the bounds of its scaled Oil_Low mesh.
 export const OIL_BARREL = { hp: 100, radius: 5, hit: { k: 'box', c: [0, 0.477, 0], q: [0, 0, 0, 1], h: [0.29, 0.46, 0.29] } };
-export const isOilBarrel = (config, index) => !!config.barrels && index % 3 === 1;
+/** `barrels` on = every explosive prop is a WWZ oil barrel (Barrel1A) instead of a PLA gas cylinder (a per-prop `layout.explosiveBarrels` entry still wins) */
+export const isOilBarrel = (config) => !!config.barrels;
 
 const qmul = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
 const qrot = (q, v) => { const p = qmul(qmul(q, [v[0], v[1], v[2], 0]), [-q[0], -q[1], -q[2], q[3]]); return [p[0], p[1], p[2]]; };
@@ -83,7 +84,7 @@ export function explosivePoints(geo, n, { radius = 3.5, gap = Math.max(radius, O
         const dx = point[0] - prev[0], dz = point[2] - prev[2], length = Math.hypot(dx, dz);
         if (length < 0.1) continue;
         if (i >= Math.min(2, points.length - 1) && i <= 4) hot.push(point);
-        for (const fraction of [0, 0.25, 0.5, 0.75]) {
+        for (const fraction of route.preset && length >= 5 ? [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875] : [0, 0.25, 0.5, 0.75]) {
           const back = fraction * length;
           for (const side of [-2.4, -1.15, 1.15, 2.4]) {
             candidates.push([

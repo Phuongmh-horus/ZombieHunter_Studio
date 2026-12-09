@@ -4,14 +4,28 @@
 
 **Cập nhật 2026-12-02 (ADR 0008, `Playable/KICHBAN.md`).** Màn giao hàng (`data/levels`): **1** = bản gốc PLA (`BotConfigGameZombie 1`, 18 zombie); **2–6** = kịch bản KICHBAN trên năm map; **7–11** = preset S0–S4 cũ (bảng bên dưới, nay là thư viện, không giao hàng). Sinh bằng `node pipeline/scenarios/build.mjs` (hàm thuần trên bản gốc PLA; `--check` chạy bot).
 
-## Giá trị mặc định chung của zombie và vũ khí (2026-12-03, `Playable/Zombie_Weapon_Value.md`)
+## 5 map được chọn cho Order 1 và Order 2 (2026-12-08, ADR 0016)
+
+| Map | ID Studio | Preset vào màn | Order 1 / Order 2 (byte) |
+|---|---|---|---:|
+| Map 1 · Khu 1 | `wwz01_s1` | Lối phố bên hông và mái gần hơn | 4.323.203 / 4.585.433 |
+| Map 3 · Khu 3 | `wwz03_s3` | Lối hầm bên phải cho walker, chó chạy và bomber | 4.528.275 / 4.790.415 |
+| Map 7 · Khu 1 | `wwz07_s1` | Lối hai bên phố và cú rơi từ mép mái | 4.651.410 / 4.913.437 |
+| Map 5 · Khu 3 | `wwz05_s3` | Chó từ rail trên cao đáp xuống đường rồi chạy tới người chơi | 4.683.815 / 4.945.935 |
+| Map 8 · Khu 1 | `wwz08_s1` | Lối hành lang và cú rơi từ dưới trần | 4.289.238 / 4.551.370 |
+
+Đo bằng export CLI, profile generic và base85. Cả 10 bản đều dưới 5.000.000 byte. Tọa độ preset được lưu trong `studio/src/game/sim/route-presets.json`. Các route từ dữ liệu map vẫn có thể được giữ khi kịch bản chứa chỉnh sửa riêng cho route đó.
+
+Dữ liệu `data/levels` vẫn chỉ có màn 1 (PLA), 2 (Order 1 trên Map 1 Khu 1) và 3 (Order 2 trên Map 1 Khu 1). Map còn lại tạo bằng Publish › Xuất hàng loạt. Bản đồ khu 3 của Map 3 và Map 5 chưa có flow riêng trong `docs/maps/05_MAP_FLOWS.md` mục 3.10 ("ghi chú chung cho khu 3"). Bình gas và thùng dầu của Order 2 tự đặt theo tuyến đi của từng map.
+
+## Giá trị mặc định chung của zombie và vũ khí (cập nhật 2026-12-07 theo `Playable/Zombie_Weapon_Value.md` và `STUDIO_ZOMBIES` trong `scenario.mjs`)
 
 Áp dụng cho **mọi kịch bản** (kể cả màn gốc PLA); kịch bản vẫn sửa riêng được ở Kịch bản › Người chơi (nhãn "●" = khác số mặc định, nút "Về số mặc định"). Mã: `STUDIO_ZOMBIES`, `PLAYABLE_WEAPONS`, `PLAYER_HP`, `MECHANICS.missileSupport` trong `studio/src/game/sim/scenario.mjs`.
 
 | Đối tượng | Máu | Sát thương | Tốc độ | Nghỉ giữa 2 đòn |
 |---|---:|---:|---:|---:|
-| Zombie thường (nurse, patient, bikini… mọi `bot_zombie_nor_*`) | 200 | 15 | 3 m/s | 3,0 s |
-| Chó cảm tử (`bot_zom_dog_suicide`; bản đồ chưa có chó thường) | 150 | 40 (nổ) | 6,5 m/s | 2,0 s |
+| Zombie thường (nurse, patient, bikini… mọi `bot_zombie_nor_*`) | 200 | 15 | 2,5 m/s (rơi / leo / bò: 2 m/s) | 3,0 s |
+| Chó cảm tử (`bot_zom_dog_suicide`; bản đồ chưa có chó thường) | 150 | 40 (nổ) | 4,5 m/s | 2,0 s |
 | Bomber | 3000 | 100 | 3 m/s | — |
 | Big Hand | 1000 | 50 | 3 m/s | 3,0 s |
 | Boss Ogre | 12000 | 55 | 3 m/s | 3,0 s (sau đòn hoặc sau choáng) |
@@ -22,7 +36,7 @@ Người chơi: máu tối đa **1000**. Súng: Assault Rifle 30 dmg / 30 viên 
 
 **Publish › Xuất file › Xuất hàng loạt** (`src/app/modules/scenario/batch.js`): chọn kịch bản đang mở (đã sửa gì cũng tính), tích các map (17 map của catalog) và các mạng (mặc định cả 15), bấm một nút → một file zip `<map>/<mạng>/<file>` + `<map>/sizes.md` + `sizes.md` tổng (map × mạng, MB, "!" = lỗi/vượt giới hạn). Với mỗi map, kịch bản được chuyển bằng `withMap` (`sim/scenario.mjs`): đổi `map`, lấy FOV của map, **bỏ** những gì đặt trên map cũ (điểm ra/điểm vật phẩm đã kéo, đường đi thêm/bớt/sửa, đèn động) — phần còn lại giữ nguyên. Tab **Tối ưu** có mục **Bản xuất hàng loạt** dùng chung lựa chọn map, đo bản generic của từng map đã tích với đúng cài đặt tối ưu hiện tại và báo map nào vượt 5.000.000 byte (không tự cắt gì). Cài đặt tối ưu (mức chất lượng, asset riêng, nhạc) áp dụng cho mọi map.
 
-## KICHBAN — một kịch bản chung, năm map (màn 2–6, lịch sử)
+## KICHBAN — một kịch bản chung, năm map (màn 2–6, LỊCH SỬ đợt 02/12; danh sách hiện hành ở mục "5 map được chọn" phía trên)
 
 | Màn | Map | Ghi chú |
 |---|---|---|
@@ -35,24 +49,24 @@ Người chơi: máu tối đa **1000**. Súng: Assault Rifle 30 dmg / 30 viên 
 Cùng một kịch bản, chỉ khác map và tên (test `tools/tests/zh_playable_test.mjs` kiểm hai màn khác nhau đúng ở `map`, `id`, `name`):
 
 1. **Đầu**: HUD như ảnh tham chiếu (thanh máu, "KILL THEM ALL" to có viền đỏ vài giây đầu, đạn `30/480`), súng **assault rifle (carbine) có tay**, nút **FIRE đỏ** bottom-right, chữ **"SWIPE TO KILL ZOMBIES" nhấp nháy** + **bàn tay nhấp nháy** hướng dẫn vuốt, nhạc nền, tiếng đạn to (0,85).
-2. **Đợt 1**: 5 Nurse + 4 zombie thường (HP 100), rơi **vật phẩm bắn nhanh** (RapidFire) ở giây 4.
+2. **Đợt 1**: 5 Nurse + 4 zombie thường (HP 100 khi dựng; nay theo số mặc định chung 200), rơi **vật phẩm bắn nhanh** (RapidFire) ở giây 4.
 3. **Hết đợt 1**: rơi **súng mới (minigun)**; bắn trúng (hoặc tự nhặt sau 6 s) → đổi súng, hiện nút **"CLAIM YOUR GIFT!"** (mở store, 5 s); đợt 2 bắt đầu 2,5 s sau đó. Quay lại từ store thì chơi tiếp (host tạm dừng khi trang ẩn).
-4. **Đợt 2**: 2 **Big Hand** (boss to, 800 HP, chậm) + 4 Nurse; mở **nút tên lửa** kèm hướng dẫn nhấp nháy (chữ + bàn tay): **2 quả**, sát thương 220, bán kính 6 m, hồi 6 s; hết quả thì nút thành **GET MORE** (mở store).
+4. **Đợt 2**: 2 **Big Hand** (boss to, chậm; số mặc định nay 1000 máu / 50 sát thương / 3 m/s) + 4 Nurse; mở **nút tên lửa** kèm hướng dẫn nhấp nháy (chữ + bàn tay): **2 quả**, sát thương 1000, bán kính 8 m, hồi 6 s (số mặc định chung; lúc dựng là 220 / 6 m); hết quả thì nút thành **GET MORE** (mở store).
 5. **Kết**: thua → tên game + "YOU DIED" + nút **REPLAY** (nhịp nhẹ) mở store; thắng → tên game + "YOU WIN" + nút **PLAY NOW** mở store.
 
-Điều khoản trung thực: tự mở store khi nhận súng **không** làm vì nhiều mạng cấm chuyển hướng không do chạm (`cta.autoAfterSec` bị khoá theo profile); thay bằng nút bấm. "Nhấp nháy" của hai nút kết là nhịp phóng to (`pulse`), chữ và bàn tay là nhấp nháy mờ (`blink`, idle mới của UI runtime). Chỉ số súng carbine / LMG là **giá trị studio** (xem `docs/GAMEPLAY.md`), minigun = `Weapon50` của PLA; kích thước sát thương tên lửa là giá trị studio. Bot kiểm tra: thắng 24–38 s, không mất máu (zombie đợt 1–2 yếu so với minigun 100 dmg); người đứng yên thua sau ~51–63 s.
+Điều khoản trung thực: tự mở store khi nhận súng **không** làm vì nhiều mạng cấm chuyển hướng không do chạm (`cta.autoAfterSec` bị khoá theo profile); thay bằng nút bấm. "Nhấp nháy" của hai nút kết là nhịp phóng to (`pulse`), chữ và bàn tay là nhấp nháy mờ (`blink`, idle mới của UI runtime). Chỉ số súng carbine / LMG là **giá trị studio** (xem `docs/GAMEPLAY.md`), minigun = `Weapon50` của PLA; kích thước sát thương tên lửa là giá trị studio. Bot kiểm tra (số đo cũ của đợt 02/12, trước khi đổi số mặc định, chưa đo lại): thắng 24–38 s, không mất máu; người đứng yên thua sau ~51–63 s.
 
 ## KICHBAN 2 — playable 2 (màn 3, 2026-12-03, ADR 0013)
 
 Dựng lại playable tham chiếu `html_ZH14_op4_Playable_Tutorial_Manh.html` với map / súng / zombie của mình (`Playable/KICHBAN.md` "Order playable 2"). Sinh bằng `kichban2()` (`pipeline/scenarios/build.mjs`), Map 1; map khác = Publish › Xuất hàng loạt (`withMap`; bình gas tự đặt theo tuyến đi của map).
 
 1. **Điều khiển**: giữ để ngắm + bắn (không có nút bắn), súng **LMG có tay** (20 sát thương, 0,1 s, **50 viên**, nạp 2 s như `Weapon26` của ref). HUD kiểu ref: thanh tiêu diệt + hàng 5 huy hiệu trên, thanh máu dọc và ô đạn (nút nạp) bên trái.
-2. **Hướng dẫn**: "HOLD TO SHOOT" (nhân vật, vòng đỏ quay trên zombie, vùng giữ, tay); còn 3 viên → đóng băng + làm tối + "TAP THIS BUTTON TO RELOAD"; nạp đạn chậm, chạm để nạp nhanh +40 / +80 viên.
+2. **Hướng dẫn**: "HOLD TO SHOOT" (nhân vật, vòng đỏ quay trên zombie, vùng giữ, tay); còn 3 viên → đóng băng + làm tối + "TAP THIS BUTTON TO RELOAD"; nạp đạn chậm, chạm để nạp nhanh +30 (vùng vàng) / +50 (vùng xanh) viên.
 3. **Đợt 1**: 14 nurse theo nhịp của ref; bình gas nổ giết cả nhóm (multikill → huy hiệu GOOD JOB … PERFECT); còn ≤ 2 con thì **minigun rơi**, bắn / tự nhặt sau 6 s → đổi súng + nút "CLAIM YOUR GIFT!".
-4. **Đợt 2**: **một boss** (BigHand thay SWAT: 20 000 máu, 60 sát thương, 1,35 m/s) vào bằng cutscene 3,5 s + rung nhẹ; khi nó tấn công: hoạt ảnh chậm 0,2× + điểm yếu hiện (đỏ, 800 máu, 5 s), đủ sát thương → **choáng** (ngắt đòn, tiếng + rung), rocket nổ trúng cũng làm choáng; bị đánh → rung màn hình. Mở nút tên lửa kèm hướng dẫn đóng băng, 2 quả, hồi 6 s, hết thì GET MORE → store.
+4. **Đợt 2**: **một boss** (cập nhật 07/12: **Ogre** thay BigHand, 12000 máu / 55 sát thương / 3 m/s theo số mặc định chung; lúc dựng ban đầu là BigHand 20 000 / 60 / 1,35 m/s) vào bằng cutscene 3,5 s + rung nhẹ; khi nó tấn công: hoạt ảnh chậm 0,2× + điểm yếu hiện (đỏ, 800 máu, 5 s; số lúc dựng, chưa đối chiếu lại sau khi chuyển sang Ogre), đủ sát thương → **choáng** (ngắt đòn, tiếng + rung), rocket nổ trúng cũng làm choáng; bị đánh → rung màn hình. Mở nút tên lửa kèm hướng dẫn đóng băng, 2 quả, hồi 6 s, hết thì GET MORE → store.
 5. **Kết**: như KICHBAN 1 (thẻ thắng / thua của ADR 0012: tên game, YOU WIN / YOU LOSE, PLAY NOW / REPLAY nhấp nháy → store).
 
-Bot kiểm tra (3 hạt giống): thắng 36–48 s; người đứng yên thua ~43 s. Bản xuất: Map 1 4,89 MB, Map 6 5,30 MB (BUDGET, xem ADR 0013).
+Bot kiểm tra (số đo cũ của 03/12, trước khi đổi số mặc định và boss, chưa đo lại): thắng 36–48 s; người đứng yên thua ~43 s. Bản xuất đo ngày 07/12 trên 5 map được chọn: 4,54–4,93 MB, tất cả dưới 5 MB (bảng ở mục "5 map được chọn"); số 03/12 (Map 1 4,89 MB, Map 6 5,30 MB) đã lỗi thời.
 
 ## Ánh sáng và số liệu (2026-12-02, ADR 0011)
 

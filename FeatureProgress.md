@@ -20,7 +20,8 @@ Studio Three.js một file HTML (`studio/`, Preact + Three.js) để người kh
 | Xuất hàng loạt map × mạng | **Xong** (ADR 0012): Publish › Xuất file, một zip `<map>/<mạng>/<file>` |
 | Zombie stats, ánh sáng, Loading, thẻ kết | **Xong** (ADR 0011, 0012); ánh sáng nướng của map không dời được |
 | Giá trị zombie/vũ khí mặc định, pose súng FPP, cỡ chữ + cột nhãn panel | **Xong** (2026-12-03, mục 3): số của `Playable/Zombie_Weapon_Value.md` áp dụng cho mọi kịch bản |
-| **Còn mở** | Dung lượng (Map 6 vượt 5 MB), asset thay thế, playtest boss (mục 4) |
+| 5 map được chọn (2026-12-07, ADR 0016) | Map 1 Khu 1, Map 3 Khu 3, Map 7 Khu 1, Map 5 Khu 3, Map 8 Khu 1 cho cả Order 1 và Order 2. Xuất generic đo 07/12: Order 1 4,27–4,67 MB, Order 2 4,54–4,93 MB, đều dưới 5 MB (`docs/SCENARIOS.md`) |
+| **Còn mở** | Asset thay thế, playtest boss (mục 4). Map 6 không còn trong danh sách được chọn |
 
 ## 3. Đã làm (tóm tắt, theo phiên)
 
@@ -50,13 +51,13 @@ Studio Three.js một file HTML (`studio/`, Preact + Three.js) để người kh
 **Đã triển khai (chưa commit, trong cây làm việc)**
 - **0 Gameplay chung**: đầu zombie thường ×2 sát thương; rocket bay tới điểm khoá trên tâm ngắm (model mới, lửa đuôi, âm khởi động/bay, VFX nổ PLA); thanh máu zombie hiện sau khi trúng đòn.
 - **1 Order 2**: Ogre thay BigHand (model, clip, âm); minigun rơi khi còn ≤ 2 zombie; bình gas kéo được trong Scene; bộ chọn **Kịch bản → Người chơi → Kiểu HUD**; camera đưa tâm ngắm về Ogre trước hướng dẫn rocket.
-- **2 Menu mẫu + ghi đè**: tám mẫu (PLA, KICHBAN, KICHBAN 2, S0–S4); menu Dự án → "Ghi đè mẫu bằng kịch bản đang mở"; máy chủ ghi `studio/data/sample-overrides/<id>.json`, HTML độc lập lưu theo trình duyệt.
+- **2 Menu mẫu + ghi đè**: ba màn gốc (PLA, KICHBAN = Order 1, KICHBAN 2 = Order 2; S0–S4 đã bỏ từ 03/12); menu Dự án → "Ghi đè mẫu bằng kịch bản đang mở"; máy chủ ghi `studio/data/sample-overrides/<id>.json`, HTML độc lập lưu theo trình duyệt.
 - **3 Game Camera Preview**: ô Scene dùng khung 9:16 của PlayTest; kéo/pan/đổi cỡ, phím ↑/↓, Home đặt lại, bấm để mở chế độ thiết bị.
 - **7 HUD + end card** hai order theo tài liệu kịch bản; **8 HUD/âm vũ khí**: tâm ngắm dấu cộng, nút rocket có số quả/hồi chiêu/GET MORE, âm nạp carbine SN_SCAR, vật phẩm đổi súng dùng Powerup_MachineGun.
 
 **Còn lại**
 - **Order 2**: cần playtest trực tiếp để duyệt nhịp boss, cân âm lượng; nhân vật hướng dẫn và âm nạp nhanh dùng asset WWZ thay thế (báo người dùng tìm đường dẫn đúng).
-- **5 Dung lượng (BUDGET)**: Map 6 xuất ~5,30–5,33 MB (mọi kịch bản vượt trên Map 6); màn 1 PLA gốc 4.903.866 B và màn 2 4.961.377 B sau lần build cuối (số cũ 4.999.259 B / còn 741 B đã lỗi thời; Map 6 chưa đo lại); `facebook_html` (2 MB) vẫn vượt. Người dùng chọn preset Cân bằng hoặc giảm nội dung; không cắt logic để lách.
+- **5 Dung lượng (BUDGET)**: *(cập nhật 07/12: Map 6 không nằm trong 5 map được chọn; 5 map được chọn đều dưới 5 MB, xem `docs/SCENARIOS.md`.)* Số cũ: Map 6 xuất ~5,30–5,33 MB (mọi kịch bản vượt trên Map 6); màn 1 PLA gốc 4.903.866 B và màn 2 4.961.377 B sau lần build cuối (số cũ 4.999.259 B / còn 741 B đã lỗi thời; Map 6 chưa đo lại); `facebook_html` (2 MB) vẫn vượt. Người dùng chọn preset Cân bằng hoặc giảm nội dung; không cắt logic để lách.
 - **BUDGET mới**: `zh_maps` báo màn 2 trên `wwz02_s3` 5.082.807 B (xem mục 8); phải điều tra phần thêm của phiên khác trước khi commit.
 - **Số mặc định mới ảnh hưởng cân bằng**: bot kiểm tra `build.mjs --check` vẫn thắng cả hai màn KICHBAN nhưng KICHBAN 2 khó hơn (máu thấp nhất 16–82 %); cần playtest và chỉnh nếu thấy quá khó. Chó thường (20 dmg, 5 m/s, 2 s) chưa có zombie trong dữ liệu nên chưa dùng.
 - **Gu ánh sáng**: `lightmap 1.5` chưa so ảnh Unity; nếu vẫn tối người dùng tự thêm đèn trong Scene.
@@ -114,6 +115,12 @@ AGENTS.md còn lệch thực tế (chưa sửa, chờ người dùng): mục 0/1
 - Test mới: `zh_endflow` (36), 3 nhóm kiểm tra trong `zh_fps_weapon` (nạp chậm). Xuất: màn 1 4.993.389 B, màn 2 4.965.319 B, màn 3 4.950.770 B (< 5 MB).
 
 ## 8. Kết quả kiểm tra gần nhất (để so sánh)
+
+### Rà soát Task 2 / Task 1 · 2026-12-08
+
+- Bản Studio offline đã chia PLA, UA, VE và có tour theo vai trò. PLA vẫn dùng ID lưu trữ `dev`. Xem [ma trận vai trò](docs/STUDIO_ROLES.md).
+- Sáu mục feedback UA, các bước tái hiện và mức xử lý nằm trong [bảng rà soát](docs/STUDIO_REVIEW_TASK_2_1.md). Dùng mẫu sau ghi đè khi đối chiếu nhịp chơi.
+- Ngân sách mới ghi trong [ma trận dung lượng](docs/evidence/task-2-1/export-sizes.md). Order 2 trên `wwz07_s1` vượt 5 MB với Base85 và runtime thô, còn 4.555.450 byte khi nén runtime cho bản kiểm Generic.
 
 **Sau giá trị mặc định + pose + cỡ chữ (2026-12-03, cây chung với phiên khác, chưa commit)**
 - Build đầy đủ lại; `test_all --fast --jobs 3` 74/84. Của tôi, đã xử lý: `zh_player_stats` (regex nhãn "Về số mặc định", nay 6 nhóm đạt), `optimize-ui` (hết thời gian 300 s khi chạy song song, riêng **77/77**). Mới đạt: `zh_uiscale` 3 nhóm (chạy 8/8 lần), `zh_sim` 26/26, `zh_zombie_stats` 14/14, `zh_fps_weapon` 274.

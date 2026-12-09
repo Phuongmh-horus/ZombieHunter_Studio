@@ -17,6 +17,15 @@ const EXTRA = [
   { rel: 'Assets/_Game/Sound/Weapon/FP/Reload/SN_SCAR_RELOAD.wav', use: 'carbine reload finish' },
   { rel: 'Assets/_Game/Sound/Weapon/FP/Shot/SN_SCAR_FIRE.wav', use: 'play_carbine shot (assault rifle: SCAR fire)' },
   { rel: 'Assets/_Game/Sound/Weapon/FP/Shot/weapon_M249_new.ogg', use: 'play_lmg shot (M249)' },
+  // task4 (2026-12-08): zombie death voices of the original game. WWZ prefabs carry them in the ZombieAudio component, AudioDefines[Name: Die]; SfxDismember = zom_head_explosion.
+  { rel: 'Assets/_Game/Sound/Battle/HeartBeat/zombie_woman_die.mp3', use: 'AudioDefines Die[0], female zombies', from: 'Assets/_Game/Prefabs/Bot/Full_Zom_Nurse.prefab (also Full_Zom_Nurse_Mix, Zom_Bikini)' },
+  { rel: 'Assets/_Game/Sound/Battle/HeartBeat/zombie_woman_die2.mp3', use: 'AudioDefines Die[1], female zombies', from: 'Assets/_Game/Prefabs/Bot/Full_Zom_Nurse.prefab (also Full_Zom_Nurse_Mix, Zom_Bikini)' },
+  { rel: 'Assets/_Game/Sound/Battle/HeartBeat/zombie_normal_die.ogg', use: 'AudioDefines Die[0], male zombies', from: 'Assets/_Game/Prefabs/Bot/Full_Zom_Police.prefab (also Zom_Screamer)' },
+  { rel: 'Assets/_Game/Sound/Battle/HeartBeat/zombie_normal_die2.mp3', use: 'AudioDefines Die[1], male zombies', from: 'Assets/_Game/Prefabs/Bot/Full_Zom_Police.prefab (also Zom_Screamer)' },
+  { rel: 'Assets/_Game/Sound/Battle/HeartBeat/zombie_normal_die3.mp3', use: 'AudioDefines Die[2], male zombies', from: 'Assets/_Game/Prefabs/Bot/Full_Zom_Police.prefab (also Zom_Screamer)' },
+  { rel: 'Assets/_Game/Sound/Battle/HeartBeat/zombie_normal_die4.mp3', use: 'AudioDefines Die[3], male zombies', from: 'Assets/_Game/Prefabs/Bot/Full_Zom_Police.prefab (also Zom_Screamer)' },
+  { rel: 'Assets/_Game/Audio/AudioClips/Bot/ZomDog/ZomDog_DieByGun.mp3', use: 'zombie dog shot dead', from: 'Assets/_Game/Resources/Bot/M_Zom_Dog.prefab' },
+  { rel: 'Assets/_Game/Sound/Zombie/zom_head_explosion.mp3', use: 'SfxDismember (head blown off)', from: 'Assets/_Game/Prefabs/Bot/Full_Zom_Nurse.prefab / Full_Zom_Police.prefab DismemberParts.SfxDismember' },
 ];
 const file = path.join(OUT, 'audio.json'), j = JSON.parse(fs.readFileSync(file, 'utf8'));
 const manifest = new Manifest('audio-extra');

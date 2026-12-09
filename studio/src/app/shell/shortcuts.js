@@ -6,6 +6,7 @@
 import { registry } from '../core/registry.js';
 import { editor } from '../core/editor.js';
 import { isTyping } from '../core/util.js';
+import { shownInMode } from '../core/uimode.js';
 
 const NAMES = { escape: 'esc', ' ': 'space', delete: 'del', arrowleft: 'left', arrowright: 'right', arrowup: 'up', arrowdown: 'down', '+': 'plus', '=': 'plus', '-': 'minus', '_': 'minus' };
 export function eventCombo(e) {
@@ -38,7 +39,7 @@ function build() {
   // tools: the shortcut of a tool selects it (commands win on a clash: they come first in the list)
   for (const tl of registry.list('tools')) {
     if (!tl.shortcut) continue;
-    for (const alt of String(tl.shortcut).split('|')) add(normShortcut(alt), { id: 'tool.' + tl.id, run: () => editor.setTool(tl.id) });
+    for (const alt of String(tl.shortcut).split('|')) add(normShortcut(alt), { ...tl, id: 'tool.' + tl.id, run: () => editor.setTool(tl.id) });
   }
 }
 registry.on('change', (k) => { if (k === 'commands' || k === 'tools') map = null; });
@@ -46,8 +47,8 @@ registry.on('change', (k) => { if (k === 'commands' || k === 'tools') map = null
 /** every shortcut with its command / tool, for the cheat sheet: [{ combo, id, label, group, icon, tool? }] (combos in display form 'ctrl+shift+z') */
 export function shortcutTable() {
   const out = [];
-  for (const c of registry.list('commands')) if (c.shortcut) for (const s of String(c.shortcut).split('|')) out.push({ combo: s, id: c.id, label: c.label, group: c.group || 'app', icon: c.icon, order: c.order });
-  for (const tl of registry.list('tools')) if (tl.shortcut) for (const s of String(tl.shortcut).split('|')) out.push({ combo: s, id: 'tool.' + tl.id, label: tl.label, group: 'tools', icon: tl.icon, tool: true, order: tl.order });
+  for (const c of registry.list('commands')) if (c.shortcut && shownInMode(c)) for (const s of String(c.shortcut).split('|')) out.push({ combo: s, id: c.id, label: c.label, group: c.group || 'app', icon: c.icon, order: c.order });
+  for (const tl of registry.list('tools')) if (tl.shortcut && shownInMode(tl)) for (const s of String(tl.shortcut).split('|')) out.push({ combo: s, id: 'tool.' + tl.id, label: tl.label, group: 'tools', icon: tl.icon, tool: true, order: tl.order });
   return out;
 }
 
@@ -57,7 +58,7 @@ export function dispatchCombo(combo) {
   const list = map.get(normShortcut(combo));
   if (!list) return false;
   for (const c of list) {
-    if (c.when && !c.when(editor)) continue;
+    if (!shownInMode(c) || (c.when && !c.when(editor))) continue;
     try { c.run(editor); } catch (err) { console.error('command', c.id, err); }
     return true;
   }
@@ -69,6 +70,8 @@ const GAME_KEEPS = new Set(['esc', 'f5']);   // what the editor still answers wh
 export function installShortcuts() {
   addEventListener('pointerdown', (e) => { inGame = !!(e.target && e.target.closest && e.target.closest('[data-fs="playtest-screen"]')); }, true);
   addEventListener('keydown', (e) => {
+    if (e.target.closest?.('.menu, .tour')) return;
+    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key) && e.target.closest?.('[role=tablist], [role=radiogroup], [role=separator]')) return;
     if (isTyping(e.target) && !(e.key === 'Escape')) return;
     if (document.querySelector('.modal-back') && e.key !== 'F1') return;
     const combo = eventCombo(e);
@@ -81,7 +84,7 @@ export function installShortcuts() {
     const list = map.get(normShortcut(combo));
     if (!list) return;
     for (const c of list) {
-      if (c.when && !c.when(editor)) continue;
+      if (!shownInMode(c) || (c.when && !c.when(editor))) continue;
       e.preventDefault(); e.stopPropagation();
       try { c.run(editor); } catch (err) { console.error('command', c.id, err); }
       return;

@@ -19,11 +19,11 @@ export function openUiEditor(tab = 'ui') {
   return openModal(UiStudio, { tab }, { size: 'full', chrome: false }).finally(() => { open = false; });
 }
 
-const TopButton = () => (supported() ? <Button size="sm" variant="ghost" icon="layers" onClick={() => editor.run('uiedit.open')} data-ue="topbar">{t('ue.top')}</Button> : null);
+const TopButton = () => (supported() ? <Button size="sm" variant="ghost" icon="layers" onClick={() => editor.run('uiedit.open')} data-ue="topbar" aria-label={t('ue.top')} tip={t('ue.top')}><span class="topbar-label">{t('ue.top')}</span></Button> : null);
 
 export function register() {
-  registerCommand({ id: 'uiedit.open', roles: ['ua', 'dev'], label: 'ue.cmd.open', icon: 'layers', group: 'publish', shortcut: 'Ctrl+Shift+U', when: supported, run: () => { openUiEditor('ui'); } });
-  registerCommand({ id: 'uiedit.background', roles: ['ua', 'dev'], label: 'ue.cmd.bg', icon: 'image', group: 'publish', when: supported, run: () => { openUiEditor('bg'); } });
-  registerTopbar({ id: 'uiedit', roles: ['ua', 'dev'], align: 'right', order: 79, component: TopButton });
+  registerCommand({ id: 'uiedit.open', roles: ['dev'], label: 'ue.cmd.open', icon: 'layers', group: 'publish', shortcut: 'Ctrl+Shift+U', when: supported, run: () => { openUiEditor('ui'); } });
+  registerCommand({ id: 'uiedit.background', roles: ['dev'], label: 'ue.cmd.bg', icon: 'image', group: 'publish', when: supported, run: () => { openUiEditor('bg'); } });
+  registerTopbar({ id: 'uiedit', roles: ['dev'], align: 'right', order: 79, component: TopButton });
   editor.provide('uiedit', { open: openUiEditor });
 }

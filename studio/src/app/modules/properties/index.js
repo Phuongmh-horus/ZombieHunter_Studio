@@ -11,7 +11,7 @@ import './properties.css';
 import { PropertiesPanel, StageSection, BackgroundSection, AudioBlock, CameraBlock } from './Properties.jsx';
 import { camFromSettings, normalizeCam, sameCam } from './camera.mjs';
 
-const ALL = ['ve', 'ua', 'dev'];
+const AUTHOR = ['dev'];
 let applied = null, queued = false;
 
 /** put the camera of the settings on the viewport's renderer: setCamera(cam), and when it answers false (the projection changed) build the renderer again from the settings */
@@ -36,10 +36,10 @@ const objectShown = () => registry.list('slots', (d) => d.slot === 'properties.s
 const project = (when) => () => !objectShown() && (!when || when());
 
 export function register() {
-  registerPanel({ id: 'properties', slot: 'inspector', order: 10, group: 'design', roles: ALL, title: 'panel.properties', icon: 'sliders', component: PropertiesPanel });
-  registerSlot({ id: 'properties.section.stage', slot: 'properties.section', order: 10, roles: ALL, when: project(), component: StageSection });
-  registerSlot({ id: 'properties.section.background', slot: 'properties.section', order: 20, roles: ALL, when: project(), component: BackgroundSection });
-  registerSlot({ id: 'properties.section.audio', slot: 'properties.section', order: 30, roles: ALL, when: project(), component: AudioBlock });
-  registerSlot({ id: 'properties.section.camera', slot: 'properties.section', order: 40, roles: ALL, when: project(() => !!editor.adapter.camera && !editor.adapter.camera.readOnly), component: CameraBlock });
+  registerPanel({ id: 'properties', slot: 'inspector', order: 10, group: 'design', roles: AUTHOR, title: 'panel.properties', icon: 'sliders', component: PropertiesPanel });
+  registerSlot({ id: 'properties.section.stage', slot: 'properties.section', order: 10, roles: AUTHOR, when: project(), component: StageSection });
+  registerSlot({ id: 'properties.section.background', slot: 'properties.section', order: 20, roles: AUTHOR, when: project(), component: BackgroundSection });
+  registerSlot({ id: 'properties.section.audio', slot: 'properties.section', order: 30, roles: AUTHOR, when: project(), component: AudioBlock });
+  registerSlot({ id: 'properties.section.camera', slot: 'properties.section', order: 40, roles: AUTHOR, when: project(() => !!editor.adapter.camera && !editor.adapter.camera.readOnly), component: CameraBlock });
   editor.on('settings', () => { if (!queued) { queued = true; queueMicrotask(syncCamera); } });
 }

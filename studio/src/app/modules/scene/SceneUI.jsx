@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { createPortal } from 'preact/compat';
 import { editor } from '../../core/editor.js';
+import { useRole } from '../../core/role.js';
+import { canAuthor, canRecord } from '../../core/roles.mjs';
 import { registry } from '../../core/registry.js';
 import { t } from '../../core/i18n.js';
 import { useTopic } from '../../core/hooks.js';
@@ -122,11 +124,11 @@ export function ModeSwitch({ compact }) {
 }
 
 const TOOLS = [['hand', 'hand', 'q'], ['move', 'move', 'w'], ['rotate', 'rotate', 'e'], ['scale', 'crop', 'r']];
-function ToolRail() {
+function ToolRail({ cameraOnly }) {
   useTopic('scene', 'selection');
   return (
     <div class="sc-tools glass" data-sc="tools">
-      {TOOLS.map(([id, icon, k]) => <IconButton icon={icon} size="lg" on={S.tool === id} tip={t('scn.tool.' + id)} kbd={k} data-sc-tool={id} onClick={() => editor.run('scene.tool.' + id)} />)}
+      {TOOLS.filter(([id]) => !cameraOnly || id !== 'scale').map(([id, icon, k]) => <IconButton icon={icon} size="lg" on={S.tool === id} tip={t('scn.tool.' + id)} kbd={k} data-sc-tool={id} onClick={() => editor.run('scene.tool.' + id)} />)}
       <div class="divider" />
       <IconButton icon="target" size="lg" tip={t('scn.frame')} kbd="f" onClick={() => editor.run('scene.frame')} data-sc="frame" />
     </div>
@@ -210,6 +212,7 @@ function Help({ close }) {
 function SceneRoot() {
   useTopic('scene', 'level');
   const host = useRef(null), [help, setHelp] = useState(false);
+  const role = useRole(), author = canAuthor(role), recording = canRecord(role);
   const on = sceneOn();
   useEffect(() => {
     if (!on || !host.current) return undefined;
@@ -218,7 +221,7 @@ function SceneRoot() {
     if (v) for (const fn of pending.splice(0)) { try { fn(v); } catch (e) { console.error('scene', e); } }
     return () => { if (v) v.dispose(); if (view === v) view = null; };
   }, [on]);
-  useEffect(() => { if (on && view) view.resize(); }, [on, S.hierarchy]);
+  useEffect(() => { if (on && view) view.resize(); }, [on, author, S.hierarchy]);
   useEffect(() => editor.on('scene.help', () => setHelp((h) => !h)), []);
   useEffect(() => {
     if (!help) return undefined;
@@ -227,7 +230,7 @@ function SceneRoot() {
   }, [help]);
   return (
     <div class={'sc-root' + (on ? '' : ' off')} data-sc="root">
-      {S.hierarchy && on && <aside class="sc-hier" style={{ flexBasis: clampHierW(S.hierW) + 'px' }}>
+      {author && S.hierarchy && on && <aside class="sc-hier" style={{ flexBasis: clampHierW(S.hierW) + 'px' }}>
         <HierarchyPanel />
         <div class="sc-hsplit" data-sc="hier-split" role="separator" tabIndex={0} aria-orientation="vertical" aria-label={t('scn.hier.resize')}
           aria-valuemin={160} aria-valuemax={560} aria-valuenow={clampHierW(S.hierW)}
@@ -235,9 +238,16 @@ function SceneRoot() {
       </aside>}
       <div class="sc-stage">
         <div class="sc-host" ref={host} />
-        {on && <><TopBar /><ToolRail /><StatusLine /></>}
+        {on && author && <><TopBar /><ToolRail /><StatusLine /></>}
+        {on && !author && recording && <>
+          <div class="sc-top glass" data-sc="camera-tools">
+            <ModeSwitch />
+            {!!editor.adapter.camera && <IconButton icon="camera" size="sm" tip={t('scn.align')} onClick={() => editor.run('scene.align')} data-sc="align" />}
+          </div>
+          <ToolRail cameraOnly />
+        </>}
         {on && S.camPreview && !!editor.adapter.camera && <GameCameraPreview />}
-        {help && on && <Help close={() => setHelp(false)} />}
+        {author && help && on && <Help close={() => setHelp(false)} />}
       </div>
     </div>
   );
@@ -280,11 +290,12 @@ export function SceneMount() {
   useTopic('scene', 'level');
   const ref = useRef(null), [vp, setVp] = useState(null);
   useEffect(() => { setVp(ref.current ? ref.current.closest('.vp') : null); }, []);
+  const role = useRole();
   const ok = sceneAvailable();
   return (
     <>
       <span ref={ref} style="display:none" />
-      {ok && S.mode === 'flat' && <div class="sc-modehud glass" data-sc="mode-hud"><ModeSwitch compact /></div>}
+      {ok && canRecord(role) && S.mode === 'flat' && <div class="sc-modehud glass" data-sc="mode-hud"><ModeSwitch compact /></div>}
       {ok && vp && createPortal(<SceneRoot />, vp)}
     </>
   );

@@ -1,6 +1,7 @@
 // Video editor panel (VE role, dock Right): hide the UI of the PlayTest frame, record it, a LOCAL camera override, the hand cursor (2 images + pivot) and the project background.
 // Everything but the background lives in the VE state (state.js): used while recording, never written to the project or the exported ad.
 import { editor } from '../../core/editor.js';
+import { useRole } from '../../core/role.js';
 import { layout } from '../../shell/layout/store.js';
 import { t } from '../../core/i18n.js';
 import { useTopic } from '../../core/hooks.js';
@@ -16,11 +17,13 @@ import { rec, startRecording, stopRecording } from './record.js';
 
 export function RecordButton({ size }) {
   useTopic('ve', 'level');
+  const role = useRole();
   if (!editor.level) return null;
   const on = rec.state !== 'idle', busy = rec.state === 'count' || rec.state === 'save';
+  const label = t(rec.state === 'save' ? 've.rec.saving' : on ? 've.rec.stop' : 've.rec.start');
   return (
-    <Button size={size} variant={rec.state === 'rec' ? 'danger' : 'primary'} icon={rec.state === 'rec' ? 'stop' : 'play'} data-ve="record" data-state={rec.state} disabled={busy}
-      onClick={(e) => (on ? stopRecording(e.currentTarget.ownerDocument.defaultView) : startRecording())}>{rec.state === 'save' ? t('ve.rec.saving') : busy ? (rec.count ? String(rec.count) : '…') : t(on ? 've.rec.stop' : 've.rec.start')}</Button>
+    <Button size={size} variant={rec.state === 'rec' ? 'danger' : role === 'dev' && !size ? 'ghost' : 'primary'} aria-label={busy ? t(rec.state === 'save' ? 've.rec.saving' : 've.rec.preparing') : label} aria-busy={busy} icon={rec.state === 'rec' ? 'stop' : 'play'} data-ve="record" data-tour="ve-record" data-state={rec.state} disabled={busy}
+      onClick={(e) => (on ? stopRecording(e.currentTarget.ownerDocument.defaultView) : startRecording())}>{rec.state === 'save' ? t('ve.rec.saving') : busy ? (rec.count ? String(rec.count) : '…') : label}</Button>
   );
 }
 
