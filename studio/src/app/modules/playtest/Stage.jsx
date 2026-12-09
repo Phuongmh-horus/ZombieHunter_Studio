@@ -1,6 +1,6 @@
 // What the popup and the tab share: the hook that owns a PlayableHost for a component, and the device frame that fits the stage.
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { t } from '../../core/i18n.js';
+import { hasString, t } from '../../core/i18n.js';
 import { Spinner, Segmented } from '../../ui/kit.jsx';
 import { PlayableHost } from './host.js';
 import { ViewerHost } from './viewer.js';
@@ -70,7 +70,7 @@ export function PlayLog({ log, class: c }) {
       <div class="pt-log-head"><b>{t('pt.log')}</b><Segmented value={kind} onChange={setKind} class="pt-log-filter" options={Object.keys(LOG_KINDS).map((k) => ({ value: k, label: t('pt.log.' + k) }))} /><span class="muted mono">{rows.length}</span></div>
       <div class="pt-log-list" ref={list}>
         {rows.length ? rows.map((e, i) => (
-          <div class={'pt-log-row' + (e.type === 'end' ? (e.win ? ' win' : ' lose') : e.type === 'cta' ? ' cta' : '')} key={i} data-pt="log-row" data-type={e.type}><span class="mono muted">{(e.t / 1000).toFixed(2)}s</span><b>{e.type}</b><span class="muted ellipsis">{detail(e)}</span></div>
+          <div class={'pt-log-row' + (e.type === 'end' ? (e.win ? ' win' : ' lose') : e.type === 'cta' ? ' cta' : '')} key={i} data-pt="log-row" data-type={e.type}><span class="mono muted">{(e.t / 1000).toFixed(2)}s</span><b>{hasString('pt.event.' + e.type) ? t('pt.event.' + e.type) : e.type}</b><span class="muted ellipsis">{detail(e)}</span></div>
         )) : <div class="muted pt-log-empty">{t('pt.log.empty')}</div>}
       </div>
     </aside>

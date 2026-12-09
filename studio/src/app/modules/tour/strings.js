@@ -4,9 +4,9 @@ import { registerStrings } from '../../core/i18n.js';
 registerStrings('vi', {
   'tour.tip': 'Hướng dẫn sử dụng Studio', 'tour.cmd.start': 'Xem hướng dẫn sử dụng Studio', 'tour.step': 'Bước {i} / {n}', 'tour.next': 'Tiếp', 'tour.back': 'Quay lại', 'tour.skip': 'Bỏ qua', 'tour.done': 'Xong',
   'tour.welcome.dev.t': 'Không gian PLA', 'tour.welcome.dev.b': 'Mở Kịch bản để chọn map, chỉnh đợt zombie và cơ chế. Dùng Chơi thử để kiểm tra trước khi xuất hoặc quay.',
-  'tour.welcome.ua.t': 'Không gian UA', 'tour.welcome.ua.b': 'Mở một màn hoặc dự án có sẵn. Trong menu Cửa sổ, dùng Tối ưu để kiểm dung lượng và CTA & Tracking để thiết lập quảng cáo.',
-  'tour.welcome.ve.t': 'Không gian VE', 'tour.welcome.ve.b': 'Mở Video Editor từ menu Cửa sổ để chỉnh camera quay và mở Recorder. Dùng Chơi thử để kiểm khung hình.',
-  'tour.export.t': 'Build và xuất playable', 'tour.export.b': 'Chọn mạng, kiểm kích thước rồi tải gói xuất. Chế độ hàng loạt có thể xuất cùng kịch bản trên nhiều map.',
+  'tour.welcome.ua.t': 'Không gian UA', 'tour.welcome.ua.b': 'Mở một màn hoặc dự án có sẵn. Trong menu Cửa sổ, dùng Tối ưu để kiểm dung lượng và CTA & Theo dõi sự kiện để thiết lập quảng cáo.',
+  'tour.welcome.ve.t': 'Không gian VE', 'tour.welcome.ve.b': 'Mở Biên tập video từ menu Cửa sổ để chỉnh camera quay và mở Recorder. Dùng Chơi thử để kiểm khung hình.',
+  'tour.export.t': 'Dựng và xuất quảng cáo', 'tour.export.b': 'Chọn mạng, kiểm kích thước rồi tải gói xuất. Chế độ hàng loạt có thể xuất cùng kịch bản trên nhiều bản đồ.',
   'tour.record.t': 'Bắt đầu ghi hình', 'tour.record.b': 'Chọn nguồn camera và định dạng trong Recorder. Dùng nút Ghi hình để bắt đầu hoặc kết thúc lượt quay.',
   'tour.top.t': 'Thanh trên cùng', 'tour.top.b': 'Mở màn hoặc dự án, truy cập công cụ của vai trò hiện tại, đổi ngôn ngữ hoặc tìm lệnh.',
   'tour.tools.t': 'Thanh công cụ', 'tour.tools.b': 'Chọn công cụ làm việc trên khung cảnh. Phím tắt hiện khi rê chuột.',

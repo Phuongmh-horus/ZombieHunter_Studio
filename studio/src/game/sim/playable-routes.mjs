@@ -6,7 +6,13 @@ const LABELS = {
   BossChainsaw: 'Big Hand', BossOgre: 'Ogre', eat: 'Zombie đang ăn', dogJump: 'Chó nhảy',
   bomber: 'Bomber', fall: 'Zombie rơi từ tầng trên',
 };
-export const routeTypeName = (type) => LABELS[type] || type;
+const EN_LABELS = {
+  zombieNorsuit: 'Zombie in a suit', zombieNornurse: 'Nurse zombie', zombieNornursemix: 'Nurse group',
+  zombieNorwormanmixClim: 'Climbing zombie', ZombieSuicide: 'Exploding dog / zombie',
+  BossChainsaw: 'Big Hand', BossOgre: 'Ogre', eat: 'Feeding zombie', dogJump: 'Jumping dog',
+  bomber: 'Bomber', fall: 'Falling zombie',
+};
+export const routeTypeName = (type, lang = 'vi') => (lang === 'en' ? EN_LABELS : LABELS)[type] || type;
 export const ROUTE_ZOMBIES = {
   dogJump: 'bot_zom_dog_suicide',
   fall: 'bot_zombie_nor_bikini_Fall',

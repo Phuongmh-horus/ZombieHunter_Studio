@@ -172,8 +172,8 @@ function TopBar() {
       <Button size="sm" variant="ghost" onClick={() => setS({ pivot: S.pivot === 'pivot' ? 'center' : 'pivot' })} tip={`${t(S.pivot === 'pivot' ? 'scn.pivot' : 'scn.center')}: ${t(S.pivot === 'pivot' ? 'scn.pivot.tip' : 'scn.center.tip')}`} data-sc="pivot"><Icon name={S.pivot === 'pivot' ? 'pin' : 'target'} size={14} /></Button>
       <Button size="sm" variant="ghost" onClick={() => setS({ space: S.space === 'global' ? 'local' : 'global' })} tip={`${t(S.space === 'global' ? 'scn.global' : 'scn.local')}: ${t('scn.space.tip')}`} data-sc="space"><Icon name={S.space === 'global' ? 'globe' : 'box'} size={14} /></Button>
       <Button size="sm" variant="ghost" on={S.snapAlways} onClick={snap} tip={t('scn.snap.tip')} data-sc="snap"><Icon name="magnet" size={14} />{S.snapMove} m · {S.snapRot}°<Icon name="chevDown" size={12} /></Button>
-      <Button size="sm" variant="ghost" on={autoUpdate()} aria-pressed={autoUpdate()} onClick={() => setAutoUpdate(!autoUpdate())} data-sc="auto-update">Auto Update</Button>
-      <Button size="sm" variant="ghost" on={S.realtime} aria-pressed={!!S.realtime} onClick={() => setS({ realtime: !S.realtime })} tip={t('scn.realtime.tip')} data-sc="realtime-update">RealTime Update</Button>
+      <Button size="sm" variant="ghost" on={autoUpdate()} aria-pressed={autoUpdate()} onClick={() => setAutoUpdate(!autoUpdate())} data-sc="auto-update">{t('scn.autoUpdate')}</Button>
+      <Button size="sm" variant="ghost" on={S.realtime} aria-pressed={!!S.realtime} onClick={() => setS({ realtime: !S.realtime })} tip={t('scn.realtime.tip')} data-sc="realtime-update">{t('scn.realtime')}</Button>
       <div class="grow" />
       <IconButton icon="menu" size="sm" on={S.hierarchy} tip={t('scn.hier')} onClick={() => editor.run('scene.hier')} data-sc="hier-toggle" />
       <IconButton icon="help" size="sm" tip={t('scn.help')} onClick={() => editor.run('scene.help')} data-sc="help" />

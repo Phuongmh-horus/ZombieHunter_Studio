@@ -2,8 +2,8 @@
 import { registerStrings } from '../../core/i18n.js';
 
 registerStrings('vi', {
-  'panel.assets': 'Asset (ảnh, âm thanh)', 'al.cmd.open': 'Mở chất lượng asset (ảnh, âm thanh)',
-  'al.title': 'Chất lượng asset', 'al.images': 'Ảnh', 'al.audio': 'Âm thanh', 'al.filter': 'Lọc theo tên…', 'al.loading': 'Đang tải…',
+  'panel.assets': 'Tài nguyên (ảnh, âm thanh)', 'al.cmd.open': 'Mở chất lượng tài nguyên (ảnh, âm thanh)',
+  'al.title': 'Chất lượng tài nguyên', 'al.images': 'Ảnh', 'al.audio': 'Âm thanh', 'al.filter': 'Lọc theo tên…', 'al.loading': 'Đang tải…',
   'al.pick': 'Chọn một file ở danh sách bên trái để chỉnh chất lượng.',
   'al.hint': '{n} file đã chỉnh (chấm sáng). Chỉnh xong áp dụng ngay cho khung nhìn, Chơi thử và file xuất từ editor (lệnh export-cli vẫn xuất bản gốc).',
   'al.orig': 'Gốc', 'al.edited': 'Đã chỉnh', 'al.quality': 'Chất lượng WebP', 'al.scale': 'Kích thước', 'al.size': 'Kích thước ảnh', 'al.bytes': 'Dung lượng', 'al.reset': 'Về bản gốc',

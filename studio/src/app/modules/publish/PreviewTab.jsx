@@ -104,7 +104,7 @@ export function PreviewTab() {
       <div class="pb-prev">
         <div class="pb-stagebox" ref={boxRef} data-pb="stage">
           <div class={`pb-device${frame.tablet ? ' tablet' : ''}`} data-frame={frame.id} style={{ width: frame.w + 24 + (frame.tablet ? 4 : 0), height: frame.h + 24 + (frame.tablet ? 4 : 0), transform: `scale(${s})` }}>
-            {doc && <iframe key={frameKey} ref={ifr} title="playable preview" sandbox="allow-scripts allow-same-origin" srcdoc={doc} data-pb="frame" />}
+            {doc && <iframe key={frameKey} ref={ifr} title={t('pub.tab.preview')} sandbox="allow-scripts allow-same-origin" srcdoc={doc} data-pb="frame" />}
             {(busy || failed || (doc && info.status === 'wait')) && <div class="pb-wait">{failed ? <><Icon name="xCircle" size={18} />{t('pub.prev.noFile')}</> : <><Spinner size={16} />{t('pub.prev.wait')}</>}</div>}
           </div>
         </div>

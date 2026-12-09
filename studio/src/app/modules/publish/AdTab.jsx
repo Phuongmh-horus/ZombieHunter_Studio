@@ -31,8 +31,8 @@ function StoreLinks() {
           return (
             <div key={k} class={flag || bad ? 'pb-url flag' : 'pb-url'} data-pb={`url-${k}`}>
               <Field label={t(label)}>
-                <TextField mono value={v} onChange={(x) => setAd(`storeUrls.${k}`, x.trim(), `Store link ${k}`)} invalid={flag || bad} />
-                {!isDefault || raw[k] ? <Button size="sm" variant="ghost" icon="restart" tip={t('pub.ad.useDefault')} onClick={() => setAd(`storeUrls.${k}`, '', `Store link ${k}`)} /> : null}
+                <TextField mono value={v} onChange={(x) => setAd(`storeUrls.${k}`, x.trim(), t('pub.ad.' + k))} invalid={flag || bad} />
+                {!isDefault || raw[k] ? <Button size="sm" variant="ghost" icon="restart" tip={t('pub.ad.useDefault')} onClick={() => setAd(`storeUrls.${k}`, '', t('pub.ad.' + k))} /> : null}
               </Field>
               {flag && <div class="pb-flag" data-pb="ios-flag"><Icon name="alert" size={14} />{t('pub.ad.ios.placeholder')}</div>}
               {bad && <div class="pb-flag"><Icon name="xCircle" size={14} />{t('pub.ad.url.invalid')}</div>}
@@ -53,21 +53,21 @@ function Behaviour() {
       <h3>{t('pub.ad.cta')}</h3>
       <div class="pb-fields">
         <Field label={t('pub.ad.orientation')}>
-          <Segmented value={a.orientation || 'auto'} onChange={(v) => setAd('orientation', v, 'Orientation')} options={['auto', 'portrait', 'landscape'].map((v) => ({ value: v, label: t(`pub.ad.orient.${v}`), icon: v === 'portrait' ? 'phone' : v === 'landscape' ? 'phoneLand' : 'rotate' }))} />
+          <Segmented value={a.orientation || 'auto'} onChange={(v) => setAd('orientation', v, t('pub.ad.orientation'))} options={['auto', 'portrait', 'landscape'].map((v) => ({ value: v, label: t(`pub.ad.orient.${v}`), icon: v === 'portrait' ? 'phone' : v === 'landscape' ? 'phoneLand' : 'rotate' }))} />
         </Field>
         <div class="pb-sub pb-hint">{t('pub.ad.orient.tip')}</div>
         <Field label={t('pub.ad.lang')}>
-          <Segmented value={ui.lang || 'en'} onChange={(v) => setSettings('ui.lang', v, 'Ad language')} options={[{ value: 'en', label: 'English' }, { value: 'vi', label: 'Tiếng Việt' }]} />
+          <Segmented value={ui.lang || 'en'} onChange={(v) => setSettings('ui.lang', v, t('pub.ad.lang'))} options={[{ value: 'en', label: 'English' }, { value: 'vi', label: 'Tiếng Việt' }]} />
         </Field>
-        <Field label={t('pub.ad.cta.persistent')}><Toggle value={ui.cta ? ui.cta.persistent !== false : true} onChange={(v) => setSettings('ui.cta.persistent', v, 'Persistent CTA')} /></Field>
-        <Field label={t('pub.ad.cta.endcard')}><NumberField value={st.endCardDelay ?? 0.4} min={0} max={30} step={0.1} precision={1} unit="s" onChange={(v) => setSettings('endCardDelay', v, 'End-card delay')} /></Field>
+        <Field label={t('pub.ad.cta.persistent')}><Toggle value={ui.cta ? ui.cta.persistent !== false : true} onChange={(v) => setSettings('ui.cta.persistent', v, t('pub.ad.cta.persistent'))} /></Field>
+        <Field label={t('pub.ad.cta.endcard')}><NumberField value={st.endCardDelay ?? 0.4} min={0} max={30} step={0.1} precision={1} unit="s" onChange={(v) => setSettings('endCardDelay', v, t('pub.ad.cta.endcard'))} /></Field>
         <div class="pb-sub pb-hint">{t('pub.ad.cta.endcard.tip')}</div>
-        <div data-pb="timecap"><Field label={t('pub.ad.timecap')}><NumberField value={a.endCardAfterSeconds || 0} min={0} max={600} step={1} unit="s" onChange={(v) => setAd('endCardAfterSeconds', v, 'Time cap')} /></Field></div>
+        <div data-pb="timecap"><Field label={t('pub.ad.timecap')}><NumberField value={a.endCardAfterSeconds || 0} min={0} max={600} step={1} unit="s" onChange={(v) => setAd('endCardAfterSeconds', v, t('pub.ad.timecap'))} /></Field></div>
         <div class="pb-sub pb-hint">{t('pub.ad.timecap.tip')}</div>
         <CtaAuto />
         <Field label={t('pub.ad.audio')}>
-          <label class="check"><Toggle value={(st.audio || {}).enabled !== false} onChange={(v) => setSettings('audio.enabled', v, 'Sound')} /> {t('pub.ad.audio.sfx')}</label>
-          <label class="check"><Toggle value={(st.audio || {}).bgm !== false} disabled={(st.audio || {}).enabled === false} onChange={(v) => setSettings('audio.bgm', v, 'BGM')} /> {t('pub.ad.audio.bgm')}</label>
+          <label class="check"><Toggle value={(st.audio || {}).enabled !== false} onChange={(v) => setSettings('audio.enabled', v, t('pub.ad.audio.sfx'))} /> {t('pub.ad.audio.sfx')}</label>
+          <label class="check"><Toggle value={(st.audio || {}).bgm !== false} disabled={(st.audio || {}).enabled === false} onChange={(v) => setSettings('audio.bgm', v, t('pub.ad.audio.bgm'))} /> {t('pub.ad.audio.bgm')}</label>
         </Field>
         <div class="pb-sub pb-hint">{t('pub.ad.audio.tip')}</div>
       </div>
@@ -80,7 +80,7 @@ function EndCardTexts() {
   const set = (lang, key, v) => {
     const cur = { ...(texts[lang] || {}) };
     if (v && v.trim()) cur[key] = v.trim(); else delete cur[key];
-    editor.patch('ad', `texts.${lang}`, cur, { label: 'End-card text', coalesce: `pb:texts.${lang}.${key}` });
+    editor.patch('ad', `texts.${lang}`, cur, { label: t('pub.ad.texts'), coalesce: `pb:texts.${lang}.${key}` });
   };
   return (
     <div class="pb-card" data-pb="texts">
@@ -139,7 +139,7 @@ function Knobs() {
     ? (cap > 0 ? (li.seconds > cap ? { kind: 'late', text: t('pub.len.capnote', { s: Math.round(li.seconds), cap: Math.round(cap) }) } : null) : { kind: 'off', text: t('pub.len.capoff', { s: Math.round(li.seconds) }) })
     : null;
   const setKnob = (k, v) => editor.patch('settings', `game.${k}`, v, { label: `Ad ${k}`, coalesce: `pb:game.${k}` });
-  const clearKnob = (k) => { const cur = { ...over }; delete cur[k]; editor.patch('settings', 'game', cur, { label: `Reset ${k}` }); };
+  const clearKnob = (k) => { const cur = { ...over }; delete cur[k]; editor.patch('settings', 'game', cur, { label: t('pub.knob.auto') }); };
   const auto = g.autoTap || { enabled: false, interval: 0.4 };
   return (
     <div class="pb-card" data-pb="knobs">
@@ -153,7 +153,7 @@ function Knobs() {
             <span>{li && li.id === l.id ? (li.running ? t('pub.len.running') : li.measured ? t('pub.len.measured', { s: Math.round(li.seconds), tier: li.tier || 'regular' }) : t('pub.len.estimate')) : ' '}</span>
           </button>
         ))}
-        <Button size="sm" variant="ghost" icon="restart" onClick={() => { editor.patch('settings', 'game', {}, { label: 'Ad balance: default' }); S.state.lenInfo = null; }}>{t('pub.len.preset')}</Button>
+        <Button size="sm" variant="ghost" icon="restart" onClick={() => { editor.patch('settings', 'game', {}, { label: t('pub.len.preset') }); S.state.lenInfo = null; }}>{t('pub.len.preset')}</Button>
       </div>
       {capNote && <div class={`pb-note${capNote.kind === 'late' ? ' warn' : ''}`} data-pb="cap-note" data-kind={capNote.kind}><Icon name="info" size={14} /> {capNote.text}</div>}
       <div class="pb-knobs">

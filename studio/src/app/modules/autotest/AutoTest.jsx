@@ -8,7 +8,7 @@ import { Icon } from '../../ui/icons.jsx';
 import { MAX_TRIALS, profilesOf } from './engine.mjs';
 import { O, R, setO, chosen, run, cancel } from './store.js';
 
-const labelOf = (p) => p.label || (hasString('at.p.' + p.id) ? t('at.p.' + p.id) : p.id);
+const labelOf = (p) => hasString('at.p.' + p.id) ? t('at.p.' + p.id) : p.label || p.id;
 
 export function AutoTestPanel() {
   useTopic('level', 'settings', 'autotest');

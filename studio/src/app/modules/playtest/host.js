@@ -139,7 +139,7 @@ export class PlayableHost {
     if (!s) return null;
     const items = [{ icon: 'clock', label: t('pt.time'), value: `${Number(g.playT || s.time || 0).toFixed(1)} s` }], A = editor.adapter;
     if (A.playtestStats) {
-      try { const more = A.playtestStats(s, g); if (Array.isArray(more)) items.push(...more); } catch (e) { console.error('playtestStats', e); }
+      try { const more = A.playtestStats(s, g); if (Array.isArray(more)) items.push(...more.map((item) => item.labelKey ? { ...item, label: t(item.labelKey) } : item)); } catch (e) { console.error('playtestStats', e); }
     }
     return items;
   }

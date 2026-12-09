@@ -22,9 +22,9 @@ export function CtaAuto({ p = '' }) {
   return (
     <div class="pb-note" style="display:flex;flex-direction:column;gap:8px" data-pb={`${p}auto-cta`}>
       <b>{t('pub.ad.cta.autoGroup')}</b>
-      <Field label={t('pub.ad.cta.auto')}><NumberField value={a.autoCtaAfterSeconds || 0} min={0} max={600} step={1} unit="s" disabled={!generic} onChange={(v) => setAd('autoCtaAfterSeconds', v, 'Auto CTA seconds')} /></Field>
-      <Field label={t('pub.ad.cta.onEnd')}><Toggle value={!!a.ctaOnFirstEnd} disabled={!generic} onChange={(v) => setAd('ctaOnFirstEnd', v, 'Auto CTA at end')} /></Field>
-      <Field label={t('pub.ad.cta.interactions')}><NumberField value={a.maxInteractionsBeforeCta || 0} min={0} max={100} step={1} disabled={!generic} onChange={(v) => setAd('maxInteractionsBeforeCta', v, 'Auto CTA taps')} /></Field>
+      <Field label={t('pub.ad.cta.auto')}><NumberField value={a.autoCtaAfterSeconds || 0} min={0} max={600} step={1} unit="s" disabled={!generic} onChange={(v) => setAd('autoCtaAfterSeconds', v, t('pub.ad.cta.auto'))} /></Field>
+      <Field label={t('pub.ad.cta.onEnd')}><Toggle value={!!a.ctaOnFirstEnd} disabled={!generic} onChange={(v) => setAd('ctaOnFirstEnd', v, t('pub.ad.cta.onEnd'))} /></Field>
+      <Field label={t('pub.ad.cta.interactions')}><NumberField value={a.maxInteractionsBeforeCta || 0} min={0} max={100} step={1} disabled={!generic} onChange={(v) => setAd('maxInteractionsBeforeCta', v, t('pub.ad.cta.interactions'))} /></Field>
       {!generic && <div class="pb-sub">{t('pub.ad.cta.autoOnly')}</div>}
       {!generic && autoOn && <div class="pb-flag" data-pb={`${p}auto-blocked`}><Icon name="alert" size={14} />{n.autoRedirect === 'forbidden' ? t('pub.ad.cta.autoBlocked') : t('pub.auto.discouraged')}</div>}
     </div>
@@ -50,7 +50,7 @@ export function Tracking({ p = '' }) {
     <div class="pb-card" data-pb={`${p}tracking`}>
       <h3>{t('pub.ad.tracking')}</h3>
       <div class="pb-fields">
-        <Field label={t('pub.ad.tracking.on')}><Toggle value={!!tr.enabled} onChange={(v) => editor.group('Tracking enabled', () => { set('enabled', v); if (v && !tr.endpoint) set('endpoint', endpoint); })} /></Field>
+        <Field label={t('pub.ad.tracking.on')}><Toggle value={!!tr.enabled} onChange={(v) => editor.group(t('pub.ad.tracking.on'), () => { set('enabled', v); if (v && !tr.endpoint) set('endpoint', endpoint); })} /></Field>
         {tr.enabled && <>
           <Field label={t('pub.ad.tracking.preview')}><Toggle value={!!tr.preview} onChange={(v) => set('preview', v)} tip={t('pub.ad.tracking.preview.tip')} /></Field>
           <Field stack label={t('pub.ad.tracking.endpoint')} hint={hint('endpoint', invalidEndpoint, 'pub.ad.tracking.error.url')}><TextField mono {...describe('endpoint', invalidEndpoint)} value={endpoint} onChange={(x) => set('endpoint', x.trim())} /></Field>

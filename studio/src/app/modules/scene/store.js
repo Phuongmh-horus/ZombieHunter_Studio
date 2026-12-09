@@ -1,5 +1,6 @@
 // Scene Editor view state: mode (flat | 2d | 3d), 2D plane, tool, shading, gizmo toggles, snapping, pivot / space, camera link, and the view-only hidden entries.
 // Persisted in localStorage (own key: the Core UI prefs have a fixed key list); a change is announced on the editor topic 'scene'.
+import { getLang, t } from '../../core/i18n.js';
 import { editor } from '../../core/editor.js';
 import { camFromSettings, camToSettings } from '../properties/camera.mjs';
 import { setPath } from '../../core/util.js';
@@ -45,15 +46,16 @@ export function setS(patch) {
 export const sceneHook = () => {
   const s = editor.adapter && editor.adapter.scene, hook = editor.adapter?.camera;
   if (!(s && typeof s.entries === 'function' && typeof s.transformEntry === 'function')) return null;
-  if (typeof hook?.sceneOrigin !== 'function') return s;
   return { ...s,
     entries(level) {
+      const entries = s.entries(level, getLang());
+      if (typeof hook?.sceneOrigin !== 'function') return entries;
       const cam = camFromSettings(editor.settings, hook), origin = hook.sceneOrigin(level);
-      return [...s.entries(level), { kind: 'camera', id: 'game', label: 'Game camera', group: 'Cameras', icon: 'camera', color: '#ffffff',
+      return [...entries, { kind: 'camera', id: 'game', label: t('scn.gamecam'), group: t('scn.cameras'), icon: 'camera', color: '#ffffff',
         pos: cam.position.map((v, i) => v + origin[i]), rot: cam.rotation, size: [2, 2, 3], scalable: false }];
     },
     transformEntry(level, key, patch) {
-      if (key !== 'camera:game') return s.transformEntry(level, key, patch);
+      if (key !== 'camera:game' || typeof hook?.sceneOrigin !== 'function') return s.transformEntry(level, key, patch);
       const cam = camFromSettings(editor.settings, hook), origin = hook.sceneOrigin(level);
       if (patch.pos) cam.position = patch.pos.map((v, i) => v - origin[i]);
       if (patch.rot) cam.rotation = patch.rot.slice();

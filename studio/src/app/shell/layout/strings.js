@@ -9,8 +9,8 @@ registerStrings('vi', {
   'layout.g.design': 'Thiết kế', 'layout.g.tools': 'Công cụ', 'layout.g.publish': 'Xuất bản', 'layout.g.other': 'Khác',
   'role.title': 'Vai trò', 'role.tip': 'Vai trò: PLA biên tập toàn bộ, UA tối ưu và xuất quảng cáo, VE quay video', 'role.ve': 'VE', 'role.ua': 'UA', 'role.dev': 'PLA', 'role.pick': 'Chọn vai trò của bạn',
   'role.recording': 'Dừng và lưu lượt quay để đổi vai trò.',
-  'role.ask': 'Bạn dùng Studio để làm gì? Có thể đổi bất cứ lúc nào ở góc trên bên phải.', 'role.ve.name': 'VE · Video Editor', 'role.ve.desc': 'Chỉnh camera quay, xem thử và ghi hình.',
-  'role.ua.name': 'UA · User Acquisition', 'role.ua.desc': 'Tối ưu asset và dung lượng, cấu hình CTA/tracking, build và xuất.', 'role.dev.name': 'PLA · Playable Ads', 'role.dev.desc': 'Mọi thứ, gồm các bảng và tuỳ chọn kỹ thuật.',
+  'role.ask': 'Bạn dùng Studio để làm gì? Có thể đổi bất cứ lúc nào ở góc trên bên phải.', 'role.ve.name': 'VE · Biên tập video', 'role.ve.desc': 'Chỉnh camera quay, xem thử và ghi hình.',
+  'role.ua.name': 'UA · Thu hút người dùng', 'role.ua.desc': 'Tối ưu tài nguyên và dung lượng, cấu hình CTA và theo dõi sự kiện, dựng và xuất quảng cáo.', 'role.dev.name': 'PLA · Quảng cáo tương tác', 'role.dev.desc': 'Mọi thứ, gồm các bảng và tuỳ chọn kỹ thuật.',
   'layout.cmd.reset': 'Đặt lại bố cục', 'layout.cmd.max': 'Phóng to / thu nhỏ bảng đang chọn',
   'group.layout': 'Bảng',
 });

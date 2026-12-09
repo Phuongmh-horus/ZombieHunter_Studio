@@ -2,7 +2,7 @@
 // the stats bar (adapter.playtestStats) and the log of the run. ad.tracking.preview on: the events also go to the analytics backend as <creativeId>_preview.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { editor } from '../../core/editor.js';
-import { t } from '../../core/i18n.js';
+import { hasString, t } from '../../core/i18n.js';
 import { Button, IconButton, Segmented } from '../../ui/kit.jsx';
 import { Icon } from '../../ui/icons.jsx';
 import { FRAMES } from './host.js';
@@ -53,7 +53,7 @@ export function Popup({ close }) {
           <div class="pt-log-head"><b>{t('pt.log')}</b><span class="muted mono">{state.log.length}</span></div>
           <div class="pt-log-list" ref={logRef}>
             {state.log.length ? state.log.map((e, i) => (
-              <div class="pt-log-row" key={i} data-pt="log-row" data-type={e.type}><span class="mono muted">{(e.t / 1000).toFixed(2)}s</span><b>{e.type}</b><span class="muted ellipsis">{detail(e)}</span></div>
+              <div class="pt-log-row" key={i} data-pt="log-row" data-type={e.type}><span class="mono muted">{(e.t / 1000).toFixed(2)}s</span><b>{hasString('pt.event.' + e.type) ? t('pt.event.' + e.type) : e.type}</b><span class="muted ellipsis">{detail(e)}</span></div>
             )) : <div class="muted pt-log-empty">{t('pt.log.empty')}</div>}
           </div>
         </aside>

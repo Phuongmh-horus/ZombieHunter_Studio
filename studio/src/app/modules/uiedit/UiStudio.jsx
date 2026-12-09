@@ -4,10 +4,10 @@
 //                   image import (WebP data URL), keys Delete / Ctrl+D / arrows (Shift x10) / Esc / Ctrl+Z / Ctrl+Shift+Z
 //   Background tab  settings.backgroundImage (bank image / upload / none) + settings.background colour
 // Every write is an undoable editor.patch('settings', ...); a stage drag is previewed locally and saved as ONE undo step on release.
-import studioConfig from '../../../../studio.config.json';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { editor } from '../../core/editor.js';
-import { t } from '../../core/i18n.js';
+import { kv } from '../../core/persist.js';
+import { t, hasString } from '../../core/i18n.js';
 import { useRole } from '../../core/role.js';
 import { previewBank, previewUiDoc } from '../../core/preview.js';
 import { useTopic } from '../../core/hooks.js';
@@ -24,7 +24,7 @@ import { snapLines, snapMove, alignDeltas, distributeDeltas, inRect, copyElement
 import { BackgroundEditor, useBackgroundStyle as useBgStyle } from '../properties/Background.jsx';   // one editor for settings.background*, shared with the Properties panel
 
 const tOr = (k, d) => { const s = t(k); return s === k ? d : s; };
-const opts = (list) => list.map((v) => ({ value: v, label: v }));
+const animOptions = (list) => list.map((value) => ({ value, label: t('ue.a.' + value) }));
 const ASPECTS = { portrait: [9, 16], landscape: [16, 9], square: [1, 1] };
 const ANCH = [[0, 0], [0.5, 0], [1, 0], [0, 0.5], [0.5, 0.5], [1, 0.5], [0, 1], [0.5, 1], [1, 1]];
 const ANCH_NAME = { '0,0': 'tl', '0.5,0': 'tc', '1,0': 'tr', '0,0.5': 'ml', '0.5,0.5': 'mc', '1,0.5': 'mr', '0,1': 'bl', '0.5,1': 'bc', '1,1': 'br' };
@@ -377,9 +377,9 @@ function ElementProps({ doc, id, aspect, set, setSel }) {
         </Section>
       )}
       <Section id="ue-anim" title={t('ue.sec.anim')} defaultOpen={false}>
-        <Field label={t('ue.animIn')}><Select value={(e.anim && e.anim.in) || 'none'} options={opts(IN_ANIMS)} onChange={(v) => set({ anim: { ...(el.anim || {}), in: v } })} /></Field>
+        <Field label={t('ue.animIn')}><Select value={(e.anim && e.anim.in) || 'none'} options={animOptions(IN_ANIMS)} onChange={(v) => set({ anim: { ...(el.anim || {}), in: v } })} /></Field>
         <Field label={t('ue.animDelay')}>{N((e.anim && e.anim.delay) || 0, (v) => set({ anim: { ...(el.anim || {}), delay: v } }, 'p:' + id + ':delay'), { step: 0.05, precision: 2, min: 0, unit: 's' })}</Field>
-        <Field label={t('ue.animIdle')}><Select value={(e.anim && e.anim.idle) || 'none'} options={opts(IDLE_ANIMS).map((o) => o.value === 'swipe' ? { ...o, label: t('ue.a.swipe') } : o)} onChange={(v) => set({ anim: { ...(el.anim || {}), idle: v } })} /></Field>
+        <Field label={t('ue.animIdle')}><Select value={(e.anim && e.anim.idle) || 'none'} options={animOptions(IDLE_ANIMS)} onChange={(v) => set({ anim: { ...(el.anim || {}), idle: v } })} /></Field>
       </Section>
       <div class="ue-row" style="margin:8px 0 16px">
         <Button size="sm" icon="duplicate" onClick={() => { const r = U.duplicateElement(doc, id); saveUi(r.doc, t('ue.dup')); setSel(r.id); }} data-ue="dup">{t('ue.dup')}</Button>
@@ -462,22 +462,23 @@ function UiTab() {
   };
   const doc = live || base, screens = Object.keys(doc.screens);
   const [screen, setScreen] = useState('hud');
-  const previewKey = `${studioConfig.flat}.previewValues.v1:${editor.project.id}`;
+  const previewKey = 'preview-values:' + editor.project.id;
   const defaults = () => editor.adapter.ui?.previewDefaults?.(editor.level) || {};
-  const [stored] = useState(() => {
-    try { return JSON.parse(localStorage.getItem(previewKey)); } catch { return null; }
-  });
-  const [remember, setRemember] = useState(!!stored);
-  const [pvOpen, setPvOpen] = useState(false), [pv, setPv] = useState(() => stored || defaults()), [replay, setReplay] = useState(0);
+  const [remember, setRemember] = useState(null);
+  const [pvOpen, setPvOpen] = useState(false), [pv, setPv] = useState(defaults), [replay, setReplay] = useState(0);
+  useEffect(() => {
+    let active = true;
+    kv.get(previewKey).then((values) => {
+      if (!active) return;
+      setRemember(!!values);
+      if (values) setPv(values);
+    });
+    return () => { active = false; };
+  }, [previewKey]);
   const persistPreview = (enabled, values) => {
-    try {
-      if (enabled) localStorage.setItem(previewKey, JSON.stringify(values));
-      else localStorage.removeItem(previewKey);
-      setRemember(enabled);
-      setPv(enabled ? values : defaults());
-    } catch {
-      editor.toast(t('ue.pv.saveFail'), { kind: 'error' });
-    }
+    setRemember(enabled);
+    setPv(enabled ? values : defaults());
+    return enabled ? kv.set(previewKey, values) : kv.del(previewKey);
   };
   const updatePreview = (values) => {
     if (remember) persistPreview(true, values);
@@ -566,7 +567,12 @@ function UiTab() {
           {['text', 'button', 'image', 'progress', 'group'].map((ty) => <Button size="sm" icon="plus" onClick={() => { const r = U.addElement(doc, screen, ty); saveUi(r.doc, t('ue.add')); setSel(r.id); }} data-ue={'add-' + ty}>{t('ue.add.' + ty)}</Button>)}
           <Button size="sm" icon="upload" onClick={() => importImg()} tip={t('ue.importImg.tip')} data-ue="import">{t('ue.importImg')}</Button>
         </div>
-        {[...v.errors, ...v.warnings].map((x) => <div class="hint">⚠ {x.message}</div>)}
+        {
+          [...v.errors, ...v.warnings].map((issue) => {
+            const key = 'ue.validation.' + issue.code;
+            return <div class="hint">⚠ {hasString(key) ? t(key, { path: issue.path }) : issue.message}</div>;
+          })
+        }
         <Button size="sm" variant="ghost" icon="restart" onClick={() => { if (confirm(t('ue.resetAll.confirm'))) { editor.patch('settings', 'uiDoc', undefined, { label: t('ue.resetAll') }); setSel(null); } }} data-ue="reset-all">{t('ue.resetAll')}</Button>
       </div>
       <div class="ue-stagecol">
@@ -593,7 +599,7 @@ function UiTab() {
           <Button size="sm" variant="ghost" icon="camera" on={!!shot} onClick={takeShot} tip={t('ue.shot.tip')} data-ue="shot">{t('ue.shot')}</Button>
         </div>
         <Stage doc={doc} screen={screen} aspect={aspect} sel={sel} multi={sels} onSelect={onSelect} onEdit={onEdit} onEnd={onEnd} zoom={zoom} setZoom={setZoom} shot={shot} grid={grid} stageApi={stageApi} device={device} safeArea={safeArea} cutout={cutout} values={pv} replay={replay} onImageDrop={importImg} />
-        {pvOpen && previewControls.length > 0 && <PreviewValues controls={previewControls} values={pv} setValues={updatePreview} remember={remember} setRemember={(enabled) => persistPreview(enabled, pv)} onClose={() => setPvOpen(false)} />}
+        {pvOpen && remember !== null && previewControls.length > 0 && <PreviewValues controls={previewControls} values={pv} setValues={updatePreview} remember={remember} setRemember={(enabled) => persistPreview(enabled, pv)} onClose={() => setPvOpen(false)} />}
       </div>
       {sels.length > 1 ? (
         <div class="ue-props" data-ue="props-multi"><div style="padding:14px 16px">

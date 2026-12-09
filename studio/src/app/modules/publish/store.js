@@ -37,7 +37,7 @@ export function setOptions(patch) { Object.assign(options, patch); changed(); }
 export function applyLever(l) {
   if (!l || !l.apply) return;
   if (l.apply.options) setOptions(l.apply.options);
-  if (l.apply.settings) editor.patch('settings', l.apply.settings[0], l.apply.settings[1], { label: `Size: ${l.id}` });
+  if (l.apply.settings) editor.patch('settings', l.apply.settings[0], l.apply.settings[1], { label: t('pub.lev.' + l.id) });
 }
 export const state = {
   results: new Map(),                            // network id -> { key, status:'running'|'done'|'error', row, ms, at }
@@ -211,8 +211,8 @@ export async function applyLengthPreset(id) {
       lookup: adapter().adPresetInfo ? (c, L) => adapter().adPresetInfo(c, editor.settings && editor.settings.game, { length: L }) : null });      // feature 019: the measured table row of a shipped stage first
     // feature 022: the length button also sets the time cap to that length: ONE undo step for the balance preset and the cap
     editor.group(`Ad length ${def.seconds} s`, () => {
-      editor.patch('settings', 'game', res.game, { label: `Ad length ${def.seconds} s` });
-      editor.patch('ad', 'endCardAfterSeconds', def.seconds, { label: `Ad time cap ${def.seconds} s` });
+      editor.patch('settings', 'game', res.game, { label: t('pub.len') });
+      editor.patch('ad', 'endCardAfterSeconds', def.seconds, { label: t('pub.ad.timecap') });
     });
     state.lenInfo = { id, measured: res.measured, seconds: res.seconds, tier: res.tier, note: res.note, error: res.error, ok: res.ok, why: res.why };
   } finally { task.done(); state.lenBusy = false; changed(); }
@@ -241,4 +241,4 @@ export function capturePoster() {
     return posterFrom(g.canvas);
   } catch (e) { return null; }
 }
-export function setPoster(url) { editor.patch('ad', 'poster', url || null, { label: url ? 'Poster' : 'Remove poster' }); changed(); }
+export function setPoster(url) { editor.patch('ad', 'poster', url || null, { label: t(url ? 'pub.ad.poster' : 'pub.ad.poster.clear') }); changed(); }

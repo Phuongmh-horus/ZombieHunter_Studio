@@ -156,43 +156,45 @@ export function validateLevel(json) {
 
 // Scene view seam (docs/SCENE.md): the player camera and the pickup spawn points; moving a pickup writes level.layout.rewardPoints (one undo step).
 const REWARD_LABEL = { RapidFire: 'Vật phẩm: Bắn nhanh', ChangeMachineGun: 'Vật phẩm: Đổi súng', ChangeRocket: 'Vật phẩm: Tên lửa' };
+const REWARD_LABEL_EN = { RapidFire: 'Pickup: Rapid fire', ChangeMachineGun: 'Pickup: Switch gun', ChangeRocket: 'Pickup: Rocket' };
 const rewardTypeOf = (key) => PLA.rewards[key] && PLA.rewards[key].rewardType;
 const usedRewardTypes = (level) => new Set((level.rounds || []).flatMap((r) => (r.rewards || []).filter((b) => !b.off).map((b) => rewardTypeOf(b.reward))));
 const sceneSeam = {
-  entries(level) {
+  entries(level, lang = 'vi') {
+    const say = (vi, en) => lang === 'en' ? en : vi;
     const C = compileScenario(level), out = [], usedR = usedRewardTypes(level);
-    Object.entries(C.geo.rewardPoints).forEach(([type, lists], i) => { if (usedR.has(type)) out.push({ kind: 'reward', id: i + 1, type, label: REWARD_LABEL[type] || type, group: 'Vật phẩm', pos: lists[0][0].slice(), rot: [0, 0, 0], scale: [1, 1, 1], size: [0.8, 0.8, 0.8], offset: [0, 0.4, 0], scalable: false, color: '#ffd34d' }); });
+    Object.entries(C.geo.rewardPoints).forEach(([type, lists], i) => { if (usedR.has(type)) out.push({ kind: 'reward', id: i + 1, type, label: say(REWARD_LABEL[type], REWARD_LABEL_EN[type]) || type, group: say('Vật phẩm', 'Pickups'), pos: lists[0][0].slice(), rot: [0, 0, 0], scale: [1, 1, 1], size: [0.8, 0.8, 0.8], offset: [0, 0.4, 0], scalable: false, color: '#ffd34d' }); });
     const used = [...new Set(C.rounds.flatMap((r) => r.bots.filter((b) => b.quantity > 0).map((b) => b.botType)))];
     let n = 0, w = 0;
     for (const type of used) {
       const routes = C.geo.paths[type] || [];
       for (const [index, route] of routes.entries()) {
         const src = route.src ?? index;
-        const group = `${routeTypeName(type)} · Tuyến ${index + 1}`;
+        const group = `${routeTypeName(type, lang)} · ${say('Tuyến', 'Route')} ${index + 1}`;
         const lane = routeLane(route.points[0], C.geo);
         const waves = C.rounds.flatMap((round, r) => round.bots.some((b) => b.quantity > 0 && b.botType === type &&
           (!b.lane || b.lane === lane || !routes.some((p) => routeLane(p.points[0], C.geo) === b.lane))) ? [r + 1] : []);
-        const use = waves.length ? `Dùng ở đợt ${waves.join(', ')}.` : 'Tuyến dự phòng. Đợt hiện tại ưu tiên hướng khác.';
+        const use = waves.length ? `${say('Dùng ở đợt', 'Used in waves')} ${waves.join(', ')}.` : say('Tuyến dự phòng. Đợt hiện tại ưu tiên hướng khác.', 'Fallback route. The current wave prioritizes another direction.');
         const common = { type, route: src, group, collapsed: true, rot: [0, 0, 0], scale: [1, 1, 1], scalable: false };
-        out.push({ ...common, kind: 'spawn', id: ++n, label: 'Điểm xuất hiện', pos: route.points[0].slice(),
-          description: `${group}. Zombie xuất hiện tại đây. ${use}`, size: [0.6, 1.8, 0.6], offset: [0, 0.9, 0], color: '#ff5a4a', removable: routes.length > 1 });
+        out.push({ ...common, kind: 'spawn', id: ++n, label: say('Điểm xuất hiện', 'Spawn point'), pos: route.points[0].slice(),
+          description: `${group}. ${say('Zombie xuất hiện tại đây.', 'Zombies spawn here.')} ${use}`, size: [0.6, 1.8, 0.6], offset: [0, 0.9, 0], color: '#ff5a4a', removable: routes.length > 1 });
         const count = route.points.length - 1;
         route.points.slice(1).forEach((pos, k) => {
           const final = k + 1 === count;
-          const label = `Điểm ${k + 1}${final ? (route.attackPoints?.length ? ' · hết tuyến tiếp cận' : ' · tấn công') : ''}`;
+          const label = `${say('Điểm', 'Waypoint')} ${k + 1}${final ? (route.attackPoints?.length ? say(' · hết tuyến tiếp cận', ' · end of approach') : say(' · tấn công', ' · attack')) : ''}`;
           out.push({ ...common, kind: 'waypoint', id: ++w, index: k + 1, count, label, description: `${group}. ${label}. ${use}`,
             pos: pos.slice(), size: [0.4, 0.4, 0.4], offset: [0, 0.2, 0], color: '#5ad1ff', removable: count > MIN_WAYPOINTS });
         });
       }
     }
     // movable lights (doc.lighting.lights, render/lighting.js): realtime point lights for the zombies, the gun and the pickups
-    C.lighting && C.lighting.lights.forEach((l, i) => out.push({ kind: 'light', id: i + 1, label: `Đèn ${i + 1}`, group: 'Ánh sáng', pos: l.pos.slice(), rot: [0, 0, 0], scale: [1, 1, 1], size: [0.4, 0.4, 0.4], offset: [0, 0, 0], scalable: false, color: l.color, removable: true }));
+    C.lighting && C.lighting.lights.forEach((l, i) => out.push({ kind: 'light', id: i + 1, label: `${say('Đèn', 'Light')} ${i + 1}`, group: say('Ánh sáng', 'Lighting'), pos: l.pos.slice(), rot: [0, 0, 0], scale: [1, 1, 1], size: [0.4, 0.4, 0.4], offset: [0, 0, 0], scalable: false, color: l.color, removable: true }));
     C.props.forEach((pos, i) => {
       const barrel = C.propBarrels[i];
-      const label = barrel ? 'Thùng dầu' : 'Bình gas';
-      out.push({ kind: 'prop', id: i + 1, barrel, label: `${label} ${i + 1}`, group: 'Vật thể nổ', pos: pos.slice(), description: 'Bắn để nổ, kéo để đổi vị trí hoặc nhấn Del để xóa khỏi kịch bản.', rot: [0, 0, 0], scale: [1, 1, 1], size: barrel ? [0.6, 0.95, 0.6] : [0.5, 1.2, 0.5], offset: [0, barrel ? 0.48 : 0.6, 0], scalable: false, removable: true, color: '#f8a344' });
+      const label = barrel ? say('Thùng dầu', 'Oil barrel') : say('Bình gas', 'Gas cylinder');
+      out.push({ kind: 'prop', id: i + 1, barrel, label: `${label} ${i + 1}`, group: say('Vật thể nổ', 'Explosive props'), pos: pos.slice(), description: say('Bắn để nổ, kéo để đổi vị trí hoặc nhấn Del để xóa khỏi kịch bản.', 'Shoot to detonate, drag to move, or press Delete to remove from the scenario.'), rot: [0, 0, 0], scale: [1, 1, 1], size: barrel ? [0.6, 0.95, 0.6] : [0.5, 1.2, 0.5], offset: [0, barrel ? 0.48 : 0.6, 0], scalable: false, removable: true, color: '#f8a344' });
     });
-    out.push({ kind: 'player', id: 0, label: 'Camera người chơi (cố định theo scene Unity)', group: 'Người chơi', pos: C.geo.eye.slice(), rot: [-C.geo.pitch0, C.geo.forwardYaw, 0], scale: [1, 1, 1], size: [0.4, 0.4, 0.6], offset: [0, 0, 0], scalable: false, color: '#4ade80' });
+    out.push({ kind: 'player', id: 0, label: say('Camera người chơi (cố định theo cảnh Unity)', 'Player camera (fixed to the Unity scene)'), group: say('Người chơi', 'Player'), pos: C.geo.eye.slice(), rot: [-C.geo.pitch0, C.geo.forwardYaw, 0], scale: [1, 1, 1], size: [0.4, 0.4, 0.6], offset: [0, 0, 0], scalable: false, color: '#4ade80' });
     return out;
   },
   transformEntry(level, key, patch) {
@@ -323,9 +325,9 @@ export const zhAdapter = {
       ? { __applyWhen: true, hudP2: true, buttonMode: false, arOn: true, tutFastReload: true, dimOn: true }
       : { __applyWhen: true, hudP2: false, missileOn: !!level?.mechanics?.missileSupport?.enabled } },
   playtestStats: (snap) => [
-    { icon: 'target', label: 'Kills', value: `${snap.kills}/${snap.total}` },
-    { icon: 'heart', label: 'HP', value: `${Math.round(snap.hp)}/${snap.hpMax}` },
-    { icon: 'clock', label: 'Round', value: `${snap.round + 1}/${snap.rounds}` },
+    { icon: 'target', label: 'Kills', labelKey: 'pt.stat.kills', value: `${snap.kills}/${snap.total}` },
+    { icon: 'heart', label: 'HP', labelKey: 'pt.stat.hp', value: `${Math.round(snap.hp)}/${snap.hpMax}` },
+    { icon: 'clock', label: 'Round', labelKey: 'pt.stat.round', value: `${snap.round + 1}/${snap.rounds}` },
   ],
   mechanics: MECHANICS,
   scene: sceneSeam,

@@ -12,12 +12,10 @@ import { rewardOf, compileScenario, MAX_LIGHTS } from '../../../game/sim/scenari
 import { addWaypoint, resetRoute, isEdited, setLegKind } from '../../../game/sim/routes.mjs';
 import { FPS_VIEW_DEFAULT } from '../../../game/engine/fps-views.mjs';
 import { WEAPON_NAMES } from '../../../game/hud.mjs';
-import { ZOMBIES, REWARDS, openScenarioTab } from './ScenarioPanel.jsx';
+import { zombieName as zName, rewardName as rName, openScenarioTab } from './ScenarioPanel.jsx';
 
 const L = () => editor.level || {};
 const P = (path, value, label, coalesce) => editor.patch('level', path, value, { label, coalesce });
-const zName = (k) => (ZOMBIES.find((z) => z.value === k) || { label: k }).label;
-const rName = (k) => (REWARDS.find((z) => z.value === k) || { label: k }).label;
 const REWARD_KEYS = { RapidFire: ['powerup_reward_hitable'], ChangeMachineGun: ['Powerup_Lazer', 'Powerup_MachineGun'] };
 
 /** the one scene entry selected, or null */
