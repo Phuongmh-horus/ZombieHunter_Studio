@@ -1,6 +1,6 @@
 /* Scenario module (.sc-*) */
 .sc-panel{display:flex;flex-direction:column;min-height:0;height:100%}
-.sc-tabs{flex:none;min-height:35px;padding:4px 6px;overflow-x:auto;scrollbar-width:thin}
+.sc-tabs{flex:none;min-height:35px;padding:4px 6px;flex-wrap:wrap;overflow:visible}
 .sc-tabs .tab{flex:none;cursor:grab;touch-action:none;white-space:nowrap}
 .sc-tab-actions{flex:none;padding:4px 8px}
 .sc-body{flex:1;overflow:auto;padding:4px 8px 16px}

@@ -12,7 +12,15 @@ export function registerCoreCommands() {
   const C = (def) => registerCommand({ group: 'app', ...def });
   C({ id: 'app.undo', label: 'cmd.undo', icon: 'undo', shortcut: 'ctrl+z', order: 1, run: () => editor.undo() });
   C({ id: 'app.redo', label: 'cmd.redo', icon: 'redo', shortcut: 'ctrl+shift+z|ctrl+y', order: 2, run: () => editor.redo() });
-  C({ id: 'app.save', label: 'cmd.save', icon: 'save', shortcut: 'ctrl+s', order: 3, run: async () => { await saveCurrent(); editor.toast(t('proj.saved'), { kind: 'success' }); } });
+  C({ id: 'app.save', label: 'cmd.save', icon: 'save', shortcut: 'ctrl+s', order: 3, run: async () => {
+    try {
+      if (!editor.level) return;
+      await saveCurrent();
+      editor.toast(t('proj.saved'), { kind: 'success' });
+    } catch (err) {
+      editor.toast(t('proj.saveFail', { msg: err.message }), { kind: 'error' });
+    }
+  } });
   C({ id: 'app.open', label: 'cmd.open', icon: 'folder', shortcut: 'ctrl+o', order: 4, run: () => openLevelBrowser() });
   C({ id: 'app.palette', label: 'cmd.palette', icon: 'command', shortcut: 'ctrl+k|ctrl+shift+p|f1', order: 5, run: () => openPalette() });
   C({ id: 'app.shortcuts', label: 'cmd.shortcuts', icon: 'keyboard', shortcut: '?', order: 6, run: () => openShortcuts() });

@@ -3,7 +3,7 @@ import { editor } from '../core/editor.js';
 import { registry } from '../core/registry.js';
 import { t, getLang, setLang } from '../core/i18n.js';
 import { useTopic } from '../core/hooks.js';
-import { saveCurrent, downloadProject, downloadLevelJson, pickFile, openFile } from '../core/persist.js';
+import { downloadProject, downloadLevelJson, pickFile, openFile } from '../core/persist.js';
 import { Icon } from '../ui/icons.jsx';
 import { Button, IconButton, TextField, cx } from '../ui/kit.jsx';
 import { showMenu, confirmDialog } from '../ui/overlay.jsx';
@@ -50,7 +50,7 @@ export function TopBar() {
   // a module (workspace) may provide the whole project menu: editor.provide('workspace.projectMenu', (anchorElement) => ...)
   const projectMenu = (e) => { const svc = editor.service('workspace.projectMenu'); return svc ? svc(e.currentTarget) : builtinProjectMenu(e); };
   const builtinProjectMenu = (e) => showMenu(e.currentTarget, [
-    { label: t('proj.save'), icon: 'save', shortcut: 'Ctrl+S', onClick: async () => { await saveCurrent(); editor.toast(t('proj.saved'), { kind: 'success' }); } },
+    { label: t('proj.save'), icon: 'save', shortcut: 'Ctrl+S', onClick: () => editor.run('app.save') },
     ...slotItems('project.menu', { anchor: e.currentTarget }).map((item) => item.menu(e.currentTarget)),
     { label: t('proj.open'), icon: 'upload', onClick: async () => { const f = await pickFile(); if (!f) return; try { await openFile(f); editor.toast(t('proj.opened', { name: f.name }), { kind: 'success' }); } catch (err) { editor.toast(t('proj.openFail', { msg: err.message }), { kind: 'error' }); } } },
     { divider: true },
@@ -73,7 +73,7 @@ export function TopBar() {
       <div class="divider v" />
       <div class="lvname" data-tip={editor.levelName || t('top.levelName')}>
         <span class={cx('dot', editor.project.dirty && 'dirty')} data-tip={editor.project.dirty ? t('top.unsaved') : t('top.saved')} />
-        {L && (author ? <TextField aria-label={t('top.levelName')} value={editor.levelName} onChange={(v) => editor.patch('level', 'DraftName', v.trim() || editor.levelName, { label: t('top.levelName') })} /> : <span class="ellipsis">{editor.levelName}</span>)}
+        {L && (author ? <TextField aria-label={t('top.levelName')} title={editor.levelName} value={editor.levelName} onChange={(v) => editor.patch('level', 'DraftName', v.trim() || editor.levelName, { label: t('top.levelName') })} /> : <span class="ellipsis">{editor.levelName}</span>)}
       </div>
       {left.map((it) => <Safe key={it.id} id={it.id} inline><it.component /></Safe>)}
       <div class="grow" />

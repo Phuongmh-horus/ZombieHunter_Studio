@@ -4,6 +4,7 @@
 //                   image import (WebP data URL), keys Delete / Ctrl+D / arrows (Shift x10) / Esc / Ctrl+Z / Ctrl+Shift+Z
 //   Background tab  settings.backgroundImage (bank image / upload / none) + settings.background colour
 // Every write is an undoable editor.patch('settings', ...); a stage drag is previewed locally and saved as ONE undo step on release.
+import studioConfig from '../../../../studio.config.json';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { editor } from '../../core/editor.js';
 import { t } from '../../core/i18n.js';
@@ -422,12 +423,13 @@ function Layers({ doc, screen, sel, sels = [], onSelect, q = '' }) {
   );
 }
 
-/** preview values (view only, never saved): the game's `ui.preview` controls feed fake values (HP, tutorial / button states) to the stage so every screen state can be checked without playing */
-function PreviewValues({ controls, values, setValues, onClose }) {
+/** preview values (kept outside the project and export): the game's `ui.preview` controls feed fake values (HP, tutorial / button states) to the stage so every screen state can be checked without playing */
+function PreviewValues({ controls, values, setValues, remember, setRemember, onClose }) {
   return (
     <div class="ue-pv" data-ue="preview-values">
       <div class="ue-pv-h"><b class="grow">{t('ue.pv.title')}</b><Button size="sm" variant="ghost" onClick={() => setValues({})} data-ue="pv-reset">{t('ue.pv.reset')}</Button><IconButton size="sm" icon="x" onClick={onClose} /></div>
       <div class="hint">{t('ue.pv.hint')}</div>
+      <Field label={t('ue.pv.remember')}><span data-ue="pv-remember"><Toggle value={remember} onChange={setRemember} /></span></Field>
       <Field label={t('ue.pv.apply')} tip={t('ue.pv.apply.tip')}><span data-ue="pv-apply"><Toggle value={!!values.__applyWhen} onChange={(x) => setValues({ ...values, __applyWhen: x })} /></span></Field>
       {controls.map((c) => (
         <Field key={c.key} label={tOr('ue.pv.' + c.key, c.key)}>
@@ -460,7 +462,27 @@ function UiTab() {
   };
   const doc = live || base, screens = Object.keys(doc.screens);
   const [screen, setScreen] = useState('hud');
-  const [pvOpen, setPvOpen] = useState(false), [pv, setPv] = useState(() => editor.adapter.ui?.previewDefaults?.(editor.level) || {}), [replay, setReplay] = useState(0);
+  const previewKey = `${studioConfig.flat}.previewValues.v1:${editor.project.id}`;
+  const defaults = () => editor.adapter.ui?.previewDefaults?.(editor.level) || {};
+  const [stored] = useState(() => {
+    try { return JSON.parse(localStorage.getItem(previewKey)); } catch { return null; }
+  });
+  const [remember, setRemember] = useState(!!stored);
+  const [pvOpen, setPvOpen] = useState(false), [pv, setPv] = useState(() => stored || defaults()), [replay, setReplay] = useState(0);
+  const persistPreview = (enabled, values) => {
+    try {
+      if (enabled) localStorage.setItem(previewKey, JSON.stringify(values));
+      else localStorage.removeItem(previewKey);
+      setRemember(enabled);
+      setPv(enabled ? values : defaults());
+    } catch {
+      editor.toast(t('ue.pv.saveFail'), { kind: 'error' });
+    }
+  };
+  const updatePreview = (values) => {
+    if (remember) persistPreview(true, values);
+    else setPv(values);
+  };
   const previewControls = (editor.adapter && editor.adapter.ui && editor.adapter.ui.preview) || [];
   const [q, setQ] = useState(''), [zoom, setZoom] = useState(1), [shot, setShot] = useState(null), [sideW, setSideW] = useState(() => { try { return +localStorage.getItem(SIDE_KEY) || 300; } catch (e) { return 300; } });
   const set = (patch, co) => sel && saveUi(U.patchElement(doc, sel, patch, aspect), t('ue.edit'), co);
@@ -571,7 +593,7 @@ function UiTab() {
           <Button size="sm" variant="ghost" icon="camera" on={!!shot} onClick={takeShot} tip={t('ue.shot.tip')} data-ue="shot">{t('ue.shot')}</Button>
         </div>
         <Stage doc={doc} screen={screen} aspect={aspect} sel={sel} multi={sels} onSelect={onSelect} onEdit={onEdit} onEnd={onEnd} zoom={zoom} setZoom={setZoom} shot={shot} grid={grid} stageApi={stageApi} device={device} safeArea={safeArea} cutout={cutout} values={pv} replay={replay} onImageDrop={importImg} />
-        {pvOpen && previewControls.length > 0 && <PreviewValues controls={previewControls} values={pv} setValues={setPv} onClose={() => setPvOpen(false)} />}
+        {pvOpen && previewControls.length > 0 && <PreviewValues controls={previewControls} values={pv} setValues={updatePreview} remember={remember} setRemember={(enabled) => persistPreview(enabled, pv)} onClose={() => setPvOpen(false)} />}
       </div>
       {sels.length > 1 ? (
         <div class="ue-props" data-ue="props-multi"><div style="padding:14px 16px">
@@ -609,7 +631,7 @@ function BackgroundTab() {
 
 export function UiStudio({ close, tab: tab0 = 'ui' }) {
   const [tab, setTab] = useState(tab0);
-  useTopic('history');
+  useTopic('history', 'project');
   // undo / redo inside the modal (the shell ignores shortcuts while a modal is open); a focused text field keeps its own Ctrl+Z
   useEffect(() => {
     const key = (e) => {
@@ -634,7 +656,7 @@ export function UiStudio({ close, tab: tab0 = 'ui' }) {
       </div>
       <Tabs value={tab} onChange={setTab} tabs={[{ id: 'ui', label: t('ue.tab.ui'), icon: 'layers' }, { id: 'bg', label: t('ue.tab.bg'), icon: 'image' }]} />
       <div class="ue-body">
-        {tab === 'ui' && <UiTab />}
+        {tab === 'ui' && <UiTab key={editor.project.id} />}
         {tab === 'bg' && <BackgroundTab />}
       </div>
     </div>
