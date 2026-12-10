@@ -22,7 +22,7 @@ Các clip PLA cũ (`zom_dead_woman1/2`, `zom_dead_man2`) vẫn nằm trong nhóm
 
 ## 3. Giới hạn tần suất
 - `SOUNDS[key].rate` = số lần phát tối đa mỗi giây (cách nhau tối thiểu 1/rate giây); `group` = các âm dùng chung một khoảng (3 giọng chết cùng nhóm `deathVoice`). 0 = không giới hạn. Ghi đè theo kịch bản: `effects.sounds[key].maxPerSecond` (ô "Số lần phát tối đa mỗi giây" trong tab Hiệu ứng > Âm thanh).
-- Mặc định: giọng chết 2/s, `multiKill` 0,8/s, `medal` 1,5/s, nổ / tiếp đất / bước chân 3/s, trúng vật phẩm 6/s, tấn công 2/s. Tiếng bắn không giới hạn.
+- Mặc định: giọng chết 2/s, `multiKill` 0,8/s, `medal` 1,5/s, nổ / tiếp đất / bước chân 3/s, trúng vật phẩm 6/s, tấn công 2/s. Cập nhật 10/12: vật phẩm xuất hiện / nhặt 4/s, nổ tên lửa và ogre 3/s, đạn máu ogre 4/s, súng LMG 8/s, minigun 10/s (phát mỗi lần bắn, lượt bị bỏ qua vẫn để lượt trước chạy tiếp); súng thường vẫn không giới hạn.
 - Cổng giới hạn: `createRateGate` (đồng hồ audio), xóa khi chơi lại.
 
 Kiểm thử: `tools/tests/zh_task4_test.mjs`.
