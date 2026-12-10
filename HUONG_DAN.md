@@ -51,7 +51,7 @@ Hai kịch bản có sẵn: bản gốc PLA và KICHBAN (`docs/SCENARIOS.md`). M
 **Vũ khí** (đầu thẻ): chọn súng (chấm • = kịch bản đang dùng, ✎ = đã chỉnh), sửa **sát thương / viên**, **băng đạn**, **thời gian giữa 2 phát**, **thời gian nạp**, **không cần nạp**, và **đạn dự trữ**. Ô có chấm màu là khác số gốc (rê chuột xem số gốc); **Về số gốc** bỏ mọi chỉnh của súng đó. Dòng dưới cùng tính sẵn sát thương/giây, số phát hạ một Nurse và thời gian bắn hết băng. Số chỉnh lưu trong kịch bản (`weapons`), bot kiểm tra và bản xuất dùng đúng số này.
 
 Mỗi **đợt** (round) gồm các nhóm zombie và vật phẩm:
-- **Loại** (số mặc định chung, sửa riêng được ở Kịch bản › Người chơi › Zombie): Nurse và zombie thường khác (200 máu, 15 sát thương, đi bộ 2,5 m/s), Chó tự sát (150 máu, nổ 40 sát thương, chạy 4,5 m/s), Bomber (3000 máu, nổ khi tới), Big Hand (1000 máu, 50 sát thương, 3 m/s, trùm: bắn trúng điểm yếu ×1,5, đủ 600 sát thương vào điểm yếu thì chết ngay).
+- **Loại** (số mặc định chung, sửa riêng được ở Kịch bản › Người chơi › Zombie): Nurse và zombie thường khác (200 máu, 15 sát thương, đi bộ 2 m/s), Chó tự sát (150 máu, nổ 40 sát thương, chạy 4 m/s), Bomber (1500 máu, 100 sát thương, 2 m/s, nổ khi tới), Big Hand (1000 máu, 50 sát thương, 3 m/s, trùm: bắn trúng điểm yếu ×1,5, đủ 600 sát thương vào điểm yếu thì chết ngay).
 - **Đường đi**: nhóm đường đi trong scene Unity (số sau tên = số đường).
 - **Số lượng**, **Chờ (s)** (bắt đầu sau bao lâu), **Giãn cách (s)** (giữa hai con).
 - **Ra khi đủ kill**: 0 = theo thời gian; N = xuất hiện khi số kill trong đợt đạt đúng N (dùng cho bất ngờ, phục kích).
@@ -123,9 +123,9 @@ Bảng bên phải (inspector) của phần tử: **đổi loại** (ảnh / ch�
 
 | Mạng | Dạng | Giới hạn | Ghi chú |
 |---|---|---|---|
-| generic, mraid, applovin, unity, ironsource, mintegral, liftoff, moloco, inmobi | 1 file HTML | 5 MB | 4,13–4,70 MB tùy kịch bản |
-| mintegral_zip, vungle, facebook, google, tiktok | zip | 5 MB | 2,97–3,43 MB |
-| facebook_html | 1 file HTML | **2 MB** | **không đạt** (xem `docs/VERIFICATION.md`) |
+| generic, mraid, applovin, unity, ironsource, mintegral, liftoff, moloco, inmobi | 1 file HTML | 5 MB | 3,38–3,68 MB tùy map và Order (Studio v6, đo 10/12/2026; các mạng này chênh nhau dưới 2 KB) |
+| mintegral_zip, vungle, facebook, google, tiktok | zip | 5 MB | 2,30 MB (Order 1) và 2,43 MB (Order 2) trên Map 1 · Khu 1 |
+| facebook_html | 1 file HTML | **2 MB** | **không đạt**: 3,43 MB (Order 1) và 3,60 MB (Order 2), vượt 1,43 / 1,60 MB (xem `docs/VERIFICATION.md`) |
 
 Tất cả chỉ mới kiểm bằng SDK giả lập (mock) của studio; mạng thật chưa duyệt.
 

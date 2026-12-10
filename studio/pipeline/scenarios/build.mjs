@@ -106,8 +106,7 @@ export function kichban2(map) {
     Object.assign(d.mechanics.lowHp, { enabled: true });
     Object.assign(d.mechanics.roundGift, { enabled: true, afterRound: 0, weapon: 'play_minigun', reward: 'Powerup_MachineGun', atLeft: 14 });   // atLeft 2 in the first Playable 2 task; 2026-12-10 (user): 14, so the gun drops after the 3rd kill of the 17 instead of at the end of the wave
     Object.assign(d.mechanics.missileSupport, { enabled: true, count: 2, unlockRound: 1, getMore: true, tutorial: true });
-    Object.assign(d.mechanics.medals, { enabled: false });   // ADR 0013 turned the multikill medals on; 2026-12-10 (user): off, and the achievement row is left out of the HUD (hud2.mjs p2Elements({ medals }))
-    d.effects = { ...d.effects, sounds: { ...d.effects?.sounds, multiKill: { enabled: false } } };   // the classic 3-kills-in-a-second sting is the same mechanic: silent too
+    Object.assign(d.mechanics.medals, { enabled: false });   // ADR 0013 turned the multikill medals on; 2026-12-10 (user): off, and the achievement row is left out of the HUD (hud2.mjs p2Elements({ medals })); the classic multikill / megakill sting (audio.js SOUNDS.multiKill, 3 kills in 1 s) stays on
     Object.assign(d.mechanics.gasProps, { enabled: true, count: 5 });
     Object.assign(d.mechanics.activeReload, { enabled: true, goodBonus: 30, perfectBonus: 50, perfectFrac: 0.25 });
     Object.assign(d.mechanics.reloadTutorial, { enabled: true });

@@ -6,15 +6,15 @@
 
 ## 5 map được chọn cho Order 1 và Order 2 (2026-12-09, ADR 0016)
 
-| Map | ID Studio | Tuyến vào màn | Order 1 / Order 2 (byte) |
-|---|---|---|---:|
-| Map 1 · Khu 1 | `wwz01_s1` | Lối phố bên hông và mái gần hơn | 4.369.958 / 4.632.176 |
-| Map 3 · Khu 3 | `wwz03_s3` | Lối hầm bên phải cho walker, chó chạy và bomber | 4.575.024 / 4.837.146 |
-| Map 7 · Khu 1 | `wwz07_s1` | Lối hai bên phố và cú rơi từ mép mái | 4.713.180 / 4.975.192 |
-| Map 5 · Khu 3 | `wwz05_s3` | Chó từ rail trên cao đáp xuống đường rồi chạy tới người chơi | 4.745.587 / **5.007.689** |
-| Map 4 · Khu 1 | `wwz04_s1` | Tuyến có sẵn dọc đường ray và qua dốc thoải | 4.981.148 / **5.243.431** |
+| Map | ID Studio | Tuyến vào màn | Order 1 / Order 2 (byte): Studio v6 GameStorage, Xuất file ngay, Generic (đo 10/12/2026) | Số đo cũ (export CLI, trước khi tối ưu asset) |
+|---|---|---|---:|---:|
+| Map 1 · Khu 1 | `wwz01_s1` | Lối phố bên hông và mái gần hơn | 3.432.298 / 3.601.755 | 4.369.958 / 4.632.176 |
+| Map 3 · Khu 3 | `wwz03_s3` | Lối hầm bên phải cho walker, chó chạy và bomber | 3.470.880 / 3.640.378 | 4.575.024 / 4.837.146 |
+| Map 7 · Khu 1 | `wwz07_s1` | Lối hai bên phố và cú rơi từ mép mái | 3.376.925 / 3.546.318 | 4.713.180 / 4.975.192 |
+| Map 5 · Khu 3 | `wwz05_s3` | Chó từ rail trên cao đáp xuống đường rồi chạy tới người chơi | 3.473.224 / 3.642.866 | 4.745.587 / **5.007.689** |
+| Map 4 · Khu 1 | `wwz04_s1` | Tuyến có sẵn dọc đường ray và qua dốc thoải | 3.508.055 / 3.677.605 | 4.981.148 / **5.243.431** |
 
-Đo trên mẫu gốc (màn 2 và 3) bằng export CLI, profile Generic, Base85 và runtime thô. Order 2 trên Map 4 Khu 1 và Map 5 Khu 3 vượt 5.000.000 byte. Bật nén runtime (`--compress --no-fit`) cho hai bản Generic này cho kết quả lần lượt **4.708.061** và **4.472.319** byte. Tọa độ preset được lưu trong `studio/src/game/sim/route-presets.json`. Các route từ dữ liệu map vẫn có thể được giữ khi kịch bản chứa chỉnh sửa riêng cho route đó.
+**Cập nhật 2026-12-10:** cột byte chính là số đo trên Studio v6 (GameStorage, upload 135) bằng nút **Xuất file ngay**, profile Generic: cả 10 bản dưới 5.000.000 byte (còn trống 1,32–1,62 MB). Trong v6 chỉ `facebook_html` vượt giới hạn 2.000.000 byte (+1.432.310 Order 1, +1.601.767 Order 2 trên Map 1 · Khu 1); các profile zip của Map 1 là 2,30 MB (Order 1) và 2,43 MB (Order 2). Cột "Số đo cũ" giữ làm lịch sử: đo trên mẫu gốc (màn 2 và 3) bằng export CLI, profile Generic, Base85 và runtime thô, khi đó Order 2 trên Map 4 Khu 1 và Map 5 Khu 3 vượt 5.000.000 byte. Bật nén runtime (`--compress --no-fit`) cho hai bản Generic này cho kết quả lần lượt **4.708.061** và **4.472.319** byte. Tọa độ preset được lưu trong `studio/src/game/sim/route-presets.json`. Các route từ dữ liệu map vẫn có thể được giữ khi kịch bản chứa chỉnh sửa riêng cho route đó.
 
 Dữ liệu `data/levels` vẫn chỉ có màn 1 (PLA), 2 (Order 1 trên Map 1 Khu 1) và 3 (Order 2 trên Map 1 Khu 1). Map còn lại tạo bằng Publish › Xuất hàng loạt. Hai mẫu Order mặc định chọn năm map ở bảng trên. Lựa chọn đã lưu trong trình duyệt được ưu tiên. Bản đồ khu 3 của Map 3 và Map 5 chưa có flow riêng trong `docs/maps/05_MAP_FLOWS.md` mục 3.10 ("ghi chú chung cho khu 3"). Bình gas và thùng dầu của Order 2 tự đặt theo tuyến đi của từng map.
 
@@ -115,7 +115,7 @@ Nhận xét trung thực:
 
 Các mục 1 và 3 ở trên là kết quả của task gốc (03/12); giữ lại làm lịch sử. Từ 10/12 mặc định của `kichban2()` là:
 
-- **Tắt cơ chế huy hiệu multikill và hàng thành tựu trên HUD.** `mechanics.medals.enabled = false`; `p2Elements()` (`src/game/hud2.mjs`) không sinh `medalDim/On/Cnt0-4` nữa (có tham số `p2Elements({ medals: true })` để dựng lại hàng đó) và `hudDoc.assets` không mang 5 sprite huy hiệu. Tiếng "multikill" cổ điển (3 kill trong 1 s) cũng tắt cho màn này (`effects.sounds.multiKill.enabled = false`), vì cùng một cơ chế. Code `medals` / `MEDAL_TIERS` / sự kiện `medal` giữ nguyên, chỉ không bật.
+- **Tắt cơ chế huy hiệu multikill và hàng thành tựu trên HUD.** `mechanics.medals.enabled = false`; `p2Elements()` (`src/game/hud2.mjs`) không sinh `medalDim/On/Cnt0-4` nữa (có tham số `p2Elements({ medals: true })` để dựng lại hàng đó) và `hudDoc.assets` không mang 5 sprite huy hiệu. Tiếng multikill / megakill cổ điển (`SOUNDS.multiKill`, 3 kill trong 1 s: multikill, megakill, Monsters_kill) **vẫn bật**, không dính tới cơ chế huy hiệu (cập nhật cùng ngày). Code `medals` / `MEDAL_TIERS` / sự kiện `medal` giữ nguyên, chỉ không bật.
 - **Zombie đợt 1: 14 → 17 con thường** (3 + 5 + 3 + 2 + 1 + 3), cộng boss = **18** trên thanh tiêu diệt (trước đó 15).
 - **Quà súng rơi sớm hơn**: `roundGift.atLeft` **→ 14** (số cũ trong mặc định là 2; bản Studio đã lưu đè là 10). Với 17 con thì minigun rơi sau khi giết con thứ 3 thay vì cuối đợt. Trường này là "Rơi khi còn ≤ zombie" trong Kịch bản › Cơ chế.
 - **Khối "Vũ khí và đạn" và bản sao "Nút nạp đạn hướng dẫn"** nâng lên 16 đơn vị thiết kế (`AMMO_Y = -123`, trước -107; `src/game/hud.mjs`) để ô lục giác chạm chân thanh máu. Hai nhóm vẫn là hai nhóm: bản sao hướng dẫn phải nằm *trên* lớp làm tối nên không thể gộp vào cùng một nhóm liền kề; chúng đã được liên kết (`linkAmmoHex`: sửa bản sao thì ô thật theo) và dùng chung hằng số vị trí.

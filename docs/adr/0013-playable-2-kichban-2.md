@@ -42,7 +42,7 @@ Playable 2: Map 1 4.894.530 · Map 3 4.792.406 · Map 5 **4.957.502** · **Map 6
 
 | Hạng mục | Bản gốc (D2–D4) | Từ 10/12 |
 |---|---|---|
-| Huy hiệu multikill (`mechanics.medals`) + hàng 5 huy hiệu trên HUD | bật | **tắt**; `p2Elements({ medals })` mặc định `false`, không còn 5 sprite huy hiệu trong `hudDoc.assets`; tiếng multikill cổ điển cũng tắt |
+| Huy hiệu multikill (`mechanics.medals`) + hàng 5 huy hiệu trên HUD | bật | **tắt**; `p2Elements({ medals })` mặc định `false`, không còn 5 sprite huy hiệu trong `hudDoc.assets`; tiếng multikill / megakill cổ điển **giữ** |
 | Zombie thường đợt 1 | 14 (2+4+3+2+1+2) → thanh tiêu diệt 15 | **17** (3+5+3+2+1+3) → thanh tiêu diệt **18** |
 | `roundGift.atLeft` (minigun rơi khi còn ≤ N con) | 2 | **14** |
 | Ô vũ khí/đạn + bản sao nút nạp hướng dẫn | `y = -107` | `y = -123` (`AMMO_Y`, `hud.mjs`): sát thanh máu |
