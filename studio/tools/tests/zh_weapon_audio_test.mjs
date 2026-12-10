@@ -25,7 +25,7 @@ for (const [weapon, interval] of [['play_carbine', 0.16], ['play_lmg', 0.12], ['
   await new Promise((resolve) => setImmediate(resolve));
   const ctx = AudioTrace.current;
   const events = [0, 1, 2].map((i) => ({ type: 'shot', seq: i + 1, t: 1 + i * interval, weapon }));
-  audio.update({ weapon, events, time: events.at(-1).t });
+  for (let i = 0; i < events.length; i++) { audio.update({ weapon, events: events.slice(0, i + 1), time: events[i].t }); ctx.currentTime += 0.13; }   // one shot per frame, the clock moves on (the LMG / minigun rate limits (8 / 10 per second, SOUNDS.rate) drop a shot closer than 0.1 s after the last one that played)
   assert.equal(ctx.nodes.length, 3, weapon);
   assert(ctx.nodes.every((n) => n.at === undefined || n.at === 0), weapon + ': started immediately');
   assert(ctx.nodes[0].until !== undefined && ctx.nodes[1].until !== undefined && ctx.nodes[2].until === undefined, weapon + ': each shot cuts the one before');
