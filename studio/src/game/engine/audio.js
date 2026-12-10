@@ -8,9 +8,10 @@ export const SOUNDS = {
   bgm: { clips: [C('Background_BH1-064124')], loop: true, vol: 0.5, music: true, src: 'AudioEndGame.gameThemeClip' },
   shot: { clips: [C('Firing_loop_w50_Userper-669afa')], vol: 0.4, src: 'WeaponInfo.audioClip (Weapon50/87), WeaponController.volume 0.4' },
   // KICHBAN.md ("hear the gunfire loud and clear"): the first-person packs are louder than PLA's 0.4. Clips: the player weapon library (WWZ _Game/Sound/Weapon/FP/Shot), see pipeline/unity/convert-audio-extra.mjs
-  shotCarbine: { clips: [C('SN_SCAR_FIRE-58a42f')], vol: 0.85, src: 'KICHBAN: assault rifle shot (WWZ Weapon/FP/Shot/SN_SCAR_FIRE; no WeaponInfo asset for the pack)' },
-  shotLmg: { clips: [C('weapon_M249_new-0bde0f')], vol: 0.85, rate: 8, src: 'KICHBAN: LMG shot (WWZ Weapon/FP/Shot/weapon_M249_new)' },
-  shotMinigun: { clips: [C('Firing_loop_w50_Userper-669afa')], vol: 0.85, rate: 10, src: 'PLA Weapon50 firing clip, louder than WeaponController.volume 0.4 (KICHBAN)' },
+  // 2026-12-10 (user): the three gun shots were too loud and drowned the other sounds: vol 0.85 -> 0.55 (WeaponInfo shot above stays 0.4)
+  shotCarbine: { clips: [C('SN_SCAR_FIRE-58a42f')], vol: 0.55, src: 'KICHBAN: assault rifle shot (WWZ Weapon/FP/Shot/SN_SCAR_FIRE; no WeaponInfo asset for the pack)' },
+  shotLmg: { clips: [C('weapon_M249_new-0bde0f')], vol: 0.55, rate: 8, src: 'KICHBAN: LMG shot (WWZ Weapon/FP/Shot/weapon_M249_new)' },
+  shotMinigun: { clips: [C('Firing_loop_w50_Userper-669afa')], vol: 0.55, rate: 10, src: 'PLA Weapon50 firing clip, louder than WeaponController.volume 0.4 (KICHBAN)' },
   spinOn: { clips: [C('MiniGunStart-06e4ee')], vol: 0.4, src: 'WeaponInfo.AudioStartBarrel' },
   spinOff: { clips: [C('MinigunEnd-140e68')], vol: 0.4, src: 'WeaponInfo.AudioEndBarrel' },
   scarOut: { clips: [C('SN_SCAR_CLIPOUT-fb1f45')], vol: 0.8 },
