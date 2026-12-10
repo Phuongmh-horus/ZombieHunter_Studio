@@ -37,3 +37,14 @@ Playable 2: Map 1 4.894.530 · Map 3 4.792.406 · Map 5 **4.957.502** · **Map 6
 - Ô chọn "Kiểu HUD" trong panel Kịch bản (hiện `hud` đặt trong `build.mjs` / tệp JSON).
 - Boss Ogre của PLA (`boss_zom_ogre_optimize`, có cơ chế điểm yếu thật, đã chuyển đổi vào `data/unity/models`): thêm ~0,6–0,9 MB nên chưa dùng; người dùng quyết nếu muốn đổi ngân sách lấy hình boss đẹp hơn.
 - Kiểm bằng bot người thật: bot kiểm tra thắng 36–48 s, không chết; người đứng yên thua ~43 s.
+
+## Cập nhật 2026-12-10 (yêu cầu người dùng; các quyết định D2–D4 ở trên là bản gốc 03/12, giữ nguyên làm lịch sử)
+
+| Hạng mục | Bản gốc (D2–D4) | Từ 10/12 |
+|---|---|---|
+| Huy hiệu multikill (`mechanics.medals`) + hàng 5 huy hiệu trên HUD | bật | **tắt**; `p2Elements({ medals })` mặc định `false`, không còn 5 sprite huy hiệu trong `hudDoc.assets`; tiếng multikill cổ điển cũng tắt |
+| Zombie thường đợt 1 | 14 (2+4+3+2+1+2) → thanh tiêu diệt 15 | **17** (3+5+3+2+1+3) → thanh tiêu diệt **18** |
+| `roundGift.atLeft` (minigun rơi khi còn ≤ N con) | 2 | **14** |
+| Ô vũ khí/đạn + bản sao nút nạp hướng dẫn | `y = -107` | `y = -123` (`AMMO_Y`, `hud.mjs`): sát thanh máu |
+
+Ghi chú: hai nhóm UI "Vũ khí và đạn" / "Nút nạp đạn hướng dẫn" không gộp thành một nhóm vì bản sao hướng dẫn phải vẽ trên lớp làm tối; chúng đã được liên kết vị trí/cỡ (`linkAmmoHex`). Các kết quả đo và mô tả của task gốc (bot thắng 36–48 s, "14 zombie", "huy hiệu") là của **phiên bản cũ**. Bot kiểm tra với số mới: thắng 57–62 s.

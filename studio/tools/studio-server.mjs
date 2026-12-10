@@ -9,6 +9,10 @@ import http from 'node:http';
 import path from 'node:path';
 import { buildStudio } from '../build/build.mjs';
 import { fileURLToPath } from 'node:url';
+import { studioAudioCatalog } from '../src/game/engine/audio.js';
+import { audioVariants } from '../src/game/engine/audio-variants.mjs';
+import { assetFromImageSource } from '../src/shared/image-source.mjs';
+import { canOptimize, mapMeshTargets, optimizeStudioAsset, protectedZombieAssets } from '../pipeline/pack/optimized-assets.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = path.join(ROOT, 'data');
@@ -20,14 +24,24 @@ const SKIP = [/^sample-overrides\//, /^unity\/original\//, /(^|\/)\./];
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg',
   '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.woff2': 'font/woff2', '.bin': 'application/octet-stream', '.css': 'text/css' };
 
+const AUDIO_CATALOG = 'unity/audio.json';
+const isTierAudio = (p) => /^unity\/(?:ad|production|lite)\/audio\//.test(p);
+function curatedAudio(dir) {
+  const file = path.join(dir, AUDIO_CATALOG);
+  const catalog = fs.existsSync(file) ? studioAudioCatalog(JSON.parse(fs.readFileSync(file, 'utf8'))) : { clips: [] };
+  const paths = new Set(catalog.clips.flatMap((clip) => Object.values(clip.tiers).map((entry) => 'unity/' + entry.file)));
+  return { catalog, paths };
+}
+
 export function bankIndex(dir = DATA) {
+  const { paths } = curatedAudio(dir);
   const out = {};
   const walk = (d, rel) => {
     for (const e of fs.readdirSync(d, { withFileTypes: true })) {
       const r = rel ? `${rel}/${e.name}` : e.name;
       if (SKIP.some((re) => re.test(r + (e.isDirectory() ? '/' : '')))) continue;
       if (e.isDirectory()) walk(path.join(d, e.name), r);
-      else out[r] = fs.statSync(path.join(d, e.name)).size;
+      else if (!isTierAudio(r) || paths.has(r)) out[r] = fs.statSync(path.join(d, e.name)).size;
     }
   };
   walk(dir, '');
@@ -52,6 +66,16 @@ function page() {
 }
 
 export function createServer() {
+  const zombieAssets = protectedZombieAssets(DATA), mapTargets = mapMeshTargets(DATA);
+  const audio = curatedAudio(DATA), audioKeys = audioVariants(audio.catalog);
+  /** a clip with its own shared setting goes to the Studio as stored: the page encodes it once, at the bitrate the setting asks for (fx.js).
+   *  Optimizing it here first would encode it twice, and the page's size guard would then lower the bitrate again. */
+  const hasSharedAudioPref = (rel) => {
+    try {
+      const prefs = JSON.parse(fs.readFileSync(path.join(DATA, 'shared-audio.json'), 'utf8'));
+      return prefs[audioKeys.get(rel) || rel] != null;
+    } catch { return false; }
+  };
   return http.createServer(async (req, res) => {
     let p;
     try { p = decodeURIComponent(req.url.split('?')[0]); } catch { return send(res, 400, 'bad url'); }
@@ -87,6 +111,39 @@ export function createServer() {
         return send(res, 400, 'could not save sample');
       }
     }
+    if (p === '/api/shared-audio') {
+      const file = path.join(DATA, 'shared-audio.json');
+      if (req.method === 'GET') {
+        try {
+          const value = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '{}';
+          return send(res, 200, value, MIME['.json'], { 'cache-control': 'no-store' });
+        } catch {
+          return send(res, 500, 'could not read shared audio settings');
+        }
+      }
+      if (req.method !== 'PUT') return send(res, 405, 'method not allowed');
+      if (!['http://127.0.0.1:' + PORT, 'http://localhost:' + PORT].includes(req.headers.origin)) return send(res, 403, 'same origin required');
+      try {
+        let body = '';
+        for await (const chunk of req) {
+          body += chunk;
+          if (body.length > 4096) return send(res, 413, 'audio preference is too large');
+        }
+        const { path: asset, pref } = JSON.parse(body);
+        if (typeof asset !== 'string' || !/\.(mp3|wav|ogg|m4a)$/i.test(asset) || asset.split('/').some((part) => part.startsWith('.')) ||
+          !path.resolve(DATA, asset).startsWith(DATA + path.sep) || !fs.existsSync(path.join(DATA, asset))) return send(res, 400, 'invalid audio path');
+        if (pref !== null && (!pref || typeof pref.mono !== 'boolean' || !Number.isFinite(pref.kbps) || !Number.isFinite(pref.gain) ||
+          (pref.trim != null && (!Array.isArray(pref.trim) || pref.trim.length !== 2 || !pref.trim.every(Number.isFinite) ||
+            pref.trim[0] < 0 || pref.trim[1] <= pref.trim[0])))) return send(res, 400, 'invalid audio preference');
+        const prefs = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+        prefs[asset] = pref;
+        fs.writeFileSync(file + '.tmp', JSON.stringify(prefs, null, 2) + '\n');
+        fs.renameSync(file + '.tmp', file);
+        return send(res, 204, '');
+      } catch {
+        return send(res, 400, 'could not save shared audio settings');
+      }
+    }
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'method not allowed');
     if (p === '/' || p === '/index.html') {
       try {
@@ -100,11 +157,24 @@ export function createServer() {
     if (p === '/favicon.ico') return send(res, 204, '');
     if (p === '/data/bank-index.json') return send(res, 200, indexJson(), MIME['.json'], { 'cache-control': 'no-store' });
     if (!p.startsWith('/data/')) return send(res, 404, 'not found');
-    const rel = p.slice(6);
+    const requested = p.slice(6), source = assetFromImageSource(requested);
+    const rel = source || requested;
     const f = path.resolve(DATA, rel);
     if (!f.startsWith(DATA + path.sep) || SKIP.some((re) => re.test(rel))) return send(res, 403, 'forbidden');
     let st; try { st = fs.statSync(f); } catch { return send(res, 404, 'not found: ' + rel); }
-    if (!st.isFile()) return send(res, 404, 'not found: ' + rel);
+    if (!st.isFile() || (isTierAudio(rel) && !audio.paths.has(rel))) return send(res, 404, 'not found: ' + rel);
+    if (rel === AUDIO_CATALOG) return send(res, 200, req.method === 'HEAD' ? '' : JSON.stringify(audio.catalog), MIME['.json'], { 'cache-control': 'no-store' });
+    if (!source && canOptimize(rel) && !(isTierAudio(rel) && hasSharedAudioPref(rel))) {
+      try {
+        const bytes = await optimizeStudioAsset(mapTargets, zombieAssets, rel, fs.readFileSync(f));
+        const type = bytes.toString('ascii', 8, 12) === 'WEBP' ? 'image/webp'
+          : /\.(mp3|wav|m4a)$/i.test(rel) ? 'audio/mpeg' : MIME[path.extname(f)] || 'application/octet-stream';
+        return send(res, 200, req.method === 'HEAD' ? '' : bytes, type, { 'content-length': bytes.length, 'cache-control': 'no-cache' });
+      } catch (err) {
+        console.error(err);
+        return send(res, 500, 'asset optimization failed: ' + rel);
+      }
+    }
     const etag = `"${st.size}-${Math.round(st.mtimeMs)}"`;
     if (req.headers['if-none-match'] === etag) { res.writeHead(304, { etag }); return res.end(); }
     res.writeHead(200, { 'content-type': MIME[path.extname(f).toLowerCase()] || 'application/octet-stream', 'content-length': st.size, etag, 'cache-control': 'no-cache' });

@@ -35,7 +35,14 @@ const PICKUP_VFX = ['powerup_reward_hitable', 'Powerup_Lazer', 'Powerup_MachineG
 export const VFX_USED = ['BloodEffectZom', 'MetalImpact', 'ConcreteImpact', 'BomberExplotion_1', 'BomberExplotion_2', 'Weapon50', 'Electric', 'BloodExplotionHead', 'BigExplosion_Rocket', 'Oxygen_tanks_02', 'bot_zom_bighand', 'ExplosionOgreOptimize', ...PICKUP_VFX];
 const PLAYER_BULLET = 'Projectile_Bullet_Norman';
 export const UNITY_PREFABS = ['boss_zom_ogre_optimize', 'bot_zombie_nor_nurse', 'bot_zombie_nor_suit', 'bot_zombie_nor_nurse_mix', 'bot_zombie_nor_woman_mix', 'bot_zombie_nor_bikini', ...Object.keys(ARRIVALS), 'bot_zom_dog_suicide', 'bot_zom_bomber', 'bot_zom_bighand', 'powerup_reward_hitable', 'Powerup_Lazer', 'Powerup_MachineGun', 'BloodBlobBullet', PLAYER_BULLET, 'Weapon50', 'Weapon87', GAS_MODEL, BARREL_MODEL, ...FPS_WEAPON_IDS];
-const SCENE_OF_MAP = { wwz02: 'wwz02_section1' };   // rule for every other map: map id = scene id (wwz0N_sK, pipeline/unity/convert-wwz-maps.mjs, data/gameplay/maps/catalog.json)
+export const isZombiePrefab = (id) => /^(bot_|boss_)/.test(id);
+export function zombieQualityFiles(model) {
+  return [
+    ...Object.keys(model.meshes || {}).map((id) => `unity/production/meshes/${id}.zmesh`),
+    ...Object.values(model.textures || {}).flatMap((info) => info.tiers?.production?.file ? [`unity/${info.tiers.production.file}`] : []),
+  ];
+}
+export const SCENE_OF_MAP = { wwz02: 'wwz02_section1' };   // rule for every other map: map id = scene id (wwz0N_sK, pipeline/unity/convert-wwz-maps.mjs, data/gameplay/maps/catalog.json)
 
 // asset tiers of an export / preview: geometry + clips tier and texture tier
 export const TIERS = { production: ['production', 'production'], ad: ['production', 'lite'], lite: ['lite', 'lite'] };
@@ -44,12 +51,16 @@ export const DEFAULT_TIER = 'lite';
 export async function createUnityAssets({ bank, map, mode, compiled, tier = DEFAULT_TIER }) {
   const [geoTier, texTier] = TIERS[tier] || TIERS[DEFAULT_TIER];
   if (!bank || !bank.has(`unity/scenes/${SCENE_OF_MAP[map] || map}.json`)) return null;
-  const A = new UnityAssets({
-    baseUrl: 'unity/', tier: geoTier, texTier,
+  const source = {
+    baseUrl: 'unity/',
     fetchBuffer: async (p) => { const u = await bank.bytes(`unity/${p}`); return u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength); },
     fetchJson: (p) => bank.json(`unity/${p}`),
     loadTexture: async (p) => new THREE.TextureLoader().loadAsync(await bank.url(`unity/${p}`)),
-  });
+  };
+  const A = new UnityAssets({ ...source, tier: geoTier, texTier });
+  const zombies = geoTier === 'production' && texTier === 'production' ? A : new UnityAssets({ ...source, tier: 'production' });
+  if (zombies !== A) zombies.clip = A.clip.bind(A);
+  const assetsFor = (id) => isZombiePrefab(id) ? zombies : A;
   const sceneJson = await A.scene(SCENE_OF_MAP[map] || map);
   const mainCam0 = sceneJson.render.cameras.find((c) => /MainCamera/.test(c.node)) || sceneJson.render.cameras[0];
   const scene = { ...sceneJson, render: { ...sceneJson.render, objects: sceneJson.render.objects.filter((o) => !isSewerLid(o.path)) } };
@@ -68,25 +79,25 @@ export async function createUnityAssets({ bank, map, mode, compiled, tier = DEFA
   const camPose = rig ? rig.camera : mainCam, weapons = rig ? rig.weapons : sceneJson.gameplay.weapons;
   // Warm only the models this scenario can use. The editor may instantiate others on demand.
   if (compiled) for (const id of prefabsFor(compiled)) {
-    if (bank.has(`unity/models/${id}.json`)) A.model(id).catch(() => null);
+    if (bank.has(`unity/models/${id}.json`)) assetsFor(id).model(id).catch(() => null);
   }
 
   /** an object that fills itself when the model is ready (instantiation is async; the sim never waits for visuals) */
   function holder(id, init) {
     const outer = new THREE.Group(), inner = createUnityRoot(); outer.add(inner);
-    const h = { object: outer, model: null, ready: createUnityModel(A, id).then((m) => { m.root.position.set(0, 0, 0); m.root.quaternion.identity(); inner.add(m.root); h.model = m; init && init(m); return m; }) };
+    const h = { object: outer, model: null, ready: createUnityModel(assetsFor(id), id).then((m) => { m.root.position.set(0, 0, 0); m.root.quaternion.identity(); inner.add(m.root); h.model = m; init && init(m); return m; }) };
     return h;
   }
 
-  /** back-face shells of every visible mesh of an object, drawn with `material` (the model keeps its own materials) */
-  function shellsOf(object, material) {
-    const meshes = [];
-    object.traverse((mesh) => { if (mesh.isMesh && mesh.visible && !mesh.userData.shell) meshes.push(mesh); });
-    return meshes.map((mesh) => {
+  // Outline the opaque body parts. The planar shadow and additive eye cards are separate passes.
+  function shellsOf(model, material) {
+    return model.parts.map(({ mesh }) => mesh).filter((mesh) =>
+      mesh.visible && [].concat(mesh.material).every((m) => m.colorWrite && !m.transparent)).map((mesh) => {
       const shell = mesh.clone(false);
       shell.userData.shell = true;
       shell.material = material; shell.position.set(0, 0, 0);
       shell.quaternion.identity(); shell.scale.setScalar(1); shell.matrix.identity();
+      shell.renderOrder = mesh.renderOrder + 0.001;
       mesh.add(shell);
       return shell;
     });
@@ -94,14 +105,14 @@ export async function createUnityAssets({ bank, map, mode, compiled, tier = DEFA
 
   // KICHBAN tutorial outline: the Fresnel red, a fixed 2.2 cm shell
   let outlineMaterial;
-  function outlineOf(object) {
+  function outlineOf(model) {
     if (!outlineMaterial) {
-      outlineMaterial = new THREE.MeshBasicMaterial({ color: 0xfd171e, side: THREE.BackSide });
+      outlineMaterial = new THREE.MeshBasicMaterial({ color: 0xfd171e, side: THREE.BackSide, depthWrite: false });
       outlineMaterial.onBeforeCompile = (shader) => {
         shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += normal * 0.022;');
       };
     }
-    return shellsOf(object, outlineMaterial);
+    return shellsOf(model, outlineMaterial);
   }
 
   // task4: an outline on every living zombie, so the dark maps do not swallow the far ones. The shell grows with the distance to the camera
@@ -109,9 +120,9 @@ export async function createUnityAssets({ bank, map, mode, compiled, tier = DEFA
   // (PLCustoms/Fresnel, the red of the Weakpoint / target marks); width, colour and opacity come from effects.screen.zombieOutline.
   const rimU = { uNdc: { value: 0.006 }, uMin: { value: 0.01 }, uMax: { value: 0.12 } };
   let rimMaterial, lastRim;
-  function rimOf(object) {
+  function rimOf(model) {
     if (!rimMaterial) {
-      rimMaterial = new THREE.MeshBasicMaterial({ color: 0xfd171e, side: THREE.BackSide });
+      rimMaterial = new THREE.MeshBasicMaterial({ color: 0xfd171e, side: THREE.BackSide, depthWrite: false });
       rimMaterial.onBeforeCompile = (shader) => {
         Object.assign(shader.uniforms, rimU);
         shader.vertexShader = 'uniform float uNdc; uniform float uMin; uniform float uMax;\n' + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -119,7 +130,7 @@ float rimDepth = max(0.5, -(modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0)).z);
 transformed += normalize(normal) * clamp(uNdc * rimDepth / projectionMatrix[1][1], uMin, uMax);`);
       };
     }
-    return shellsOf(object, rimMaterial);
+    return shellsOf(model, rimMaterial);
   }
   function applyRim(fx) {
     if (fx === lastRim) return;
@@ -171,9 +182,10 @@ transformed += normalize(normal) * clamp(uNdc * rimDepth / projectionMatrix[1][1
       object: h.object,
       update(dt, s, showOutline, rimFx) {
         if (!h.model) return;
-        if (showOutline && !outline) outline = outlineOf(h.model.root);
-        if (outline) for (const mesh of outline) mesh.visible = showOutline;
-        if (rimFx && !rim) rim = rimOf(h.model.root);
+        const tutorialOnly = showOutline && !rimFx;
+        if (tutorialOnly && !outline) outline = outlineOf(h.model);
+        if (outline) for (const mesh of outline) mesh.visible = tutorialOnly;
+        if (rimFx && !rim) rim = rimOf(h.model);
         if (rim) { for (const mesh of rim) mesh.visible = !!rimFx; if (rimFx) applyRim(rimFx); }
         let want = s.state === 'dead' ? S.dead : S.move;
         if (s.state === 'idle') want = S.frozen || S.reload || S.start || S.move;
@@ -346,8 +358,12 @@ export async function unityFilesFor(bank, map, tierName = DEFAULT_TIER, prefabs 
       continue;
     }   // only the textures of systems that render
     if (d.startsWith('unity/scenes/')) { sceneFiles(j, walk, add, tier); continue; }                 // only what the MainCamera draws
-    walk(rest);
-    for (const id of Object.keys(j.meshes || {})) add(`unity/${tier}/meshes/${id}.zmesh`);
+    const zombie = isZombiePrefab(d.slice('unity/models/'.length, -'.json'.length));
+    if (zombie) for (const file of zombieQualityFiles(j)) add(file);
+    else {
+      walk(rest);
+      for (const id of Object.keys(j.meshes || {})) add(`unity/${tier}/meshes/${id}.zmesh`);
+    }
     const used = clipsUsed(d, j);
     for (const [id, c] of Object.entries(clips || {})) if (!used || used.has(id)) { walk(c); add(`unity/${tier}/clips/${id}.json`); }
   }
@@ -379,12 +395,17 @@ function vfxTextures(j) {
   return [...out];
 }
 
+export function visibleMapObjects(render) {
+  const cam = render.cameras.find((c) => /MainCamera/.test(c.node)) || render.cameras[0];
+  const mask = cam ? cam.cullingMask : -1;
+  return render.objects.filter((o) => o.id && !isSewerLid(o.path) && ((mask >>> (o.layer || 0)) & 1) === 1);
+}
+
 /** scene files the MainCamera can draw: meshes + material textures of objects in its culling mask, lightmaps, skybox */
 function sceneFiles(j, walk, add, tier) {
-  const r = j.render, cam = r.cameras.find((c) => /MainCamera/.test(c.node)) || r.cameras[0], mask = cam ? cam.cullingMask : -1;
+  const r = j.render;
   const mats = new Set([r.skyboxMaterialId].filter(Boolean));
-  for (const o of r.objects) {
-    if (!o.id || isSewerLid(o.path) || ((mask >>> (o.layer || 0)) & 1) !== 1) continue;
+  for (const o of visibleMapObjects(r)) {
     add(`unity/${tier}/meshes/${o.id}.zmesh`);
     for (const m of o.mats || []) mats.add(m);
   }

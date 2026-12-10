@@ -20,7 +20,17 @@ try {
   const preset = library.locator('[data-sc=preset]').filter({ hasText: 'Route check' });
   const applyPreset = () => preset.getByRole('button', { name: /^(Áp dụng|Apply)$/ }).click();
   const readLayout = () => ev(() => __studio.level.layout?.routePoints);
+  const gameplay = await ev(() => {
+    __studio.patch('level', 'rounds.0.bots.0.wait', 23);
+    __studio.patch('level', 'mechanics.gasProps.enabled', false);
+    const { rounds, mechanics } = __studio.level;
+    return { rounds, mechanics };
+  });
   await applyPreset();
+  assert.deepEqual(await ev(() => {
+    const { rounds, mechanics } = __studio.level;
+    return { rounds, mechanics };
+  }), gameplay);
   const source = await ev(() => __studio.level.presetSource.id);
 
   await page.getByRole('tab', { name: /^(Bản đồ|Map)$/ }).click();

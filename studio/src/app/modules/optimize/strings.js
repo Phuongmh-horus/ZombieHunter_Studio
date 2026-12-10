@@ -2,6 +2,8 @@
 import { registerStrings } from '../../core/i18n.js';
 
 registerStrings('vi', {
+  'opt.why.mapDetail': 'Mesh map dùng mức chi tiết chung của Studio.',
+  'opt.why.zombieFull': 'Asset zombie dùng Tier 2 Balanced 75%.',
   'panel.optimize': 'Tối ưu', 'opt.cmd.open': 'Mở tối ưu dung lượng và hiệu năng của bản dựng', 'opt.noLevel': 'Mở một kịch bản để xem dung lượng bản dựng của nó.',
   'opt.state.ok': 'Đạt', 'opt.state.near': 'Gần chạm giới hạn', 'opt.state.over': 'VƯỢT NGÂN SÁCH', 'opt.state.none': 'Chưa đo',
   'opt.measuring': 'Đang đo bằng exporter thật…', 'opt.stale': 'Số liệu cũ, sắp đo lại', 'opt.noReport': 'Chưa có số đo', 'opt.bar': 'Dung lượng bản dựng theo nhóm',
@@ -52,6 +54,8 @@ registerStrings('vi', {
 });
 
 registerStrings('en', {
+  'opt.why.mapDetail': 'Map mesh uses the Studio’s map detail setting.',
+  'opt.why.zombieFull': 'Zombie asset uses Tier 2 Balanced at 75%.',
   'panel.optimize': 'Optimize', 'opt.cmd.open': 'Open build size and performance optimization', 'opt.noLevel': 'Open a scenario to see the size of its build.',
   'opt.state.ok': 'OK', 'opt.state.near': 'Near the limit', 'opt.state.over': 'OVER BUDGET', 'opt.state.none': 'Not measured',
   'opt.measuring': 'Measuring with the real exporter…', 'opt.stale': 'Out of date, measuring again', 'opt.noReport': 'No measurement yet', 'opt.bar': 'Build size by group',

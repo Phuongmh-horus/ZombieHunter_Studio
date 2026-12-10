@@ -48,7 +48,9 @@ export function nineRects(W, H, iw, ih, s, r, byH) {
   const base = byH ? H / ih : Math.min(0.5 * r, maxCornerScale);
   const cornerL = Math.min(l * base, W * l / Math.max(1, l + rt)), cornerR = Math.min(rt * base, W * rt / Math.max(1, l + rt));
   const cornerT = Math.min(t * base, H * t / Math.max(1, t + b)), cornerB = Math.min(b * base, H * b / Math.max(1, t + b));
-  return { sx: [0, l, iw - rt, iw], sy: [0, t, ih - b, ih], dx: [0, Math.round(cornerL), W - Math.round(cornerR), W], dy: [0, Math.round(cornerT), H - Math.round(cornerB), H] };
+  // a smaller copy of the image (the pack halves the sprites) keeps the slice proportions: source edges shrink so a >= 2 px middle always remains (else only the corners were drawn)
+  const f = Math.min(1, (iw - 2) / Math.max(1, l + rt), (ih - 2) / Math.max(1, t + b)), sl = Math.round(l * f), sr = Math.round(rt * f), st = Math.round(t * f), sb = Math.round(b * f);
+  return { sx: [0, sl, iw - sr, iw], sy: [0, st, ih - sb, ih], dx: [0, Math.round(cornerL), W - Math.round(cornerR), W], dy: [0, Math.round(cornerT), H - Math.round(cornerB), H] };
 }
 
 export function createUi({ container, doc: rawDoc, bank, onAction = () => {}, editable = false }) {
@@ -143,7 +145,8 @@ export function createUi({ container, doc: rawDoc, bank, onAction = () => {}, ed
   // the pivot sits at anchor point + (x, y) * u; u: the screen's fit unit, the element's own scaleMode, or the parent's. `sz` = the frame laid out for (mirror())
   function place(rec, parentRec, sz = size) {
     const e = resolved(rec.el, sz), n = rec.node;
-    const u = rec.u = e.scaleMode && SCALE_FN[e.scaleMode] ? SCALE_FN[e.scaleMode](sz, doc.design) : parentRec ? parentRec.u : sz.u;
+    const k = (doc.screenScale || {})[rec.screen]?.[aspectClass(sz.w, sz.h)] || 1;   // doc.screenScale.<screen>.<landscape|square>: that screen's unit grows on wide frames
+    const u = rec.u = e.scaleMode && SCALE_FN[e.scaleMode] ? SCALE_FN[e.scaleMode](sz, doc.design) : parentRec ? parentRec.u : sz.u * k;
     const w = e.w * u, h = e.h * u, [ax, ay] = anchorOf(e.anchor), [px, py] = pivotOf(e.pivot);
     let cx, cy;
     if (parentRec) { const pe = resolved(parentRec.el, sz); cx = ax * pe.w * parentRec.u + (e.x || 0) * u; cy = ay * pe.h * parentRec.u + (e.y || 0) * u; }
@@ -261,7 +264,7 @@ export function createUi({ container, doc: rawDoc, bank, onAction = () => {}, ed
         if (!inner) continue;
         const fill = rec.fill ? inner.querySelector(':scope>.su-fill') : null;
         for (const host of fill ? [inner, fill] : [inner]) for (const c of host.querySelectorAll(':scope>.su-9')) c.remove();   // redrawn for the new size
-        view.set(id, { el: rec.el, node: n, inner, fill, text: rec.text ? inner.querySelector(':scope>.su-text') : null, slice: rec.slice, value: rec.value, was: rec.u });
+        view.set(id, { el: rec.el, screen: rec.screen, node: n, inner, fill, text: rec.text ? inner.querySelector(':scope>.su-text') : null, slice: rec.slice, value: rec.value, was: rec.u });
       }
       for (const list of Object.values(doc.screens)) walkElements(list, (e, parent) => { const v = view.get(e.id); if (v) place(v, parent && view.get(parent.id), sz); });
       for (const v of view.values()) {

@@ -2,6 +2,7 @@
 import { registerStrings } from '../../core/i18n.js';
 
 registerStrings('vi', {
+  'scn.contextLost': 'Khung 3D mất kết nối WebGL.', 'scn.restoreContext': 'Khôi phục khung 3D',
   'scn.autoUpdate': 'Tự cập nhật',
   'scn.realtime': 'Cập nhật thời gian thực',
   'scn.gamecam': 'Camera game',
@@ -41,6 +42,7 @@ registerStrings('vi', {
   'scn.h.all': 'Vật', 'scn.h.nomatch': 'Không có vật nào khớp "{q}"',
 });
 registerStrings('en', {
+  'scn.contextLost': 'The 3D view lost its WebGL context.', 'scn.restoreContext': 'Restore 3D view',
   'scn.autoUpdate': 'Auto Update',
   'scn.realtime': 'Real-Time Update',
   'scn.gamecam': 'Game camera',

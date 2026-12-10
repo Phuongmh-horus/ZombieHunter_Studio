@@ -304,14 +304,23 @@ export async function createUnityScene(assets, id, { lightmaps = true, exrLoader
     : [];
   const ctx = { json: r, materials: r.materials, textures: r.textures, meshes: r.meshes };
   const visible = r.objects.filter((o) => o.id && (cullingMask == null || ((cullingMask >>> (o.layer || 0)) & 1) === 1));
-  const objects = [];
+  const objects = [], sceneMaterials = new Map();
+  function sceneMaterialsFor(ids, lmi, index) {
+    const key = JSON.stringify([lmi ? index : null, ids]);
+    if (!sceneMaterials.has(key)) {
+      const opts = lmi ? { lightMap: lmi.tex, lightMapIntensity: lmi.intensity } : {};
+      const pending = materialsFor(assets, ctx, ids, opts).then((mats) => mats.map((entry) => entry.material));
+      sceneMaterials.set(key, pending);
+    }
+    return sceneMaterials.get(key);
+  }
   // Bound simultaneous loads and add meshes in Unity order for transparent render ties.
   for (let i = 0; i < visible.length; i += 32) {
     const batch = await Promise.all(visible.slice(i, i + 32).map(async (o) => {
       const lmi = o.lightmap && lm[o.lightmap.index];
       const [geometry, mats] = await Promise.all([
         assets.geometry(o.id),
-        materialsFor(assets, ctx, o.mats, lmi ? { lightMap: lmi.tex, lightMapIntensity: lmi.intensity } : {}),
+        sceneMaterialsFor(o.mats, lmi, o.lightmap?.index),
       ]);
       return { o, geometry, mats, lmi };
     }));
@@ -331,8 +340,7 @@ export async function createUnityScene(assets, id, { lightmaps = true, exrLoader
         const [sx, sy, ox, oy] = o.lightmap.st;
         for (let i = 0; i < a.count; i++) a.setXY(i, a.getX(i) * sx + ox, a.getY(i) * sy + oy);
       }
-      const ms = mats.map((m) => m.material);
-      const mesh = new THREE.Mesh(geometry, ms.length > 1 ? ms : ms[0]);
+      const mesh = new THREE.Mesh(geometry, mats.length > 1 ? mats : mats[0]);
       mesh.name = o.path;
       mesh.userData.layer = o.layer;
       mesh.matrixAutoUpdate = false;

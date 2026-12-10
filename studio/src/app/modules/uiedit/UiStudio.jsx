@@ -4,7 +4,7 @@
 //                   image import (WebP data URL), keys Delete / Ctrl+D / arrows (Shift x10) / Esc / Ctrl+Z / Ctrl+Shift+Z
 //   Background tab  settings.backgroundImage (bank image / upload / none) + settings.background colour
 // Every write is an undoable editor.patch('settings', ...); a stage drag is previewed locally and saved as ONE undo step on release.
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { editor } from '../../core/editor.js';
 import { kv } from '../../core/persist.js';
 import { t, hasString } from '../../core/i18n.js';
@@ -94,7 +94,7 @@ async function defaultSlice(src) {
   } catch (e) { return [8, 8, 8, 8]; }
 }
 
-function Stage({ doc, screen, aspect, sel, multi = [], onSelect, onEdit, onEnd, zoom = 1, setZoom, shot, grid, stageApi, device, safeArea, cutout, values, replay = 0, onImageDrop }) {
+function Stage({ doc, dragging, screen, aspect, sel, multi = [], onSelect, onEdit, onEnd, zoom = 1, setZoom, shot, grid, stageApi, device, safeArea, cutout, values, replay = 0, onImageDrop }) {
   const box = useRef(null), wrap = useRef(null), ui = useRef(null), drag = useRef(null), [tick, setTick] = useState(0), space = useRef(false);
   const [guides, setGuides] = useState([]), [marq, setMarq] = useState(null), [overFiles, setOverFiles] = useState(false);
   /** stage-pixel boxes of the elements on screen: [{ id, box }] (axis-aligned DOM rects relative to the stage) */
@@ -109,8 +109,18 @@ function Stage({ doc, screen, aspect, sel, multi = [], onSelect, onEdit, onEnd, 
   }, [role]);
   useEffect(() => {
     const u = ui.current; if (!u) return;
-    u.ready.then(() => u.setDoc(previewUiDoc(doc))).then(() => {
-      if (ui.current !== u) return;
+    let active = true;
+    u.ready.then(() => {
+      if (!active) return;
+      if (!dragging) return u.setDoc(previewUiDoc(doc));
+      // A drag only changes geometry. Keep the live DOM and its decoded assets.
+      for (const elements of Object.values(doc.screens)) walkElements(elements, (element) => {
+        const record = u.element(element.id);
+        if (record) record.el = element;
+      });
+    }).then(() => {
+      if (!active) return;
+      if (dragging) { u.layout(); setTick((n) => n + 1); return; }
       // the HUD stays under the start / end card pages (as in the game); the loading page comes before the game, so it is shown alone
       const under = screen === 'loading' ? [] : ['hud'];
       for (const s of u.screens()) if (s !== screen && !under.includes(s)) u.hide(s);
@@ -121,7 +131,8 @@ function Stage({ doc, screen, aspect, sel, multi = [], onSelect, onEdit, onEnd, 
       u.update(1, { time: 42, phase: 'running', canRetry: true, progress: 0.45, ...sample, ...(values || {}), texts: { cta: 'INSTALL', win: 'YOU WIN', lose: 'TRY AGAIN', retry: 'RETRY', tap: 'TAP TO PLAY', ...(sample.texts || {}), ...((editor.settings.ui && editor.settings.ui.texts) || {}) } });
       setTick((n) => n + 1);
     });
-  }, [doc, screen, aspect, role, values, replay]);
+    return () => { active = false; };
+  }, [doc, dragging, screen, aspect, role, values, replay]);
   const unitOf = (id) => { const r = ui.current && ui.current.element(id); if (r && r.u) return r.u; const w = box.current.getBoundingClientRect(); return Math.min(w.width / 1080, w.height / 1920); };
   // drag modes: move (body, Shift locks the axis), resize (8 handles, Shift on a corner keeps the ratio), rotate (top knob, Shift snaps 15 deg); ONE undo step (onEnd)
   const begin = (ev, id, mode, hs) => {
@@ -441,8 +452,8 @@ function PreviewValues({ controls, values, setValues, remember, setRemember, onC
 }
 
 function UiTab() {
-  useTopic('settings');
-  const base = currentDoc(), [live, setLive] = useState(null), [aspect, setAspect] = useState('portrait'), [sels, setSels] = useState([]);
+  const documentVersion = useTopic('settings', 'level');
+  const base = useMemo(currentDoc, [documentVersion]), [live, setLive] = useState(null), [aspect, setAspect] = useState('portrait'), [sels, setSels] = useState([]);
   const sel = sels.length ? sels[sels.length - 1] : null;   // the primary: the inspector shows it, a drag of it moves all
   const setSel = (id) => setSels(id ? [id] : []);
   /** id | ids, mode 'set' (default) | 'toggle' | 'add' */
@@ -598,7 +609,7 @@ function UiTab() {
           {previewControls.length > 0 && <Button size="sm" variant="ghost" icon="sliders" on={pvOpen} onClick={() => setPvOpen(!pvOpen)} tip={t('ue.pv.tip')} data-ue="pv-toggle">{t('ue.pv.title')}</Button>}
           <Button size="sm" variant="ghost" icon="camera" on={!!shot} onClick={takeShot} tip={t('ue.shot.tip')} data-ue="shot">{t('ue.shot')}</Button>
         </div>
-        <Stage doc={doc} screen={screen} aspect={aspect} sel={sel} multi={sels} onSelect={onSelect} onEdit={onEdit} onEnd={onEnd} zoom={zoom} setZoom={setZoom} shot={shot} grid={grid} stageApi={stageApi} device={device} safeArea={safeArea} cutout={cutout} values={pv} replay={replay} onImageDrop={importImg} />
+        <Stage doc={doc} dragging={!!live} screen={screen} aspect={aspect} sel={sel} multi={sels} onSelect={onSelect} onEdit={onEdit} onEnd={onEnd} zoom={zoom} setZoom={setZoom} shot={shot} grid={grid} stageApi={stageApi} device={device} safeArea={safeArea} cutout={cutout} values={pv} replay={replay} onImageDrop={importImg} />
         {pvOpen && remember !== null && previewControls.length > 0 && <PreviewValues controls={previewControls} values={pv} setValues={updatePreview} remember={remember} setRemember={(enabled) => persistPreview(enabled, pv)} onClose={() => setPvOpen(false)} />}
       </div>
       {sels.length > 1 ? (

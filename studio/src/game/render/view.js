@@ -128,14 +128,23 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
     return group;
   }
 
+  let assetLoad = null, levelRevision = 0;
   const api = {
     async setLevel(compiled, ctx) {
+      const revision = ++levelRevision;
       if (bossWorldOcclusion.get(C) === bossOccluded) bossWorldOcclusion.delete(C);
       C = compiled;
       tutorialOutline = !!C.presentation?.tutorial?.outline;
       const outlineFx = zombieOutlineSettings(C.presentation?.effects);
       rimFx = outlineFx.enabled ? outlineFx : null;
-      assets = assets || await loadGameAssets({ THREE, bank, map: C.map, mode, settings, compiled: C });
+      if (!assets) {
+        const loaded = await (assetLoad ||= loadGameAssets({ THREE, bank, map: C.map, mode, settings, compiled: C }).then((result) => {
+          if (disposed) result.dispose?.();
+          else assets = result;
+          return result;
+        }).finally(() => { assetLoad = null; }));
+        if (disposed || revision !== levelRevision || assets !== loaded) return;
+      }
       if (play && !settings?.scenePreview) audio?.dispose();
       if (play && !settings?.scenePreview) audio = createGameAudio({ bank, settings, compiled: C, overrides: C.presentation?.effects?.sounds, tier: (settings && settings.quality && settings.quality.assetTier) || 'lite' });
       if (rocket) root.remove(rocket);
@@ -159,7 +168,7 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
       for (const [, z] of zombies) { z.dispose(); if (z.hpBar) root.remove(z.hpBar.group); } zombies.clear();
       for (const [, r] of rewards) root.remove(r.object); rewards.clear();
       for (const [, q] of props) root.remove(q.object); props.clear(); cutFov = null;
-      if (mode === 'scene') { drawEditOverlay(); sceneEntries(ctx && ctx.entries); }   // the Core's Flat view is a front elevation for grid games: nothing useful to draw there
+      if (mode === 'scene') { clearOverlayResources(); drawEditOverlay(); sceneEntries(ctx && ctx.entries); }   // the Core's Flat view is a front elevation for grid games: nothing useful to draw there
     },
     update(dt, snap) {
       if (!snap || !C || !assets) return;
@@ -300,6 +309,7 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
       for (const k of ['tut', 'weak', 'weak2']) if (marks[k]) root.remove(marks[k]);
       if (bossWorldOcclusion.get(C) === bossOccluded) bossWorldOcclusion.delete(C);
       disposed = true;
+      clearOverlayResources();
       for (const h of effects) h.dispose();
       if (screen) screen.dispose();
       lighting.dispose();
@@ -483,6 +493,10 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
     }
   }
 
+  const overlayResources = [];
+  const ownOverlay = (resource) => { overlayResources.push(resource); return resource; };
+  const clearOverlayResources = () => { for (const resource of overlayResources.splice(0)) resource.dispose(); };
+
   // Scene view: one picking root per adapter.scene entry (userData.sceneKey = 'kind:id'), rebuilt on every level change
   let entryRoot = null;
   function sceneEntries(entries) {
@@ -494,9 +508,9 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
       holder.position.copy(toThree(e.pos));
       const vis = e.kind === 'reward' ? assets.reward(REWARD_KEY[e.type] || e.type).object
         : e.kind === 'prop' ? assets.prop(e.barrel).object
-        : e.kind === 'spawn' ? new THREE.Mesh(own(new THREE.CylinderGeometry(0.3, 0.3, 1.8, 10)), own(new THREE.MeshBasicMaterial({ color: 0xff5a4a, transparent: true, opacity: 0.45, depthWrite: false })))
-          : e.kind === 'waypoint' ? new THREE.Mesh(own(new THREE.SphereGeometry(0.22, 12, 8)), own(new THREE.MeshBasicMaterial({ color: 0x5ad1ff, transparent: true, opacity: 0.8, depthTest: false })))
-          : new THREE.Mesh(own(new THREE.ConeGeometry(0.25, 0.6, 12)), own(new THREE.MeshBasicMaterial({ color: 0x4ade80, wireframe: true })));
+        : e.kind === 'spawn' ? new THREE.Mesh(ownOverlay(new THREE.CylinderGeometry(0.3, 0.3, 1.8, 10)), ownOverlay(new THREE.MeshBasicMaterial({ color: 0xff5a4a, transparent: true, opacity: 0.45, depthWrite: false })))
+          : e.kind === 'waypoint' ? new THREE.Mesh(ownOverlay(new THREE.SphereGeometry(0.22, 12, 8)), ownOverlay(new THREE.MeshBasicMaterial({ color: 0x5ad1ff, transparent: true, opacity: 0.8, depthTest: false })))
+          : new THREE.Mesh(ownOverlay(new THREE.ConeGeometry(0.25, 0.6, 12)), ownOverlay(new THREE.MeshBasicMaterial({ color: 0x4ade80, wireframe: true })));
       if (e.kind === 'spawn') vis.position.y = 0.9;
       if (e.kind === 'waypoint') { vis.position.y = 0.2; vis.renderOrder = 800; }
       if (e.kind === 'player') { vis.rotation.x = -Math.PI / 2; holder.rotation.set(-(e.rot[0]) * D2R, -e.rot[1] * D2R, 0, 'YXZ'); }
@@ -514,24 +528,24 @@ export function createZhRenderer({ THREE, scene, bank, settings, mode }) {
     let k = 0;
     for (const [type, list] of Object.entries(C.geo.paths)) {
       if (!C.rounds.some((r) => r.bots.some((b) => b.botType === type))) continue;
-      const mat = own(new THREE.LineDashedMaterial({ color: colors[k++ % colors.length], dashSize: 0.4, gapSize: 0.25 }));
-      const ramp = own(new THREE.LineBasicMaterial({ color: 0x4ade80 }));
-      const jump = own(new THREE.LineBasicMaterial({ color: 0xffa347 }));
+      const mat = ownOverlay(new THREE.LineDashedMaterial({ color: colors[k++ % colors.length], dashSize: 0.4, gapSize: 0.25 }));
+      const ramp = ownOverlay(new THREE.LineBasicMaterial({ color: 0x4ade80 }));
+      const jump = ownOverlay(new THREE.LineBasicMaterial({ color: 0xffa347 }));
       for (const p of list) {
         if (!C.mech.terrain.enabled || !p.kinds) {
-          const line = new THREE.Line(own(new THREE.BufferGeometry().setFromPoints(p.points.map(toThree))), mat);
+          const line = new THREE.Line(ownOverlay(new THREE.BufferGeometry().setFromPoints(p.points.map(toThree))), mat);
           line.computeLineDistances(); g.add(line);
           continue;
         }
         for (const [i, b] of p.points.slice(1).entries()) {
           const a = p.points[i], kind = p.kinds[i];
           const points = kind === 'jump' ? Array.from({ length: 17 }, (_, j) => jumpPoint(a, b, j / 16, p.drop ? { ...C.mech.terrain.jump, freeFallAbove: 0.01 } : C.mech.terrain.jump)) : [a, b];
-          const line = new THREE.Line(own(new THREE.BufferGeometry().setFromPoints(points.map(toThree))), kind === 'jump' ? jump : kind === 'ramp' ? ramp : mat);
+          const line = new THREE.Line(ownOverlay(new THREE.BufferGeometry().setFromPoints(points.map(toThree))), kind === 'jump' ? jump : kind === 'ramp' ? ramp : mat);
           line.computeLineDistances(); g.add(line);
         }
       }
     }
-    const eyeM = new THREE.Mesh(own(new THREE.SphereGeometry(0.25, 12, 8)), own(new THREE.MeshBasicMaterial({ color: 0x4ade80 })));
+    const eyeM = new THREE.Mesh(ownOverlay(new THREE.SphereGeometry(0.25, 12, 8)), ownOverlay(new THREE.MeshBasicMaterial({ color: 0x4ade80 })));
     eyeM.position.copy(toThree(C.geo.eye)); g.add(eyeM);
     root.add(g);
   }

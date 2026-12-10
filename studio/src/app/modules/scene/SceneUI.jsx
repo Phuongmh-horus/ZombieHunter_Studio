@@ -44,11 +44,10 @@ function GameCameraPreview() {
     const host = new PlayableHost({ kind: 'preview', muted: true, onChange: (next) => { setStatus(next); applyPan(); } });
     hostRef.current = host;
     host.mount(box.current);
-    const refresh = () => host.rebuildSoon();
-    const offs = ['level', 'settings', 'assetfx', 'playtest.refresh'].map((event) => editor.on(event, refresh));
+    const unwatch = host.watch();
     const size = new ResizeObserver(() => { host.resize(); applyPan(); });
     size.observe(box.current);
-    return () => { size.disconnect(); offs.forEach((off) => off()); host.destroy(); hostRef.current = null; };
+    return () => { size.disconnect(); unwatch(); host.destroy(); hostRef.current = null; };
   }, []);
   const startDrag = (ev) => {
     if (ev.button !== 0 && ev.button !== 2) return;
@@ -212,15 +211,17 @@ function Help({ close }) {
 function SceneRoot() {
   useTopic('scene', 'level');
   const host = useRef(null), [help, setHelp] = useState(false);
+  const [lost, setLost] = useState(false), [generation, setGeneration] = useState(0);
   const role = useRole(), author = canAuthor(role), recording = canRecord(role);
   const on = sceneOn();
   useEffect(() => {
     if (!on || !host.current) return undefined;
     let v = null;
-    try { v = view = new SceneView(host.current).init(); } catch (e) { console.error('scene view init failed', e); view = null; }
+    setLost(false);
+    try { v = view = new SceneView(host.current, setLost).init(); } catch (e) { console.error('scene view init failed', e); view = null; }
     if (v) for (const fn of pending.splice(0)) { try { fn(v); } catch (e) { console.error('scene', e); } }
     return () => { if (v) v.dispose(); if (view === v) view = null; };
-  }, [on]);
+  }, [on, generation]);
   useEffect(() => { if (on && view) view.resize(); }, [on, author, S.hierarchy]);
   useEffect(() => editor.on('scene.help', () => setHelp((h) => !h)), []);
   useEffect(() => {
@@ -238,6 +239,10 @@ function SceneRoot() {
       </aside>}
       <div class="sc-stage">
         <div class="sc-host" ref={host} />
+        {on && lost && <div class="sc-context-recovery glass" role="status">
+          <span>{t('scn.contextLost')}</span>
+          <Button size="sm" onClick={() => setGeneration((n) => n + 1)}>{t('scn.restoreContext')}</Button>
+        </div>}
         {on && author && <><TopBar /><ToolRail /><StatusLine /></>}
         {on && !author && recording && <>
           <div class="sc-top glass" data-sc="camera-tools">

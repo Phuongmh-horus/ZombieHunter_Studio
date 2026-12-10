@@ -1,6 +1,7 @@
 // State of the Publish module outside Preact: which network is selected, the measured exports (cached by their inputs), the preview file, export-all runs.
 // The exporter runs in the page (it is browser safe); the runtime IIFE comes from the build (`virtual:playable-runtime`), the data bank from the studio's data pack.
 // The document stays in `editor` (level, settings, ad): this store never keeps a copy of it, only results keyed by a hash of the inputs.
+import { prepareSharedAudio } from '../assets/fx.js';
 import { editor } from '../../core/editor.js';
 import { t } from '../../core/i18n.js';
 import { registry } from '../../core/registry.js';
@@ -153,6 +154,7 @@ export async function exportNow(network = selectedNetwork()) {
   state.oneBusy = network;
   changed();
   try {
+    await prepareSharedAudio();
     const { level, settings, ad, assetSettings } = structuredClone({
       level: editor.level, settings: exportSettings(), ad: effectiveAd(), assetSettings: editor.settings,
     });
@@ -185,6 +187,7 @@ export async function exportEveryNetwork() {
   cancelFlag = false;
   state.allBusy = { n: 0, total: networkRows().length, id: '' }; changed();
   try {
+    await prepareSharedAudio();
     const res = await exportAll({
       level: editor.level, settings: exportSettings(), ad: effectiveAd(), bank: await bankForExport(adapter(), editor.assets.bank, editor.settings), runtimeJs, trackingJs, name: safeName(adapter().levelId ? adapter().levelId(editor.level) : 'playable'),
       options: { encoding: options.encoding, compressRuntime: options.compressRuntime, ...extraOptions() }, cancelled: () => cancelFlag,

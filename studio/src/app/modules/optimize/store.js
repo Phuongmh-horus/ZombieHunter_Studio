@@ -16,7 +16,7 @@ import { networkRows, formatBytes, sizeLevers } from '../../../export/report.js'
 import { getGameAdapter } from '../../../shared/game-adapter.mjs';
 import { bankForExport, ready as meshReady, simplifyModel, clampDetail, cleanGlobal, detailEntry, modelsJsonResolver } from '../../../shared/modelopt/index.js';
 import * as PS from '../publish/store.js';
-import { fx, isImage, isAudio, isDataAsset, originalOf, processImage, decodeAudio, processAudio, opusSupported, setPref, setGlobal, IMAGE_PRESETS, AUDIO_PRESETS } from '../assets/fx.js';
+import { fx, isImage, isAudio, isDataAsset, originalOf, processImage, decodeAudio, processAudio, opusSupported, setPref, setGlobal, IMAGE_PRESETS, AUDIO_PRESETS, ownPrefs } from '../assets/fx.js';
 import * as M from './model.mjs';
 import * as F from './footprint.mjs';
 import * as H from './hints.mjs';
@@ -146,7 +146,7 @@ function guessPacked(path) {
 
 /** estimated build size under one preset: the files of its tier, with its image / audio settings on the files that have no edit of their own */
 async function estimatePreset(p, mine) {
-  const settings = withTier(baseSettings(), p.tier), files = await filesOf(settings), cur = new Map(st.rows.map((r) => [r.path, r])), own = editor.settings.assetPrefs || {};
+  const settings = withTier(baseSettings(), p.tier), files = await filesOf(settings), cur = new Map(st.rows.map((r) => [r.path, r])), own = ownPrefs();
   const resized = {}, added = {}, total = files.length;
   st.est[p.id] = { state: 'run', done: 0, total }; changed();
   let n = 0;
@@ -237,7 +237,7 @@ export async function applyFilePref(row, pref) {
 export function resetFile(row) {
   const id = st.models.get(row.path);
   if (id && (editor.settings.modelDetail || {})[id] != null) { editor.patch('settings', `modelDetail.${id}`, undefined, { label: t('opt.undo.reset', { name: row.name }) }); return; }
-  if ((editor.settings.assetPrefs || {})[row.path]) setPref(row.path, undefined, t('opt.undo.reset', { name: row.name }));
+  if (ownPrefs()[row.path]) setPref(row.path, undefined, t('opt.undo.reset', { name: row.name }));
 }
 /** a model the settings reduce right now: an own entry below 1, or no own entry and a global setting (the 'quality' preset clears both) */
 const reducedNow = (id) => { const own = (editor.settings.modelDetail || {})[id]; return own !== undefined && own !== null ? clampDetail(own) < 1 : !!cleanGlobal(editor.settings.modelGlobal); };
@@ -280,7 +280,7 @@ export const budget = () => {
 };
 export const levers = () => (st.report ? sizeLevers(st.report, { settings: PS.exportSettings(), options: PS.options }).filter((l) => l.id === 'encoding' || l.id === 'compress') : []);
 export const presetNow = () => M.presetState(editor.settings, PRESETS);
-export const ownOf = (row) => ({ prefs: editor.settings.assetPrefs || {}, detail: editor.settings.modelDetail || {}, modelId: st.models.get(row.path), opus: st.opus !== false, isData: isDataAsset });
+export const ownOf = (row) => ({ prefs: ownPrefs(), fullQuality: adapter()?.isFullQualityAsset?.(row.path), mapDetail: adapter()?.modelOptimize?.mapDetail?.(st.models.get(row.path)), detail: editor.settings.modelDetail || {}, modelId: st.models.get(row.path), opus: st.opus !== false, isData: isDataAsset });
 export const refsOf = (path) => (st.analysis ? [...(st.analysis.refs.get(path) || [])].sort() : []);
 export const reasonOf = (path) => (st.analysis && st.analysis.reasons && st.analysis.reasons.get(path)) || '';
 export const ownerLabel = (path) => (st.analysis && st.analysis.owners.get(path)) || '';

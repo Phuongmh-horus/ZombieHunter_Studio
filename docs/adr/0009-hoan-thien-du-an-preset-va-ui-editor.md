@@ -6,7 +6,7 @@ Ngày 2026-12-02. Tiếp nối ADR 0001, 0003, 0004 và 0007.
 
 - **Mới** mở kịch bản Zombie Hunter qua adapter. Hộp thoại mở dự án hiển thị tên kịch bản, tìm theo tên hoặc mã màn và cho phép mở kết quả đầu bằng Enter. Tệp `.level.json` tải từ thanh công cụ có thể mở lại bằng chính hộp thoại đó.
 - Xoá dự án đang mở làm bản đang chỉnh trở thành bản nháp có mã mới. Tác vụ tự lưu đang chờ của dự án đã xoá hết hiệu lực. Có thể lưu bản nháp thành dự án mới bằng **Lưu**.
-- **Preset** lưu cả bố cục gameplay và góc đặt model súng. Áp dụng preset thay toàn bộ dữ liệu kịch bản thuộc preset và giữ danh tính màn đang chỉnh. Lưu đè tên cũ giữ liên kết với preset gốc. Nếu trình duyệt từ chối ghi, thư viện báo lỗi.
+- **Preset** lưu map, ánh sáng, camera, bố cục scene và góc đặt model súng. Khi áp dụng, route và vật thể được dùng theo các đợt spawn và mechanic của kịch bản đích. Lưu đè tên cũ giữ liên kết với preset gốc. Nếu trình duyệt từ chối ghi, thư viện báo lỗi.
 - Khi chuyển sang map khác, toạ độ vật phẩm, điểm ra và các waypoint tuỳ chỉnh của map cũ được dọn cùng nhau. Hoàn tác trả lại map và bố cục trước đó.
 - Các thay đổi dùng cơ chế đã duyệt ở ADR 0001 D1. Các tệp lõi liên quan tiếp tục được theo dõi trong `studio/core-deviations.json`.
 

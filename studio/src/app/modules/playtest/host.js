@@ -70,7 +70,7 @@ export class PlayableHost {
     let touched = false, g = null;
     const preview = this.kind === 'preview';
     const settings = playtestSettings(preview ? 'tab' : this.kind, this.camId);
-    if (preview) { settings.autoStart = false; settings.scenePreview = true; }
+    if (preview) { settings.autoStart = false; settings.scenePreview = true; settings.quality = { ...settings.quality, antialias: false, maxPixelRatio: 1 }; }
     try {
       g = new PlayableGame({
         container: box, bank: bankForPlaytest(A, editor.assets.bank, editor.settings), level: clone(editor.level), settings,
@@ -82,7 +82,7 @@ export class PlayableHost {
       const adv = g.advance;
       g.advance = (dt, draw) => adv.call(g, dt * this.speed, draw);   // slow motion: the host loop calls this.advance
       await g.init();
-      if (my !== this.seq) { g.dispose(); return; }
+      if (my !== this.seq) { this.disposeRuntime(g); return; }
       this.game = g;
       g.resize();
       if (preview) {
@@ -94,7 +94,7 @@ export class PlayableHost {
       this.patch({ loading: false });
     } catch (e) {
       console.error('playtest failed', e);
-      if (g && g !== this.game) { try { g.dispose(); } catch (x) { /* half built */ } }
+      if (g && g !== this.game) { try { this.disposeRuntime(g); } catch (x) { /* half built */ } }
       if (my === this.seq) this.patch({ error: String((e && e.message) || e), loading: false });
     }
   }
@@ -144,7 +144,12 @@ export class PlayableHost {
     return items;
   }
 
-  disposeGame() { clearInterval(this.previewTimer); if (this.game) { try { this.game.dispose(); } catch (e) { /* already gone */ } this.game = null; } }
+  disposeRuntime(game) {
+    try { game.dispose(); }
+    finally { if (this.kind === 'preview') game.gl?.forceContextLoss?.(); }
+  }
+
+  disposeGame() { clearInterval(this.previewTimer); if (this.game) { try { this.disposeRuntime(this.game); } catch (e) { /* already gone */ } this.game = null; } }
   destroy() {
     this.seq++; clearTimeout(this.timer);
     if (hosts.get(this.inst) === this) hosts.delete(this.inst);

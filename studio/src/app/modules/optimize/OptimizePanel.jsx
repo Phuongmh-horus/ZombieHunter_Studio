@@ -10,7 +10,7 @@ import { fmtNum } from '../../core/util.js';
 import { Icon } from '../../ui/icons.jsx';
 import { Button, Segmented, TextField, Spinner, Progress, Empty, cx } from '../../ui/kit.jsx';
 import { formatBytes } from '../../../export/report.js';
-import { selectAsset } from '../assets/fx.js';
+import { selectAsset, ownPrefs } from '../assets/fx.js';
 import { BatchMeasure } from '../scenario/BatchExport.jsx';
 import * as M from './model.mjs';
 import * as S from './store.js';
@@ -248,7 +248,7 @@ function AssetsTab() {
   const [kind, setKind] = useState('all'), [q, setQ] = useState(''), [sort, setSort] = useState({ key: 'bytes', dir: 'desc' }), [sel, setSel] = useState(null);
   const rows = useMemo(() => M.sortRows(M.filterRows(S.st.rows, { kind, q }), sort.key, sort.dir), [S.st.rows, kind, q, sort.key, sort.dir]);
   const kinds = M.KINDS.filter((k) => S.st.rows.some((r) => r.kind === k));
-  const own = editor.settings.assetPrefs || {};
+  const own = ownPrefs();
   if (!S.st.report) return <div class="op-empty">{S.st.status === 'running' ? <><Spinner size={16} /> {t('opt.measuring')}</> : t('opt.noReport')}</div>;
   return (
     <div class="op-assets" data-op="assets">

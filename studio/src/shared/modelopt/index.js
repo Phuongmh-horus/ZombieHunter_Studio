@@ -163,12 +163,13 @@ const inBank = (bank, p) => !!p && (typeof bank.has !== 'function' || bank.has(p
 async function fileTable(M, bank, settings) {
   const own = (settings && settings.modelDetail) || {}, g = cleanGlobal(settings && settings.modelGlobal), resolve = resolverOf(M), out = new Map();
   for (const [id, v] of Object.entries(own)) {
+    if (M.locked?.(id)) continue;
     const d = clampDetail(v), p = await resolve(bank, id);
     if (d < 1 && inBank(bank, p)) out.set(p, { id, detail: async () => d });
   }
   if (g) {
     for (const m of listModels(M, bank)) {
-      if (Object.prototype.hasOwnProperty.call(own, m.id)) continue;           // own entry (even 1) wins
+      if (M.locked?.(m.id) || Object.prototype.hasOwnProperty.call(own, m.id)) continue;           // own entry (even 1) wins
       const p = await resolve(bank, m.id);
       if (!inBank(bank, p)) continue;
       out.set(p, { id: m.id, detail: async () => globalDetail(M, g, await bank.bytes(p), m.kind) });
@@ -229,7 +230,7 @@ const wantsAny = (s) => !!cleanGlobal(s.modelGlobal) || Object.values(s.modelDet
 
 // ------------------------------------------------------------------------------------------------------------------------------------ host glue
 // GameAdapter.modelOptimize = { codec, resolve?(bank, id) (default modelsJsonResolver()), models(editor) -> [{id, kind?, label?}], budgets?: {kind: {tris, bytes}} }
-const optsOf = (M, global) => ({ codec: M.codec, resolve: resolverOf(M), models: M.models, budgets: M.budgets, global });
+const optsOf = (M, global) => ({ codec: M.codec, resolve: resolverOf(M), models: M.models, locked: M.locked, budgets: M.budgets, global });
 /** the bank an export should pack: reduced models when the game supports it and settings.modelDetail / modelGlobal ask for it, else `bank` itself */
 export async function bankForExport(adapter, bank, settings) {
   const M = adapter && adapter.modelOptimize, s = settings || {};

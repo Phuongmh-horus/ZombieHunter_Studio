@@ -19,6 +19,7 @@ export const globalOf = () => cleanGlobal(editor.settings && editor.settings.mod
 export const sourceOf = (id) => (ownOf(id) !== undefined ? 'own' : globalOf() ? 'global' : 'none');
 /** the detail a model really gets, from its bytes: own entry, else the global setting, else 1 */
 export function effectiveDetail(mo, m, bytes, g = globalOf()) {
+  if (mo.locked?.(m.id)) return 1;
   const own = ownOf(m.id);
   return own !== undefined ? own : g && bytes ? globalDetail(mo, g, bytes, m.kind) : 1;
 }
@@ -63,7 +64,7 @@ export async function usedModelIds(mo, bank, list) {
   if (files.length) {
     const set = new Set(files), resolve = mo.resolve || modelsJsonResolver();
     ids = new Set();
-    for (const m of list) { const p = await resolve(bank, m.id); if (p && set.has(p)) ids.add(m.id); }
+    for (const m of list) { const p = await resolve(bank, m.id, editor.settings); if (p && set.has(p)) ids.add(m.id); }
     if (!ids.size) ids = null;
   }
   usedCache = { key, ids };
@@ -82,7 +83,7 @@ export async function measureGlobal(mo, models, src, g, onProgress = () => {}) {
     const bytes = src[m.id];
     if (!bytes) continue;
     const b = (mo.budgets && m.kind && mo.budgets[m.kind]) || null, own = ownOf(m.id);
-    const d = own !== undefined ? own : globalDetail(mo, g, bytes, m.kind), r = simplifyModel(mo.codec, bytes, d), s = r.stats;
+    const d = mo.locked?.(m.id) ? 1 : own !== undefined ? own : globalDetail(mo, g, bytes, m.kind), r = simplifyModel(mo.codec, bytes, d), s = r.stats;
     m0.models++; if (s.trisAfter < s.trisBefore) m0.reduced++;
     m0.trisBefore += s.trisBefore; m0.trisAfter += s.trisAfter; m0.bytesBefore += s.bytesBefore; m0.bytesAfter += s.bytesAfter;
     if (b) {

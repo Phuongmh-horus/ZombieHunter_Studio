@@ -132,6 +132,8 @@ try {
   const g = nineRects(400, 300, 100, 80, [20, 25, 20, 25], 2, false);
   ok(g.dx.join() === '0,25,375,400' && g.dy.join() === '0,20,280,300', `nineRects: a large box keeps slice * r/2 px borders (${g.dx} / ${g.dy})`);
   ok(g.sx.join() === '0,25,75,100' && g.sy.join() === '0,20,60,80', 'nineRects: the source edges are the slice insets of the image');
+  const half = nineRects(200, 100, 32, 32, [39, 26, 22, 36], 2, false);   // sprite halved by the pack: slices (62 / 61 px) exceed it, the middle must survive
+  ok(half.sx[2] - half.sx[1] >= 2 && half.sy[2] - half.sy[1] >= 2, `nineRects: a downscaled image keeps a middle slice (${half.sx} / ${half.sy})`);
   const h = nineRects(100, 40, 100, 80, [30, 30, 30, 30], 1, true);
   ok(h.dx[1] === 15 && h.dy[1] === 15 && h.dx[2] === 85 && h.dy[2] === 25, `nineRects byH: borders scale with the box height, round caps stay round (${h.dx} / ${h.dy})`);
   let bad = 0;

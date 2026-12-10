@@ -2,6 +2,7 @@
 // document is switched with withMap (sim/scenario.mjs: the map's camera FOV, what was placed on the old map dropped) and run through the same exporter the Publish tab uses
 // (matrix.js exportAll). The Optimize tab reads the same selection and measures the generic build of each ticked map (docs/OPTIMIZE.md, "Batch").
 // Nothing here touches the open document, and a build over 5 MB is reported in the table, never trimmed.
+import { prepareSharedAudio } from '../assets/fx.js';
 import { editor } from '../../core/editor.js';
 import { Emitter } from '../../core/events.js';
 import runtimeJs from 'virtual:playable-runtime';
@@ -82,6 +83,7 @@ export async function exportBatch() {
   const total = maps.length * nets.length;
   state.busy = { n: 0, total, map: '', net: '' }; changed();
   try {
+    await prepareSharedAudio();
     const bank = await bankForExport(adapter(), editor.assets.bank, editor.settings);
     const files = {}, entries = [], base = PS.effectiveAd();
     for (let i = 0; i < maps.length && !cancelFlag; i++) {

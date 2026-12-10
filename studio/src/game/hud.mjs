@@ -47,6 +47,9 @@ const GAME_NAME = 'ZOMBIE HUNTER';
 const K = 1080 / 412;
 const px = (v) => Math.round(v * K);
 const PANEL = 'rgba(0,0,0,0.55)';
+/** HUD elements that stay in the centred portrait column on wide screens (the tutorial guides; the controls they point at go to the edges) */
+const CENTRE_GUIDE = /^(tutHold|tutTap|tutBand|tutSwipe|tutDim)/;
+const HUD_SCALE = { landscape: 1.5, square: 1.5 };
 
 function crosshair(id, name, fill, rot, when) {
   const children = [[-15, 0], [15, 0], [0, -15], [0, 15]].map(([x, y], i) =>
@@ -64,8 +67,8 @@ function groupHud(elements, id, name, match) {
   const y = Math.min(...parts.map((e) => e.y - e.h * (e.pivot?.[1] ?? 0.5)));
   const w = Math.max(...parts.map((e) => e.x + e.w * (1 - (e.pivot?.[0] ?? 0.5)))) - x;
   const h = Math.max(...parts.map((e) => e.y + e.h * (1 - (e.pivot?.[1] ?? 0.5)))) - y;
-  const children = parts.map((e) => ({ ...e, anchor: 'tl', safe: undefined, x: e.x - x, y: e.y - y }));
-  elements.splice(first, parts.length, el(id, 'group', { name, anchor: parts[0].anchor, safe: parts[0].safe, pivot: [0, 0], x, y, w, h, children }));
+  const children = parts.map((e) => ({ ...e, anchor: 'tl', safe: undefined, _side: undefined, x: e.x - x, y: e.y - y }));
+  elements.splice(first, parts.length, el(id, 'group', { name, anchor: parts[0].anchor, safe: parts[0].safe, _side: parts[0]._side, pivot: [0, 0], x, y, w, h, children }));
 }
 
 const RELOAD_MARKER = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5 78" preserveAspectRatio="xMaxYMid meet"><path d="M2.5 1v76" stroke="#202327" stroke-width="5"/><path d="M2.5 2v74" stroke="#fff" stroke-width="2"/></svg>');
@@ -89,9 +92,12 @@ const fastReloadElements = () => {
 };
 
 // Center the hex so the first opaque pixel (14/128 of its sprite) lines up with the HP frame at x = 24.
-const P2_AMMO_BOX = { x: 107, y: -107, w: 212, h: 212 };
-const P2_AMMO_GUN = { type: 'image', x: 107, y: -139, w: 142, h: 142, fill: 'gunIcon', fit: 'contain', text: undefined };
-const P2_AMMO_TEXT = { x: 107, y: -76, w: 148, h: 43, size: 34 };
+// AMMO_Y: the weapon + ammo block (hexagon, gun icon, ammo text, reload spinner) and its tutorial copy (focusHex...) sit this far above the old bottom position (-107),
+// so the hexagon touches the foot of the HP bar (user, 2026-12-10; was a 16-unit gap). Bottom-left anchored: more negative = higher.
+const AMMO_Y = -123;
+const P2_AMMO_BOX = { x: 107, y: AMMO_Y, w: 212, h: 212 };
+const P2_AMMO_GUN = { type: 'image', x: 107, y: AMMO_Y - 32, w: 142, h: 142, fill: 'gunIcon', fit: 'contain', text: undefined };
+const P2_AMMO_TEXT = { x: 107, y: AMMO_Y + 31, w: 148, h: 43, size: 34 };
 const P2_HUD_REF = {
   hp2Bg: { x: 64, y: -451, w: 83, h: 479, fill: 'hp2Frame', radius: 0 },
   hp2Bar: { x: 64, y: -451, w: 449, h: 64, fill: '#46bc23', clip: 'polygon(0 0, 90% 0, 100% 100%, 10% 100%)' },
@@ -99,12 +105,12 @@ const P2_HUD_REF = {
   ammoHex: P2_AMMO_BOX,
   ammoHexGun: P2_AMMO_GUN,
   ammoHexText: P2_AMMO_TEXT,
-  ammoHexSpin: { x: 107, y: -107, w: 120, h: 120 },
-  focusHexGlow: { x: 107, y: -107, w: 310, h: 310 },
+  ammoHexSpin: { x: 107, y: AMMO_Y, w: 120, h: 120 },
+  focusHexGlow: { x: 107, y: AMMO_Y, w: 310, h: 310 },
   focusHex: P2_AMMO_BOX,
   focusHexGun: P2_AMMO_GUN,
   focusHexText: P2_AMMO_TEXT,
-  focusHexArrow: { x: 256, y: -135 },
+  focusHexArrow: { x: 256, y: AMMO_Y - 28 },
 };
 
 // P2 replaces the classic HUD with the elements carried by its scenario.
@@ -191,6 +197,7 @@ export function zhUiDoc(level) {
     if (edge) {
       e.anchor = edge[1] + 'c';
       e.x = (e.x || 0) + (edge[2] === 'l' ? -1 : 1) * base.design.w / 2;
+      if (!CENTRE_GUIDE.test(e.id)) e._side = edge[2];
     }
     if (e.anchor !== 'mc') e.safe = true;
   }
@@ -212,6 +219,13 @@ export function zhUiDoc(level) {
     ['quickReloadGroup', 'Nạp đạn nhanh', /^ar(Bg|Green|Mark|Text|Time|Hint)$/],
     ['fastReloadTutorialGroup', 'Hướng dẫn nạp nhanh', /^tutFastReload/],
   ]) groupHud(hud, id, name, (key) => pattern.test(key));
+  // Landscape / square screens: the portrait column stays centred (tutorial panels, hold zone), the controls go back to the screen edges at a larger scale (doc.screenScale).
+  for (const e of hud) {
+    if (!e._side) continue;
+    const anchor = e.anchor[0] + e._side, x = e.x + (e._side === 'l' ? 1 : -1) * (base.design.w / 2 + 40);   // 40: margin off the screen edge
+    e.responsive = { landscape: { anchor, x }, square: { anchor, x } };
+    delete e._side;
+  }
   // KICHBAN end cards share the reference layout, with the WWZ game icon and title above the store button.
   const BTN = (win) => el(win ? 'winCta' : 'loseCta', 'button', { name: win ? 'Play Now' : 'Replay', y: 675, w: 600, h: 190, fill: '#f6a81c', radius: 28, text: win ? 'PLAY NOW' : 'REPLAY', font: 'main', size: 100, color: '#ffffff', stroke: 7, strokeColor: '#7a4300', action: 'cta', anim: { in: 'pop', delay: 0.3, idle: 'pulse' } });
   const card = (win) => [
@@ -228,7 +242,7 @@ export function zhUiDoc(level) {
     el('loadText', 'text', { name: 'Đang tải', y: 70, w: 900, h: 90, text: 'LOADING...', font: 'main', size: 56, color: '#ffd34d', stroke: 4, strokeColor: '#000000', anim: { idle: 'blink' } }),
     el('loadName', 'text', { name: 'Tên game', y: 225, w: 1000, h: 150, text: GAME_NAME, font: 'main', size: 120, color: '#ffffff', stroke: 10, strokeColor: '#b00000' }),
   ];
-  return { ...base, assets: { ...base.assets, ...HUD_ASSETS, loadLogo: LOADING_LOGO, swipeArrows: 'unity/ui/production/playable_swipe_arrows.webp', ...(p2 ? { ...hd.assets, reloadMarker: RELOAD_MARKER, hp2Frame: 'unity/ui/production/playable_hp_frame.webp' } : level?.cleanHud ? { objectivePortrait: 'unity/ui/production/p2_tutorial_lady.webp' } : {}) }, nineSlice: { ...base.nineSlice, ...(p2 ? hd.nineSlice : {}) }, fonts: { main: { family: 'Oswald, Impact, "Arial Narrow", system-ui', fallback: 'Arial, sans-serif' } }, screens: { ...base.screens, hud, start, win: card(true), lose: card(false), loading } };
+  return { ...base, assets: { ...base.assets, ...HUD_ASSETS, loadLogo: LOADING_LOGO, swipeArrows: 'unity/ui/production/playable_swipe_arrows.webp', ...(p2 ? { ...hd.assets, reloadMarker: RELOAD_MARKER, hp2Frame: 'unity/ui/production/playable_hp_frame.webp' } : level?.cleanHud ? { objectivePortrait: 'unity/ui/production/p2_tutorial_lady.webp' } : {}) }, nineSlice: { ...base.nineSlice, ...(p2 ? hd.nineSlice : {}) }, fonts: { main: { family: 'Oswald, Impact, "Arial Narrow", system-ui', fallback: 'Arial, sans-serif' } }, screenScale: { hud: HUD_SCALE }, screens: { ...base.screens, hud, start, win: card(true), lose: card(false), loading } };
 }
 
 export const WEAPON_NAMES = { w50: 'MINIGUN', w87: 'TWIN GUN', w114: 'PLASMA', w26: 'RIFLE', play_carbine: 'ASSAULT RIFLE', play_lmg: 'LMG', play_minigun: 'MINIGUN' };
@@ -273,6 +287,15 @@ export function hudScope(snap, dir, C, settings) {
  *  keeps its offset from the hexagon. A document without both elements is returned as it is. */
 const HEX_LINKS = [['focusHex', 'ammoHex'], ['focusHexGun', 'ammoHexGun'], ['focusHexText', 'ammoHexText']];
 export function linkAmmoHex(doc) {
+  // A document saved before the wide layouts existed: add them (controls to the screen edges, larger HUD) unless the designer already set responsive fields.
+  if (doc.screens?.hud && !doc.screenScale?.hud) {
+    doc.screenScale = { ...doc.screenScale, hud: HUD_SCALE };
+    for (const e of doc.screens.hud) {
+      if (e.responsive || CENTRE_GUIDE.test(e.id) || /^(kill|medals|quickReload|cut|banner|roundText|giftBtn|boss)/.test(e.id) || /Group$/.test(e.id) && /^(holdGuide|reloadPanel|rocketPanel|fastReloadTutorial|swipe)/.test(e.id) || !/^[tmb]c$/.test(e.anchor || '') || Math.abs(e.x || 0) < 200) continue;
+      const side = e.x < 0 ? 'l' : 'r', anchor = e.anchor[0] + side, x = e.x + (side === 'l' ? 540 + 40 : -540 - 40);
+      e.responsive = { landscape: { anchor, x }, square: { anchor, x } };
+    }
+  }
   const weapon = findElement(doc, 'weaponIcon')?.el;
   if (findElement(doc, 'avatar')?.el.fill === 'objectivePortrait' && weapon?.type === 'image' && weapon.fill === 'weaponIcon') {
     Object.assign(weapon, weaponNameText);

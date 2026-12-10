@@ -10,9 +10,12 @@ const K = 1080 / 406;
 const q = (v) => Math.round(v * K);
 const U = 'unity/ui/production/';
 /** sprites of the original game (PLA battle atlas, already in the bank): medals, ammo hexagon, dog tag, bars; see docs/GAMEPLAY.md section 7 */
-export const HUD2_ASSETS = {
+/** the five multikill medal sprites: only a document that carries the medal row (p2Elements({ medals: true })) needs them */
+export const HUD2_MEDAL_ASSETS = {
   medal0: `${U}UI_BattleAtlas1_Multykill_0-fc99bd.webp`, medal1: `${U}UI_BattleAtlas1_Multykill_1-fc99bd.webp`, medal2: `${U}UI_BattleAtlas1_Multykill_2-fc99bd.webp`,
   medal3: `${U}UI_BattleAtlas1_Multykill_3-fc99bd.webp`, medal4: `${U}UI_BattleAtlas1_Multykill_4-fc99bd.webp`,
+};
+export const HUD2_ASSETS = {
   hex: `${U}UI_BattleAtlas1_Portrait_4-f21ede.webp`, hexGlow: `${U}UI_BattleAtlas1_Multykill_5-fc99bd.webp`, dogTag: `${U}3-fa9d01.webp`,
   reloadIcon: `${U}UI_BattleAtlas1_Portrait_19-f21ede.webp`, gunIcon: `${U}playable_weapon_icon.webp`,
   // tutorial art: WWZ / PLA sprites converted by convert-playable2-ui.mjs; the lady is a stand-in for the reference's portrait (ADR 0013); hand / arrow / zone: convert-playable2-hand.mjs
@@ -22,8 +25,8 @@ export const HUD2_ASSETS = {
 export const HUD2_NINE = { tutPanel: [39, 26, 22, 36] };
 const MEDALS = 5, MEDAL_X = [-128, -61, 4, 67, 132];   // icon centres relative to the screen centre on the reference
 
-/** the P2 HUD elements */
-export function p2Elements() {
+/** the P2 HUD elements. `medals`: the multikill medal row under the kill bar (the first Playable 2 task had it; 2026-12-10 the user turned the medals mechanic and its row off, so it is opt-in now) */
+export function p2Elements({ medals = false } = {}) {
   const out = [];
   const A = (id, type, o) => out.push(el(id, type, o));
   // ---- top: kill-progress bar (dog tag + yellow bar + "14 / 16") and the multikill medal row
@@ -31,7 +34,7 @@ export function p2Elements() {
   A('kbFill', 'progress', { name: 'Thanh tiêu diệt', anchor: 'tc', pivot: [0.5, 0], x: q(4), y: q(24), w: q(278), h: q(26), fill: '#fdb524', frame: 'rgba(0,0,0,0)', bind: 'killPct', inset: 0, radius: q(3), when: 'hudP2' });
   A('kbText', 'text', { name: 'Số tiêu diệt', anchor: 'tc', pivot: [0.5, 0], x: q(4), y: q(24), w: q(278), h: q(26), text: '{killText}', font: 'main', size: q(15), color: '#ffffff', stroke: 2, strokeColor: '#3a2600', when: 'hudP2' });
   A('kbIcon', 'image', { name: 'Biểu tượng tiêu diệt', anchor: 'tl', pivot: [0.5, 0.5], x: q(50), y: q(37), w: q(40), h: q(46), fill: 'dogTag', fit: 'contain', when: 'hudP2' });
-  for (let i = 0; i < MEDALS; i++) {
+  for (let i = 0; medals && i < MEDALS; i++) {
     A(`medalDim${i}`, 'image', { name: `Huy hiệu ${i + 1} (mờ)`, anchor: 'tc', pivot: [0.5, 0.5], x: q(MEDAL_X[i]), y: q(103), w: q(46), h: q(46), fill: `medal${i}`, fit: 'contain', opacity: 0.32, when: 'hudP2' });
     A(`medalOn${i}`, 'image', { name: `Huy hiệu ${i + 1}`, anchor: 'tc', pivot: [0.5, 0.5], x: q(MEDAL_X[i]), y: q(103), w: q(46), h: q(46), fill: `medal${i}`, fit: 'contain', when: `medalHas${i}`, anim: { in: 'pop' } });
     A(`medalCnt${i}`, 'text', { name: `Số huy hiệu ${i + 1}`, anchor: 'tc', pivot: [0, 0.5], x: q(MEDAL_X[i] + 14), y: q(118), w: q(24), h: q(18), text: `{medalCnt${i}}`, font: 'main', size: q(13), color: '#ffffff', stroke: 2, strokeColor: '#000000', align: 'left', when: `medalHas${i}` });

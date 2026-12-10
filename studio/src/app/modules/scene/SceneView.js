@@ -27,8 +27,8 @@ const MAT = { sel: lineMat(0xffa31a), hover: lineMat(0xbfe6ff, 0.8), issue: line
 const lerp3 = (a, b, e) => [a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e, a[2] + (b[2] - a[2]) * e];
 
 export class SceneView {
-  constructor(host) {
-    this.host = host; this.dead = false; this.size = { w: 1, h: 1 };
+  constructor(host, onContext = () => {}) {
+    this.host = host; this.onContext = onContext; this.dead = false; this.size = { w: 1, h: 1 };
     this.s3 = cams.s3; this.s2 = cams.s2;                                       // kept in store.js: the view opens where it was
     this.keys = new Set(); this.drag = null; this.g0 = null; this.anim = null; this.dirty = 3;
     this.entries = []; this.byKey = new Map(); this.objs = new Map(); this.issues = new Map(); this.gz = [];
@@ -44,7 +44,12 @@ export class SceneView {
     const gl = this.gl = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
     gl.outputColorSpace = THREE.SRGBColorSpace;
     gl.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-    this.cv = gl.domElement; this.cv.className = 'sc-gl'; this.cv.tabIndex = 0; this.cv.setAttribute('data-sc', 'canvas');
+    this.cv = gl.domElement;
+    this._contextLost = (event) => { event.preventDefault(); this.contextLost = true; this.onContext(true); };
+    this._contextRestored = () => { this.contextLost = false; this.dirty = 4; this.onContext(false); };
+    this.cv.addEventListener('webglcontextlost', this._contextLost);
+    this.cv.addEventListener('webglcontextrestored', this._contextRestored);
+    this.cv.className = 'sc-gl'; this.cv.tabIndex = 0; this.cv.setAttribute('data-sc', 'canvas');
     this.ov = document.createElement('canvas'); this.ov.className = 'sc-2d'; this.g = this.ov.getContext('2d');
     this.host.append(this.cv, this.ov);
     this.scene = new THREE.Scene();
@@ -91,8 +96,15 @@ export class SceneView {
     this._unbind && this._unbind();
     this._ro && this._ro.disconnect();
     this.tc.detach(); this.tc.dispose();
+    for (const f of this.fcs?.values() || []) this._dropFc(f);
+    for (const object of [this.grid.mesh, this.marker, ...this.fb.children]) {
+      object.geometry.dispose(); object.material.dispose();
+    }
     for (const { inst } of this.gz) { try { inst.dispose && inst.dispose(); } catch (e) { /* optional */ } }
     if (this.gr) { try { this.gr.dispose(); } catch (e) { console.warn('scene renderer dispose', e); } }
+    this.cv.removeEventListener('webglcontextlost', this._contextLost);
+    this.cv.removeEventListener('webglcontextrestored', this._contextRestored);
+    this.gl.forceContextLoss();
     this.gl.dispose(); this.cv.remove(); this.ov.remove();
   }
 
@@ -105,6 +117,7 @@ export class SceneView {
     this.syncId++; this.playback.dispose();
     if (this.gr) { try { this.gr.dispose(); } catch (e) { console.warn('scene renderer dispose', e); } this.gr = null; }
     const A = this.A(); if (!A) return;
+    this.renderMap = editor.compiled?.map;
     const ctx = { THREE, scene: this.world, camera: this.persp, bank: bankForPlaytest(editor.adapter, previewBank(), editor.settings), settings: S.realtime ? exportSettingsFor({ adapter: editor.adapter, compiled: editor.compiled, settings: editor.settings }) : editor.settings, mode: 'scene', realtime: !!S.realtime };
     try { this.gr = (typeof A.sceneRenderer === 'function' ? A.sceneRenderer(ctx) : editor.adapter.createRenderer(ctx)) || null; } catch (e) { console.error('scene renderer', e); this.gr = null; }
     this._scenery(); this._frustum();
@@ -114,6 +127,7 @@ export class SceneView {
   /** re-read the level (every edit, undo / redo); the renderer reuses unchanged visuals */
   sync(fit) {
     const A = this.A(), L = editor.level, c = editor.compiled; if (!A || !L || !c) return;
+    if (this.gr && c.map !== this.renderMap) this._makeRenderer(false);
     const id = ++this.syncId;
     this.playback.dispose();
     this.entries = A.entries(L) || []; this.byKey = new Map(this.entries.map((e) => [keyOf(e), e]));
@@ -395,7 +409,7 @@ export class SceneView {
   _gizmoStart() {
     if (this.camSel != null && this.fcs && this.fcs.get(this.camSel)) { this.g0 = { cam: this.camSel, base: this.fcs.get(this.camSel).c }; return; }
     if (!canAuthor(getRole())) return;
-    const items = this._gizmoItems(); if (!items.length) return;
+    const items = this._gizmoItems().map((entry) => ({ ...entry })); if (!items.length) return;
     const op = t(S.tool === 'rotate' ? 'scn.op.rotate' : S.tool === 'scale' ? 'scn.op.scale' : 'scn.op.move');
     this.g0 = { s: new EditSession(op, items), items, centre: M.centreOf(M.rectOf(items)), p: this.proxy.position.toArray(), q: this.proxy.quaternion.toArray(), sc: this.proxy.scale.toArray() };
   }
@@ -406,10 +420,24 @@ export class SceneView {
       setSceneCam(g.cam, { ...g.base, position, rotation }); this.dirty = 3; return;
     }
     const mode = this.tc.mode, d = M.proxyDelta(g.p, g.q, this.proxy.position.toArray(), this.proxy.quaternion.toArray());
-    if (mode === 'translate') g.s.apply(M.translatePatches(g.items, d.du));
-    else if (mode === 'rotate') g.s.apply(M.rotatePatches(g.items, d.dq, S.pivot === 'center' || g.items.length === 1 ? g.centre : null));
-    else g.s.apply(M.scalePatches(g.items, this.proxy.scale.toArray().map((v, i) => v / g.sc[i])));
+    if (mode === 'translate') this._previewEdit(g.s, M.translatePatches(g.items, d.du));
+    else if (mode === 'rotate') this._previewEdit(g.s, M.rotatePatches(g.items, d.dq, S.pivot === 'center' || g.items.length === 1 ? g.centre : null));
+    else this._previewEdit(g.s, M.scalePatches(g.items, this.proxy.scale.toArray().map((v, i) => v / g.sc[i])));
     this.dirty = 3;
+  }
+  _previewEdit(session, patches) {
+    session.apply(patches, { preview: true });
+    for (const { key, patch } of patches) {
+      const entry = this.byKey.get(key), object = this.objs.get(key);
+      if (!entry) continue;
+      Object.assign(entry, patch);
+      if (!object) continue;
+      if (patch.pos) object.position.set(...M.u2t(patch.pos));
+      if (patch.rot) object.quaternion.set(...M.qu2t(M.eulerToQuat(patch.rot)));
+      if (patch.scale) object.scale.set(...patch.scale);
+    }
+    this.outlinesPending = true;
+    this.dirty = 2;
   }
   _gizmoEnd() { const g = this.g0; this.g0 = null; if (g && g.s) g.s.end(); this._frustum(); this._syncProxy(); }
 
@@ -507,7 +535,7 @@ export class SceneView {
     const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(n, p), start = this._planePoint(sx, sy, plane);
     if (!start) return;
     const items = this._entries(this._sel()); if (!items.length) return;
-    this.drag = { body: true, plane, start, items, anchor: items[0].pos.slice(), s: new EditSession(t('scn.op.move'), items), moved: 0, x0: sx, y0: sy };
+    this.drag = { body: true, plane, start, items: items.map((entry) => ({ ...entry })), anchor: items[0].pos.slice(), s: new EditSession(t('scn.op.move'), items), moved: 0, x0: sx, y0: sy };
   }
   _bodyMove(sx, sy) {
     const d = this.drag, p = this._planePoint(sx, sy, d.plane); if (!p) return;
@@ -515,7 +543,7 @@ export class SceneView {
     let du = [p.x - d.start.x, p.y - d.start.y, -(p.z - d.start.z)];
     if (this._snapOn()) du = M.snapDelta(d.anchor, du, S.snapMove, this.is3D());
     d.moved = 1;
-    d.s.apply(M.translatePatches(d.items, du));
+    this._previewEdit(d.s, M.translatePatches(d.items, du));
   }
 
   // ------------------------------------------------------------------------------------------------ palette drop
@@ -547,7 +575,7 @@ export class SceneView {
     if (this.dead) return;
     this._raf = requestAnimationFrame((n) => this._frame(n));
     const dt = Math.min(0.1, (now - (this._last || now)) / 1000); this._last = now;
-    if (S.mode === 'flat' || !this.size.w) return;
+    if (S.mode === 'flat' || !this.size.w || this.contextLost) return;
     if (this.anim) { this.anim.t += dt; this._animStep(this.anim.dur ? Math.min(1, this.anim.t / this.anim.dur) : 1); this.dirty = 2; }
     if (this.flying && this.is3D()) {
       const next = M.fly(this.s3, this.keys, dt, this.keys.has('Shift'));
@@ -569,6 +597,7 @@ export class SceneView {
         if (S.realtime) { this._collect(); for (const [k, o] of this.objs) if (hidden.has(k)) o.visible = false; } }
       catch (e) { console.error('scene update', e); this.playback.dispose(); }
     }
+    if (this.outlinesPending) { this.outlinesPending = false; this._outlines(); }
     this.gl.render(this.scene, cam);
     this._overlay();
   }

@@ -4,11 +4,37 @@ const STUDIO_FLAT = studioConfig.flat;   // per-product storage prefix (docs/STU
 
 const KEY = `${STUDIO_FLAT}.scenarioPresets.v1`;
 const read = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
-const write = (list) => { try { localStorage.setItem(KEY, JSON.stringify(list)); return true; } catch { return false; } };
+const write = (list) => { try { localStorage.setItem(KEY, JSON.stringify(list.map(scenePreset))); return true; } catch { return false; } };
+
+const SCENE_KEYS = ['map', 'lighting', 'camera', 'layout', 'weaponView'];
+const LAYOUT_KEYS = ['rewardPoints', 'spawns', 'routesAdd', 'routesOff', 'routePoints', 'routeKinds', 'routeStarts', 'explosives', 'explosiveBarrels'];
+const pick = (doc, keys) => Object.fromEntries(keys.filter((k) => doc?.[k] !== undefined).map((k) => [k, doc[k]]));
+
+export function presetContent(doc) {
+  const scene = pick(doc, SCENE_KEYS);
+  if (scene.layout !== undefined) scene.layout = pick(scene.layout, LAYOUT_KEYS);
+  if (doc?.player?.view?.init !== undefined) scene.player = { view: { init: doc.player.view.init } };
+  return structuredClone(scene);
+}
+
+export function withScenePreset(doc, preset) {
+  const next = { ...doc };
+  const { player, ...scene } = presetContent(preset);
+  for (const k of SCENE_KEYS) delete next[k];
+  if (doc.player?.view || player) {
+    const view = { ...doc.player?.view };
+    delete view.init;
+    Object.assign(view, player?.view);
+    next.player = { ...doc.player, view };
+  }
+  return Object.assign(next, scene);
+}
+
+const scenePreset = (p) => ({ ...p, doc: presetContent(p.doc) });
 
 const newId = () => `p${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`;
 
-export const loadPresets = () => read();
+export const loadPresets = () => read().map(scenePreset);
 export function savePreset(name, doc) {
   const list = read(), existing = list.findIndex((p) => p.name === name);
   if (existing >= 0) return updatePreset(list[existing].id, doc);
@@ -34,7 +60,7 @@ export function freeName(name) {
 /** a copy right after the original (a new id), returns it */
 export function duplicatePreset(id, doc, name) {
   const list = read(), i = list.findIndex((p) => p.id === id), src = i >= 0 ? list[i] : { name, doc };
-  const copy = { id: newId(), name: freeName(src.name || name || 'preset'), doc: JSON.parse(JSON.stringify(src.doc || doc)), savedAt: new Date().toISOString() };
+  const copy = { id: newId(), name: freeName(src.name || name || 'preset'), doc: presetContent(src.doc || doc), savedAt: new Date().toISOString() };
   list.splice(i >= 0 ? i + 1 : 0, 0, copy);
   return write(list) ? copy : null;
 }
@@ -54,7 +80,7 @@ const sampleUrl = (id) => '/samples/' + encodeURIComponent(id);
 const SKEY = `${STUDIO_FLAT}.sampleOverrides.v1`;
 const sread = () => { try { const v = JSON.parse(localStorage.getItem(SKEY) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch { return {}; } };
 const swrite = (o) => { try { if (Object.keys(o).length) localStorage.setItem(SKEY, JSON.stringify(o)); else localStorage.removeItem(SKEY); return true; } catch { return false; } };
-/** content keys of a scenario document (what a preset / a sample override holds; identity keys such as StageId / DraftName stay the sample's) */
+/** Full sample override content. Identity keys such as StageId and DraftName stay the sample's. */
 export const SCENARIO_KEYS = ['map', 'weapons', 'rewardStats', 'zombieStats', 'lighting', 'player', 'rounds', 'mechanics', 'tutorial', 'fx', 'effects', 'objective', 'camera', 'endcard', 'layout', 'weaponView', 'hud', 'hudDoc', 'targetRing', 'cleanHud'];
 export const sampleOverrides = () => sread();
 export const hasSampleOverride = (id) => fileMode() ? files.has(String(id)) : sread()[String(id)]?.reset ? false : files.has(String(id)) || !!sread()[String(id)];

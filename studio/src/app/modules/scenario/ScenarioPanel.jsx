@@ -16,7 +16,7 @@ import { createZhSim } from '../../../game/sim/sim.mjs';
 import { WEAPON_NAMES } from '../../../game/hud.mjs';
 import PLA from '../../../../data/gameplay/pla.json' with { type: 'json' };
 import { ARRIVALS } from '../../../game/sim/terrain.mjs';
-import { loadPresets, savePreset, deletePreset, renamePreset, updatePreset, duplicatePreset, freeName, downloadJson, readJsonFile, SCENARIO_KEYS, hasSampleOverride, saveSampleOverride, clearSampleOverride } from './presets.js';
+import { loadPresets, savePreset, deletePreset, renamePreset, updatePreset, duplicatePreset, freeName, downloadJson, readJsonFile, presetContent, withScenePreset, SCENARIO_KEYS, hasSampleOverride, saveSampleOverride, clearSampleOverride } from './presets.js';
 import { showMenu, openModal, confirmDialog } from '../../ui/overlay.jsx';
 
 // zombies and pickups with a converted Unity model (data/unity/models); the others exist in PLA data but would render as placeholders
@@ -110,6 +110,11 @@ export function ScenarioPanel() {
 
 // ------------------------------------------------------------------------------------------------ library
 function contentOf(doc) { const o = {}; for (const k of SCENARIO_KEYS) if (doc[k] !== undefined) o[k] = clone(doc[k]); return o; }
+function applyPreset(doc, name, source) {
+  editor.replaceLevel({ ...withScenePreset(L(), doc), presetSource: source }, `Áp dụng preset: ${name}`);
+  editor.toast(t('sc.lib.applied', { name }), { kind: 'ok' });
+}
+
 export function applyScenario(doc, name, source = null) {
   const cur = L(), next = { ...cur };
   for (const k of SCENARIO_KEYS) delete next[k];
@@ -168,11 +173,13 @@ function Library() {
   const src = L().presetSource, sampleId = src && /^sample:/.test(src.id) ? src.id.slice(7) : null;
   const sample = sampleId != null && (builtins || []).find((b) => String(b.id) === sampleId);
   const srcP = sampleId != null ? (sample ? { id: src.id, name: src.name, doc: sample.doc, sample: true } : null) : src && mine.find((p) => p.id === src.id);
-  const srcDirty = srcP && JSON.stringify(contentOf(L())) !== JSON.stringify(contentOf(srcP.doc));
+  const sourceContent = srcP?.sample ? contentOf : presetContent;
+  const srcDirty = srcP && JSON.stringify(sourceContent(L())) !== JSON.stringify(sourceContent(srcP.doc));
+  const applyMine = (p) => applyPreset(p.doc, p.name, { id: p.id, name: p.name });
   const saveNew = async () => {
     const n = name.trim() || L().DraftName || 'preset', old = mine.find((p) => p.name === n);
     if (old && !await confirmDialog({ title: t('sc.lib.overwrite.t'), message: t('sc.lib.overwrite', { name: n }), confirm: t('sc.lib.overwrite.ok'), danger: true })) return;
-    if (!refresh(savePreset(n, contentOf(L())))) return;
+    if (!refresh(savePreset(n, L()))) return;
     setName(''); editor.toast(t('sc.lib.saved', { name: n }), { kind: 'ok' });
   };
   const applyBack = async (p) => {
@@ -180,17 +187,17 @@ function Library() {
       if (!await saveSampleOverride(sampleId, contentOf(L()))) { editor.toast(t('sc.lib.writeFail'), { kind: 'error' }); return; }
       setTick((n) => n + 1); editor.toast(t('sc.lib.sampleSaved', { name: p.name }), { kind: 'ok' }); return;
     }
-    if (!refresh(updatePreset(p.id, contentOf(L())))) return; editor.toast(t('sc.lib.updated', { name: p.name }), { kind: 'ok' });
+    if (!refresh(updatePreset(p.id, L()))) return; editor.toast(t('sc.lib.updated', { name: p.name }), { kind: 'ok' });
   };
   const restoreSample = async (id, name) => {
     if (!await confirmDialog({ title: t('sc.lib.restore'), message: t('sc.lib.restore.q', { name }), confirm: t('sc.lib.restore'), danger: true })) return;
     if (!await clearSampleOverride(id)) { editor.toast(t('sc.lib.writeFail'), { kind: 'error' }); return; }
     setTick((n) => n + 1); editor.toast(t('sc.lib.restored', { name }), { kind: 'ok' });
   };
-  const pickSample = (anchor, p) => showMenu(anchor, (builtins || []).map(({ id, doc }) => ({ label: doc.DraftName || doc.name, icon: 'star', onClick: () => overwriteSample(id, doc.DraftName || doc.name, contentOf(p.doc)) })), { align: 'right' });
+  const pickSample = (anchor, p) => showMenu(anchor, (builtins || []).map(({ id, doc }) => ({ label: doc.DraftName || doc.name, icon: 'star', onClick: () => overwriteSample(id, doc.DraftName || doc.name, contentOf(withScenePreset(doc, p.doc))) })), { align: 'right' });
   const myMenu = (e, p) => {
     const anchor = e.currentTarget; return showMenu(anchor, [
-      { label: t('sc.lib.apply'), icon: 'check', onClick: () => applyScenario(p.doc, p.name, { id: p.id, name: p.name }) },
+      { label: t('sc.lib.apply'), icon: 'check', onClick: () => applyMine(p) },
       { label: t('sc.lib.update'), icon: 'save', onClick: () => applyBack(p) },
       { divider: true },
       { label: t('sc.lib.rename'), onClick: async () => { const n = await askName(t('sc.lib.rename'), p.name); if (n && n !== p.name) { refresh(renamePreset(p.id, freeName(n))); } } },
@@ -204,7 +211,7 @@ function Library() {
   const sampleSrc = (id, doc) => ({ id: `sample:${id}`, name: doc.DraftName || doc.name });
   const builtinMenu = (e, id, doc) => showMenu(e.currentTarget, [
     { label: t('sc.lib.apply'), icon: 'check', onClick: () => applyScenario(doc, doc.DraftName || doc.name, sampleSrc(id, doc)) },
-    { label: t('sc.lib.toMine'), icon: 'copy', onClick: () => { const c = duplicatePreset(null, contentOf(doc), doc.DraftName || doc.name || 'preset'); if (refresh(c)) editor.toast(t('sc.lib.saved', { name: c.name }), { kind: 'ok' }); } },
+    { label: t('sc.lib.toMine'), icon: 'copy', onClick: () => { const c = duplicatePreset(null, doc, doc.DraftName || doc.name || 'preset'); if (refresh(c)) editor.toast(t('sc.lib.saved', { name: c.name }), { kind: 'ok' }); } },
     ...(hasSampleOverride(id) ? [{ divider: true }, { label: t('sc.lib.restore'), icon: 'undo', danger: true, onClick: () => restoreSample(id, doc.DraftName || doc.name) }] : []),
   ], { align: 'right' });
   const more = (fn) => <IconButton icon="dots" size="sm" tip={t('sc.lib.more')} onClick={fn} data-sc="preset-more" />;
@@ -212,7 +219,7 @@ function Library() {
     <div>
       <div class="sc-diff">{diff.length ? <>{t('sc.lib.diff')}: {diff.map((k) => <Chip key={k} on>{k}</Chip>)} <Button size="sm" onClick={() => applyScenario(plaBaseScenario(), 'PLA')}>{t('sc.lib.reset')}</Button></> : <Badge kind="ok">{t('sc.lib.same')}</Badge>}</div>
       {srcP && <div class="sc-diff" data-sc="preset-source">{t(srcP.sample ? 'sc.lib.fromSample' : 'sc.lib.from', { name: srcP.name })}{srcDirty
-        ? <><Badge kind="warn">{t('sc.lib.changed')}</Badge><Button size="sm" variant="primary" icon="save" onClick={() => applyBack(srcP)} data-sc="source-save">{t(srcP.sample ? 'sc.lib.updateSample' : 'sc.lib.update')}</Button><Button size="sm" onClick={() => applyScenario(srcP.doc, srcP.name, src)}>{t('sc.lib.revert')}</Button></>
+        ? <><Badge kind="warn">{t('sc.lib.changed')}</Badge><Button size="sm" variant="primary" icon="save" onClick={() => applyBack(srcP)} data-sc="source-save">{t(srcP.sample ? 'sc.lib.updateSample' : 'sc.lib.update')}</Button><Button size="sm" onClick={() => srcP.sample ? applyScenario(srcP.doc, srcP.name, src) : applyMine(srcP)}>{t('sc.lib.revert')}</Button></>
         : <Badge kind="ok">{t('sc.lib.unchanged')}</Badge>}
         {srcP.sample && hasSampleOverride(sampleId) && <Button size="sm" variant="ghost" icon="undo" onClick={() => restoreSample(sampleId, srcP.name)} data-sc="source-restore">{t('sc.lib.restore')}</Button>}</div>}
       <Section id="sc-lib-builtin" title={t('sc.lib.builtin')} icon="star">
@@ -228,7 +235,7 @@ function Library() {
         </div>
         {!mine.length && <div class="hint">{t('sc.lib.mine.empty')}</div>}
         <div class="sc-cards">
-          {mine.map((p) => <PresetCard key={p.id} doc={{ ...p.doc, name: p.name }} maps={maps} current={src && src.id === p.id} onApply={() => applyScenario(p.doc, p.name, { id: p.id, name: p.name })} extra={more((e) => myMenu(e, p))} />)}
+          {mine.map((p) => <PresetCard key={p.id} doc={{ ...p.doc, name: p.name }} maps={maps} current={src && src.id === p.id} onApply={() => applyMine(p)} extra={more((e) => myMenu(e, p))} />)}
         </div>
         <div class="sc-row">
           <label class="btn sm"><input type="file" accept=".json,application/json" style="display:none" onChange={async (e) => {
@@ -236,9 +243,9 @@ function Library() {
             e.currentTarget.value = '';
             const doc = await readJsonFile(f);
             if (!isScenario(doc)) { editor.toast(t('sc.lib.importBad'), { kind: 'error' }); return; }
-            refresh(savePreset(freeName(doc.name || f.name), contentOf(doc)));
+            refresh(savePreset(freeName(doc.name || f.name), doc));
           }} />{t('sc.lib.import')}</label>
-          <Button size="sm" icon="download" onClick={() => downloadJson(`${L().DraftName || 'scenario'}.zhpreset.json`, { format: 'zh-scenario', version: 1, name: L().DraftName, ...contentOf(L()) })}>{t('sc.lib.export')}</Button>
+          <Button size="sm" icon="download" onClick={() => downloadJson(`${L().DraftName || 'scenario'}.zhpreset.json`, { format: 'zh-scenario', version: 1, name: L().DraftName, ...presetContent(L()) })}>{t('sc.lib.export')}</Button>
         </div>
         <div class="hint">{t('sc.lib.storage')}</div>
       </Section>
@@ -265,8 +272,8 @@ function PresetCard({ doc, onApply, extra, current, maps, edited, sampleId }) {
   return (
     <div class={'sc-card' + (current ? ' cur' : '')} data-sc="preset" data-sample={sampleId != null ? String(sampleId) : undefined}>
       {map && <div class="sc-card-img" data-sc="preset-map" title={(en && map.nameEn) || map.name}><MapThumb m={map} /><span>{(en && map.nameEn) || map.name}</span></div>}
-      <div class="sc-card-h"><b>{doc.DraftName || doc.name}{edited && <span data-sc="sample-edited"> <Badge kind="warn">{t('sc.lib.edited')}</Badge></span>}</b><span class="tx3">{t('sc.lib.summary', { rounds: rounds.length, count: n })}</span></div>
-      <div class="sc-card-tags">{on.map((x) => <Chip key={x}>{x}</Chip>)}</div>
+      <div class="sc-card-h"><b>{doc.DraftName || doc.name}{edited && <span data-sc="sample-edited"> <Badge kind="warn">{t('sc.lib.edited')}</Badge></span>}</b>{sampleId != null && <span class="tx3">{t('sc.lib.summary', { rounds: rounds.length, count: n })}</span>}</div>
+      {on.length > 0 && <div class="sc-card-tags">{on.map((x) => <Chip key={x}>{x}</Chip>)}</div>}
       <div class="sc-row end">{extra}<Button size="sm" variant="primary" onClick={onApply}>{t('sc.lib.apply')}</Button></div>
     </div>
   );

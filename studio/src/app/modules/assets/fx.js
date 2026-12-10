@@ -1,12 +1,58 @@
-// Asset quality (images, audio): per-file edits kept in settings.assetPrefs[path] and applied to the studio's asset bank itself, so the viewport, the playtest and the
+// Asset quality: image edits follow the project. Zombie Hunter audio edits follow the clip across projects and tiers. The viewport, playtest and
 // Publish export all read the edited bytes. The original bytes stay in `originals` (every edit starts from them; removing an entry puts them back).
 //   image: { q: 1..100 WebP quality, scale: 0.1..1 }     audio: { trim: [startSec, endSec], gain, mono, kbps }  (output: Ogg Opus, never bigger than the original)
 // An edited image keeps its bank path (a .png path holds WebP bytes: <img>, createImageBitmap and the loaders sniff the content); an edited audio file is Ogg Opus under its path.
-// shortcut: the command line exporter (node: no canvas, no WebCodecs) packs the original bytes and drops assetPrefs from the ad's settings; upgrade by a node encoder (sharp, libopus) when the CLI has to match the studio.
 import { editor } from '../../core/editor.js';
+import { t } from '../../core/i18n.js';
+import { imageSourcePath, isRasterAsset } from '../../../shared/image-source.mjs';
+import { collectAssets } from '../../../export/game-hooks.js';
 import { oggOpus, FRAME } from './ogg.mjs';
+import { audioVariants } from '../../../game/engine/audio-variants.mjs';
+import studioConfig from '../../../../studio.config.json';
 
-export const isImage = (p) => /\.(webp|png|jpe?g)$/i.test(p);
+const AUDIO_URL = '/api/shared-audio';
+const AUDIO_KEY = studioConfig.flat + '.sharedAudio';
+const PENDING_KEY = AUDIO_KEY + '.pending';
+const readPrefs = (key) => {
+  try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; }
+};
+let audioPrefs = readPrefs(AUDIO_KEY), audioPaths = new Map();
+let pendingAudio = readPrefs(PENDING_KEY), audioWrites = Promise.resolve(), sharedReady = Promise.resolve();
+const serverAudio = () => globalThis.__ZH_SAMPLE_FILES__ === true;
+
+function saveAudioLocally() {
+  try {
+    localStorage.setItem(AUDIO_KEY, JSON.stringify(audioPrefs));
+    if (serverAudio()) localStorage.setItem(PENDING_KEY, JSON.stringify(pendingAudio));
+    return true;
+  } catch { return false; }
+}
+
+function queueAudioWrite(path, pref, savedLocally) {
+  audioWrites = audioWrites.then(async () => {
+    const res = await fetch(AUDIO_URL, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ path, pref }) });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    if (pendingAudio[path] === pref) {
+      delete pendingAudio[path];
+      saveAudioLocally();
+    }
+  }).catch((error) => {
+    console.warn('Shared audio sync', path, error);
+    editor.toast(t(savedLocally ? 'al.sharedSyncPending' : 'al.sharedSaveFail'), { kind: savedLocally ? 'warning' : 'error' });
+  });
+}
+
+export function ownPrefs() {
+  const prefs = { ...editor.settings.assetPrefs, ...audioPrefs };
+  for (const [path, key] of audioPaths) {
+    if (Object.hasOwn(audioPrefs, key)) prefs[path] = audioPrefs[key];
+  }
+  return prefs;
+}
+export const audioAssetKey = (path) => audioPaths.get(path) || path;
+export const sharedAudioEnabled = () => editor.adapter?.id === 'zombie-hunter';
+
+export const isImage = isRasterAsset;
 export const isAudio = (p) => /\.(ogg|mp3|wav|m4a)$/i.test(p);
 /** normal / mask / lookup maps: lossy compression changes what they mean. A game overrides it with GameAdapter.isDataAsset(path). */
 const DATA_ASSET = /normal|nrm|mask|spec|matcap|rough|metal|height|_orm|lut|distort|_ems/i;
@@ -22,24 +68,33 @@ export const IMAGE_PRESETS = { orig: null, balanced: { q: 82, scale: 1 }, small:
 export const AUDIO_PRESETS = { orig: null, balanced: { gain: 1, mono: false, kbps: 64 }, small: { gain: 1, mono: true, kbps: 32 }, tiny: { gain: 1, mono: true, kbps: 16 } };
 export const globalOf = (kind) => ((editor.settings.assetGlobal || {})[kind]) || null;
 /** the setting that applies to a file: its own edit, else the global one of its kind (null = original bytes) */
-export function effectivePref(path, used) {
-  const own = (editor.settings.assetPrefs || {})[path];
+export function effectivePref(path, used, prefs = ownPrefs()) {
+  if (editor.adapter?.isFullQualityAsset?.(path)) return null;
+  const own = prefs[path];
   if (own) return own;
   if (!used || !used.has(path)) return null;
   if (isImage(path)) return isDataAsset(path) ? null : globalOf('image');
   if (isAudio(path)) { const a = globalOf('audio'); return a ? { trim: null, ...a } : null; }
   return null;
 }
-let usedCache = { key: '', files: new Set() };
-/** image + audio files the open scenario ships (what the global setting may touch); cached per level revision and asset tier */
+export const assetUsageKey = () => JSON.stringify([
+  editor.rev, editor.level?.map, editor.settings.quality?.assetTier,
+  editor.settings.audio?.enabled, editor.settings.audio?.bgm, editor.settings.backgroundImage,
+]);
+let usedCache = {};
+/** Images and audio the export actually packs, including the UI document. */
 export async function usedFiles() {
-  const bank = editor.assets && editor.assets.bank, c = editor.compiled, A = editor.adapter;
-  const key = `${editor.rev}|${JSON.stringify((editor.settings.quality || {}).assetTier || '')}|${editor.level && editor.level.map}`;
-  if (usedCache.key === key) return usedCache.files;
+  const bank = editor.assets?.bank, level = editor.level, settings = editor.settings;
+  const key = assetUsageKey(), uiDoc = settings.uiDoc;
+  if (usedCache.key === key && usedCache.uiDoc === uiDoc && usedCache.bank === bank) return usedCache.files;
   let files = [];
-  if (bank && c && A && typeof A.assetManifest === 'function') { try { files = (await A.assetManifest(c, editor.settings || {}, { bank })).files || []; } catch (e) { console.warn('assetManifest', e); } }
-  usedCache = { key, files: new Set(files.filter((p) => isImage(p) || isAudio(p))) };
-  return usedCache.files;
+  if (bank && level) {
+    try { files = (await collectAssets({ level, settings, bank, prune: false })).paths; }
+    catch (e) { console.warn('assetManifest', e); }
+  }
+  const result = new Set(files.filter((p) => isImage(p) || isAudio(p)));
+  usedCache = { key, uiDoc, bank, files: result };
+  return result;
 }
 
 const originals = new Map();   // path -> original bytes
@@ -56,8 +111,22 @@ export async function originalOf(path) {
   return editor.assets.bank.bytes(path);
 }
 
-export async function processImage(src, { q = 100, scale = 1 } = {}) {
+export function hasEditableImageSource(path) {
+  const bank = editor.assets?.bank;
+  return !!bank && !editor.adapter?.isFullQualityAsset?.(path) &&
+    (bank.has(imageSourcePath(path)) || (serverAudio() && bank.index?.has(path)));
+}
+
+export const editableImageSource = (path) => hasEditableImageSource(path)
+  ? editor.assets.bank.bytes(imageSourcePath(path)) : originalOf(path);
+
+export async function processImage(src, { q = 100, scale = 1, absolute = false } = {}) {
   const bmp = await createImageBitmap(new Blob([src]));
+  if (absolute && q === 100 && scale === 1) {
+    const { width: w, height: h } = bmp;
+    bmp.close();
+    return { bytes: src, w, h };
+  }
   const cv = document.createElement('canvas');
   cv.width = Math.max(1, Math.round(bmp.width * scale)); cv.height = Math.max(1, Math.round(bmp.height * scale));
   cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height); if (bmp.close) bmp.close();
@@ -106,7 +175,9 @@ export const KBPS = [96, 64, 48, 32, 24, 16, 12, 8];
  * and if even the lowest does not fit the original is kept ({ kept: true }).
  */
 export async function processAudio(buf, { trim, gain = 1, mono = false, kbps = 48 } = {}, orig = null) {   // trim null = the whole clip
-  const s = Math.max(0, trim ? trim[0] : 0), e = Math.min(buf.duration, trim ? trim[1] : buf.duration), dur = Math.max(0.02, e - s);
+  const s = Math.max(0, trim ? trim[0] : 0), e = Math.min(buf.duration, trim ? trim[1] : buf.duration);
+  if (!(e > s)) throw new Error('Trim is outside the clip');
+  const dur = e - s;
   const ch = mono ? 1 : Math.min(2, buf.numberOfChannels), n = Math.max(1, Math.round(dur * 48000));
   const oc = new OfflineAudioContext(ch, n, 48000), src = oc.createBufferSource(), g = oc.createGain();
   src.buffer = buf; g.gain.value = gain; src.connect(g); g.connect(oc.destination); src.start(0, s, dur);
@@ -123,10 +194,10 @@ async function make(path, orig, pref) {
   if (cache.has(key)) return cache.get(key);
   let out = orig;
   try {
-    if (isImage(path)) out = (await processImage(orig, pref)).bytes;
-    else if (isAudio(path)) out = (await processAudio(await decodeAudio(orig), pref, orig)).bytes;
+    if (isImage(path)) out = (await processImage(pref.absolute ? await editableImageSource(path) : orig, pref)).bytes;
+    else if (isAudio(path)) out = (await processAudio(await decodeAudio(orig), pref, pref.trim || sharedAudioEnabled() ? null : orig)).bytes;   // shared audio: the bitrate asked for, never stepped down to fit the source
     delete fx.errors[path];
-  } catch (err) { console.warn('asset edit failed', path, err); fx.errors[path] = String((err && err.message) || err); out = orig; }
+  } catch (err) { console.warn('asset edit failed', path, err); fx.errors[path] = String((err && err.message) || err); return orig; }
   cache.set(key, out);
   if (cache.size > 64) cache.delete(cache.keys().next().value);
   return out;
@@ -135,15 +206,19 @@ async function make(path, orig, pref) {
 /** put the edited bytes of every settings.assetPrefs entry into the bank (and the originals back for entries that were removed) */
 export async function syncAssetPrefs() {
   fx.busy++; editor.emit('assetfx.busy', { busy: fx.busy });      // fx.busy > 0 while the bank is being rewritten: a size measured now would mix old and new bytes (Optimize waits)
-  try { await syncRun(); } finally { fx.busy--; editor.emit('assetfx.busy', { busy: fx.busy }); }
+  try { await sharedReady; await syncRun(); } finally { fx.busy--; editor.emit('assetfx.busy', { busy: fx.busy }); }
 }
 async function syncRun() {
   const bank = editor.assets && editor.assets.bank;
   if (!bank) return;
   const my = ++seq, used = await usedFiles();
   if (my !== seq) return;
-  const want = new Map();
-  for (const p of new Set([...Object.keys(editor.settings.assetPrefs || {}), ...used])) { const pref = effectivePref(p, used); if (pref) want.set(p, pref); }
+  const want = new Map(), own = ownPrefs();
+  for (const p of new Set([...Object.keys(own), ...used])) {
+    if (!bank.has(p)) continue;
+    const pref = effectivePref(p, used, own);
+    if (pref) want.set(p, pref);
+  }
   for (const [p, o] of [...originals]) if (!want.has(p)) { bank.set(p, o); originals.delete(p); delete fx.errors[p]; dirty = true; }
   for (const [p, pref] of want) {
     if (!bank.has(p) && !bank.baseUrl) continue;
@@ -155,9 +230,37 @@ async function syncRun() {
   if (dirty) { dirty = false; fx.version++; editor.emit('assetfx', { version: fx.version }); }
 }
 
+export async function prepareSharedAudio() {
+  if (!sharedAudioEnabled()) return;
+  await syncAssetPrefs();
+  await audioWrites;
+  const paths = Object.entries(ownPrefs()).filter(([p, pref]) => pref?.trim && isAudio(p) && fx.errors[p]);
+  if (paths.length) throw new Error(paths.map(([p]) => `${p}: ${fx.errors[p]}`).join('; '));
+}
+
 /** follow settings.assetPrefs: a document load (full) or an edit / undo of the key re-applies the bank */
 export function startAssetFx() {
-  editor.on('settings', (e) => { if (!e || e.full || /^(assetPrefs|assetGlobal|quality)/.test(e.path || '')) syncAssetPrefs(); });
+  const bank = editor.assets?.bank;
+  if (sharedAudioEnabled() && bank) {
+    sharedReady = (async () => {
+      if (bank.has('unity/audio.json')) audioPaths = audioVariants(await bank.json('unity/audio.json'));
+      if (!serverAudio()) {
+        if (bank.has('shared-audio.json')) audioPrefs = { ...await bank.json('shared-audio.json'), ...audioPrefs };
+        return;
+      }
+      const res = await fetch(AUDIO_URL, { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const disk = await res.json();
+      // Recover edits made before the running server supported the shared-audio API.
+      for (const [path, pref] of Object.entries(audioPrefs)) {
+        if (!Object.hasOwn(disk, path) && !Object.hasOwn(pendingAudio, path)) pendingAudio[path] = pref;
+      }
+      audioPrefs = { ...disk, ...pendingAudio };
+      const saved = saveAudioLocally();
+      for (const [path, pref] of Object.entries(pendingAudio)) queueAudioWrite(path, pref, saved);
+    })().catch((err) => console.warn('Could not load shared audio settings', err));
+  }
+  editor.on('settings', (e) => { if (!e || e.full || /^(assetPrefs|assetGlobal|quality|audio|uiDoc|backgroundImage)/.test(e.path || '')) syncAssetPrefs(); });
   editor.on('level', () => { if (globalOf('image') || globalOf('audio')) syncAssetPrefs(); });   // another map / scenario uses other files
   syncAssetPrefs();
 }
@@ -171,12 +274,12 @@ export function setGlobal(kind, pref, label) {
 
 /** sizes before / after the global setting over the used files of a kind (own edits count as they are); onProgress(done, total) */
 export async function measureGlobal(kind, pref, onProgress = () => {}) {
-  const used = [...(await usedFiles())].filter(kind === 'image' ? isImage : isAudio), own = editor.settings.assetPrefs || {};
+  const used = [...(await usedFiles())].filter(kind === 'image' ? isImage : isAudio), own = ownPrefs();
   let before = 0, after = 0, n = 0, skipped = 0;
   for (const p of used) {
     const orig = await originalOf(p);
     before += orig.length;
-    const pr = own[p] || (kind === 'image' && isDataAsset(p) ? null : pref ? (kind === 'audio' ? { trim: null, ...pref } : pref) : null);
+    const pr = editor.adapter?.isFullQualityAsset?.(p) ? null : own[p] || (kind === 'image' && isDataAsset(p) ? null : pref ? (kind === 'audio' ? { trim: null, ...pref } : pref) : null);
     if (!own[p] && kind === 'image' && isDataAsset(p)) skipped++;
     after += pr ? (await make(p, orig, pr)).length : orig.length;
     onProgress(++n, used.length);
@@ -186,6 +289,21 @@ export async function measureGlobal(kind, pref, onProgress = () => {}) {
 
 /** write one entry (pref undefined = reset the file); one undo step per file while it is being dragged */
 export function setPref(path, pref, label) {
+  if (isAudio(path) && sharedAudioEnabled()) {
+    const key = audioAssetKey(path);
+    const previous = ownPrefs()[path] ?? null, value = pref ?? null;
+    if (JSON.stringify(previous) === JSON.stringify(value)) return;
+    const write = (next) => {
+      audioPrefs = { ...audioPrefs, [key]: next };
+      if (serverAudio()) pendingAudio[key] = next;
+      const saved = saveAudioLocally();
+      if (serverAudio()) queueAudioWrite(key, next, saved);
+      else if (!saved) editor.toast(t('al.sharedSaveFail'), { kind: 'error' });
+      editor.emit('settings', { path: 'assetPrefs', kind: 'patch' });
+    };
+    editor.exec(label, () => write(value), () => write(previous));
+    return;
+  }
   const all = { ...(editor.settings.assetPrefs || {}) };
   if (pref) all[path] = pref; else delete all[path];
   editor.patch('settings', 'assetPrefs', Object.keys(all).length ? all : undefined, { label, coalesce: 'ap.' + path });

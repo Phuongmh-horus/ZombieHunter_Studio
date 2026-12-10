@@ -226,6 +226,8 @@ export const DETAIL_QUICK = Object.freeze([0.75, 0.5, 0.25]);
  */
 export function actionsFor(row, ctx = {}) {
   const out = [];
+  if (ctx.mapDetail) return [{ id: 'mapDetail', kind: 'none', disabled: 'opt.why.mapDetail' }];
+  if (ctx.fullQuality) return [{ id: 'fullQuality', kind: 'none', disabled: 'opt.why.zombieFull' }];
   if (row.tier === LOSSLESS_TIER) return [{ id: 'lossless', kind: 'none', disabled: 'opt.why.lossless' }];
   if (row.kind === 'textures' || row.kind === 'ui' && row.sub === 'image') {
     if (/\.(webp|png|jpe?g)$/i.test(row.path)) out.push({ id: 'image', kind: 'image', disabled: ctx.isData && ctx.isData(row.path) ? 'opt.why.dataImage' : undefined });

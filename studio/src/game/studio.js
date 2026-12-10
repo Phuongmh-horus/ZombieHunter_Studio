@@ -5,10 +5,17 @@ import { withSampleOverride } from '../app/modules/scenario/presets.js';
 import { editor } from '../app/core/editor.js';
 import { registerSlot } from '../app/core/registry.js';
 import { registerStrings, t } from '../app/core/i18n.js';
+import ZOMBIE_QUALITY from '../../data/gameplay/zombie-quality.json' with { type: 'json' };
 import MESHES from '../../data/gameplay/meshes.json' with { type: 'json' };
 
 const OURS = starterAdapter.id === 'zombie-hunter';   // test builds swap index.js for the mock game but still import this file
 if (OURS) {
+  const highQuality = new Set(ZOMBIE_QUALITY.files);
+  starterAdapter.isFullQualityAsset = (path) => highQuality.has(path);
+  const mapDetails = new Map(MESHES.filter((m) => m.mapDetail).map((m) => [m.id, m.mapDetail]));
+  starterAdapter.modelOptimize.mapDetail = (id) => mapDetails.get(id);
+  starterAdapter.modelOptimize.zombieDetail = (id) => highQuality.has(`unity/production/meshes/${id}.zmesh`) ? ZOMBIE_QUALITY.detail : undefined;
+  starterAdapter.modelOptimize.locked = (id) => mapDetails.has(id) || !!starterAdapter.modelOptimize.zombieDetail(id);
   starterAdapter.modelOptimize.models = () => MESHES.map((m) => ({ id: m.id, kind: m.kind, label: m.label }));
   starterAdapter.acceptLevelFile = (doc) => doc.format === 'zh-scenario' && doc.version === 1
     && Array.isArray(doc.rounds) && doc.rounds.every((round) => round && typeof round === 'object');

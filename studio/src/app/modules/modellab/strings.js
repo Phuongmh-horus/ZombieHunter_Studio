@@ -2,6 +2,8 @@
 import { registerStrings } from '../../core/i18n.js';
 
 registerStrings('vi', {
+  'ml.mapDetail': 'Mesh map dùng mức {pct}% so với Production.',
+  'ml.zombieFull': 'Mesh zombie dùng Tier 2 Balanced 75% của Production.',
   'panel.modellab': 'Mô hình (lưới 3D)', 'ml.top': 'Mô hình', 'ml.cmd.open': 'Mở công cụ tối ưu mô hình 3D', 'ml.empty': 'Kho tài nguyên của trò chơi chưa có mô hình.',
   'ml.unsupported': 'Trình duyệt không chạy được meshoptimizer (WebAssembly): mô hình giữ nguyên chất lượng.', 'ml.loading': 'Đang tải mô hình…',
   'ml.kind.all': 'Tất cả', 'ml.filter': 'Lọc mô hình…', 'ml.onlyUsed': 'Chỉ mô hình kịch bản này dùng ({n})',
@@ -22,6 +24,8 @@ registerStrings('vi', {
   'ml.orig': 'Gốc', 'ml.reduced': 'Đã giảm', 'ml.tris': 'tam giác', 'ml.verts': 'đỉnh',
 });
 registerStrings('en', {
+  'ml.mapDetail': 'Map mesh targets {pct}% of Production detail.',
+  'ml.zombieFull': 'Zombie mesh uses Tier 2 Balanced at 75% of Production detail.',
   'panel.modellab': 'Models (3D mesh)', 'ml.top': 'Models', 'ml.cmd.open': 'Open Model Lab (reduce model meshes)', 'ml.empty': 'This game has no model in the asset bank.',
   'ml.unsupported': 'meshoptimizer (WebAssembly) does not run in this browser: the models keep their full detail.', 'ml.loading': 'Loading models…',
   'ml.kind.all': 'All', 'ml.filter': 'Filter models…', 'ml.onlyUsed': 'Only models this scenario uses ({n})',

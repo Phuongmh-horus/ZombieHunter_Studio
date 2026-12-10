@@ -266,11 +266,34 @@ function godRayMaterial(desc, taper = false) {
 
 function glowEyeMaterial(desc, tex) {
   const c = col(desc.colors._Color, [1, 1, 1, 1]);
-  const m = new THREE.ShaderMaterial({
-    uniforms: { uTex: { value: tex }, uColor: { value: new THREE.Color(c[0], c[1], c[2]) }, uDissolve: { value: Number(desc.floats._DissolveAmount || 0) } },
-    transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor,
-    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-    fragmentShader: 'uniform sampler2D uTex; uniform vec3 uColor; uniform float uDissolve; varying vec2 vUv; void main(){ float g = texture2D(uTex, vUv).r; gl_FragColor = vec4(uColor, mix(g, 0.0, uDissolve)); }',
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uTex: { value: tex }, uTexST: { value: new THREE.Vector4(...st(desc, '_MainTex')) },
+      uColor: { value: new THREE.Color(c[0], c[1], c[2]) }, uDissolve: { value: Number(desc.floats._DissolveAmount || 0) },
+    },
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true,
+    blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor,
+    vertexShader: `
+      #include <skinning_pars_vertex>
+      varying vec2 vUv;
+      uniform vec4 uTexST;
+      void main() {
+        vUv = uv * uTexST.xy + uTexST.zw;
+        #include <begin_vertex>
+        #include <skinbase_vertex>
+        #include <skinning_vertex>
+        #include <project_vertex>
+      }
+    `,
+    fragmentShader: `
+      uniform sampler2D uTex;
+      uniform vec3 uColor;
+      uniform float uDissolve;
+      varying vec2 vUv;
+      void main() {
+        float glow = texture2D(uTex, vUv).r;
+        gl_FragColor = vec4(uColor, mix(glow, 0.0, uDissolve));
+      }
+    `,
   });
-  return m;
 }

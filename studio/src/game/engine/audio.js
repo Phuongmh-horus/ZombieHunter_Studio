@@ -18,13 +18,13 @@ export const SOUNDS = {
   scarReload: { clips: [C('SN_SCAR_RELOAD-416733')], vol: 0.8 },
   reloadIn: { clips: [C('Clip_in_reload_w_50_user-93c690')], vol: 0.8, src: 'WeaponInfo.AudioReloadIn' },
   reloadOut: { clips: [C('Close_reload_w_50_user-c6d6b9')], vol: 0.8, src: 'WeaponInfo.AudioReloadOut' },
-  rewardHit: { clips: [C('Vehicle-Hit-1-6ee388'), C('Vehicle-Hit-2-3a87f2'), C('Vehicle-Hit-3-7a2610'), C('Vehicle-Hit-4-7e2172')], vol: 0.5, rate: 6, src: 'AudioManager.AttackSounds' },
+  rewardHit: { clips: [C('Vehicle-Hit-1-6ee388'), C('Vehicle-Hit-2-3a87f2'), C('Vehicle-Hit-3-7a2610')], vol: 0.5, rate: 6, src: 'AudioManager.AttackSounds' },
   rewardSpawn: { clips: [C('KilledOccultBoss-5e4b2f')], vol: 1, src: 'PowerUpDisplay.Start: audioClips[0] (every pickup prefab: KilledOccultBoss)' },
   rewardCollect: { clips: [C('AirDrop_1-f41055'), C('SFX_PopupPowerUP-89be2c')], vol: 1, src: 'PowerUpDisplay collect coroutine, 0.2 s after the hit: audioClips[1] (AirDrop 1; Powerup_Lazer: SFX_PopupPowerUP)' },
   zombieAttack: { clips: [C('zom_attack-d003c0'), C('zom_dead_woman2-24212d')], vol: 0.7, rate: 2, src: 'botZomNorsuitAttackState.listSoundAttack' },
   // death voices (task4): PLA botZomNorsuitDeadState.listSounDead + the WWZ ZombieAudio component AudioDefines[Die] of the female / male prefabs (convert-audio-extra.mjs)
-  zombieDeath: { clips: [C('zombie_woman_die-8dc904'), C('zombie_woman_die2-7115a4'), C('zom_dead_woman1-ffe4cc'), C('zom_dead_woman2-24212d')], vol: 0.5, rate: 2, group: 'deathVoice', src: 'WWZ Full_Zom_Nurse / Nurse_Mix / Zom_Bikini AudioDefines Die (zombie_woman_die, zombie_woman_die2) + PLA botZomNorsuitDeadState.listSounDead' },
-  zombieDeathMan: { clips: [C('zombie_normal_die-910989'), C('zombie_normal_die2-20f491'), C('zombie_normal_die3-91f5eb'), C('zombie_normal_die4-8aaf96'), C('zom_dead_man2-07fa8e')], vol: 0.5, rate: 2, group: 'deathVoice', src: 'WWZ Full_Zom_Police / Zom_Screamer AudioDefines Die (zombie_normal_die 1-4) + zom_dead_man2' },
+  zombieDeath: { clips: [C('zombie_woman_die-8dc904'), C('zombie_woman_die2-7115a4'), C('zom_dead_woman2-24212d')], vol: 0.5, rate: 2, group: 'deathVoice', src: 'WWZ Full_Zom_Nurse / Nurse_Mix / Zom_Bikini AudioDefines Die (zombie_woman_die, zombie_woman_die2) + PLA botZomNorsuitDeadState.listSounDead' },
+  zombieDeathMan: { clips: [C('zombie_normal_die-910989'), C('zombie_normal_die2-20f491'), C('zom_dead_man2-07fa8e')], vol: 0.5, rate: 2, group: 'deathVoice', src: 'WWZ Full_Zom_Police / Zom_Screamer AudioDefines Die (zombie_normal_die 1–2) + zom_dead_man2' },
   dogDeath: { clips: [C('ZomDog_DieByGun-ed228f')], vol: 0.6, rate: 2, group: 'deathVoice', src: 'WWZ M_Zom_Dog ZomDog_DieByGun' },
   headBurst: { clips: [C('zom_head_explosion-97f072')], vol: 0.5, rate: 2, src: 'WWZ DismemberParts.SfxDismember (zom_head_explosion): a normal zombie killed by a weak-point hit' },
   explode: { clips: [C('Tanker_WeaknessExplode-79077c')], vol: 0.5, rate: 3, src: 'BomberExplotion AudioSource' },
@@ -34,8 +34,8 @@ export const SOUNDS = {
   missileBoom: { clips: [C('M320_Explosion_1-a7d626')], vol: 1, rate: 3, src: 'Rocket.Explosion -> RocketController.PlayAudioExplosion (explosionAudio, Map6_Zombie)' },
   bighandDeath: { clips: [C('zom_dead_man1-5414d0')], vol: 0.1, rate: 2, group: 'deathVoice', src: 'BotBigHandDeadExplosion: listSounDead[0], volume 0.1 (weak point broken); the plain dead state plays nothing' },
   multiKill: { clips: [C('multikill-3d0dfc'), C('megakill-73e851'), C('Monsters_kill-974dcf')], vol: 0.9, rate: 0.8, src: 'MedalsUI._medalAudioClips (scene_wwz02_section1: 3 clips; medals 3 / 4 throw in Unity and play nothing)' },
-  // playable 2 (ADR 0013): the five medals of PLA's MedalsUI, the boss cutscene / stun, the perfect reload
-  medal: { clips: [C('multikill-3d0dfc'), C('megakill-73e851'), C('unstoppable-bdf965'), C('Monsters_kill-974dcf'), C('Godlike_1-c3ec84')], vol: 0.9, rate: 1.5, src: 'PLA MedalsUI._medalAudioClips (the five medals of the prefab: multikill, megakill, unstoppable, Monsters_kill, Godlike)' },
+  // playable 2 (ADR 0013): three shared medal sounds, the boss cutscene / stun, the perfect reload
+  medal: { clips: [C('multikill-3d0dfc'), C('megakill-73e851'), C('Monsters_kill-974dcf')], vol: 0.9, rate: 1.5, src: 'PLA MedalsUI._medalAudioClips (the upper medal tiers reuse Monsters_kill)' },
   lowHealth: { clips: [C('you_got-6efaa3')], vol: 0.6, enabled: false },
   bossStinger: { clips: [C('BossComingAlert_01-284332')], vol: 0.72, src: 'WWZ Sound_BH BossComingAlert_01 (the reference plays its own cutscene sounds, not in PLA / WWZ)' },
   slam: { clips: [C('Tanker_rock_light-05da8a')], vol: 0.5, rate: 2 },
@@ -53,6 +53,9 @@ export const SOUNDS = {
   endLose: { clips: [C('1_3.End_Loss-2fa016')], loop: true, vol: 0.75, music: true, src: 'AudioEndGame.gameOverClip on the music AudioSource (volume 0.75, loop)' },
 };
 export const SOUND_CLIPS = [...new Set(Object.values(SOUNDS).flatMap((s) => s.clips))];
+export function studioAudioCatalog(meta) {
+  return { ...meta, clips: meta.clips.filter(({ id }) => SOUND_CLIPS.includes(id)) };
+}
 export function soundClips(key, overrides) {
   const clip = overrides?.[key]?.clip;
   return SOUND_CLIPS.includes(clip) ? [clip] : SOUNDS[key].clips;
@@ -106,16 +109,25 @@ export function soundsFor(C) {
   if (![...guns].some((g) => SHOT_SOUND[g] === 'shot')) skip.add('shot');   // PLA weapons only
   for (const k of ['shotCarbine', 'shotLmg', 'shotMinigun']) if (![...guns].some((g) => SHOT_SOUND[g] === k)) skip.add(k);
   if (!guns.has('play_carbine')) for (const k of ['scarOut', 'scarIn', 'scarReload']) skip.add(k);
+  if (guns.size === 1 && guns.has('play_carbine')) for (const k of ['reloadIn', 'reloadOut', 'reloadFast']) skip.add(k);
   if (!guns.has('w50') && !guns.has('play_minigun')) { skip.add('spinOn'); skip.add('spinOff'); }
   if (!(C.mech.missileSupport && C.mech.missileSupport.enabled)) { skip.add('missile'); skip.add('missileFlight'); }
   if (!(C.mech.missileSupport && C.mech.missileSupport.enabled) && !(C.props && C.props.length)) skip.add('missileBoom');   // the gas cylinders blow up with the same M320 explosion
-  if (!(C.mech.medals && C.mech.medals.enabled)) skip.add('medal');
+  if (C.mech.medals?.enabled) skip.add('multiKill');
+  else skip.add('medal');
   if (!(C.mech.bossFight && C.mech.bossFight.enabled)) { skip.add('bossStinger'); skip.add('bossStun'); }
   if (!(C.mech.activeReload && C.mech.activeReload.enabled)) skip.add('reloadFast');
   return Object.keys(SOUNDS).filter((k) => !skip.has(k));
 }
+export function activeSoundKeys(compiled, settings = {}, overrides) {
+  if (settings.audio?.enabled === false) return [];
+  return soundsFor(compiled).filter((key) =>
+    (overrides?.[key]?.enabled ?? SOUNDS[key].enabled) !== false &&
+    (!SOUNDS[key].music || settings.audio?.bgm !== false));
+}
+
 export async function audioFilesFor(bank, tierName = 'ad', keys = Object.keys(SOUNDS), overrides) {
-  if (!bank.has('unity/audio.json')) return [];
+  if (!keys.length || !bank.has('unity/audio.json')) return [];
   const meta = await bank.json('unity/audio.json'), tier = TIER[tierName] || 'ad', want = new Set(soundAssets(keys, overrides));
   return ['unity/audio.json', ...meta.clips.filter((c) => want.has(c.id)).map((c) => `unity/${(c.tiers[tier] || c.tiers.production).file}`)].filter((p) => bank.has(p)).sort();
 }
@@ -127,13 +139,13 @@ export function createGameAudio({ bank, settings = {}, overrides = {}, compiled,
   const burst = new Set();   // ids whose weak point broke: their death is BotBigHandDeadExplosion
   const buffers = new Map(), gate = createRateGate();   // gate: rate-limit group -> audio-clock time of its last play
   const Ctx = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
-  if (!Ctx || !bank || !bank.has('unity/audio.json')) return { update() {}, reset() {}, dispose() {} };
+  if (!Ctx || S.enabled === false || !bank || !bank.has('unity/audio.json')) return { update() {}, reset() {}, dispose() {} };
   ctx = new Ctx();
   const unlock = () => { if (ctx.state !== 'running') ctx.resume(); };
   window.addEventListener('pointerdown', unlock, true); window.addEventListener('touchend', unlock, true); window.addEventListener('keydown', unlock, true);
   (async () => {
     const meta = await bank.json('unity/audio.json'), t = TIER[tier] || 'production';
-    await Promise.all(soundAssets(Object.keys(SOUNDS), overrides).map(async (id) => {
+    await Promise.all(soundAssets(activeSoundKeys(compiled, settings, overrides), overrides).map(async (id) => {
       const c = meta.clips.find((x) => x.id === id), p = c && `unity/${(c.tiers[t] || c.tiers.production).file}`;
       if (!p || !bank.has(p) || buffers.has(id)) return;
       try { const u = await bank.bytes(p); buffers.set(id, await ctx.decodeAudioData(u.buffer.slice(u.byteOffset, u.byteOffset + u.byteLength))); } catch { /* undecodable clip: silent */ }
@@ -150,8 +162,10 @@ export function createGameAudio({ bank, settings = {}, overrides = {}, compiled,
     src.buffer = b; src.loop = loop; src.playbackRate.value = effectValue(overrides?.[key]?.pitch, 1, 0.5, 2); g.gain.value = vol(key); src.connect(g).connect(ctx.destination); src.start();
     return src;
   }
-  /** WeaponController: ONE AudioSource takes shot / barrel start / barrel end (`clip = ...; Play()`), so each one cuts the one before */
+  /** WeaponController: ONE AudioSource takes shot / barrel start / barrel end (`clip = ...; Play()`), so each one cuts the one before.
+   *  A sound starts the moment its event is read; scheduling it ahead or fading the old one out layers two shots at full fire rate. */
   function weapon(key) { const node = play(key); if (node) { if (gun) try { gun.stop(); } catch { /* ended */ } gun = node; } }
+  function stopWeapon() { try { gun?.stop(); } catch { /* ended */ } gun = null; }
   /** AudioEndGame swaps the clip of the music AudioSource (theme -> end clip, still looping) */
   function music(key) { if (bgmNode) { bgmNode.stop(); bgmNode = null; } bgmNode = play(key); }
   function updateWarning(cut) {
@@ -185,8 +199,8 @@ export function createGameAudio({ bank, settings = {}, overrides = {}, compiled,
         if (e.seq <= lastSeq) continue;
         n++;
         switch (e.type) {
-          case 'shot': weapon(SHOT_SOUND[snap.weapon] || 'shot'); if (e.hit === 'reward' || e.hit === 'metal') play('rewardHit', n); break;   // PlayRandomAttackSound on reward / tank-layer hits
-          case 'spin': if (!NO_BARREL.has(snap.weapon)) weapon(e.on ? 'spinOn' : 'spinOff'); break;
+          case 'shot': weapon(SHOT_SOUND[e.weapon || snap.weapon] || 'shot'); if (e.hit === 'reward' || e.hit === 'metal') play('rewardHit', n); break;   // PlayRandomAttackSound on reward / tank-layer hits
+          case 'spin': if (!NO_BARREL.has(e.weapon || snap.weapon)) weapon(e.on ? 'spinOn' : 'spinOff'); break;
           case 'reload':
             if (snap.weapon === 'play_carbine') { const key = { in: 'scarOut', on: 'scarIn', out: 'scarReload' }[e.phase]; if (key) play(key); break; }
             if (e.phase === 'in') play('reloadIn'); else if (e.phase === 'out') play('reloadOut'); else if (e.phase === 'fast') { play('reloadFast'); play('reloadOut'); } break;
@@ -203,7 +217,7 @@ export function createGameAudio({ bank, settings = {}, overrides = {}, compiled,
           case 'support': if (e.kind === 'missile') { rocketNode?.stop(); rocketNode = play('missileFlight'); } break;
           case 'missileBlast': rocketNode?.stop(); rocketNode = null; play('missile')?.stop(ctx.currentTime + 0.5); play('missileBoom'); break;   // the explosion prefab and RocketController both sound
           case 'multiKill': if (!snap.medals && e.n <= 5) play('multiKill', e.n - 3); break;   // playable 2 plays the medal sounds instead   // medals 0..2; 3 / 4 index past the scene's 3 clips (Unity throws, no sound)
-          case 'medal': play('medal', e.tier); break;
+          case 'medal': play('medal', Math.min(e.tier, SOUNDS.medal.clips.length - 1)); break;
           case 'slam': play('slam'); break;
           case 'land': if (e.sound === 'zom_body_drop') play('bodyDrop'); break;
           case 'ogreRoar': play('ogreRoar'); break;
@@ -222,10 +236,12 @@ export function createGameAudio({ bank, settings = {}, overrides = {}, compiled,
     /** a new run (retry): the end music stops (the theme starts again on play, AudioEndGame OnGameLost(false)), event numbering restarts */
     reset() {
       updateWarning(null);
+      stopWeapon();
       clearTimeout(gameOverT); wasLow = false; rocketNode?.stop(); rocketNode = null; lastSeq = 0; burst.clear(); gate.clear();
       if (bgmNode) { try { bgmNode.stop(); } catch { /* ended */ } bgmNode = null; }
     },
     dispose() {
+      stopWeapon();
       clearTimeout(gameOverT);
       window.removeEventListener('pointerdown', unlock, true); window.removeEventListener('touchend', unlock, true); window.removeEventListener('keydown', unlock, true);
       try { if (bgmNode) bgmNode.stop(); ctx.close(); } catch { /* closed */ }

@@ -91,21 +91,23 @@ export function kichban2(map) {
     d.hudDoc = { elements: p2Elements(), assets: HUD2_ASSETS, nineSlice: HUD2_NINE };   // carried by the scenario (hud.mjs zhUiDoc(level)): the runtime of every other scenario carries none of it
     d.player.control = 'hold'; d.player.weapon = 'play_lmg';   // hold anywhere = aim + fire (ref); gun / zombie / rocket numbers = the studio defaults
     d.rounds = [
-      // [ref] ConfigGame_Tutorial: 2 + 4 + 3 + 2 + 1 + 2 = 14 ordinary zombies (+ the boss = 16 on the kill bar)
+      // [ref] ConfigGame_Tutorial: 2 + 4 + 3 + 2 + 1 + 2 = 14 ordinary zombies (+ the boss = 15 on the kill bar). This was the value of the first Playable 2 task (ADR 0013).
+      // 2026-12-10 (user): 17 ordinary zombies + the boss = 18 on the kill bar: 3 + 5 + 3 + 2 + 1 + 3 (the opening wave, the left lane wave and the pressure wave get one more each).
       { bots: [
-        bot(NURSE, 'zombieNorsuit', 2, 0, 0.3, { terrainRole: 'opening' }),
-        bot(NURSE, 'zombieNornursemix', 4, 1, 0.8, { lane: 'left', startFrac: 0.25 }),
+        bot(NURSE, 'zombieNorsuit', 3, 0, 0.3, { terrainRole: 'opening' }),
+        bot(NURSE, 'zombieNornursemix', 5, 1, 0.8, { lane: 'left', startFrac: 0.25 }),
         bot(NURSE, 'zombieNornursemix', 3, 8, 1.3),
         bot(NURSE, 'zombieNornursemix', 2, 12, 1.3, { terrainRole: 'feature' }),
         bot(NURSE, 'zombieNornursemix', 1, 15, 0, { terrainRole: 'feature' }),
-        bot(NURSE, 'zombieNornursemix', 2, 18, 1.2, { terrainRole: 'pressure' }),
+        bot(NURSE, 'zombieNornursemix', 3, 18, 1.2, { terrainRole: 'pressure' }),
       ], rewards: [] },
       { bots: [bot(OGRE, 'zombieNorsuit', 1, 0.3, 0, { terrainRole: 'boss' })], rewards: [] },
     ];
     Object.assign(d.mechanics.lowHp, { enabled: true });
-    Object.assign(d.mechanics.roundGift, { enabled: true, afterRound: 0, weapon: 'play_minigun', reward: 'Powerup_MachineGun', atLeft: 2 });
+    Object.assign(d.mechanics.roundGift, { enabled: true, afterRound: 0, weapon: 'play_minigun', reward: 'Powerup_MachineGun', atLeft: 14 });   // atLeft 2 in the first Playable 2 task; 2026-12-10 (user): 14, so the gun drops after the 3rd kill of the 17 instead of at the end of the wave
     Object.assign(d.mechanics.missileSupport, { enabled: true, count: 2, unlockRound: 1, getMore: true, tutorial: true });
-    Object.assign(d.mechanics.medals, { enabled: true });
+    Object.assign(d.mechanics.medals, { enabled: false });   // ADR 0013 turned the multikill medals on; 2026-12-10 (user): off, and the achievement row is left out of the HUD (hud2.mjs p2Elements({ medals }))
+    d.effects = { ...d.effects, sounds: { ...d.effects?.sounds, multiKill: { enabled: false } } };   // the classic 3-kills-in-a-second sting is the same mechanic: silent too
     Object.assign(d.mechanics.gasProps, { enabled: true, count: 5 });
     Object.assign(d.mechanics.activeReload, { enabled: true, goodBonus: 30, perfectBonus: 50, perfectFrac: 0.25 });
     Object.assign(d.mechanics.reloadTutorial, { enabled: true });

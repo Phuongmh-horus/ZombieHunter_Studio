@@ -7,6 +7,9 @@ import { packFiles, zipEntryStats } from './pack.mjs';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { studioAudioCatalog } from '../src/game/engine/audio.js';
+import { imageSourcePath, isRasterAsset } from '../src/shared/image-source.mjs';
+import { mapMeshTargets, optimizeStudioAsset, protectedZombieAssets } from '../pipeline/pack/optimized-assets.mjs';
 
 /** category order = report order; `match` is tested against the data-relative path */
 export const CATEGORIES = [
@@ -45,13 +48,27 @@ export function collectDataFiles(dir, { snapshot = false } = {}) {
 
 export async function buildDataPack(dir, options) {
   const { files, excluded } = collectDataFiles(dir, options);
-  const compactUiPng = options?.snapshot ? (await import('../pipeline/pack/ui-png.mjs')).compactUiPng : null;
+  const compactUiPng = options?.snapshot && !options.optimizeAssets ? (await import('../pipeline/pack/ui-png.mjs')).compactUiPng : null;
+  const zombieAssets = options?.optimizeAssets ? protectedZombieAssets(dir) : new Set();
+  const mapTargets = options?.optimizeAssets ? mapMeshTargets(dir) : new Map();
   const payload = new Map(), aliases = new Map(), byHash = new Map();
+  const shipped = [...files];
   for (const p of files) {
     let bytes = fs.readFileSync(path.join(dir, p));
-    if (compactUiPng && /^unity\/ui\/original\/[^/]+\.png$/i.test(p) && bytes.length >= 16384) {
-      bytes = await compactUiPng(bytes);
+    if (options?.optimizeAssets && p === 'unity/audio.json') bytes = Buffer.from(JSON.stringify(studioAudioCatalog(JSON.parse(bytes))));
+    else if (options?.optimizeAssets) {
+      const input = bytes;
+      bytes = await optimizeStudioAsset(mapTargets, zombieAssets, p, bytes);
+      if (!zombieAssets.has(p) && isRasterAsset(p) && !input.equals(bytes)) {
+        const source = imageSourcePath(p);
+        const hash = createHash('sha256').update(input).digest('hex');
+        const canonical = byHash.get(hash);
+        if (canonical && input.equals(payload.get(canonical))) aliases.set(source, canonical);
+        else { byHash.set(hash, source); payload.set(source, input); }
+        shipped.push(source);
+      }
     }
+    else if (compactUiPng && /^unity\/ui\/original\/[^/]+\.png$/i.test(p) && bytes.length >= 16384) bytes = await compactUiPng(bytes);
     if (options?.snapshot && p.startsWith('unity/') && bytes.length >= 1024) {
       const hash = createHash('sha256').update(bytes).digest('hex');
       const canonical = byHash.get(hash);
@@ -63,13 +80,13 @@ export async function buildDataPack(dir, options) {
   const first = packFiles(payload);
   const packed = new Map(zipEntryStats(first).map((s) => [s.name, s.packed]));
   const categories = {};
-  for (const p of files) {
-    const id = categoryOf(p), c = categories[id] || (categories[id] = { files: 0, bytes: 0, packed: 0 });
+  for (const p of shipped) {
+    const id = p.endsWith('.image-source') ? 'image-sources' : categoryOf(p), c = categories[id] || (categories[id] = { files: 0, bytes: 0, packed: 0 });
     c.files++; c.bytes += payload.get(aliases.get(p) ?? p).byteLength; c.packed += packed.get(p) ?? 0;
   }
   const order = [...CATEGORIES.map((c) => c.id), ...Object.keys(categories).filter((k) => !CATEGORIES.some((c) => c.id === k)).sort()];
   const sorted = Object.fromEntries(order.filter((k) => categories[k]).map((k) => [k, categories[k]]));
-  const manifest = { format: 'sc-datapack', version: 1, files: files.length, bytes: Object.values(sorted).reduce((n, c) => n + c.bytes, 0), categories: sorted, excluded: excluded.length };
+  const manifest = { format: 'sc-datapack', version: 1, files: shipped.length, bytes: Object.values(sorted).reduce((n, c) => n + c.bytes, 0), categories: sorted, excluded: excluded.length };
   payload.set('pack.manifest.json', JSON.stringify(aliases.size ? { ...manifest, aliases: Object.fromEntries(aliases) } : manifest));
   const zip = packFiles(payload);
   manifest.zipBytes = zip.length;

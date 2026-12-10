@@ -24,11 +24,11 @@ Dữ liệu `data/levels` vẫn chỉ có màn 1 (PLA), 2 (Order 1 trên Map 1 K
 
 | Đối tượng | Máu | Sát thương | Tốc độ | Nghỉ giữa 2 đòn |
 |---|---:|---:|---:|---:|
-| Zombie thường (nurse, patient, bikini… mọi `bot_zombie_nor_*`) | 200 | 15 | 2,5 m/s (rơi / leo / bò: 2 m/s) | 3,0 s |
-| Chó cảm tử (`bot_zom_dog_suicide`; bản đồ chưa có chó thường) | 150 | 40 (nổ) | 4,5 m/s | 2,0 s |
-| Bomber | 3000 | 100 | 3 m/s | — |
+| Zombie thường (nurse, patient, bikini… mọi `bot_zombie_nor_*`) | 200 | 15 | 2 m/s | 3,0 s |
+| Chó cảm tử (`bot_zom_dog_suicide`; bản đồ chưa có chó thường) | 150 | 40 (nổ) | 4 m/s | 2,0 s |
+| Bomber | 1500 | 100 | 2 m/s | — |
 | Big Hand | 1000 | 50 | 3 m/s | 3,0 s |
-| Boss Ogre | 12000 | 55 | 3 m/s | 3,0 s (sau đòn hoặc sau choáng) |
+| Boss Ogre | 10000 | 55 | 3 m/s | 3,0 s (sau đòn hoặc sau choáng) |
 
 Người chơi: máu tối đa **1000**. Súng: Assault Rifle 30 dmg / 30 viên / 0,15 s / nạp 2,5 s / dự trữ 180; LMG 20 / 50 / 0,11 s / 3 s / 300; Minigun 30 / 100 / 0,08 s / 2,5 s / dự trữ vô hạn (thân súng PLA Weapon50). **Đạn dự trữ theo từng súng** (`weapons[id].reserve`, `null` = vô hạn); đổi súng thì nạp lại dự trữ của súng mới; số trong `player.reserve` chỉ còn đặt cho súng khởi đầu. Tên lửa: 1000 sát thương, bán kính nổ 8 m, tầm tìm mục tiêu 50 m, hồi 6 s. Ô đạn hiện `băng/∞` khi dự trữ vô hạn. Tư thế súng cầm tay (`fps-views.mjs`, `convert-playable-guns.mjs`): Assault Rifle pos (0,02 / -0,12 / 0,15), xoay (-3,5° / -2,5°), cỡ 0,45; LMG như rifle nhưng ngang 0,035, nghiêng -5°; Minigun pos (0,035 / -0,15 / 0,40), xoay (-7° / -2°), cỡ 0,45. Tia lửa đầu nòng gắn vào thân súng nên đi theo tư thế.
 
@@ -60,10 +60,10 @@ Cùng một kịch bản, chỉ khác map và tên (test `tools/tests/zh_playabl
 
 Dựng lại playable tham chiếu `html_ZH14_op4_Playable_Tutorial_Manh.html` với map / súng / zombie của mình (`Playable/KICHBAN.md` "Order playable 2"). Sinh bằng `kichban2()` (`pipeline/scenarios/build.mjs`), Map 1; map khác = Publish › Xuất hàng loạt (`withMap`; bình gas tự đặt theo tuyến đi của map).
 
-1. **Điều khiển**: giữ để ngắm + bắn (không có nút bắn), súng **LMG có tay** (20 sát thương, 0,1 s, **50 viên**, nạp 2 s như `Weapon26` của ref). HUD kiểu ref: thanh tiêu diệt + hàng 5 huy hiệu trên, thanh máu dọc và ô đạn (nút nạp) bên trái.
+1. **Điều khiển**: giữ để ngắm + bắn (không có nút bắn), súng **LMG có tay** (20 sát thương, 0,1 s, **50 viên**, nạp 2 s như `Weapon26` của ref). HUD kiểu ref: thanh tiêu diệt + hàng 5 huy hiệu trên, thanh máu dọc và ô đạn (nút nạp) bên trái. *[Bản 03/12; từ 10/12 không còn hàng huy hiệu, ô đạn nâng lên sát thanh máu, xem “Cập nhật 2026-12-10” bên dưới.]*
 2. **Hướng dẫn**: "HOLD TO SHOOT" (nhân vật, vòng đỏ quay trên zombie, vùng giữ, tay); còn 3 viên → đóng băng + làm tối + "TAP THIS BUTTON TO RELOAD"; nạp đạn chậm, chạm để nạp nhanh +30 (vùng vàng) / +50 (vùng xanh) viên.
-3. **Đợt 1**: 14 nurse theo nhịp của ref; bình gas nổ giết cả nhóm (multikill → huy hiệu GOOD JOB … PERFECT); còn ≤ 2 con thì **minigun rơi**, bắn / tự nhặt sau 6 s → đổi súng + nút "CLAIM YOUR GIFT!".
-4. **Đợt 2**: **một boss** (cập nhật 07/12: **Ogre** thay BigHand, 12000 máu / 55 sát thương / 3 m/s theo số mặc định chung; lúc dựng ban đầu là BigHand 20 000 / 60 / 1,35 m/s) vào bằng cutscene 3,5 s + rung nhẹ; khi nó tấn công: hoạt ảnh chậm 0,2× + điểm yếu hiện (đỏ, 800 máu, 5 s; số lúc dựng, chưa đối chiếu lại sau khi chuyển sang Ogre), đủ sát thương → **choáng** (ngắt đòn, tiếng + rung), rocket nổ trúng cũng làm choáng; bị đánh → rung màn hình. Mở nút tên lửa kèm hướng dẫn đóng băng, 2 quả, hồi 6 s, hết thì GET MORE → store.
+3. **Đợt 1**: 14 nurse theo nhịp của ref; bình gas nổ giết cả nhóm (multikill → huy hiệu GOOD JOB … PERFECT); còn ≤ 2 con thì **minigun rơi**, *[số của bản 03/12: 14 nurse, huy hiệu bật, rơi khi còn ≤ 2; từ 10/12: 17 nurse, huy hiệu tắt, rơi khi còn ≤ 14]* bắn / tự nhặt sau 6 s → đổi súng + nút "CLAIM YOUR GIFT!".
+4. **Đợt 2**: **một boss** (cập nhật 07/12: **Ogre** thay BigHand, 10000 máu / 55 sát thương / 3 m/s theo số mặc định chung; lúc dựng ban đầu là BigHand 20 000 / 60 / 1,35 m/s) vào bằng cutscene 3,5 s + rung nhẹ; khi nó tấn công: hoạt ảnh chậm 0,2× + điểm yếu hiện (đỏ, 800 máu, 5 s; số lúc dựng, chưa đối chiếu lại sau khi chuyển sang Ogre), đủ sát thương → **choáng** (ngắt đòn, tiếng + rung), rocket nổ trúng cũng làm choáng; bị đánh → rung màn hình. Mở nút tên lửa kèm hướng dẫn đóng băng, 2 quả, hồi 6 s, hết thì GET MORE → store.
 5. **Kết**: như KICHBAN 1 (thẻ thắng / thua của ADR 0012: tên game, YOU WIN / YOU LOSE, PLAY NOW / REPLAY nhấp nháy → store).
 
 Bot kiểm tra (số đo cũ của 03/12, trước khi đổi số mặc định và boss, chưa đo lại): thắng 36–48 s; người đứng yên thua ~43 s. Xem dung lượng Order 2 hiện hành ở mục “5 map được chọn”.
@@ -110,3 +110,14 @@ Nhận xét trung thực:
 2. Nhịp độ › **Chạy bot kiểm tra** sau mỗi thay đổi lớn.
 3. Thư viện › **Lưu thành preset** (lưu trong trình duyệt) và **Tải file .json** để chia sẻ.
 4. Chơi thử (nút Chơi thử / PlayTest), rồi Xuất bản.
+
+### Cập nhật 2026-12-10 — số mặc định mới của KICHBAN 2 (màn 3)
+
+Các mục 1 và 3 ở trên là kết quả của task gốc (03/12); giữ lại làm lịch sử. Từ 10/12 mặc định của `kichban2()` là:
+
+- **Tắt cơ chế huy hiệu multikill và hàng thành tựu trên HUD.** `mechanics.medals.enabled = false`; `p2Elements()` (`src/game/hud2.mjs`) không sinh `medalDim/On/Cnt0-4` nữa (có tham số `p2Elements({ medals: true })` để dựng lại hàng đó) và `hudDoc.assets` không mang 5 sprite huy hiệu. Tiếng "multikill" cổ điển (3 kill trong 1 s) cũng tắt cho màn này (`effects.sounds.multiKill.enabled = false`), vì cùng một cơ chế. Code `medals` / `MEDAL_TIERS` / sự kiện `medal` giữ nguyên, chỉ không bật.
+- **Zombie đợt 1: 14 → 17 con thường** (3 + 5 + 3 + 2 + 1 + 3), cộng boss = **18** trên thanh tiêu diệt (trước đó 15).
+- **Quà súng rơi sớm hơn**: `roundGift.atLeft` **→ 14** (số cũ trong mặc định là 2; bản Studio đã lưu đè là 10). Với 17 con thì minigun rơi sau khi giết con thứ 3 thay vì cuối đợt. Trường này là "Rơi khi còn ≤ zombie" trong Kịch bản › Cơ chế.
+- **Khối "Vũ khí và đạn" và bản sao "Nút nạp đạn hướng dẫn"** nâng lên 16 đơn vị thiết kế (`AMMO_Y = -123`, trước -107; `src/game/hud.mjs`) để ô lục giác chạm chân thanh máu. Hai nhóm vẫn là hai nhóm: bản sao hướng dẫn phải nằm *trên* lớp làm tối nên không thể gộp vào cùng một nhóm liền kề; chúng đã được liên kết (`linkAmmoHex`: sửa bản sao thì ô thật theo) và dùng chung hằng số vị trí.
+- Chỉ ghi đè mẫu đã lưu: `data/sample-overrides/3.json` (gitignore) được chỉnh cùng ba mục đầu (đợt 1 trong đó đã có 17 con).
+- Bot kiểm tra (`build.mjs --check`, màn 3): thắng 57–62 s ở mọi mức kỹ năng, máu thấp nhất ≥ 95 %; người đứng yên thua (timeout 120 s).

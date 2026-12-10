@@ -437,7 +437,7 @@ export function createZhSim(C, { seed = 1, getAspect = () => 412 / 915, worldOcc
     W.shots++;
     const hit = raycast(camPos(), d);
     if (M.terrain.enabled && M.terrain.arrival.onAnyShot) for (const z of Z) if (z.state === 'sleep') wake(z, 'shot');
-    emit('shot', { from: camPos(), dir: d, hit: hit ? (hit.z ? 'zombie' : hit.reward ? 'reward' : hit.prop ? 'prop' : hit.blob ? 'blob' : hit.wall) : 'world', dist: hit ? hit.t : 65, weak: !!(hit && hit.weak), electric: P.electric });
+    emit('shot', { weapon: W.id, from: camPos(), dir: d, hit: hit ? (hit.z ? 'zombie' : hit.reward ? 'reward' : hit.prop ? 'prop' : hit.blob ? 'blob' : hit.wall) : 'world', dist: hit ? hit.t : 65, weak: !!(hit && hit.weak), electric: P.electric });
     if (hit?.z) { damageZombie(hit.z, W.w.damage * (hit.head ? 2 : 1), hit.weak); if (hit.z.bs) bossWeakHit(hit.z, hit.weak, W.w.damage, hit.weakPart); }
     else if (hit?.blob) hit.blob.hp -= W.w.damage;
     else if (hit && hit.reward) collectHit(hit.reward, W.w.damage);
@@ -518,7 +518,7 @@ export function createZhSim(C, { seed = 1, getAspect = () => 412 / 915, worldOcc
           const need = W.w.mag - W.mag, n = W.reserve == null ? need : Math.min(need, W.reserve);
           W.mag += n; if (W.reserve != null) W.reserve -= n;
           W.reloadT = -1; W.tutorialReload = false; emit('reload', { phase: 'done', mag: W.mag });
-          if (W.spinning) { W.spinning = false; emit('spin', { on: false }); }
+          if (W.spinning) { W.spinning = false; emit('spin', { weapon: W.id, on: false }); }
         }
       }
       return;
@@ -528,7 +528,7 @@ export function createZhSim(C, { seed = 1, getAspect = () => 412 / 915, worldOcc
       if (!W.shooting) {
         W.shooting = true;
         if (W.waitT < 0 && !W.canShoot) W.waitT = W.w.waitToShoot;
-        if (!W.spinning) { W.spinning = true; emit('spin', { on: true }); }
+        if (!W.spinning) { W.spinning = true; emit('spin', { weapon: W.id, on: true }); }
       }
       if (W.canShoot && W.tsls >= fireRate()) {
         if (W.mag <= 0 && !W.w.infinite) startReload();
@@ -539,7 +539,7 @@ export function createZhSim(C, { seed = 1, getAspect = () => 412 / 915, worldOcc
       }
     } else if (W.shooting) {
       W.shooting = false; W.canShoot = false; W.waitT = -1;
-      if (W.spinning) { W.spinning = false; emit('spin', { on: false }); }
+      if (W.spinning) { W.spinning = false; emit('spin', { weapon: W.id, on: false }); }
     }
     if (W.waitT >= 0) { W.waitT -= dt; if (W.waitT <= 1e-9) { W.waitT = -1; W.canShoot = true; } }
   }
@@ -794,7 +794,7 @@ export function createZhSim(C, { seed = 1, getAspect = () => 412 / 915, worldOcc
     const AR = M.activeReload, perfect = W.reloadT / W.w.reloadTime <= AR.perfectFrac;
     W.mag = W.w.mag + (perfect ? AR.perfectBonus : AR.goodBonus); W.reloadT = -1; W.reloadPhase = 0; W.tutorialReload = false;
     emit('reload', { phase: 'fast', perfect, mag: W.mag });
-    if (W.spinning) { W.spinning = false; emit('spin', { on: false }); }
+    if (W.spinning) { W.spinning = false; emit('spin', { weapon: W.id, on: false }); }
   }
   const bossSkill = (z) => BOSS_SKILLS[z.bs.skill];
   const bossView = (z) => {

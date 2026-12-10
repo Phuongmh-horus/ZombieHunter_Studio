@@ -54,15 +54,10 @@ function Lab({ mo, bank }) {
   const [src, setSrc] = useState(null);                                      // id -> original bytes
   const [wasm, setWasm] = useState(false);
   const [sel, setSel] = useState(() => pick.id), [q, setQ] = useState(''), [kind, setKind] = useState('');
-  const [onlyUsed, setOnlyUsed] = useState(() => !!bank.index), [used, setUsed] = useState(null);
+  const [onlyUsed, setOnlyUsed] = useState(() => !!bank.index), [used, setUsed] = useState(undefined);
   useEffect(() => { ready.then(() => setWasm(true)); }, []);
   // the Optimize panel opens a mesh here (selectModel): read what was asked before this panel existed, then follow new requests
   useEffect(() => { pick.id = null; return editor.on('modellab.pick', (e) => { if (e && e.id) { setSel(e.id); setQ(''); setKind(''); pick.id = null; } }); }, []);
-  useEffect(() => {
-    let live = true;
-    sourcesOf(mo, bank, list).then((out) => { if (live) setSrc(out); });
-    return () => { live = false; };
-  }, [bank, listKey]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     let live = true;
     usedModelIds(mo, bank, list).then((ids) => { if (live) setUsed(ids); });
@@ -70,7 +65,15 @@ function Lab({ mo, bank }) {
   }, [editor.rev, editor.level && editor.level.map, JSON.stringify((editor.settings.quality || {}).assetTier || ''), listKey]);   // eslint-disable-line react-hooks/exhaustive-deps
   const pickRow = (id) => { setSel(id); requestAnimationFrame(() => { const h = document.querySelector('.ml-sel-h'); if (h) h.scrollIntoView({ block: 'nearest' }); }); };   // stacked layout: bring the editor under the global box into view
   const g = globalOf(), own = (editor.settings && editor.settings.modelDetail) || {};
-  const res = useResults(mo, list, src, wasm, own, g);
+  const candidates = list.filter((m) => !onlyUsed || used === null || used?.has(m.id) || ownOf(m.id) !== undefined || m.id === sel);
+  const candidateKey = candidates.map((m) => m.id).join();
+  useEffect(() => {
+    if (onlyUsed && used === undefined) return;
+    let live = true;
+    sourcesOf(mo, bank, candidates).then((out) => { if (live) setSrc(out); });
+    return () => { live = false; };
+  }, [bank, candidateKey, onlyUsed, used === undefined]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const res = useResults(mo, candidates, src, wasm, own, g);
   if (!list.length) return <div class="ml" data-ml="empty"><Empty icon="cube" title={t('panel.modellab')} hint={t('ml.empty')} /></div>;
   if (!src || !wasm) return <div class="ml-loading" data-ml="loading">{t('ml.loading')}</div>;
 
@@ -97,7 +100,7 @@ function Lab({ mo, bank }) {
               <button type="button" key={m.id} class={'ml-row' + (cur && m.id === cur.id ? ' on' : '')} onClick={() => pickRow(m.id)} data-ml={`row-${m.id}`} title={mine ? t('ml.row.own') : g ? t('ml.row.global') : ''}>
                 <i class={'dot' + (mine ? ' on' : g ? ' glob' : '')} />
                 <span class="ellipsis">{m.label || m.id}{m.kind ? <span class="ml-sub"> · {m.kind}</span> : null}</span>
-                {s && <em class={w ? `ml-${w}` : ''}>{fmtNum(s.trisBefore)}{s.trisAfter !== s.trisBefore ? ` → ${fmtNum(s.trisAfter)}` : ''} · {Math.round(x.d * 100)}%</em>}
+                {s && <em class={w ? `ml-${w}` : ''}>{fmtNum(s.trisBefore)}{s.trisAfter !== s.trisBefore ? ` → ${fmtNum(s.trisAfter)}` : ''} · {Math.round((mo.mapDetail?.(m.id) ?? mo.zombieDetail?.(m.id) ?? x.d) * 100)}%</em>}
               </button>
             );
           })}
@@ -164,20 +167,22 @@ function GlobalBox({ mo, models, src, own, g }) {
 
 /** the own setting of the picked model (wins over the global one) + the original | reduced compare view */
 function ModelEditor({ mo, m, src, d, r, g }) {
+  const mapDetail = mo.mapDetail?.(m.id), shownDetail = mapDetail ?? mo.zombieDetail?.(m.id) ?? d;
+  const locked = !!mo.locked?.(m.id);
   const budget = budgetOf(mo, m), s = r.stats, w = worstOf(s, budget), mine = ownOf(m.id) !== undefined, from = sourceOf(m.id);
   return (
     <div class="ml-ed" data-ml="editor">
       <Compare mo={mo} id={m.id} orig={src} bytes={r.bytes} stats={s} />
       <div class="ml-row2">
         <span>{t('ml.detail')}</span>
-        <input type="range" min={MIN_DETAIL} max={1} step={0.01} value={d} onInput={(e) => setDetail(m.id, +e.currentTarget.value)} data-ml="slider" />
-        <b>{Math.round(d * 100)}%</b>
+        <input type="range" min={MIN_DETAIL} max={1} step={0.01} value={shownDetail} disabled={locked} onInput={(e) => setDetail(m.id, +e.currentTarget.value)} data-ml="slider" />
+        <b>{Math.round(shownDetail * 100)}%</b>
       </div>
       <div class="ml-row2 ml-presets">
-        {DETAIL_PRESETS.map((p) => <Button key={p} size="sm" variant={Math.abs(d - p) < 1e-6 ? 'primary' : 'ghost'} onClick={() => setDetail(m.id, p)} data-ml={`preset-${p}`}>{Math.round(p * 100)}%</Button>)}
+        {DETAIL_PRESETS.map((p) => <Button key={p} size="sm" disabled={locked} variant={Math.abs(shownDetail - p) < 1e-6 ? 'primary' : 'ghost'} onClick={() => setDetail(m.id, p)} data-ml={`preset-${p}`}>{Math.round(p * 100)}%</Button>)}
         {mine && <Button size="sm" variant="ghost" icon="restart" onClick={() => resetModel(m.id)} data-ml="reset">{g ? t('ml.followGlobal') : t('ml.reset')}</Button>}
       </div>
-      <div class="ml-sub" data-ml="source">{from === 'own' ? t('ml.src.own', { pct: Math.round(d * 100) }) : from === 'global' ? t('ml.src.global', { pct: Math.round(d * 100) }) : t('ml.src.none')}</div>
+      <div class="ml-sub" data-ml="source">{locked ? (mapDetail ? t('ml.mapDetail', { pct: 100 * mapDetail }) : t('ml.zombieFull')) : from === 'own' ? t('ml.src.own', { pct: Math.round(d * 100) }) : from === 'global' ? t('ml.src.global', { pct: Math.round(d * 100) }) : t('ml.src.none')}</div>
       <div class="ml-sub" data-ml="stats">
         {fmtNum(s.trisBefore)} → {fmtNum(s.trisAfter)} {t('ml.tris')} · {fmtNum(s.vertsBefore)} → {fmtNum(s.vertsAfter)} {t('ml.verts')} · {formatBytes(s.bytesBefore)} → {formatBytes(s.bytesAfter)}
         {budget ? ` · ${t('ml.budget')} ${fmtNum(budget.tris)} ${t('ml.tris')}${budget.bytes ? ' / ' + formatBytes(budget.bytes) : ''}` : ''}

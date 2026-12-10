@@ -103,15 +103,15 @@ export function zombieType(key, stats) {
   return out;
 }
 /** Studio default numbers per zombie kind (Playable/Zombie_Weapon_Value.md, 2026-12-03), shared by EVERY scenario: they replace the PLA numbers of the zombie; a scenario's own
- *  doc.zombieStats still wins. Normal walkers (nurse / patient / bikini...) 200 hp, 15 dmg, 2.5 m/s, 3 s between attacks (2 m/s for the fall arrival); suicide dog 150 hp, 40 explosion dmg, 4.5 m/s
- *  (the plain dog of the sheet, 20 dmg / 5 m/s / 2 s, has no zombie in the data); bomber 3000 hp, 100 dmg, 3 m/s; Big Hand 1000 / 50 / 3 / 3 s; Ogre 12000 / 55 / 3 / 3 s. */
+ *  doc.zombieStats still wins. Normal walkers (nurse / patient / bikini...) 200 hp, 15 dmg, 2 m/s, 3 s between attacks (2 m/s for the fall arrival too); suicide dog 150 hp, 40 explosion dmg, 4 m/s
+ *  (the plain dog of the sheet, 20 dmg / 4 m/s / 2 s, has no zombie in the data); bomber 1500 hp, 100 dmg, 2 m/s; Big Hand 1000 / 50 / 3 / 3 s; Ogre 10000 / 55 / 3 / 3 s. */
 export const STUDIO_ZOMBIES = {
-  walker: { health: 200, damage: 15, moveSpeed: 2.5, timeReload: 3 },
+  walker: { health: 200, damage: 15, moveSpeed: 2, timeReload: 3 },
   arrival: { health: 200, damage: 15, moveSpeed: 2, timeReload: 3 },   // walkers that fall from a roof (terrain ARRIVALS pose fall)
-  bot_zom_dog_suicide: { health: 150, damage: 40, moveSpeed: 4.5, timeReload: 2 },
-  bot_zom_bomber: { health: 3000, damage: 100, moveSpeed: 3 },
+  bot_zom_dog_suicide: { health: 150, damage: 40, moveSpeed: 4, timeReload: 2 },
+  bot_zom_bomber: { health: 1500, damage: 100, moveSpeed: 2 },
   bot_zom_bighand: { health: 1000, damage: 50, moveSpeed: 3, timeReload: 3 },
-  boss_zom_ogre_optimize: { health: 12000, damage: 55, moveSpeed: 3, timeReload: 3 },
+  boss_zom_ogre_optimize: { health: 10000, damage: 55, moveSpeed: 3, timeReload: 3 },
 };
 const ARRIVAL_SLOW = new Set(['fall']);
 export const studioZombie = (key, z) => STUDIO_ZOMBIES[key] || (/^bot_zombie_nor_/.test(key) && z && z.behaviour === 'walker' ? (ARRIVAL_SLOW.has(ARRIVALS[key]?.pose) ? STUDIO_ZOMBIES.arrival : STUDIO_ZOMBIES.walker) : null);

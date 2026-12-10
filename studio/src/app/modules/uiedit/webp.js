@@ -8,9 +8,9 @@ const readUrl = (blob) => new Promise((ok, no) => { const r = new FileReader(); 
 const kb = (n) => Math.max(1, Math.round(n / 1024));
 
 /** file -> { dataUrl, type, before, after, w, h } ; maxSide caps the longest side (0 = keep) */
-export async function toWebp(file, { quality = 0.82, maxSide = 2048 } = {}) {
+export async function toWebp(file, { quality = 0.80, scale = 0.5, maxSide = 2048 } = {}) {
   const bmp = await createImageBitmap(file);
-  const k = maxSide && Math.max(bmp.width, bmp.height) > maxSide ? maxSide / Math.max(bmp.width, bmp.height) : 1;
+  const k = Math.min(scale, maxSide ? maxSide / Math.max(bmp.width, bmp.height) : scale);
   const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(bmp.width * k)); cv.height = Math.max(1, Math.round(bmp.height * k));
   cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height); if (bmp.close) bmp.close();
   let dataUrl = cv.toDataURL('image/webp', quality), type = 'image/webp';

@@ -23,7 +23,8 @@ import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { buildRuntime, buildTracking, ROOT, attribution } from './runtime.mjs';
 import { buildProfiler } from './profiler.mjs';
-import { bankForExport } from '../src/shared/modelopt/index.js';
+import { audioVariants } from '../src/game/engine/audio-variants.mjs';
+import { canOptimize, mapMeshTargets, optimizeStudioAsset, protectedZombieAssets } from '../pipeline/pack/optimized-assets.mjs';
 import { getGameAdapter } from '../src/shared/game-adapter.mjs';
 import { exportSettingsFor, effectiveAd, adForLength } from '../src/export/presets.js';
 import { exportPlayable, ExportError } from '../src/export/exporter.js';
@@ -71,6 +72,33 @@ async function main() {
     log(`profiler add-on: ${kb(prof.bytes)} KB in every file (test build, names end in _PROFILE)`);
   }
   const bank = bankFromDir(dataDir, { filter: (p) => !p.startsWith('levels/') && !p.startsWith('analysis/') });
+  if (GAME !== 'mock') {
+    const prefsFile = path.join(dataDir, 'shared-audio.json');
+    const sharedAudio = fs.existsSync(prefsFile) ? readJson(prefsFile) : {};
+    const audioPaths = audioVariants(bank.has('unity/audio.json') ? await bank.json('unity/audio.json') : null);
+    const modelKinds = settings.modelGlobal?.fit === 'budget' && bank.has('gameplay/meshes.json')
+      ? new Map((await bank.json('gameplay/meshes.json')).map(({ id, kind }) => [id, kind])) : new Map();
+    const zombieAssets = protectedZombieAssets(dataDir), mapTargets = mapMeshTargets(dataDir);
+    const bytes = bank.bytes.bind(bank), optimized = new Map();
+    bank.bytes = async (p) => {
+      if (!canOptimize(p)) return bytes(p);
+      if (!optimized.has(p)) {
+        const kind = /\.(mp3|ogg|wav|m4a)$/i.test(p) ? 'audio' : 'image';
+        const audioKey = audioPaths.get(p) || p;
+        const id = path.basename(p, '.zmesh');
+        const targetTris = adapter.modelOptimize?.budgets?.[modelKinds.get(id)]?.tris;
+        const pref = p.endsWith('.zmesh')
+          ? settings.modelDetail?.[id] ?? settings.modelGlobal?.detail ?? (targetTris ? { targetTris } : undefined)
+          : Object.hasOwn(sharedAudio, audioKey) ? sharedAudio[audioKey]
+            : settings.assetPrefs?.[p] ?? settings.assetPrefs?.[audioKey] ?? settings.assetGlobal?.[kind];
+        optimized.set(p, bytes(p).then((source) => optimizeStudioAsset(mapTargets, zombieAssets, p, source, pref)).then((result) => {
+          bank.set(p, result); // the packer reads bytesSync after loading dependencies
+          return result;
+        }));
+      }
+      return optimized.get(p);
+    };
+  }
   const levelsDir = path.join(dataDir, 'levels');
   const num = (f) => parseInt(String(f).replace(/\D+/g, ''), 10) || 0;
   const allLevels = fs.existsSync(levelsDir) ? fs.readdirSync(levelsDir).filter((f) => /^(level_)?\d+\.json$/.test(f)).sort((a, b) => num(a) - num(b)) : [];
@@ -101,11 +129,10 @@ async function main() {
     const base = val('--name') || (jobs.length > 1 || job.network !== 'generic' ? `${lid}.${job.network}` : lid);
     const t0 = Date.now();
     const row = { level: lid, network: job.network };
-    const xBank = await bankForExport(adapter, bank, settings);      // settings.modelDetail -> reduced models (GameAdapter.modelOptimize), like the studio
     const xSettings = exportSettingsFor({ adapter, compiled: adapter.compileLevel(level), settings, length: LENGTH || undefined });       // game defaults + ad preset + overrides: the same function as the studio's dialog
     const xAd = effectiveAd(val('--cap') !== undefined ? adBase : adForLength(adBase, LENGTH));      // feature 022: --length L also caps the play at L seconds unless a cap was given
     try {
-      const res = await exportPlayable({ level, settings: xSettings, ad: xAd, network: job.network, bank: xBank, runtimeJs: rt.code, trackingJs, options: { ...baseOptions, name: base } });
+      const res = await exportPlayable({ level, settings: xSettings, ad: xAd, network: job.network, bank, runtimeJs: rt.code, trackingJs, options: { ...baseOptions, name: base } });
       let written = res.main, bytes = res.files[res.main];
       if (job.htmlOnly) { written = `${base}.html`; bytes = res.html; }                                 // samples: always the plain html, named after the level and network
       const dir = jobs.length > 1 && !job.htmlOnly ? path.join(outDir, job.network) : outDir;           // --all: one folder per network (several profiles name the file index.html)
@@ -114,7 +141,7 @@ async function main() {
       Object.assign(row, { file: written, bytes: bytes.length, htmlBytes: res.html.length, gz: gzipSync(res.html, { level: 9 }).length, limit: res.report.limitBytes, ok: res.report.ok, warnings: res.report.warnings, ms: Date.now() - t0 });
       // the second variant of the table: runtime deflated inside the file
       if (flag('--all')) {
-        const alt = await exportPlayable({ level, settings: xSettings, ad: xAd, network: job.network, bank: xBank, runtimeJs: rt.code, trackingJs, options: { ...baseOptions, name: base, compressRuntime: !baseOptions.compressRuntime, throwOnError: false } });
+        const alt = await exportPlayable({ level, settings: xSettings, ad: xAd, network: job.network, bank, runtimeJs: rt.code, trackingJs, options: { ...baseOptions, name: base, compressRuntime: !baseOptions.compressRuntime, throwOnError: false } });
         row.altBytes = alt.report.totalBytes;
       }
       if (!res.report.ok) failed++;

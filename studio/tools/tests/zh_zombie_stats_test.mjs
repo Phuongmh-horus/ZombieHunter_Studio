@@ -14,7 +14,7 @@ const NURSE = 'bot_zombie_nor_nurse';
 
 ok(ZOMBIE_TUNABLE.join() === 'health,damage,moveSpeed,timeReload', 'the tunable fields');
 const base = zombieType(NURSE);
-ok(base.health === 200 && base.damage === 15 && base.moveSpeed === 2.5 && base.timeReload === 3, `studio default numbers of the nurse (Zombie_Weapon_Value.md) (${base.health}/${base.damage}/${base.moveSpeed}/${base.timeReload})`);
+ok(base.health === 200 && base.damage === 15 && base.moveSpeed === 2 && base.timeReload === 3, `studio default numbers of the nurse (Zombie_Weapon_Value.md) (${base.health}/${base.damage}/${base.moveSpeed}/${base.timeReload})`);
 ok(JSON.stringify(zombieType(NURSE, undefined)) === JSON.stringify(base) && JSON.stringify(zombieType(NURSE, {})) === JSON.stringify(base) && JSON.stringify(zombieType(NURSE, { other: { health: 1 } })) === JSON.stringify(base), 'no / empty / other-kind stats: identical to the PLA zombie');
 const bad = zombieType(NURSE, { [NURSE]: { health: 0, damage: -3, moveSpeed: 'fast', timeReload: NaN, unknown: 9 } });
 ok(JSON.stringify(bad) === JSON.stringify(base), 'zero, negative, text, NaN and unknown fields are ignored');

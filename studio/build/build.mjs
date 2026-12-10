@@ -106,7 +106,7 @@ export async function buildStudio(o = {}) {
   if (data) {
     const t2 = Date.now();
     const dir = path.join(ROOT, 'data');
-    const pack = await buildDataPack(dir, { snapshot });
+    const pack = await buildDataPack(dir, { snapshot, optimizeAssets: !game });
     const zip = pack.zip;
     manifest = pack.manifest;
     zipBytes = zip.length;

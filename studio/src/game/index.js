@@ -10,8 +10,8 @@ import { createDirector } from './director.mjs';
 import { bossWorldOcclusion, createZhRenderer } from './render/view.js';
 import { zhUiDoc, hudScope, HUD_PREVIEW, linkAmmoHex } from './hud.mjs';
 import { registerUnityAssets } from './render/assets.js';
-import { createUnityAssets, DEFAULT_TIER, unityFilesFor, prefabsFor, vfxFor } from './engine/provider.js';
-import { audioFilesFor, soundsFor, AUDIO_EVENTS, soundAssets } from './engine/audio.js';
+import { createUnityAssets, DEFAULT_TIER, TIERS, unityFilesFor, prefabsFor, vfxFor } from './engine/provider.js';
+import { activeSoundKeys, audioFilesFor, AUDIO_EVENTS, soundAssets } from './engine/audio.js';
 import { zmeshCodec } from './engine/zmesh-modelopt.js';
 
 registerUnityAssets(({ bank, map, mode, settings, compiled }) => createUnityAssets({ bank, map, mode, compiled, tier: (settings && settings.quality && settings.quality.assetTier) || undefined }));
@@ -64,11 +64,10 @@ export function createRenderer(ctx) {
 export async function assetManifest(C, settings = {}, { bank } = {}) {
   if (!bank) return { files: [], reasons: {} };
   const tier = (settings.quality && settings.quality.assetTier) || DEFAULT_TIER;
-  const music = !(settings.audio && settings.audio.bgm === false);
   const tr = C.presentation && C.presentation.targetRing, ringDoc = typeof tr === 'string' && bank.has(tr) ? await bank.json(tr) : null;
   const marks = ringDoc ? [tr, ...Object.values(ringDoc.files).map((f) => `unity/${f.file}`)].filter((f) => bank.has(f)) : [];   // the red target rings of the renderer (view.js): a document naming the files, as fxui.json does
   const soundOverrides = C.presentation?.effects?.sounds;
-  const soundKeys = soundsFor(C).filter((key) => soundOverrides?.[key]?.enabled !== false && (key !== 'bgm' || music));
+  const soundKeys = activeSoundKeys(C, settings, soundOverrides);
   const files = [...new Set([...marks, ...await unityFilesFor(bank, C.map, tier, prefabsFor(C), vfxFor(C).filter((id) => C.presentation?.effects?.particles?.[id]?.enabled !== false)), ...await audioFilesFor(bank, tier, soundKeys, soundOverrides)])].sort();
   // the map's scene json goes in slimmed: provenance the runtime never reads (WWZ house lists + prop colliders, already compiled into the map gameplay,
   // baked-off lights, per-object TRS duplicates of the matrix)
@@ -335,7 +334,12 @@ export const zhAdapter = {
   // Model Lab (src/shared/modelopt): settings.modelDetail / modelGlobal reduce the production meshes of the ad / production tiers. models() lists them from gameplay/meshes.json when
   // the bank holds it (the command line exporter reads data/ from disk, so a global setting reaches every model there too); the studio replaces it with the imported list (src/game/studio.js)
   modelOptimize: {
-    codec: zmeshCodec, resolve: async (bank, id) => `unity/production/meshes/${id}.zmesh`, budgets: { zombie: { tris: 6000 }, weapon: { tris: 8000 }, pickup: { tris: 4000 }, map: { tris: 12000 } },
+    codec: zmeshCodec, resolve: async (bank, id, settings) => {
+      const tier = settings && !starterAdapter.isFullQualityAsset?.(`unity/production/meshes/${id}.zmesh`) ? (TIERS[settings.quality?.assetTier] || TIERS[DEFAULT_TIER])[0] : 'production';
+      const file = `unity/${tier}/meshes/${id}.zmesh`;
+      const lite = `unity/lite/meshes/${id}.zmesh`;
+      return !settings && !bank.has(file) && bank.has(lite) ? lite : file;
+    }, budgets: { zombie: { tris: 6000 }, weapon: { tris: 8000 }, pickup: { tris: 4000 }, map: { tris: 12000 } },
     models: ({ assets } = {}) => {
       const raw = assets && assets.bank && assets.bank.files && assets.bank.files.get('gameplay/meshes.json');
       try { return raw ? JSON.parse(new TextDecoder().decode(raw)).map((m) => ({ id: m.id, kind: m.kind, label: m.label })) : []; } catch (e) { return []; }

@@ -110,8 +110,9 @@ export class GenericPlayable {
     else if (this.sim && this.sim.input) this.sim.input({ type: 'ui', action, id: el.id });
   }
   /** what text templates / bars / `when` read: texts, play time, phase, attempt, canRetry (settings.maxRetries) + the game's GameAdapter.ui.hud(snapshot, game) */
-  _uiScope() {
-    const A = this.adapter.ui, snap = this.sim && this.sim.snapshot ? this.sim.snapshot() : null;
+  _uiScope(snap) {
+    if (snap === undefined) snap = this.sim && this.sim.snapshot ? this.sim.snapshot() : null;
+    const A = this.adapter.ui;
     let hud = {};
     try { hud = (A && A.hud && A.hud(snap, this)) || {}; } catch (e) { hud = {}; }
     const max = this.settings.maxRetries || 0;
@@ -178,9 +179,10 @@ export class GenericPlayable {
     }
     if (this._endTimer >= 0) { this._endTimer -= dt; if (this._endTimer < 0) this._showEnd(); }
     if (draw) {
-      if (this.view) this.view.update(dt, this.sim.snapshot ? this.sim.snapshot() : null);
+      const snap = (this.view || this.docUi) && this.sim.snapshot ? this.sim.snapshot() : null;
+      if (this.view) this.view.update(dt, snap);
       this.gl.render(this.scene, this.camera);
-      if (this.docUi) this.docUi.update(dt, this._uiScope());
+      if (this.docUi) this.docUi.update(dt, this._uiScope(snap));
       this.stats.frames++;
     }
   }
