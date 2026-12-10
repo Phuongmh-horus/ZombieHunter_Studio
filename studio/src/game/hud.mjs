@@ -4,6 +4,7 @@ import { defaultUiDoc, el, findElement } from '../shared/ui/doc.mjs';
 import { effectValue, lowHealthActive } from './effects.mjs';
 import { p2Scope } from './hud2scope.mjs';
 import { LOADING_LOGO } from './loading-logo.mjs';
+import { HUD_SCALE, HUD_EDGE } from './hud-layout.mjs';
 
 /** the classic HUD elements a playable-2 HUD keeps (everything else of the classic HUD is replaced by the scenario's `hudDoc.elements`) */
 const P2_KEEP = new Set(['crosshair', 'crosshairFiring', 'crossRing', 'healBtn', 'giftBtn', 'banner', 'lowHp']);
@@ -48,8 +49,22 @@ const K = 1080 / 412;
 const px = (v) => Math.round(v * K);
 const PANEL = 'rgba(0,0,0,0.55)';
 /** HUD elements that stay in the centred portrait column on wide screens (the tutorial guides; the controls they point at go to the edges) */
-const CENTRE_GUIDE = /^(tutHold|tutTap|tutBand|tutSwipe|tutDim)/;
-const HUD_SCALE = { landscape: 1.5, square: 1.5 };
+const CENTRE_GUIDE = /^(tutHold|tutBand|tutSwipe|tutDim|tutReload(Panel|Lady|Text)|tutRocket(Panel|Lady|Text\d))/;
+
+/** Wide frames (landscape / square) for the elements that are not simple edge controls; fills `responsive` only where the document has none, so a designer's own values win.
+ *  Portrait values stay as they are. Idempotent: run on the default document and on every saved one (linkAmmoHex). */
+export function wideTweaks(hud) {
+  const put = (e, patch) => { if (e && !e.responsive) e.responsive = { landscape: patch, square: patch }; };
+  const by = (id) => hud.find((e) => e.id === id);
+  for (const e of hud) if (e.anchor === 'mc' && Math.abs(e.y || 0) > 200 && e.w < 3000) put(e, { y: Math.round(e.y * 0.5) });   // centred texts sit high on a tall frame: halve the offset so they stay on a short one
+  // tutorial "tap the reload button": beside the ammo hexagon (bottom left), not in the column where the hexagon is covered
+  const r = by('reloadPanelGroup'); if (r) put(r, { anchor: 'bl', x: 385, y: -(79 + r.h) });
+  // tutorial "tap the rocket button": left of the rocket button (bottom right)
+  const k = by('rocketPanelGroup'); if (k && !k.responsive) { const at = { anchor: 'br', pivot: [1, 1], x: -440, y: -619 }; k.responsive = { landscape: at, square: { ...at, scale: 0.75 } }; }   // square: narrower frame, smaller panel
+  // hold zone: shorter, so the HOLD TO SHOOT panel above it does not sit on its border
+  const z = by('tutHoldZone'); if (z) put(z, { h: 640, y: -248 });
+  const a = by('tutHoldArrow'); if (a) put(a, { y: -400 });
+}
 
 function crosshair(id, name, fill, rot, when) {
   const children = [[-15, 0], [15, 0], [0, -15], [0, 15]].map(([x, y], i) =>
@@ -93,8 +108,8 @@ const fastReloadElements = () => {
 
 // Center the hex so the first opaque pixel (14/128 of its sprite) lines up with the HP frame at x = 24.
 // AMMO_Y: the weapon + ammo block (hexagon, gun icon, ammo text, reload spinner) and its tutorial copy (focusHex...) sit this far above the old bottom position (-107),
-// so the hexagon touches the foot of the HP bar (user, 2026-12-10; was a 16-unit gap). Bottom-left anchored: more negative = higher.
-const AMMO_Y = -123;
+// so the hexagon touches the foot of the HP bar (user, 2026-12-10, twice: -107 -> -123 -> -150). Bottom-left anchored: more negative = higher.
+const AMMO_Y = -150;
 const P2_AMMO_BOX = { x: 107, y: AMMO_Y, w: 212, h: 212 };
 const P2_AMMO_GUN = { type: 'image', x: 107, y: AMMO_Y - 32, w: 142, h: 142, fill: 'gunIcon', fit: 'contain', text: undefined };
 const P2_AMMO_TEXT = { x: 107, y: AMMO_Y + 31, w: 148, h: 43, size: 34 };
@@ -222,10 +237,11 @@ export function zhUiDoc(level) {
   // Landscape / square screens: the portrait column stays centred (tutorial panels, hold zone), the controls go back to the screen edges at a larger scale (doc.screenScale).
   for (const e of hud) {
     if (!e._side) continue;
-    const anchor = e.anchor[0] + e._side, x = e.x + (e._side === 'l' ? 1 : -1) * (base.design.w / 2 + 40);   // 40: margin off the screen edge
+    const anchor = e.anchor[0] + e._side, x = e.x + (e._side === 'l' ? 1 : -1) * (base.design.w / 2 + HUD_EDGE);
     e.responsive = { landscape: { anchor, x }, square: { anchor, x } };
     delete e._side;
   }
+  wideTweaks(hud);
   // KICHBAN end cards share the reference layout, with the WWZ game icon and title above the store button.
   const BTN = (win) => el(win ? 'winCta' : 'loseCta', 'button', { name: win ? 'Play Now' : 'Replay', y: 675, w: 600, h: 190, fill: '#f6a81c', radius: 28, text: win ? 'PLAY NOW' : 'REPLAY', font: 'main', size: 100, color: '#ffffff', stroke: 7, strokeColor: '#7a4300', action: 'cta', anim: { in: 'pop', delay: 0.3, idle: 'pulse' } });
   const card = (win) => [
@@ -288,11 +304,12 @@ export function hudScope(snap, dir, C, settings) {
 const HEX_LINKS = [['focusHex', 'ammoHex'], ['focusHexGun', 'ammoHexGun'], ['focusHexText', 'ammoHexText']];
 export function linkAmmoHex(doc) {
   // A document saved before the wide layouts existed: add them (controls to the screen edges, larger HUD) unless the designer already set responsive fields.
+  if (doc.screens?.hud) wideTweaks(doc.screens.hud);
   if (doc.screens?.hud && !doc.screenScale?.hud) {
     doc.screenScale = { ...doc.screenScale, hud: HUD_SCALE };
     for (const e of doc.screens.hud) {
       if (e.responsive || CENTRE_GUIDE.test(e.id) || /^(kill|medals|quickReload|cut|banner|roundText|giftBtn|boss)/.test(e.id) || /Group$/.test(e.id) && /^(holdGuide|reloadPanel|rocketPanel|fastReloadTutorial|swipe)/.test(e.id) || !/^[tmb]c$/.test(e.anchor || '') || Math.abs(e.x || 0) < 200) continue;
-      const side = e.x < 0 ? 'l' : 'r', anchor = e.anchor[0] + side, x = e.x + (side === 'l' ? 540 + 40 : -540 - 40);
+      const side = e.x < 0 ? 'l' : 'r', anchor = e.anchor[0] + side, x = e.x + (side === 'l' ? 540 + HUD_EDGE : -540 - HUD_EDGE);
       e.responsive = { landscape: { anchor, x }, square: { anchor, x } };
     }
   }

@@ -4,6 +4,7 @@
 import { mulberry32 } from '../../shared/rng.mjs';
 import { changeGun } from './scenario.mjs';
 import { routeLane } from './playable-routes.mjs';
+import { HUD_SCALE, HUD_EDGE, hudAspect } from '../hud-layout.mjs';
 import { ARRIVALS, arrivalFor, jumpPoint, jumpTime } from './terrain.mjs';
 import ogreDetectors from './ogre-detectors.json' with { type: 'json' };
 import { createMedals, MEDAL_TIERS, BOSS_SKILLS, GAS_PROP, OIL_BARREL, OGRE_BLOB, OGRE_SLAM, OGRE_SLAM_TARGET, OGRE_SKILLS, ogreClipTime, bigHandClipTime } from './p2.mjs';
@@ -1045,8 +1046,9 @@ export function createZhSim(C, { seed = 1, getAspect = () => 412 / 915, worldOcc
   let aimId = null, fireId = null;
   const inFireZone = (e) => {   // the fire button circle of the HUD document: anchor bc, design canvas 1080 x 1920, u = min(w/1080, h/1920)
     const fz = C.player.fireZone, aspect = e.aspect || 9 / 16, H = 1 / aspect, u = Math.min(1 / 1080, H / 1920);
-    const cx = 0.5 + (540 + fz.x) * u, cy = H + fz.y * u;
-    return Math.hypot(e.x - cx, e.y * H - cy) <= fz.r * u;
+    const cls = hudAspect(aspect), k = HUD_SCALE[cls] || 1, uk = u * k;   // wide frames: the HUD document anchors the button to the right edge, at a larger scale (hud-layout.mjs)
+    const cx = cls === 'portrait' ? 0.5 + (540 + fz.x) * u : 1 + (fz.x - HUD_EDGE) * uk, cy = H + fz.y * uk;
+    return Math.hypot(e.x - cx, e.y * H - cy) <= fz.r * uk;
   };
   sim.input = (e) => {
     if (!e) return;

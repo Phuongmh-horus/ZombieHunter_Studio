@@ -6,15 +6,15 @@
 
 ## 5 map được chọn cho Order 1 và Order 2 (2026-12-09, ADR 0016)
 
-| Map | ID Studio | Tuyến vào màn | Order 1 / Order 2 (byte): Studio v6 GameStorage, Xuất file ngay, Generic (đo 10/12/2026) | Số đo cũ (export CLI, trước khi tối ưu asset) |
+| Map | ID Studio | Tuyến vào màn | Order 1 / Order 2 (byte): Studio v7 GameStorage, Xuất file ngay, Generic (đo 10/12/2026) | Số đo cũ (export CLI, trước khi tối ưu asset) |
 |---|---|---|---:|---:|
-| Map 1 · Khu 1 | `wwz01_s1` | Lối phố bên hông và mái gần hơn | 3.432.298 / 3.601.755 | 4.369.958 / 4.632.176 |
-| Map 3 · Khu 3 | `wwz03_s3` | Lối hầm bên phải cho walker, chó chạy và bomber | 3.470.880 / 3.640.378 | 4.575.024 / 4.837.146 |
-| Map 7 · Khu 1 | `wwz07_s1` | Lối hai bên phố và cú rơi từ mép mái | 3.376.925 / 3.546.318 | 4.713.180 / 4.975.192 |
-| Map 5 · Khu 3 | `wwz05_s3` | Chó từ rail trên cao đáp xuống đường rồi chạy tới người chơi | 3.473.224 / 3.642.866 | 4.745.587 / **5.007.689** |
-| Map 4 · Khu 1 | `wwz04_s1` | Tuyến có sẵn dọc đường ray và qua dốc thoải | 3.508.055 / 3.677.605 | 4.981.148 / **5.243.431** |
+| Map 1 · Khu 1 | `wwz01_s1` | Lối phố bên hông và mái gần hơn | 3.224.337 / 3.344.755 | 4.369.958 / 4.632.176 |
+| Map 3 · Khu 3 | `wwz03_s3` | Lối hầm bên phải cho walker, chó chạy và bomber | 3.252.173 / 3.372.005 | 4.575.024 / 4.837.146 |
+| Map 7 · Khu 1 | `wwz07_s1` | Lối hai bên phố và cú rơi từ mép mái | 3.154.074 / 3.273.563 | 4.713.180 / 4.975.192 |
+| Map 5 · Khu 3 | `wwz05_s3` | Chó từ rail trên cao đáp xuống đường rồi chạy tới người chơi | 3.264.102 / 3.383.816 | 4.745.587 / **5.007.689** |
+| Map 4 · Khu 1 | `wwz04_s1` | Tuyến có sẵn dọc đường ray và qua dốc thoải | 3.307.786 / 3.427.785 | 4.981.148 / **5.243.431** |
 
-**Cập nhật 2026-12-10:** cột byte chính là số đo trên Studio v6 (GameStorage, upload 135) bằng nút **Xuất file ngay**, profile Generic: cả 10 bản dưới 5.000.000 byte (còn trống 1,32–1,62 MB). Trong v6 chỉ `facebook_html` vượt giới hạn 2.000.000 byte (+1.432.310 Order 1, +1.601.767 Order 2 trên Map 1 · Khu 1); các profile zip của Map 1 là 2,30 MB (Order 1) và 2,43 MB (Order 2). Cột "Số đo cũ" giữ làm lịch sử: đo trên mẫu gốc (màn 2 và 3) bằng export CLI, profile Generic, Base85 và runtime thô, khi đó Order 2 trên Map 4 Khu 1 và Map 5 Khu 3 vượt 5.000.000 byte. Bật nén runtime (`--compress --no-fit`) cho hai bản Generic này cho kết quả lần lượt **4.708.061** và **4.472.319** byte. Tọa độ preset được lưu trong `studio/src/game/sim/route-presets.json`. Các route từ dữ liệu map vẫn có thể được giữ khi kịch bản chứa chỉnh sửa riêng cho route đó.
+**Cập nhật 2026-12-10:** cột byte chính là số đo trên Studio v7 (GameStorage, upload 136, dựng từ commit `4826298`) bằng nút **Xuất file ngay**, profile Generic: cả 10 bản dưới 5.000.000 byte (còn trống 1,57–1,85 MB). Đủ 15 profile × 5 map × 2 Order (150 bản) đã đo: chỉ `facebook_html` vượt giới hạn 2.000.000 byte (vượt 1.154.086–1.427.785 byte); các profile HTML còn lại 3,15–3,43 MB, các profile zip 2,09–2,31 MB. Lưu ý: nút Xuất file ngay của v7 cần ngữ cảnh bảo mật (HTTPS hoặc localhost) vì bộ mã hóa Opus (WebCodecs) không có trên trang HTTP thường như `http://192.168.10.29:59411`. Cột "Số đo cũ" giữ làm lịch sử: đo trên mẫu gốc (màn 2 và 3) bằng export CLI, profile Generic, Base85 và runtime thô, khi đó Order 2 trên Map 4 Khu 1 và Map 5 Khu 3 vượt 5.000.000 byte. Bật nén runtime (`--compress --no-fit`) cho hai bản Generic này cho kết quả lần lượt **4.708.061** và **4.472.319** byte. Tọa độ preset được lưu trong `studio/src/game/sim/route-presets.json`. Các route từ dữ liệu map vẫn có thể được giữ khi kịch bản chứa chỉnh sửa riêng cho route đó.
 
 Dữ liệu `data/levels` vẫn chỉ có màn 1 (PLA), 2 (Order 1 trên Map 1 Khu 1) và 3 (Order 2 trên Map 1 Khu 1). Map còn lại tạo bằng Publish › Xuất hàng loạt. Hai mẫu Order mặc định chọn năm map ở bảng trên. Lựa chọn đã lưu trong trình duyệt được ưu tiên. Bản đồ khu 3 của Map 3 và Map 5 chưa có flow riêng trong `docs/maps/05_MAP_FLOWS.md` mục 3.10 ("ghi chú chung cho khu 3"). Bình gas và thùng dầu của Order 2 tự đặt theo tuyến đi của từng map.
 

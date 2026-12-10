@@ -123,9 +123,9 @@ Bảng bên phải (inspector) của phần tử: **đổi loại** (ảnh / ch�
 
 | Mạng | Dạng | Giới hạn | Ghi chú |
 |---|---|---|---|
-| generic, mraid, applovin, unity, ironsource, mintegral, liftoff, moloco, inmobi | 1 file HTML | 5 MB | 3,38–3,68 MB tùy map và Order (Studio v6, đo 10/12/2026; các mạng này chênh nhau dưới 2 KB) |
-| mintegral_zip, vungle, facebook, google, tiktok | zip | 5 MB | 2,30 MB (Order 1) và 2,43 MB (Order 2) trên Map 1 · Khu 1 |
-| facebook_html | 1 file HTML | **2 MB** | **không đạt**: 3,43 MB (Order 1) và 3,60 MB (Order 2), vượt 1,43 / 1,60 MB (xem `docs/VERIFICATION.md`) |
+| generic, mraid, applovin, unity, ironsource, mintegral, liftoff, moloco, inmobi | 1 file HTML | 5 MB | 3,15–3,43 MB tùy map và Order (Studio v7, đo 10/12/2026; các mạng này chênh nhau dưới 2 KB) |
+| mintegral_zip, vungle, facebook, google, tiktok | zip | 5 MB | 2,09–2,23 MB (Order 1) và 2,18–2,31 MB (Order 2) tùy map |
+| facebook_html | 1 file HTML | **2 MB** | **không đạt**: 3,15–3,31 MB (Order 1) và 3,27–3,43 MB (Order 2), vượt 1,15–1,43 MB (xem `docs/VERIFICATION.md`) |
 
 Tất cả chỉ mới kiểm bằng SDK giả lập (mock) của studio; mạng thật chưa duyệt.
 
