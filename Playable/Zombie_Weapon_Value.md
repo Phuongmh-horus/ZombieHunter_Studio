@@ -7,7 +7,7 @@ Máu tối đa mặc định của người chơi là 1000. Bảng A và B ghi g
 2. Chó cảm tử: 150 máu, nổ 40 sát thương, 4 m/s, nghỉ 2 s. Các mẫu đang dùng chó cảm tử.
 3. Bomber                          1500      100        2m/s
 4. Big hand                        1000      50         3m/s                        3.0s
-5. Boss Ogre                       10000     55         3m/s                        3.0s(tính tg sau khi tấn công hoặc sau khi hết hiệu ứng stun)
+5. Boss Ogre                       10000     55         2m/s                        3.0s(tính tg sau khi tấn công hoặc sau khi hết hiệu ứng stun)
 
 ## B. Vũ khí
 1. Assault Rifle: 
