@@ -1,23 +1,27 @@
-Máu tối đa player 1000
-Setup giá trị mặc định zombie và vũ khí. Sửa các giá trị này vào studio, áp dụng chung cho tất cả kịch bản. sửa các label hiện đúng theo giá trị tương ứng
-A. ZOmbie
-1. Zom thường nurse + patient: Máu 200 - dmg 15 - speed 2m/s - interval between atk 3.0s (zom fall / climb / crawl: speed 2m/s)
-2. Zom chó                         150       20         4m/s                        2.0s (Chó cảm tử có dmg nổ 40, speed 4m/s)
+# Giá trị zombie và vũ khí
+
+Máu tối đa mặc định của người chơi là 1000. Bảng A và B ghi giá trị chung, phần C ghi cấu hình riêng của mẫu đã lưu.
+
+## A. Zombie
+1. Zombie thường (nurse, patient, fall, climb, crawl): 200 máu, 15 sát thương, 2 m/s, nghỉ 3 s giữa hai đòn.
+2. Chó cảm tử: 150 máu, nổ 40 sát thương, 4 m/s, nghỉ 2 s. Các mẫu đang dùng chó cảm tử.
 3. Bomber                          1500      100        2m/s
 4. Big hand                        1000      50         3m/s                        3.0s
 5. Boss Ogre                       10000     55         3m/s                        3.0s(tính tg sau khi tấn công hoặc sau khi hết hiệu ứng stun)
 
-B. Vũ khí
+## B. Vũ khí
 1. Assault Rifle: 
 + giá trị: dmg 30 - mag 30 - interval between shot 0.15 - reload time 2.5s - reserve ammo 180
-+ FPP on screen: /mnt/DULIEU/Threejs/ZombieHunter_Studio/Playable/AssaultRifle-FPP.png
++ FPP mặc định: vị trí (0,02; −0,12; 0,15), xoay (−3,5°; −2,5°; 0°), tỉ lệ 0,45. [Ảnh Assault Rifle](AssaultRifle-FPP.png).
 2. LMG
 + giá trị: dmg 20 - mag 50 - interval 0.11 - reload 3s - reserve 300
-+ FPP    sideways 0.035, pitch -5, còn lại giống rifle
++ FPP mặc định: vị trí (0,035; −0,12; 0,15), xoay (−5°; −2,5°; 0°), tỉ lệ 0,45. Order 2 đã lưu đẩy trục Z tới 0,39.
 3. Minigun
 + giá trị: dmg 30 - mag 100 - interval 0.08 reload 2.5s - reserve infinite(Pla)
-+ FPP      /mnt/DULIEU/Threejs/ZombieHunter_Studio/Playable/Minigun-FPP.png
-4. Rocket: dmg 1000 - radius 8m - search radius 50m - cooldown 6s
++ FPP mặc định: vị trí (0,035; −0,15; 0,40), xoay (−7°; −2°; 0°), tỉ lệ 0,45. [Ảnh Minigun](Minigun-FPP.png).
+4. Rocket của hai Order: 1000 sát thương, bán kính mặc định 8 m, tầm tìm 50 m, hồi 6 s. Xem bán kính ghi đè ở bảng C.
+
+Minigun mặc định bắt đầu bắn sau 0,5 s quay nòng. Màn PLA dùng mã `w50`, còn hai Order đổi sang `play_minigun`.
 
 ## C. Giá trị mẫu lưu trong Studio (11/12/2026)
 
@@ -28,7 +32,7 @@ Bảng A và B ghi mặc định chung. Các mẫu lưu cục bộ trong `studio
 | Map đang lưu | Map 5 Khu 3 | Map 1 Khu 1 |
 | Big Hand | 1500 máu | 2,5 m/s |
 | Chó tự nổ | 5 m/s | 4 m/s |
-| Boss Ogre | 2 m/s | 2 m/s |
+| Boss Ogre | 2 m/s trong bảng chỉ số của mẫu | 2 m/s |
 | Minigun | 30 sát thương | 50 sát thương |
 | Bán kính nổ tên lửa | 5 m | 7 m |
 | Vật gây nổ | 2 thùng dầu, bán kính 5 m, 1000 sát thương lên boss | 2 thùng dầu, bán kính 5 m, 500 sát thương lên boss |
@@ -47,4 +51,6 @@ Order 2 có 17 zombie trong đợt 1 và một Ogre ở đợt 2. Minigun rơi k
 | Tên lửa nổ | 0,95 | 3 |
 | Tên lửa bay | 0,75 | — |
 
-Đây là giá trị từ `studio/src/game/engine/audio.js`. Khoảng cách giữa các phát súng trong bảng B chi phối gameplay.
+Đây là giá trị từ `studio/src/game/engine/audio.js`. Khoảng cách giữa các phát súng trong bảng B chi phối gameplay. Hai mẫu có giới hạn chung 2 lần/s cho nhóm tiếng chết nữ, nam và chó, 2 lần/s cho tiếng vỡ đầu và 0,8 lần/s cho multikill.
+
+Cài đặt mã hóa âm thanh là một lớp riêng. Studio đang lưu ba clip bắn ở mono 96 kbps, gain 1 và toàn bộ thời lượng. Clip nổ và bay của tên lửa dùng mono 48 kbps, gain 1 và cắt lần lượt đến khoảng 1,504 s và 1,199 s. [Thiết lập Assets](../studio/docs/ASSETS.md).

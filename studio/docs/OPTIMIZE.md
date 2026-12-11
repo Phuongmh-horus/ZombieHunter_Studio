@@ -27,7 +27,17 @@ Bản xuất **vượt 5 MB chỉ được báo, không bao giờ tự cắt** (
 
 Áp dụng một preset là một bước hoàn tác. Chất lượng ảnh/âm thanh, mức model và tầng asset dùng chung cho Studio qua `settings.assetGlobal`, `settings.modelGlobal` và `settings.quality.assetTier`. Tầng mặc định của Zombie Hunter là `lite`. Mặc định ảnh dùng chất lượng 80 và 50% kích thước nguồn, có quy tắc riêng cho thư mục UI và texture production. Model mặc định giữ 75% chi tiết.
 
+| Cấu hình | Chất lượng ảnh / tỉ lệ kích thước | Âm thanh chung | Model | Tầng |
+|---|---|---|---|---|
+| Mặc định Studio | 80 / 50% | Dùng thiết lập riêng của clip nếu có | 75% | `lite` |
+| Chất lượng | Bỏ mức chung | Bỏ mức chung | Bỏ mức chung và ghi đè model đang mở | `lite` |
+| Cân bằng | 82 / 100% | 64 kbps, giữ tối đa 2 kênh, gain 1 | Giữ mức đang dùng | `lite` |
+| Nhỏ nhất | 55 / 50% | 16 kbps, mono, gain 1 | Giữ mức đang dùng | `lite` |
+
+Preset của Zombie Hunter lấy `lite` làm tầng mặc định của adapter. Muốn chọn `ad` (mesh/clip production, texture lite), đổi tầng ở phần chất lượng asset. Quy tắc thư mục UI production và texture production vẫn áp dụng.
+
 Các chỉnh sửa theo từng dự án gồm:
+
 - `settings.assetPrefs[path]`: chỉnh riêng một ảnh/âm thanh (module Assets, `assets/fx.js setPref`).
 - `settings.modelDetail[id]`: độ chi tiết mesh (Model Lab).
 - `settings.audio.bgm` / `settings.audio.enabled`: loại nhạc / âm thanh.

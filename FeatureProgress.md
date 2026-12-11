@@ -15,12 +15,12 @@ Studio Three.js một file HTML (`studio/`, Preact + Three.js) để người kh
 | B2 map đúng | Công thức fog/near/thứ tự vẽ đúng Unity (ADR 0005); **chưa có ảnh Unity để so từng map** |
 | B3 SFX/VFX | PLA là chuẩn (ADR 0005, 0010); tracer, viền đỏ zombie chưa tìm ra nguồn; âm bắn carbine/LMG là chọn tạm |
 | B5 KICHBAN (màn 2) | **Xong** (ADR 0008): carbine → minigun rơi → boss + 2 tên lửa → store |
-| Playable 2 / KICHBAN 2 (màn 3) | **Xong, chọn/xuất được** (ADR 0013): 8 công tắc mới trơ khi tắt, HUD ref, hướng dẫn đóng băng, huy hiệu, bình gas, boss + cutscene + choáng |
-| Tab Tối ưu | **Xong** (ADR 0011, `studio/docs/OPTIMIZE.md`) + mục "Bản xuất hàng loạt" |
+| Playable 2 / KICHBAN 2 (màn 3) | **Chọn và xuất được**. Mẫu lưu có 17 zombie + Ogre, HUD P2, hướng dẫn đóng băng, 2 thùng dầu và cutscene 3 s. Huy hiệu tắt, tiếng multikill vẫn bật. [Setup hiện hành](docs/SCENARIOS.md#ba-mẫu-đang-mở-trong-studio) |
+| Tab Tối ưu | Mặc định WebP 80 ở 50%, model 75% và tầng lite. Mức chung áp dụng khi đổi mẫu. [Chi tiết preset](studio/docs/OPTIMIZE.md) |
 | Xuất hàng loạt map × mạng | **Xong** (ADR 0012): Publish › Xuất file, một zip `<map>/<mạng>/<file>` |
 | Zombie stats, ánh sáng, Loading, thẻ kết | **Xong** (ADR 0011, 0012); ánh sáng nướng của map không dời được |
 | Giá trị zombie/vũ khí mặc định, pose súng FPP, cỡ chữ + cột nhãn panel | **Xong** (2026-12-03, mục 3): số của `Playable/Zombie_Weapon_Value.md` áp dụng cho mọi kịch bản |
-| 5 map được chọn (2026-12-09, ADR 0016) | Map 1 Khu 1, Map 3 Khu 3, Map 7 Khu 1, Map 5 Khu 3, Map 4 Khu 1 cho cả Order 1 và Order 2. Generic với runtime thô vượt 5 MB ở Order 2 trên Map 4 Khu 1 và Map 5 Khu 3 (`docs/SCENARIOS.md`) |
+| 5 map được chọn (2026-12-09, ADR 0016) | Map 1 Khu 1, Map 3 Khu 3, Map 7 Khu 1, Map 5 Khu 3, Map 4 Khu 1 cho cả Order 1 và Order 2. Số đo Generic ngày 10/12 trên Studio v7 là 3,15–3,43 MB. [Bảng dung lượng theo map](docs/SCENARIOS.md#5-map-được-chọn-cho-order-1-và-order-2-2026-12-09-adr-0016) |
 | **Còn mở** | Asset thay thế, playtest boss (mục 4). Map 6 không còn trong danh sách được chọn |
 
 ## 3. Đã làm (tóm tắt, theo phiên)

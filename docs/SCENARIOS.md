@@ -2,7 +2,52 @@
 
 **Mẫu trong bản build ngày 11/12/2026** gồm màn 1 PLA, màn 2 Order 1 và màn 3 Order 2. Hai mẫu Order gốc ở Map 1 Khu 1. Bản lưu cục bộ mở Order 1 trên Map 5 Khu 3 và Order 2 trên Map 1 Khu 1. Xem chỉ số riêng trong [giá trị zombie và vũ khí](../Playable/Zombie_Weapon_Value.md).
 
-**Cập nhật 2026-12-02 (ADR 0008, `Playable/KICHBAN.md`).** Màn giao hàng (`data/levels`): **1** = bản gốc PLA (`BotConfigGameZombie 1`, 18 zombie); **2–6** = kịch bản KICHBAN trên năm map; **7–11** = preset S0–S4 cũ (bảng bên dưới, nay là thư viện, không giao hàng). Sinh bằng `node pipeline/scenarios/build.mjs` (hàm thuần trên bản gốc PLA; `--check` chạy bot).
+**Lịch sử 2026-12-02 (ADR 0008, `Playable/KICHBAN.md`).** Màn giao hàng khi đó (`data/levels`): **1** = bản gốc PLA (`BotConfigGameZombie 1`, 18 zombie); **2–6** = kịch bản KICHBAN trên năm map; **7–11** = preset S0–S4 cũ (bảng bên dưới, nay là thư viện, không giao hàng). Sinh bằng `node pipeline/scenarios/build.mjs` (hàm thuần trên bản gốc PLA; `--check` chạy bot).
+
+## Ba mẫu đang mở trong Studio
+
+Đối chiếu ngày 11/12/2026 với Studio tại `127.0.0.1:5159`. Máy chủ đọc mẫu gốc từ `studio/data/levels/` và nội dung đã lưu từ `studio/data/sample-overrides/`. Bản offline đóng gói cả hai. Bảng này ghi giá trị Studio nạp khi mở mẫu đã lưu.
+
+| Thiết lập | Màn 1 · PLA | Màn 2 · Order 1 | Màn 3 · Order 2 |
+|---|---|---|---|
+| Map | `wwz02` | `wwz05_s3` · Map 5 Khu 3 | `wwz01_s1` · Map 1 Khu 1 |
+| Súng đầu và thao tác | Weapon50, giữ để bắn | Assault Rifle, nút FIRE | LMG, giữ để bắn |
+| FOV | Theo camera map | 60° | 60° |
+| Lightmap / độ sáng / ambient | 1 / 1 / 1 | 1,5 / 1,5 / 1,5 | 1,5 / 1,2 / 1,2 |
+| Nhịp đợt | 1 đợt, 18 con | 2 đợt, 10 + 10 con | 2 đợt, 17 + 1 con; một con trong đợt 1 đứng yên cho hướng dẫn |
+| Quà có thời điểm cố định | RapidFire ở 6 s, quà súng ở 10 s | RapidFire ở 6 s đợt 1 | Không đặt quà theo thời gian |
+| Quà đổi sang Minigun | Theo nhịp gốc PLA | Khi dọn đợt 1, tự nhận sau 5 s và mở store khi nhận | Khi đợt 1 còn 14 con, tự nhận sau 5 s; tiếp tục chơi |
+| Cảnh báo máu thấp | Tắt | Bật ở 30% | Tắt |
+| Tên lửa | Tắt | 2 quả ở đợt 2, bán kính 5 m, hướng dẫn nút tắt | 2 quả ở đợt 2, bán kính 7 m, đóng băng để hướng dẫn nút |
+| Vật gây nổ đặt tay | — | 2 thùng dầu, bán kính 5 m, 1000 sát thương lên boss | 2 thùng dầu, bán kính 5 m, 500 sát thương lên boss |
+| HUD và cảnh báo | HUD PLA | HUD gọn, banner theo sự kiện và viền zombie đỏ | HUD P2, tắt hàng huy hiệu và cảnh báo boss, giữ tiếng multikill |
+| Kết thúc | Theo mẫu PLA | Thắng/thua, chạm end card mở store | Thắng/thua, chạm end card mở store |
+
+Cả ba mẫu đặt máu người chơi 1000, độ nhạy 1, slerp 20, yaw từ −37° đến 37°, pitch từ −30° đến 30°, góc ngắm đầu `[0, 0]`. Hai Order đặt `endcard.afterSeconds = 0` và dùng độ trễ kết quả 1,5 s của sim. Cả hai mở GET MORE sau khi hết tên lửa. Chỉ số vũ khí, zombie và âm thanh nằm trong [bảng giá trị](../Playable/Zombie_Weapon_Value.md).
+
+### Nhịp từng nhóm trong hai mẫu đã lưu
+
+Mốc giây tính từ đầu đợt. Cột nhịp là khoảng cách giữa hai lần spawn trong nhóm.
+
+| Mẫu · đợt | Nhóm theo thứ tự trong kịch bản | Số con | Bắt đầu (s) | Nhịp (s) |
+|---|---|---:|---:|---:|
+| Order 1 · 1 | Suit | 2 | 0,5 | 4 |
+| Order 1 · 1 | Woman Mix | 2 | 2 | 5 |
+| Order 1 · 1 | Suit | 3 | 10 | 3 |
+| Order 1 · 1 | Chó tự nổ | 2 | 12 | 4 |
+| Order 1 · 1 | Chó tự nổ, tuyến nhảy | 1 | 12 | 0,5 |
+| Order 1 · 2 | Big Hand | 3 | 0,5 | 7 |
+| Order 1 · 2 | Suit | 7 | 1 | 2,5 |
+| Order 2 · 1 | Suit, tuyến trái | 4 | 1 | 2 |
+| Order 2 · 1 | Woman Mix | 4 | 2 | 1,5 |
+| Order 2 · 1 | Chó tự nổ | 3 | 5 | 3 |
+| Order 2 · 1 | Woman Mix | 4 | 6 | 2 |
+| Order 2 · 1 | Suit | 2 | 9 | 2 |
+| Order 2 · 2 | Ogre | 1 | 0,3 | — |
+
+Order 2 đưa một walker của đợt 1 ra đứng yên cho hướng dẫn; đồng hồ spawn của đợt chạy sau khi hạ nó. Tham số đặt zombie hướng dẫn là khoảng cách 25 m và góc lệch mặc định 4°. Hướng dẫn nạp kích hoạt khi còn 5 viên. Nạp nhanh chạy ở 0,5×, cộng 40 hoặc 80 viên, vùng hoàn hảo chiếm 25% thanh. Ogre dùng cutscene 3 s, giới thiệu 2,5 s, điểm yếu 800 máu tồn tại 5 s, choáng 3,5 s. Rung khi trúng đòn có thời lượng 0,15 s và biên độ 0,03. VFX `BomberExplotion_1` dùng tỉ lệ 0,7.
+
+Order 1 có 1 điểm spawn chỉnh tay, 2 tuyến có waypoint chỉnh và 1 tuyến thêm. Order 2 có 3 điểm spawn chỉnh tay, 7 tuyến có waypoint chỉnh, 3 điểm bắt đầu tuyến riêng và 1 tuyến thêm. Tọa độ nằm trong `layout` của mẫu lưu. Khi xuất sang map khác, Studio lấy layout của map đích và đặt lại vật gây nổ theo tuyến.
 
 ## 5 map được chọn cho Order 1 và Order 2 (2026-12-09, ADR 0016)
 
@@ -60,7 +105,7 @@ Cùng một kịch bản, chỉ khác map và tên (test `tools/tests/zh_playabl
 
 Điều khoản trung thực: tự mở store khi nhận súng **không** làm vì nhiều mạng cấm chuyển hướng không do chạm (`cta.autoAfterSec` bị khoá theo profile); thay bằng nút bấm. "Nhấp nháy" của hai nút kết là nhịp phóng to (`pulse`), chữ và bàn tay là nhấp nháy mờ (`blink`, idle mới của UI runtime). Chỉ số súng carbine / LMG là **giá trị studio** (xem `docs/GAMEPLAY.md`), minigun = `Weapon50` của PLA; kích thước sát thương tên lửa là giá trị studio. Bot kiểm tra (số đo cũ của đợt 02/12, trước khi đổi số mặc định, chưa đo lại): thắng 24–38 s, không mất máu; người đứng yên thua sau ~51–63 s.
 
-## KICHBAN 2 — playable 2 (màn 3, 2026-12-03, ADR 0013)
+## KICHBAN 2 — bản thiết kế ban đầu (2026-12-03, ADR 0013)
 
 Dựng lại playable tham chiếu `html_ZH14_op4_Playable_Tutorial_Manh.html` với map / súng / zombie của mình (`Playable/KICHBAN.md` "Order playable 2"). Sinh bằng `kichban2()` (`pipeline/scenarios/build.mjs`), Map 1; map khác = Publish › Xuất hàng loạt (`withMap`; bình gas tự đặt theo tuyến đi của map).
 
@@ -70,7 +115,7 @@ Dựng lại playable tham chiếu `html_ZH14_op4_Playable_Tutorial_Manh.html` v
 4. **Đợt 2**: **một boss** (cập nhật 07/12: **Ogre** thay BigHand, 10000 máu / 55 sát thương / 3 m/s theo số mặc định chung; lúc dựng ban đầu là BigHand 20 000 / 60 / 1,35 m/s) vào bằng cutscene 3,5 s + rung nhẹ; khi nó tấn công: hoạt ảnh chậm 0,2× + điểm yếu hiện (đỏ, 800 máu, 5 s; số lúc dựng, chưa đối chiếu lại sau khi chuyển sang Ogre), đủ sát thương → **choáng** (ngắt đòn, tiếng + rung), rocket nổ trúng cũng làm choáng; bị đánh → rung màn hình. Mở nút tên lửa kèm hướng dẫn đóng băng, 2 quả, hồi 6 s, hết thì GET MORE → store.
 5. **Kết**: như KICHBAN 1 (thẻ thắng / thua của ADR 0012: tên game, YOU WIN / YOU LOSE, PLAY NOW / REPLAY nhấp nháy → store).
 
-Bot kiểm tra (số đo cũ của 03/12, trước khi đổi số mặc định và boss, chưa đo lại): thắng 36–48 s; người đứng yên thua ~43 s. Xem dung lượng Order 2 hiện hành ở mục “5 map được chọn”.
+Bot kiểm tra ngày 03/12, trước khi đổi số mặc định và boss, thắng 36–48 s. Người đứng yên thua khoảng 43 s. Mục “5 map được chọn” lưu số đo dung lượng ngày 10/12.
 
 ## Ánh sáng và số liệu (2026-12-02, ADR 0011)
 
@@ -115,15 +160,15 @@ Nhận xét trung thực:
 3. Thư viện › **Lưu thành preset** (lưu trong trình duyệt) và **Tải file .json** để chia sẻ.
 4. Chơi thử (nút Chơi thử / PlayTest), rồi Xuất bản.
 
-### Cập nhật 2026-12-10 — số mặc định mới của KICHBAN 2 (màn 3)
+### Thay đổi mẫu gốc Order 2 từ ngày 10/12/2026
 
-Các mục 1 và 3 ở trên là kết quả của task gốc (03/12); giữ lại làm lịch sử. Từ 10/12 mặc định của `kichban2()` là:
+Mẫu gốc được sinh bởi `kichban2()`. Giá trị của mẫu đã chỉnh nằm ở bảng đầu tài liệu.
 
 - **Tắt cơ chế huy hiệu multikill và hàng thành tựu trên HUD.** `mechanics.medals.enabled = false`; `p2Elements()` (`src/game/hud2.mjs`) không sinh `medalDim/On/Cnt0-4` nữa (có tham số `p2Elements({ medals: true })` để dựng lại hàng đó) và `hudDoc.assets` không mang 5 sprite huy hiệu. Tiếng multikill / megakill cổ điển (`SOUNDS.multiKill`, 3 kill trong 1 s: multikill, megakill, Monsters_kill) **vẫn bật**, không dính tới cơ chế huy hiệu (cập nhật cùng ngày). Code `medals` / `MEDAL_TIERS` / sự kiện `medal` giữ nguyên, chỉ không bật.
 - **Zombie đợt 1: 14 → 17 con thường** (3 + 5 + 3 + 2 + 1 + 3), cộng boss = **18** trên thanh tiêu diệt (trước đó 15).
 - **Quà súng rơi sớm hơn**: `roundGift.atLeft` **→ 14** (số cũ trong mặc định là 2; bản Studio đã lưu đè là 10). Với 17 con thì minigun rơi sau khi giết con thứ 3 thay vì cuối đợt. Trường này là "Rơi khi còn ≤ zombie" trong Kịch bản › Cơ chế.
 - **Khối "Vũ khí và đạn" và bản sao "Nút nạp đạn hướng dẫn"** nâng lên 16 đơn vị thiết kế (`AMMO_Y = -123`, trước -107; `src/game/hud.mjs`) để ô lục giác chạm chân thanh máu. Hai nhóm vẫn là hai nhóm: bản sao hướng dẫn phải nằm *trên* lớp làm tối nên không thể gộp vào cùng một nhóm liền kề; chúng đã được liên kết (`linkAmmoHex`: sửa bản sao thì ô thật theo) và dùng chung hằng số vị trí.
-- Mẫu lưu cục bộ `data/sample-overrides/3.json` cũng tắt huy hiệu, giữ HUD không có hàng thành tựu và giữ 17 zombie đợt 1 cùng ngưỡng rơi quà 14. Mẫu này hướng dẫn nạp khi còn 5 viên, cộng 40/80 viên khi nạp nhanh, tự nhặt súng sau 5 s và dùng cutscene Ogre 3 s. Mẫu gốc tương ứng là 3 viên, 30/50 viên, 6 s và 3,5 s.
+- Mẫu gốc hướng dẫn nạp khi còn 3 viên, cộng 30/50 viên khi nạp nhanh, tự nhặt súng sau 6 s và dùng cutscene Ogre 3,5 s.
 - Bản ngày 11/12 mang viền zombie `#fd171e`, nét 1, độ đục 1. Âm chết nữ, nam và chó dùng chung giới hạn 2 lần/s. Tiếng vỡ đầu giới hạn 2 lần/s, multikill 0,8 lần/s. Chạm nền hoặc nút CTA trên end card thắng/thua đều mở store.
 - Bình gas tự đặt dùng khoảng cách 7–32 m theo tọa độ đã làm tròn và lưu. Các điểm đặt tay của mẫu lưu vẫn đi theo dữ liệu bố cục.
 - Bot kiểm tra (`build.mjs --check`, màn 3): thắng 57–62 s ở mọi mức kỹ năng, máu thấp nhất ≥ 95 %; người đứng yên thua (timeout 120 s).

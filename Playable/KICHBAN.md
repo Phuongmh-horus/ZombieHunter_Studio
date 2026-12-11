@@ -1,4 +1,14 @@
-Order playable 1.
+# Kịch bản playable
+
+## Cấu hình đang chạy ngày 11/12/2026
+
+- **Order 1, màn 2** mở ở Map 5 Khu 3 với Assault Rifle, nút FIRE, FOV 60° và ánh sáng 1,5 / 1,5 / 1,5 (lightmap / brightness / ambient). Đợt 1 có 10 zombie, RapidFire ở giây 6. Dọn hết đợt thì minigun rơi. Nhận súng bằng cách bắn trúng hoặc đợi 5 s, sau đó mở store. Đợt 2 có 3 Big Hand và 7 zombie thường. Mở 2 tên lửa, bán kính 5 m, hồi 6 s. Mẫu lưu tắt hướng dẫn nút tên lửa.
+- **Order 2, màn 3** mở ở Map 1 Khu 1 với LMG, giữ để bắn, FOV 60° và ánh sáng 1,5 / 1,2 / 1,2. Zombie hướng dẫn đứng cách 25 m. Đợt 1 có 17 zombie (14 walker, 3 chó tự nổ). Minigun rơi khi còn 14 con, nhận súng rồi tiếp tục chơi. Hướng dẫn nạp ở 5 viên, nạp nhanh cộng 40/80 viên. Đợt 2 có một Ogre và cutscene 3 s. Mở 2 tên lửa, bán kính 7 m, hồi 6 s, có hướng dẫn đóng băng. Tắt hàng huy hiệu và giữ tiếng multikill/megakill.
+- Cả hai mẫu có 2 thùng dầu đặt tay, viền zombie đỏ và nút GET MORE khi hết tên lửa. End card hiện khi thắng/thua, chạm nền hoặc nút CTA để mở store.
+
+Xem [nhịp từng nhóm và các cài đặt chi tiết](../docs/SCENARIOS.md#ba-mẫu-đang-mở-trong-studio) và [bảng chỉ số](Zombie_Weapon_Value.md).
+
+## Brief gốc của Order 1
 - 1 kịch bản chung, 5 map tự chọn, chỉ hiện những UI cơ bản giống ảnh ref 
 - (Ghi chú 2026-12-09) 5 map được chọn, dùng cho cả Order 1 và Order 2: Map 1 Khu 1 (`wwz01_s1`), Map 3 Khu 3 (`wwz03_s3`), Map 7 Khu 1 (`wwz07_s1`), Map 5 Khu 3 (`wwz05_s3`), Map 4 Khu 1 (`wwz04_s1`). Xem `docs/adr/0016-nam-map-duoc-chon.md`.
 - Phía trên có thanh máu, text "Kill Them All" hoặc tương tự và lượng đạn giống ref: /mnt/DULIEU/GameGoc/WorldWarZ/Assets/_Game/Playable/Screenshot from 2026-11-30 11-28-50.png
@@ -24,7 +34,7 @@ Endcard:
 - Nếu user chơi thắng => Hiện end card gồm tên game + UI thắng + nút Play Now nhấp nháy => Nhấn vào button chuyển sang store
 - Trên bản Studio hiện hành, chạm nền hoặc nút CTA của end card thắng/thua đều mở store.
 
-Order playable 2
+## Brief gốc của Order 2
 - Sửa lại Playable ref: /home/phuongmh/Downloads/html_ZH14_op4_Playable_Tutorial_Manh.html; giữ nguyên gameplay, chỉ thay các map, vũ khí, zombie khác.
 - Phía trên có thanh tiến độ tiêu diệt zombie và hàng ngang các thành tựu multikill (CẬP NHẬT 2026-12-10: tắt huy hiệu và hàng thành tựu, vẫn phát tiếng multikill/megakill); bên trái có thanh máu và ô hiển thị số đạn, đồng thời ô đó cũng là nút reload. Giống trong ref: /mnt/DULIEU/Threejs/ZombieHunter_Studio/Playable/Screenshot from 2026-12-03 09-47-41.png
 - Chọn model súng có cánh tay cầm(LMG)

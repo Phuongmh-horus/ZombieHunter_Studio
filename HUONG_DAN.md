@@ -79,8 +79,8 @@ Công tắc của các cơ chế có thật. Nhãn cho biết nguồn: **PLA**, 
 ### 3.6 Kết thúc
 - **Hiện màn kết thúc sau … giây chơi** (0 = khi thắng/thua).
 - **Thua mềm**: máu về 0 thì zombie đứng im, rơi súng quà, đổi súng rồi hiện CTA (như playable mẫu).
-- **Chất lượng asset**: *Quảng cáo* (mặc định: mesh và animation như Unity, texture 512 px như playable PLA thật) hoặc *Lite* (nhẹ hơn nhưng giảm mesh, khác Unity).
-- Link store: **một link chung** cho mọi kịch bản (`com.horus.zombie.war`), sửa ở Xuất bản › Ad.
+- **Chất lượng asset** dùng chung cho Studio. **Lite** là mặc định của Zombie Hunter (mesh, clip và texture lite). **Quảng cáo** dùng mesh và clip production với texture lite. Xem [thiết lập Tối ưu](studio/docs/OPTIMIZE.md).
+- Mặc định mở trang Google Play của `com.horus.zombie.war`. Sửa link ở Xuất bản › Ad. Hai Order dùng chạm nền hoặc nút CTA trên end card để mở store. [Xem các mẫu đang chạy](docs/SCENARIOS.md#ba-mẫu-đang-mở-trong-studio).
 
 ### 3.7 Đối tượng đang chọn (thẻ Thuộc tính)
 Bấm một vật trong cảnh 3D hoặc trong danh sách bên trái (vật phẩm, **điểm ra zombie**, camera người chơi): thẻ **Thuộc tính** mở và hiện
@@ -140,4 +140,4 @@ Tất cả chỉ mới kiểm bằng SDK giả lập (mock) của studio; mạng
 - *Muốn khó hơn?* Tăng số chó/bomber, giảm giãn cách, hạ máu khởi đầu, chạy bot kiểm tra.
 
 ### Cỡ chữ và cột nhãn
-Nút **thanh trượt** trên thanh trên (cạnh Giao diện): **Cỡ chữ panel** (90–150 %, chỉ phóng nội dung trong panel, khung nhìn và thanh trên giữ nguyên) và **Cột nhãn** (80–220 px, độ rộng phần tên trước ô nhập; nhãn dài tự xuống dòng). Lưu theo trình duyệt. Panel vẫn kéo rộng bằng thanh chia ở mép dock, thả nổi hoặc phóng to (F11); tab trong panel cuộn ngang khi hẹp.
+Nút **thanh trượt** trên thanh trên (cạnh Giao diện): **Cỡ chữ panel** (mặc định 100%, khoảng 90–150%, bước 5 điểm phần trăm) và **Cột nhãn** (mặc định 104 px, khoảng 80–220 px, bước 4 px). Lưu theo trình duyệt. Panel vẫn kéo rộng bằng thanh chia ở mép dock, thả nổi hoặc phóng to (F11); tab trong panel cuộn ngang khi hẹp.
