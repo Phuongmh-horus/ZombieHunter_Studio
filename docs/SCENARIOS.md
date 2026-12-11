@@ -13,14 +13,14 @@
 | Map | `wwz02` | `wwz05_s3` · Map 5 Khu 3 | `wwz01_s1` · Map 1 Khu 1 |
 | Súng đầu và thao tác | Weapon50, giữ để bắn | Assault Rifle, nút FIRE | LMG, giữ để bắn |
 | FOV | Theo camera map | 60° | 60° |
-| Lightmap / độ sáng / ambient | 1 / 1 / 1 | 1,5 / 1,5 / 1,5 | 1,5 / 1,2 / 1,2 |
+| Lightmap / độ sáng / ambient | 1 / 1 / 1 | 1 / 1,5 / 1,5 | 1,5 / 1,5 / 1,5 |
 | Nhịp đợt | 1 đợt, 18 con | 2 đợt, 10 + 10 con | 2 đợt, 17 + 1 con; một con trong đợt 1 đứng yên cho hướng dẫn |
 | Quà có thời điểm cố định | RapidFire ở 6 s, quà súng ở 10 s | RapidFire ở 6 s đợt 1 | Không đặt quà theo thời gian |
 | Quà đổi sang Minigun | Theo nhịp gốc PLA | Khi dọn đợt 1, tự nhận sau 5 s và mở store khi nhận | Khi đợt 1 còn 14 con, tự nhận sau 5 s; tiếp tục chơi |
 | Cảnh báo máu thấp | Tắt | Bật ở 30% | Tắt |
-| Tên lửa | Tắt | 2 quả ở đợt 2, bán kính 5 m, hướng dẫn nút tắt | 2 quả ở đợt 2, bán kính 7 m, đóng băng để hướng dẫn nút |
-| Vật gây nổ đặt tay | — | 2 thùng dầu, bán kính 5 m, 1000 sát thương lên boss | 2 thùng dầu, bán kính 5 m, 500 sát thương lên boss |
-| HUD và cảnh báo | HUD PLA | HUD gọn, banner theo sự kiện và viền zombie đỏ | HUD P2, tắt hàng huy hiệu và cảnh báo boss, giữ tiếng multikill |
+| Tên lửa | Tắt | 2 quả ở đợt 2, bán kính 5 m, hướng dẫn nút tắt | 2 quả ở đợt 2, bán kính 5 m, đóng băng để hướng dẫn nút |
+| Vật gây nổ đặt tay | — | 2 thùng dầu, bán kính 4 m, 1000 sát thương lên boss | 2 thùng dầu, bán kính 4 m, 1000 sát thương lên boss |
+| HUD và cảnh báo | HUD PLA | HUD gọn, banner theo sự kiện và viền zombie đỏ | HUD P2, hàng huy hiệu và cảnh báo boss, giữ tiếng multikill |
 | Kết thúc | Theo mẫu PLA | Thắng/thua, chạm end card mở store | Thắng/thua, chạm end card mở store |
 
 Cả ba mẫu đặt máu người chơi 1000, độ nhạy 1, slerp 20, yaw từ −37° đến 37°, pitch từ −30° đến 30°, góc ngắm đầu `[0, 0]`. Hai Order đặt `endcard.afterSeconds = 0` và dùng độ trễ kết quả 1,5 s của sim. Cả hai mở GET MORE sau khi hết tên lửa. Chỉ số vũ khí, zombie và âm thanh nằm trong [bảng giá trị](../Playable/Zombie_Weapon_Value.md).
@@ -53,11 +53,13 @@ Order 1 có 1 điểm spawn chỉnh tay, 2 tuyến có waypoint chỉnh và 1 tu
 
 | Map | ID Studio | Tuyến vào màn | Order 1 / Order 2 (byte): Studio v7 GameStorage, Xuất file ngay, Generic (đo 10/12/2026) | Số đo cũ (export CLI, trước khi tối ưu asset) |
 |---|---|---|---:|---:|
-| Map 1 · Khu 1 | `wwz01_s1` | Lối phố bên hông và mái gần hơn | 3.224.337 / 3.344.755 | 4.369.958 / 4.632.176 |
+| Map 1 · Khu 1 | `wwz01_s1` | Lối phố bên hông và mái gần hơn | 3.224.337 / 3.344.755 (v7); Studio v8 Order 2: **3.381.949** (+~37 KB) | 4.369.958 / 4.632.176 |
 | Map 3 · Khu 3 | `wwz03_s3` | Lối hầm bên phải cho walker, chó chạy và bomber | 3.252.173 / 3.372.005 | 4.575.024 / 4.837.146 |
 | Map 7 · Khu 1 | `wwz07_s1` | Lối hai bên phố và cú rơi từ mép mái | 3.154.074 / 3.273.563 | 4.713.180 / 4.975.192 |
 | Map 5 · Khu 3 | `wwz05_s3` | Chó từ rail trên cao đáp xuống đường rồi chạy tới người chơi | 3.264.102 / 3.383.816 | 4.745.587 / **5.007.689** |
 | Map 4 · Khu 1 | `wwz04_s1` | Tuyến có sẵn dọc đường ray và qua dốc thoải | 3.307.786 / 3.427.785 | 4.981.148 / **5.243.431** |
+
+**Cập nhật 2026-12-11:** Studio v8 đo lại Order 2 trên Map 1 = 3.381.949 byte (Generic, Xuất file ngay), tăng khoảng 37 KB so với v7 do Studio-wide tối ưu và sample-overrides; các ô khác trong bảng vẫn là số v7 cho tới khi đo lại. `build/export-cli.mjs` nay áp `data/sample-overrides/<id>.json` lên `data/levels/<id>.json` (cờ `--raw` để bỏ), nhưng chưa áp Studio-wide asset/model defaults nên số CLI (Order 2 Map 1: 3.513.644 byte) lớn hơn số trên nút Xuất file ngay.
 
 **Cập nhật 2026-12-10:** cột byte chính là số đo trên Studio v7 (GameStorage, upload 136, dựng từ commit `4826298`) bằng nút **Xuất file ngay**, profile Generic: cả 10 bản dưới 5.000.000 byte (còn trống 1,57–1,85 MB). Đủ 15 profile × 5 map × 2 Order (150 bản) đã đo: chỉ `facebook_html` vượt giới hạn 2.000.000 byte (vượt 1.154.086–1.427.785 byte); các profile HTML còn lại 3,15–3,43 MB, các profile zip 2,09–2,31 MB. Lưu ý: nút Xuất file ngay của v7 cần ngữ cảnh bảo mật (HTTPS hoặc localhost) vì bộ mã hóa Opus (WebCodecs) không có trên trang HTTP thường như `http://192.168.10.29:59411`. Cột "Số đo cũ" giữ làm lịch sử: đo trên mẫu gốc (màn 2 và 3) bằng export CLI, profile Generic, Base85 và runtime thô, khi đó Order 2 trên Map 4 Khu 1 và Map 5 Khu 3 vượt 5.000.000 byte. Bật nén runtime (`--compress --no-fit`) cho hai bản Generic này cho kết quả lần lượt **4.708.061** và **4.472.319** byte. Tọa độ preset được lưu trong `studio/src/game/sim/route-presets.json`. Các route từ dữ liệu map vẫn có thể được giữ khi kịch bản chứa chỉnh sửa riêng cho route đó.
 
@@ -73,9 +75,9 @@ Dữ liệu `data/levels` vẫn chỉ có màn 1 (PLA), 2 (Order 1 trên Map 1 K
 | Chó cảm tử (`bot_zom_dog_suicide`; bản đồ chưa có chó thường) | 150 | 40 (nổ) | 4 m/s | 2,0 s |
 | Bomber | 1500 | 100 | 2 m/s | — |
 | Big Hand | 1000 | 50 | 3 m/s | 3,0 s |
-| Boss Ogre | 10000 | 55 | 3 m/s | 3,0 s (sau đòn hoặc sau choáng) |
+| Boss Ogre | 10000 | 55 | 2 m/s | 3,0 s (sau đòn hoặc sau choáng) |
 
-Người chơi: máu tối đa **1000**. Súng: Assault Rifle 30 dmg / 30 viên / 0,15 s / nạp 2,5 s / dự trữ 180; LMG 20 / 50 / 0,11 s / 3 s / 300; Minigun 30 / 100 / 0,08 s / 2,5 s / dự trữ vô hạn (thân súng PLA Weapon50). **Đạn dự trữ theo từng súng** (`weapons[id].reserve`, `null` = vô hạn); đổi súng thì nạp lại dự trữ của súng mới; số trong `player.reserve` chỉ còn đặt cho súng khởi đầu. Tên lửa: 1000 sát thương, bán kính nổ 8 m, tầm tìm mục tiêu 50 m, hồi 6 s. Ô đạn hiện `băng/∞` khi dự trữ vô hạn. Tư thế súng cầm tay (`fps-views.mjs`, `convert-playable-guns.mjs`): Assault Rifle pos (0,02 / -0,12 / 0,15), xoay (-3,5° / -2,5°), cỡ 0,45; LMG như rifle nhưng ngang 0,035, nghiêng -5°; Minigun pos (0,035 / -0,15 / 0,40), xoay (-7° / -2°), cỡ 0,45. Tia lửa đầu nòng gắn vào thân súng nên đi theo tư thế.
+Người chơi: máu tối đa **1000**. Súng: Assault Rifle 30 dmg / 30 viên / 0,15 s / nạp 2,5 s / dự trữ 180; LMG 20 / 50 / 0,11 s / 3 s / 300; Minigun 50 / 100 / 0,08 s / 2,5 s / dự trữ vô hạn (thân súng PLA Weapon50). **Đạn dự trữ theo từng súng** (`weapons[id].reserve`, `null` = vô hạn); đổi súng thì nạp lại dự trữ của súng mới; số trong `player.reserve` chỉ còn đặt cho súng khởi đầu. Tên lửa: 1000 sát thương, bán kính nổ 8 m, tầm tìm mục tiêu 50 m, hồi 6 s. Ô đạn hiện `băng/∞` khi dự trữ vô hạn. Tư thế súng cầm tay (`fps-views.mjs`, `convert-playable-guns.mjs`): Assault Rifle pos (0,02 / -0,12 / 0,15), xoay (-3,5° / -2,5°), cỡ 0,45; LMG như rifle nhưng ngang 0,035, nghiêng -5°; Minigun pos (0,035 / -0,15 / 0,40), xoay (-7° / -2°), cỡ 0,45. Tia lửa đầu nòng gắn vào thân súng nên đi theo tư thế.
 
 ## Xuất hàng loạt: một kịch bản × nhiều map × nhiều mạng (2026-12-03)
 
@@ -164,9 +166,8 @@ Nhận xét trung thực:
 
 Mẫu gốc được sinh bởi `kichban2()`. Giá trị của mẫu đã chỉnh nằm ở bảng đầu tài liệu.
 
-- **Tắt cơ chế huy hiệu multikill và hàng thành tựu trên HUD.** `mechanics.medals.enabled = false`; `p2Elements()` (`src/game/hud2.mjs`) không sinh `medalDim/On/Cnt0-4` nữa (có tham số `p2Elements({ medals: true })` để dựng lại hàng đó) và `hudDoc.assets` không mang 5 sprite huy hiệu. Tiếng multikill / megakill cổ điển (`SOUNDS.multiKill`, 3 kill trong 1 s: multikill, megakill, Monsters_kill) **vẫn bật**, không dính tới cơ chế huy hiệu (cập nhật cùng ngày). Code `medals` / `MEDAL_TIERS` / sự kiện `medal` giữ nguyên, chỉ không bật.
 - **Zombie đợt 1: 14 → 17 con thường** (3 + 5 + 3 + 2 + 1 + 3), cộng boss = **18** trên thanh tiêu diệt (trước đó 15).
-- **Quà súng rơi sớm hơn**: `roundGift.atLeft` **→ 14** (số cũ trong mặc định là 2; bản Studio đã lưu đè là 10). Với 17 con thì minigun rơi sau khi giết con thứ 3 thay vì cuối đợt. Trường này là "Rơi khi còn ≤ zombie" trong Kịch bản › Cơ chế.
+- **Quà súng rơi sớm hơn**: `roundGift.atLeft` **→ 14** (số cũ trong mặc định là 5). Với 17 con thì minigun rơi sau khi giết con thứ 3 thay vì cuối đợt. Trường này là "Rơi khi còn ≤ zombie" trong Kịch bản › Cơ chế.
 - **Khối "Vũ khí và đạn" và bản sao "Nút nạp đạn hướng dẫn"** nâng lên 16 đơn vị thiết kế (`AMMO_Y = -123`, trước -107; `src/game/hud.mjs`) để ô lục giác chạm chân thanh máu. Hai nhóm vẫn là hai nhóm: bản sao hướng dẫn phải nằm *trên* lớp làm tối nên không thể gộp vào cùng một nhóm liền kề; chúng đã được liên kết (`linkAmmoHex`: sửa bản sao thì ô thật theo) và dùng chung hằng số vị trí.
 - Mẫu gốc hướng dẫn nạp khi còn 3 viên, cộng 30/50 viên khi nạp nhanh, tự nhặt súng sau 6 s và dùng cutscene Ogre 3,5 s.
 - Bản ngày 11/12 mang viền zombie `#fd171e`, nét 1, độ đục 1. Âm chết nữ, nam và chó dùng chung giới hạn 2 lần/s. Tiếng vỡ đầu giới hạn 2 lần/s, multikill 0,8 lần/s. Chạm nền hoặc nút CTA trên end card thắng/thua đều mở store.

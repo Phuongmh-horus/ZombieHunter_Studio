@@ -29,6 +29,7 @@ import { getGameAdapter } from '../src/shared/game-adapter.mjs';
 import { exportSettingsFor, effectiveAd, adForLength } from '../src/export/presets.js';
 import { exportPlayable, ExportError } from '../src/export/exporter.js';
 import { listNetworks } from '../src/export/networks.js';
+import { applySampleContent } from '../src/shared/sample-overrides.mjs';
 import { bankFromDir } from '../src/engine/bank-node.js';
 
 const argv = process.argv.slice(2);
@@ -38,6 +39,11 @@ const quiet = flag('--quiet');
 const log = (...a) => { if (!quiet) console.log(...a); };
 const kb = (n) => (n / 1024).toFixed(n < 10240 ? 2 : 1);
 const readJson = (f) => JSON.parse(fs.readFileSync(path.resolve(f), 'utf8'));
+/** a shipped sample (data/levels/<id>.json) with the content saved over it in data/sample-overrides/<id>.json, as the studio opens it; --raw skips the overrides */
+const readLevel = (f) => {
+  const doc = readJson(f), over = path.join(path.dirname(path.dirname(path.resolve(f))), 'sample-overrides', path.basename(f));
+  return !process.argv.includes('--raw') && path.basename(path.dirname(path.resolve(f))) === 'levels' && fs.existsSync(over) ? applySampleContent(doc, readJson(over)) : doc;
+};
 
 if (flag('--list-networks')) {
   for (const n of listNetworks()) console.log(`${n.id.padEnd(12)} ${String(n.output).padEnd(5)} ${n.maxBytes ? kb(n.maxBytes).padStart(8) + ' KB' : '        -'}  ${n.name}`);
@@ -124,7 +130,7 @@ async function main() {
   const rows = [];
   let failed = 0;
   for (const job of jobs) {
-    const level = readJson(job.file);
+    const level = readLevel(job.file);
     const lid = adapter.levelId ? adapter.levelId(level) : (level.id || path.basename(job.file, '.json'));
     const base = val('--name') || (jobs.length > 1 || job.network !== 'generic' ? `${lid}.${job.network}` : lid);
     const t0 = Date.now();

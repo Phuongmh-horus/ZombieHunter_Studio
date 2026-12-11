@@ -1,5 +1,6 @@
 // User scenario presets: kept in this browser (localStorage, every access guarded) and exported / imported as JSON files to share or back up.
 import studioConfig from '../../../../studio.config.json';
+import { SCENARIO_KEYS, applySampleContent } from '../../../shared/sample-overrides.mjs';
 const STUDIO_FLAT = studioConfig.flat;   // per-product storage prefix (docs/STUDIO_IDENTITY.md)
 
 const KEY = `${STUDIO_FLAT}.scenarioPresets.v1`;
@@ -81,7 +82,7 @@ const SKEY = `${STUDIO_FLAT}.sampleOverrides.v1`;
 const sread = () => { try { const v = JSON.parse(localStorage.getItem(SKEY) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch { return {}; } };
 const swrite = (o) => { try { if (Object.keys(o).length) localStorage.setItem(SKEY, JSON.stringify(o)); else localStorage.removeItem(SKEY); return true; } catch { return false; } };
 /** Full sample override content. Identity keys such as StageId and DraftName stay the sample's. */
-export const SCENARIO_KEYS = ['map', 'weapons', 'rewardStats', 'zombieStats', 'lighting', 'player', 'rounds', 'mechanics', 'tutorial', 'fx', 'effects', 'objective', 'camera', 'endcard', 'layout', 'weaponView', 'hud', 'hudDoc', 'targetRing', 'cleanHud'];
+export { SCENARIO_KEYS };
 export const sampleOverrides = () => sread();
 export const hasSampleOverride = (id) => fileMode() ? files.has(String(id)) : sread()[String(id)]?.reset ? false : files.has(String(id)) || !!sread()[String(id)];
 export async function saveSampleOverride(id, content) {
@@ -126,10 +127,7 @@ export async function withSampleOverride(id, doc, bank) {
   const saved = files.get(key);
   const content = local?.reset ? null : local?.content || saved;
   if (!content) return doc;
-  const out = { ...doc };
   // Older browser overrides predate the HUD keys and inherit the sample's presentation.
   const replaceKeys = !local || local.version === 2 ? SCENARIO_KEYS : SCENARIO_KEYS.slice(0, SCENARIO_KEYS.indexOf('hud')).filter((k) => k !== 'effects');
-  for (const k of replaceKeys) delete out[k];
-  for (const k of SCENARIO_KEYS) if (k in content) out[k] = structuredClone(content[k]);
-  return out;
+  return applySampleContent(doc, content, replaceKeys);
 }

@@ -27,6 +27,7 @@ try {
 
   // a zombie number: one undo step in level.zombieStats; the "worth" line follows
   const kind = await page.locator('[data-sc-zombie]').first().getAttribute('data-sc-zombie');
+  const base = await ev(() => JSON.stringify(__studio.level.zombieStats ?? null));   // the saved sample (data/sample-overrides) may already carry its own zombie numbers
   const before = await steps(), sum0 = await page.locator('[data-sc=zombieStats]').innerText();
   const hp = page.locator('.sc-sec-zombies .sc-grid2 input').first();
   await hp.fill('777'); await hp.press('Enter'); await studio.settle(300);
@@ -38,8 +39,8 @@ try {
 
   // the reset button and the back-to-original value remove the key (nothing left behind)
   await page.locator('.sc-sec-zombies').getByRole('button', { name: /Về số mặc định|Back to default/ }).click(); await studio.settle(200);
-  assert.equal(await ev(() => __studio.level.zombieStats), undefined, 'reset leaves no key');
-  ok('reset removes the key');
+  assert.equal(await ev(() => JSON.stringify(__studio.level.zombieStats ?? null)), base, 'reset brings back the sample\'s own numbers (no key left behind)');
+  ok('reset removes the edit');
   await ev(() => __studio.undo()); await studio.settle(200);
   assert.equal(await ev((k) => __studio.level.zombieStats[k].health, kind), 777, 'undo brings the edit back');
 
@@ -52,16 +53,16 @@ try {
   assert.ok(await ev(() => Object.values(__studio.level.weapons || {}).some((w) => w.damage === 55)), 'weapon damage written to level.weapons');
   ok('weapon damage edit from the Player tab');
 
-  // both survive "save as preset" -> apply
+  // a user preset is scene only (map, lighting, camera, layout, weaponView; presets.js SCENE_KEYS): applying it leaves the zombie / weapon numbers as they are
   await tab(/^(Thư viện|Library)$/);
   const lib = page.locator('[data-sc-tab=lib]');
   await lib.getByPlaceholder(/^(Tên preset|Preset name)$/).fill('Stats check');
   await lib.getByRole('button', { name: /^(Lưu thành preset|Save as preset)$/ }).click();
-  await ev(() => { __studio.patch('level', 'zombieStats', undefined); __studio.patch('level', 'weapons', undefined); });
+  await studio.settle(200);
   await lib.locator('[data-sc=preset]').filter({ hasText: 'Stats check' }).getByRole('button', { name: /^(Áp dụng|Apply)$/ }).click(); await studio.settle(300);
-  assert.equal(await ev((k) => __studio.level.zombieStats && __studio.level.zombieStats[k].health, kind), 777, 'zombie numbers come back with the preset');
-  assert.ok(await ev(() => Object.values(__studio.level.weapons || {}).some((w) => w.damage === 55)), 'weapon numbers come back with the preset');
-  ok('presets carry zombieStats and weapons');
+  assert.equal(await ev((k) => __studio.level.zombieStats && __studio.level.zombieStats[k].health, kind), 777, 'zombie numbers are not touched by a scene preset');
+  assert.ok(await ev(() => Object.values(__studio.level.weapons || {}).some((w) => w.damage === 55)), 'weapon numbers are not touched by a scene preset');
+  ok('a scene preset keeps zombieStats and weapons');
   assert.equal(studio.errors.length, 0, 'no console errors: ' + JSON.stringify(studio.errors).slice(0, 300));
   console.log(`PASS ${n} groups`);
 } catch (e) {

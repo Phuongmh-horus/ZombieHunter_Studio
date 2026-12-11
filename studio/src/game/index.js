@@ -324,7 +324,7 @@ export const zhAdapter = {
       ? { __applyWhen: true, hudP2: true, buttonMode: false, arOn: true, tutFastReload: true, dimOn: true }
       : { __applyWhen: true, hudP2: false, missileOn: !!level?.mechanics?.missileSupport?.enabled } },
   playtestStats: (snap) => [
-    { icon: 'target', label: 'Kills', labelKey: 'pt.stat.kills', value: `${snap.kills}/${snap.total}` },
+    { icon: 'target', label: 'Kills', labelKey: 'pt.stat.kills', value: `${snap.killsAll ?? snap.kills}/${snap.totalAll ?? snap.total}` },   // the whole match, as the HUD kill bar (not just the current round)
     { icon: 'heart', label: 'HP', labelKey: 'pt.stat.hp', value: `${Math.round(snap.hp)}/${snap.hpMax}` },
     { icon: 'clock', label: 'Round', labelKey: 'pt.stat.round', value: `${snap.round + 1}/${snap.rounds}` },
   ],
