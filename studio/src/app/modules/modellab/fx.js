@@ -3,6 +3,7 @@
 // bankForExport / bankForPlaytest (src/shared/modelopt) reduce at use time from the same settings, so the preview, the export and the Optimize numbers agree.
 import { editor } from '../../core/editor.js';
 import { t } from '../../core/i18n.js';
+import { setStudio } from '../../core/studio-settings.js';
 import { ready, simplifyModel, clampDetail, cleanGlobal, detailEntry, globalDetail, budgetStatus, modelsJsonResolver } from '../../../shared/modelopt/index.js';
 
 const sleep0 = () => new Promise((r) => setTimeout(r, 0));
@@ -38,9 +39,9 @@ export function setDetail(id, v) {
 export function resetModel(id) {
   if (ownOf(id) !== undefined) editor.patch('settings', `modelDetail.${id}`, undefined, { label: t('ml.undo.reset', { name: id }) });
 }
-/** the global setting (null = nothing): one undo step */
+/** the global setting (null = nothing): studio-wide, kept across scenarios and presets (one undo step) */
 export function setGlobal(g, label) {
-  editor.patch('settings', 'modelGlobal', cleanGlobal(g) || undefined, { label });
+  setStudio('modelGlobal', cleanGlobal(g) || undefined, label);
 }
 
 /** id -> original bytes of the models in `list` (from the bank, before any reduction) */

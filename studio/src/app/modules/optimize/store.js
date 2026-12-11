@@ -1,9 +1,9 @@
 // Optimize module, the state outside Preact. It measures the OPEN scenario with the real exporter (exportOne, the function the Publish panel runs; no automatic size levers, so an
 // over-budget build is shown as it is), turns the report into rows / categories / hints (model.mjs, footprint.mjs, hints.mjs) and writes the existing settings:
 //   settings.assetGlobal        shared image / audio quality (assets/fx.js setGlobal)         settings.assetPrefs[path]   one file's image / audio edit (assets/fx.js setPref)
-//   settings.modelDetail[id] / modelGlobal   mesh detail of the Model Lab (own entry / one setting for all)                                   settings.quality.assetTier  asset tier ('ad' | 'lite')
+//   settings.modelDetail[id]    mesh detail of the Model Lab, own entry (one undo step)     settings.modelGlobal / settings.quality.assetTier   studio-wide (core/studio-settings.js), not the document
 //   settings.audio.{bgm,enabled} what is left out of the build (Properties / Publish)
-// Every write is one undo step through editor.patch / editor.group. Nothing here is written to disk and the lossless tier is never touched.
+// Writes to the document are one undo step through editor.patch / editor.group; the studio-wide levels are written by setStudio (no undo). Nothing here is written to disk and the lossless tier is never touched.
 import { editor } from '../../core/editor.js';
 import { Emitter } from '../../core/events.js';
 import { t } from '../../core/i18n.js';
@@ -16,7 +16,8 @@ import { networkRows, formatBytes, sizeLevers } from '../../../export/report.js'
 import { getGameAdapter } from '../../../shared/game-adapter.mjs';
 import { bankForExport, ready as meshReady, simplifyModel, clampDetail, cleanGlobal, detailEntry, modelsJsonResolver } from '../../../shared/modelopt/index.js';
 import * as PS from '../publish/store.js';
-import { fx, isImage, isAudio, isDataAsset, originalOf, processImage, decodeAudio, processAudio, opusSupported, setPref, setGlobal, IMAGE_PRESETS, AUDIO_PRESETS, ownPrefs } from '../assets/fx.js';
+import { fx, make, isImage, isAudio, isDataAsset, originalOf, processImage, decodeAudio, processAudio, opusSupported, setPref, setGlobal, globalImagePref, IMAGE_PRESETS, AUDIO_PRESETS, ownPrefs } from '../assets/fx.js';
+import { setStudio, isStudioPath } from '../../core/studio-settings.js';
 import * as M from './model.mjs';
 import * as F from './footprint.mjs';
 import * as H from './hints.mjs';
@@ -119,21 +120,25 @@ async function analyze(mine) {
 // ------------------------------------------------------------------------------------------------------------------------------------ estimates
 const sizeCache = new Map();                          // `${kind}|${path}|${len}|${pref}` -> stored bytes after the edit
 const yieldUi = () => new Promise((r) => setTimeout(r, 0));
-async function editedSize(path, pref, kind) {
-  const orig = await originalOf(path), k = `${kind}|${path}|${orig.length}|${JSON.stringify(pref)}`;
+/** `fit` = the setting is a global preset (never enlarges a file), as in assets/fx.js `make`, which is what the bank (and so the measured build) really uses */
+async function editedSize(path, pref, kind, fit = false) {
+  const orig = await originalOf(path), k = `${kind}|${path}|${orig.length}|${JSON.stringify(pref)}|${fit ? 1 : 0}`;
   if (sizeCache.has(k)) return sizeCache.get(k);
   let n = orig.length;
   try {
     if (!pref) n = orig.length;
-    else if (kind === 'image') n = (await processImage(orig, pref)).bytes.length;
-    else { const p = { ...pref }; delete p.trim; n = (await processAudio(await decodeAudio(orig), p, orig)).bytes.length; }
+    else if (kind === 'image') n = (await make(path, orig, pref, fit)).length;
+    else { const p = { ...pref }; delete p.trim; n = (await make(path, orig, p, fit)).length; }
   } catch { n = orig.length; }
   sizeCache.set(k, n);
   return n;
 }
 const deflated = (u8) => deflateSync(u8, { level: 9 }).length;
 const baseSettings = () => JSON.parse(JSON.stringify(PS.exportSettings()));
-const withTier = (s, tier) => M.applyPatches(s, [{ path: 'quality.assetTier', value: tier === M.DEFAULT_TIER ? undefined : tier }]);
+/** the tier the game builds with when settings.quality.assetTier says nothing (its defaultSettings); the module's own default only when the game declares none */
+export const defaultTier = () => { try { const d = adapter().defaultSettings && adapter().defaultSettings(); return (d && d.quality && d.quality.assetTier) || M.DEFAULT_TIER; } catch { return M.DEFAULT_TIER; } };
+export const tierNow = () => M.tierOfSettings(editor.settings, defaultTier());
+const withTier = (s, tier) => M.applyPatches(s, [{ path: 'quality.assetTier', value: M.tierValue(tier, defaultTier()) }]);
 const filesOf = async (settings) => (await collectAssets({ level: editor.level, settings, bank: bank() })).paths.filter((p) => p !== 'level.json');
 /** stored bytes of a file this build does not hold yet (another tier): media as they are, documents / meshes at the ratio measured on this build */
 function guessPacked(path) {
@@ -146,7 +151,7 @@ function guessPacked(path) {
 
 /** estimated build size under one preset: the files of its tier, with its image / audio settings on the files that have no edit of their own */
 async function estimatePreset(p, mine) {
-  const settings = withTier(baseSettings(), p.tier), files = await filesOf(settings), cur = new Map(st.rows.map((r) => [r.path, r])), own = ownPrefs();
+  const settings = withTier(baseSettings(), M.presetTier(p, defaultTier())), files = await filesOf(settings), cur = new Map(st.rows.map((r) => [r.path, r])), own = ownPrefs();
   const resized = {}, added = {}, total = files.length;
   st.est[p.id] = { state: 'run', done: 0, total }; changed();
   let n = 0;
@@ -154,8 +159,10 @@ async function estimatePreset(p, mine) {
     if (mine !== seq) return null;
     const row = cur.get(f);
     let packed = row ? row.packed : null;
-    if (isImage(f) && !own[f] && !isDataAsset(f)) packed = await editedSize(f, p.image, 'image');
-    else if (isAudio(f) && !own[f]) packed = st.opus || !p.audio ? await editedSize(f, p.audio, 'audio') : (await originalOf(f)).length;
+    const locked = !!adapter()?.isFullQualityAsset?.(f);          // a full-quality file keeps its bytes whatever the preset (assets/fx.js effectivePref)
+    if (locked) { if (!row) packed = guessPacked(f); }
+    else if (isImage(f) && !own[f] && !isDataAsset(f)) packed = await editedSize(f, globalImagePref(f, { ...(editor.settings.assetGlobal || {}), image: p.image }), 'image', true);
+    else if (isAudio(f) && !own[f]) packed = st.opus || !p.audio ? await editedSize(f, p.audio, 'audio', true) : (await originalOf(f)).length;
     else if (own[f] && !row) packed = await editedSize(f, own[f], isImage(f) ? 'image' : 'audio');
     else if (p.clearDetail && row && st.models.has(f) && reducedNow(st.models.get(f))) packed = deflated(await bank().bytes(f));
     else if (!row) packed = guessPacked(f);
@@ -178,7 +185,7 @@ async function estimateAll(mine) {
   // the other tier alone (what switching it does to the size)
   const tiers = {};
   for (const tier of tiersOf()) {
-    if (tier === M.tierOfSettings(editor.settings)) continue;
+    if (tier === tierNow()) continue;
     try {
       const files = await filesOf(withTier(baseSettings(), tier)), set = new Set(files), cur = new Map(st.rows.map((r) => [r.path, r]));
       const added = {}; for (const f of files) if (!cur.has(f)) added[f] = guessPacked(f);
@@ -211,15 +218,17 @@ const toast = (saved, extra = '') => editor.toast(`${saved >= 0 ? '-' : '+'}${fo
 export function applyPreset(id) {
   const p = PRESETS.find((x) => x.id === id);
   if (!p) return false;
-  const ops = M.presetPatches(editor.settings, p);
+  const ops = M.presetPatches(editor.settings, p, defaultTier());
   if (!ops.length) return false;
-  editor.group(t('opt.undo.preset', { name: t(`opt.preset.${id}`) }), () => { for (const o of ops) editor.patch('settings', o.path, o.value); });
+  // one undo step: the shared levels (assetGlobal, modelGlobal, tier) are studio-wide, the model detail is the document's own
+  const label = t('opt.undo.preset', { name: t(`opt.preset.${id}`) });
+  editor.group(label, () => { for (const o of ops) if (isStudioPath(o.path)) setStudio(o.path, o.value, label); else editor.patch('settings', o.path, o.value); });
   const e = st.est[id];
   if (e && e.state === 'done') toast(e.saved);
   return true;
 }
 export function setTier(tier) {
-  editor.patch('settings', 'quality.assetTier', tier === M.DEFAULT_TIER ? undefined : tier, { label: t('opt.undo.tier', { tier }) });
+  setStudio('quality.assetTier', M.tierValue(tier, defaultTier()), t('opt.undo.tier', { tier }));
 }
 
 /** stored bytes a file would have under an image / audio setting (null = the original), before anything is written */
@@ -279,7 +288,7 @@ export const budget = () => {
   return M.budgetState(st.report ? (st.report.measuredBytes ?? st.total) : 0, { networks: networkRows(), measured });
 };
 export const levers = () => (st.report ? sizeLevers(st.report, { settings: PS.exportSettings(), options: PS.options }).filter((l) => l.id === 'encoding' || l.id === 'compress') : []);
-export const presetNow = () => M.presetState(editor.settings, PRESETS);
+export const presetNow = () => M.presetState(editor.settings, PRESETS, defaultTier());
 export const ownOf = (row) => ({ prefs: ownPrefs(), fullQuality: adapter()?.isFullQualityAsset?.(row.path), mapDetail: adapter()?.modelOptimize?.mapDetail?.(st.models.get(row.path)), detail: editor.settings.modelDetail || {}, modelId: st.models.get(row.path), opus: st.opus !== false, isData: isDataAsset });
 export const refsOf = (path) => (st.analysis ? [...(st.analysis.refs.get(path) || [])].sort() : []);
 export const reasonOf = (path) => (st.analysis && st.analysis.reasons && st.analysis.reasons.get(path)) || '';

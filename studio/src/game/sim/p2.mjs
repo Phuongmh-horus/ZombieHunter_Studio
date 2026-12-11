@@ -100,7 +100,8 @@ export function explosivePoints(geo, n, { radius = 3.5, gap = Math.max(radius, O
   }
   const eligible = [];
   for (const p of candidates) {
-    const dx = p[0] - geo.eye[0], dz = p[2] - geo.eye[2], dist = Math.hypot(dx, dz);
+    const dx = p[0] - geo.eye[0], dz = p[2] - geo.eye[2];
+    const dist = Math.hypot(+p[0].toFixed(2) - geo.eye[0], +p[2].toFixed(2) - geo.eye[2]);   // the point is stored rounded to 2 decimals: the 7-32 m range must hold for the stored value (7.0003 m rounded down to 6.997 m)
     const yaw = Math.atan2(dx, dz) * 180 / Math.PI - (geo.forwardYaw || 0);
     if (dist < minDist || dist > maxDist || Math.abs(((yaw + 540) % 360) - 180) > yawLimit) continue;
     if (insideOccluder([p[0], p[1] + 0.6, p[2]], geo.occluders)) continue;

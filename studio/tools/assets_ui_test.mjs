@@ -51,6 +51,8 @@ try {
   const R0 = await s.ev(() => ({ ...window.__mockRenderer }));
 
   // ---- images
+  // the studio-wide image level starts as original for this test (the studio default is 50 %): the Assets panel's "original" preset, applied
+  await page.locator('[data-fs=asset-preset-orig]').click(); await page.locator('[data-fs=asset-apply-global]').click(); await s.settle(300);
   ok(await page.locator('[data-asset="sprites/test_a.png"]').count() === 1 && await page.locator('[data-asset="audio/test_a.wav"]').count() === 0, 'the image list shows the bank images, not the audio');
   await page.locator('[data-asset="sprites/test_a.png"]').click();
   await page.waitForSelector('[data-fs=asset-image] [data-fs=asset-bytes]', { timeout: 15000 });
@@ -73,6 +75,7 @@ try {
   ok(edited > 0 && edited < sz.png, `the bank holds the edited bytes (${sz.png} -> ${edited})`);
   const head = await s.ev(() => { const u = __studio.assets.bank.files.get('sprites/test_a.png'); return String.fromCharCode(...u.subarray(0, 4)) + String.fromCharCode(...u.subarray(8, 12)); });
   ok(head === 'RIFFWEBP', 'the edited image is WebP');
+  await page.waitForFunction(() => window.__fx.n >= 1, null, { timeout: 30000 }).catch(() => {});   // the announcement follows the whole sync (every global-level file), not the bank write
   ok(await s.ev(() => window.__fx.n) >= 1, "topic 'assetfx' announced the change");
   const m1 = await measure();
   ok(m0 > 0 && m1 > 0 && m1 < m0 - 100000, `Publish exports the edited bytes (mock game packs the whole bank: ${m0} -> ${m1} bytes)`);

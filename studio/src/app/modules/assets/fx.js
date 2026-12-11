@@ -9,6 +9,7 @@ import { collectAssets } from '../../../export/game-hooks.js';
 import { oggOpus, FRAME } from './ogg.mjs';
 import { audioVariants } from '../../../game/engine/audio-variants.mjs';
 import studioConfig from '../../../../studio.config.json';
+import { setStudio } from '../../core/studio-settings.js';
 
 const AUDIO_URL = '/api/shared-audio';
 const AUDIO_KEY = studioConfig.flat + '.sharedAudio';
@@ -62,18 +63,26 @@ export function isDataAsset(path) {
   return DATA_ASSET.test(path);
 }
 
-// Global settings (settings.assetGlobal = { image?: { q, scale }, audio?: { gain, mono, kbps } }): applied to every image / audio file the open scenario
-// uses (GameAdapter.assetManifest) that has no edit of its own; data maps (normal, mask ...) never get the global image setting. A per-file edit wins.
+// Global settings (studio-wide, core/studio-settings.js: settings.assetGlobal = { image?: { q, scale }, imageRules?: [{ path, pref }], audio?: { gain, mono, kbps } }):
+// applied to every image / audio file the open scenario uses (GameAdapter.assetManifest) that has no edit of its own; data maps (normal, mask ...) never get the
+// global image setting. A rule (path prefix of a folder) replaces the global image level for the files under it (pref null = keep the original bytes). A per-file edit wins.
 export const IMAGE_PRESETS = { orig: null, balanced: { q: 82, scale: 1 }, small: { q: 70, scale: 0.75 }, tiny: { q: 55, scale: 0.5 } };
 export const AUDIO_PRESETS = { orig: null, balanced: { gain: 1, mono: false, kbps: 64 }, small: { gain: 1, mono: true, kbps: 32 }, tiny: { gain: 1, mono: true, kbps: 16 } };
 export const globalOf = (kind) => ((editor.settings.assetGlobal || {})[kind]) || null;
+/** the global image setting of one file: the first rule whose folder prefix matches, else the global level (`g` = an assetGlobal value, default the open one).
+ *  Always absolute: the size is a share of the ORIGINAL (the full-resolution source when the pack kept one), not of the shipped file. */
+export function globalImagePref(path, g = editor.settings.assetGlobal || {}) {
+  const rule = (g.imageRules || []).find((r) => path.startsWith(r.path));
+  const pref = rule ? rule.pref || null : g.image || null;
+  return pref && { ...pref, absolute: true };
+}
 /** the setting that applies to a file: its own edit, else the global one of its kind (null = original bytes) */
 export function effectivePref(path, used, prefs = ownPrefs()) {
   if (editor.adapter?.isFullQualityAsset?.(path)) return null;
   const own = prefs[path];
   if (own) return own;
   if (!used || !used.has(path)) return null;
-  if (isImage(path)) return isDataAsset(path) ? null : globalOf('image');
+  if (isImage(path)) return isDataAsset(path) ? null : globalImagePref(path);
   if (isAudio(path)) { const a = globalOf('audio'); return a ? { trim: null, ...a } : null; }
   return null;
 }
@@ -189,13 +198,20 @@ export async function processAudio(buf, { trim, gain = 1, mono = false, kbps = 4
   return { bytes: orig, duration: buf.duration, kbps: 0, kept: true };
 }
 
-async function make(path, orig, pref) {
-  const key = `${path}|${orig.length}|${JSON.stringify(pref)}`;
+/**
+ * The bytes a file gets under `pref` (the one function behind the bank, the Assets panel numbers and the Optimize estimates, so they agree).
+ * `fit` = the setting comes from a global level / preset, not from the file's own edit: it must never make the file bigger (an image or sound the
+ * project already ships small stays as it is). A file's own edit is applied as asked; a shared-audio edit keeps the bitrate asked for.
+ */
+export async function make(path, orig, pref, fit = false) {
+  const key = `${path}|${orig.length}|${JSON.stringify(pref)}|${fit ? 1 : 0}`;
   if (cache.has(key)) return cache.get(key);
   let out = orig;
   try {
-    if (isImage(path)) out = (await processImage(pref.absolute ? await editableImageSource(path) : orig, pref)).bytes;
-    else if (isAudio(path)) out = (await processAudio(await decodeAudio(orig), pref, pref.trim || sharedAudioEnabled() ? null : orig)).bytes;   // shared audio: the bitrate asked for, never stepped down to fit the source
+    if (isImage(path)) {
+      out = (await processImage(pref.absolute ? await editableImageSource(path) : orig, pref)).bytes;
+      if (fit && out.length >= orig.length) out = orig;
+    } else if (isAudio(path)) out = (await processAudio(await decodeAudio(orig), pref, pref.trim || (sharedAudioEnabled() && !fit) ? null : orig)).bytes;   // shared audio edit: the bitrate asked for, never stepped down to fit the source
     delete fx.errors[path];
   } catch (err) { console.warn('asset edit failed', path, err); fx.errors[path] = String((err && err.message) || err); return orig; }
   cache.set(key, out);
@@ -223,7 +239,7 @@ async function syncRun() {
   for (const [p, pref] of want) {
     if (!bank.has(p) && !bank.baseUrl) continue;
     if (!originals.has(p)) { try { originals.set(p, await bank.bytes(p)); } catch (e) { fx.errors[p] = String(e.message || e); continue; } }
-    const out = await make(p, originals.get(p), pref);
+    const out = await make(p, originals.get(p), pref, !own[p]);
     if (my !== seq) return;   // a newer sync started: it applies the final state and announces it
     if (bank.files.get(p) !== out) { bank.set(p, out); dirty = true; }
   }
@@ -265,11 +281,11 @@ export function startAssetFx() {
   syncAssetPrefs();
 }
 
-/** set the global image / audio setting (null = originals): one undo step */
+/** set the global image / audio setting (null = originals): studio-wide, kept across scenarios and presets (one undo step) */
 export function setGlobal(kind, pref, label) {
   const g = { ...(editor.settings.assetGlobal || {}) };
   if (pref) g[kind] = pref; else delete g[kind];
-  editor.patch('settings', 'assetGlobal', Object.keys(g).length ? g : undefined, { label });
+  setStudio('assetGlobal', Object.keys(g).length ? g : undefined, label);
 }
 
 /** sizes before / after the global setting over the used files of a kind (own edits count as they are); onProgress(done, total) */
@@ -279,9 +295,10 @@ export async function measureGlobal(kind, pref, onProgress = () => {}) {
   for (const p of used) {
     const orig = await originalOf(p);
     before += orig.length;
-    const pr = editor.adapter?.isFullQualityAsset?.(p) ? null : own[p] || (kind === 'image' && isDataAsset(p) ? null : pref ? (kind === 'audio' ? { trim: null, ...pref } : pref) : null);
+    const g = { ...(editor.settings.assetGlobal || {}), [kind]: pref };   // the draft level, the rules of the folders still apply
+    const pr = editor.adapter?.isFullQualityAsset?.(p) ? null : own[p] || (kind === 'image' && isDataAsset(p) ? null : kind === 'image' ? globalImagePref(p, g) : pref ? { trim: null, ...pref } : null);
     if (!own[p] && kind === 'image' && isDataAsset(p)) skipped++;
-    after += pr ? (await make(p, orig, pr)).length : orig.length;
+    after += pr ? (await make(p, orig, pr, !own[p])).length : orig.length;
     onProgress(++n, used.length);
   }
   return { files: used.length, before, after, skipped };

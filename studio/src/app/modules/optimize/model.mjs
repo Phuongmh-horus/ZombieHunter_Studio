@@ -144,24 +144,29 @@ export function buildPresets(images, audio) {
     { id: 'smallest', tier: 'lite', image: images.tiny, audio: audio.tiny, clearDetail: false, price: 'opt.preset.smallest.price' },
   ];
 }
+/** the tier the module assumes when a game says nothing; a game whose default tier is another one passes it as `def` (GameAdapter.defaultSettings().quality.assetTier) */
 export const DEFAULT_TIER = 'ad';
 const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
-export const tierOfSettings = (settings) => (settings && settings.quality && settings.quality.assetTier) || DEFAULT_TIER;
+export const tierOfSettings = (settings, def = DEFAULT_TIER) => (settings && settings.quality && settings.quality.assetTier) || def;
+/** the tier a preset stands for: 'quality' / 'balanced' keep the game's default tier (`def`), 'smallest' is lite */
+export const presetTier = (preset, def = DEFAULT_TIER) => (preset.tier === DEFAULT_TIER ? def : preset.tier);
+/** the value of settings.quality.assetTier for a tier (undefined = the key is left out, only when both the tier and the game's default are the module's default) */
+export const tierValue = (tier, def = DEFAULT_TIER) => (tier === DEFAULT_TIER && def === DEFAULT_TIER ? undefined : tier);
 /** which preset the settings match exactly ('custom' when none; 'none' = nothing set at all and the default tier) */
-export function presetState(settings, presets) {
-  const g = (settings && settings.assetGlobal) || {}, tier = tierOfSettings(settings);
-  const hit = presets.find((p) => p.tier === tier && same(g.image, p.image) && same(g.audio, p.audio) && (!p.clearDetail || !(settings && (settings.modelDetail || settings.modelGlobal))));
+export function presetState(settings, presets, def = DEFAULT_TIER) {
+  const g = (settings && settings.assetGlobal) || {}, tier = tierOfSettings(settings, def);
+  const hit = presets.find((p) => presetTier(p, def) === tier && same(g.image, p.image) && same(g.audio, p.audio) && (!p.clearDetail || !(settings && (settings.modelDetail || settings.modelGlobal))));
   if (hit) return hit.id;
-  return !g.image && !g.audio && tier === DEFAULT_TIER ? 'quality' : 'custom';
+  return !g.image && !g.audio && tier === def ? 'quality' : 'custom';
 }
 /** the settings paths a preset writes: [{ path, value }] (value undefined = remove the key); only what differs from `settings` */
-export function presetPatches(settings, preset) {
+export function presetPatches(settings, preset, def = DEFAULT_TIER) {
   const s = settings || {}, ops = [], g = { ...(s.assetGlobal || {}) };
   if (preset.image) g.image = preset.image; else delete g.image;
   if (preset.audio) g.audio = preset.audio; else delete g.audio;
   const gv = Object.keys(g).length ? g : undefined;
   if (!same(s.assetGlobal, gv)) ops.push({ path: 'assetGlobal', value: gv });
-  const tv = preset.tier === DEFAULT_TIER ? undefined : preset.tier;
+  const tv = tierValue(presetTier(preset, def), def);
   if (!same(s.quality && s.quality.assetTier, tv)) ops.push({ path: 'quality.assetTier', value: tv });
   if (preset.clearDetail && s.modelDetail && Object.keys(s.modelDetail).length) ops.push({ path: 'modelDetail', value: undefined });
   if (preset.clearDetail && s.modelGlobal) ops.push({ path: 'modelGlobal', value: undefined });

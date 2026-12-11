@@ -92,6 +92,8 @@ try {
   // ---- presets: estimates, apply, measured size follows, one undo step restores
   await page.locator('[data-op=tab-overview]').click();
   p = await waitDone('the settled measurement');
+  // the studio starts at its default levels (src/app/core/studio-defaults.json); this section measures from "quality" (no shared level), as it always did
+  if (await page.locator('[data-op=apply-quality]').count() === 1 && await page.locator('[data-op=apply-quality]').isEnabled()) { await page.locator('[data-op=apply-quality]').click(); p = await waitDone('quality'); }
   const est = await waitEst();
   ok(['quality', 'balanced', 'smallest'].every((k) => est[k] && est[k].state === 'done'), `estimates for the three presets: ${['quality', 'balanced', 'smallest'].map((k) => est[k] && est[k].bytes).join(' / ')}`);
   ok(est.smallest.bytes < est.balanced.bytes && est.balanced.bytes <= p.total + 4000 && est.smallest.bytes < p.total, 'smallest < balanced <= now');

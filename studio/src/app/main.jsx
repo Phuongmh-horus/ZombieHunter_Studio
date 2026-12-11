@@ -7,6 +7,7 @@ import './viewport/viewport.css';
 import '../game/index.js';                      // registers the GameAdapter (real game)
 import '../game/studio.js';                     // studio-only adapter parts (thumbnails)
 import { editor } from './core/editor.js';
+import './core/studio-settings.js';             // studio-wide asset / model levels, laid over every document the editor opens
 import { loadAssets } from './core/assets.js';
 import { setLang, t, dictOf, hasString } from './core/i18n.js';
 import { loadUiPrefs, restoreCurrent, startAutosave, openFile } from './core/persist.js';

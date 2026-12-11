@@ -24,6 +24,13 @@ const BASE_FX = [
   { on: 'explode', do: [{ kind: 'shake', amp: 0.18, dur: 0.5 }] },
 ];
 
+// task4 / ADR 0017: the two KICHBAN scenarios carry the zombie outline and the death-voice rate limits in their data (the Effects tab edits the same keys; zh_task4 checks them).
+// They used to be patched into data/levels/{2,3}.json by hand, so a regeneration lost them: kept here so build.mjs reproduces the shipped files.
+const TASK4_EFFECTS = () => ({
+  screen: { zombieOutline: { enabled: true, color: '#fd171e', width: 1, opacity: 1 } },
+  sounds: { zombieDeath: { maxPerSecond: 2 }, zombieDeathMan: { maxPerSecond: 2 }, dogDeath: { maxPerSecond: 2 }, headBurst: { maxPerSecond: 2 }, multiKill: { maxPerSecond: 0.8 } },
+});
+
 // Core frame metadata (the game ignores it; the Core shell and its mock-game suites read Grid): the starter's sizes
 const FRAMES = [{ Columns: 11, Rows: 23, CellSize: 1 }, { Columns: 9, Rows: 17, CellSize: 1 }, { Columns: 13, Rows: 29, CellSize: 1 }, { Columns: 11, Rows: 23, CellSize: 1 }, { Columns: 9, Rows: 17, CellSize: 1 }, { Columns: 13, Rows: 29, CellSize: 1 }];
 const CORE_FRAME = Object.fromEntries(Array.from({ length: 8 }, (_, i) => [i + 1, FRAMES[i % FRAMES.length]]));
@@ -67,6 +74,7 @@ export function kichban(map, label) {
       { id: 'rocket', text: 'TAP TO LAUNCH A ROCKET', from: 'missileUnlock', until: 'support' },
     ] };
     d.objective = 'KILL THEM ALL';
+    d.lighting = { lightmap: 1.5 };   // studio grade (user, 2026-12-03, ADR 0012 D5: raise the map's lightmap first; picture brightness / movable lights are theirs to add in the Scene): 1 = the Unity look. Missing from the generator since 3521efb although docs/SCENARIOS.md, ADR 0012 and FeatureProgress.md still list it (zh_lighting, zh_batch, zh_lighting_ui expect it)
     d.fx = { rules: [
       { on: 'roundStart', do: [{ kind: 'banner', text: 'ROUND {roundNo}', dur: 1.2 }] },
       { on: 'booster', do: [{ kind: 'banner', text: '{kind}', dur: 1.5 }] },
@@ -76,6 +84,7 @@ export function kichban(map, label) {
       { on: 'hpLow', do: [{ kind: 'banner', text: 'LOW HP!', dur: 1.5 }] },
     ] };
     d.endcard = { afterSeconds: 0, note: 'end card on win and on lose; both buttons open the store' };
+    d.effects = TASK4_EFFECTS();
   };
 }
 
@@ -118,6 +127,7 @@ export function kichban2(map) {
     d.objective = 'KILL THEM ALL';
     d.fx = { rules: [] };
     d.endcard = { afterSeconds: 0, note: 'end card on win and on lose; both buttons open the store' };
+    d.effects = TASK4_EFFECTS();
   };
 }
 

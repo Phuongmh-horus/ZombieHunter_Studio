@@ -38,5 +38,6 @@
   "src/app/shell/RoleSwitch.jsx": "2026-12-08: Disables workspace switching while the video recorder is preparing, recording, or saving a take. 2026-12-08: Adds keyboard navigation and explains temporary role lock while recording.",
   "src/app/shell/commands.js": "2026-12-08: Applies the recorder switch guard to the role picker command as well as the picker button.",
   "src/app/shell/layout/windows.jsx": "2026-12-08: Applies role visibility to detached panels and retains their floating placement when a workspace change closes their window.",
-  "src/app/shell/shortcuts.js": "2026-12-08: Applies the same role rules as the command palette to keyboard shortcuts and the shortcut list. 2026-12-08: Leaves navigation keys to focused choice controls, splitters and menus."
+  "src/app/shell/shortcuts.js": "2026-12-08: Applies the same role rules as the command palette to keyboard shortcuts and the shortcut list. 2026-12-08: Leaves navigation keys to focused choice controls, splitters and menus.",
+  "build/export-cli.mjs": "2026-12-10 (commit 4826298): the CLI export applies the same Studio asset optimization as the Studio page (data/shared-audio.json, settings.assetPrefs / assetGlobal, modelDetail / modelGlobal through pipeline/pack/optimized-assets.mjs and src/game/engine/audio-variants.mjs) by wrapping bank.bytes, instead of bankForExport (model reduction only); exportPlayable gets that bank directly. Skipped for the mock game."
 }

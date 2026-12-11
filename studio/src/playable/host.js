@@ -82,6 +82,9 @@ export class GenericPlayable {
     ui.querySelector('.pl-cta').addEventListener('click', (e) => { e.stopPropagation(); this.cta('button'); });
     ui.querySelector('.pl-btn.big').addEventListener('click', (e) => { e.stopPropagation(); this.cta('endcard'); });   // a TAP: 'end' / 'auto' / 'interactions' are the automatic redirect sources (ads.js isAutoSource)
     ui.querySelector('.pl-retry').addEventListener('click', (e) => { e.stopPropagation(); this.restart(); });
+    // end card showing: a tap anywhere else on it opens the store too (buttons above stop propagation, so no double CTA)
+    this._onEndTap = () => { if (this._endShown) this.cta('endcard'); };
+    this.container.addEventListener('click', this._onEndTap);
     ui.setMuted = () => {};
   }
 
@@ -199,6 +202,7 @@ export class GenericPlayable {
   _showEnd() {
     const win = this.phase === 'won', T = this.texts;
     const screen = win ? 'win' : 'lose';
+    this._endShown = true;
     if (this.docUi && (this.docUi.doc.screens[screen] || []).length) {
       this.docUi.update(1, this._uiScope()); this.docUi.show(screen);
       if (this.hooks.onEndCard) this.hooks.onEndCard(win);
@@ -225,7 +229,7 @@ export class GenericPlayable {
   setPaused(p) { this.paused = !!p; if (!p) { this._last = 0; this._hold = false; } }
 
   async restart() {
-    this.attempt++;
+    this.attempt++; this._endShown = false;
     this.ui.querySelector('.pl-end').classList.add('pl-hide');
     if (this.docUi) { this.docUi.hide('win'); this.docUi.hide('lose'); }
     this._endTimer = -1;
@@ -261,7 +265,7 @@ export class GenericPlayable {
   }
 
   dispose() {
-    this.disposed = true; cancelAnimationFrame(this._raf);
+    this.disposed = true; cancelAnimationFrame(this._raf); this.container.removeEventListener("click", this._onEndTap);
     if (this.view && this.view.dispose) this.view.dispose();
     if (this.gl) this.gl.dispose();
     if (this.docUi) this.docUi.destroy();

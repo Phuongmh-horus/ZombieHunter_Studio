@@ -157,7 +157,7 @@ function LeaveOut() {
       {S.tiersOf().length > 1 && (
         <div class="op-line" data-op="tiers">
           <div class="grow"><b>{t('opt.tier.title')}</b><div class="op-sub">{t('opt.tier.hint')}</div></div>
-          <Segmented value={M.tierOfSettings(editor.settings)} options={S.tiersOf().map((x) => ({ value: x, label: `${x}${S.st.tiers[x] ? ` · ${S.st.tiers[x].saved >= 0 ? '−' : '+'}${B(S.st.tiers[x].saved)}` : ''}` }))} onChange={S.setTier} />
+          <Segmented value={S.tierNow()} options={S.tiersOf().map((x) => ({ value: x, label: `${x}${S.st.tiers[x] ? ` · ${S.st.tiers[x].saved >= 0 ? '−' : '+'}${B(S.st.tiers[x].saved)}` : ''}` }))} onChange={S.setTier} />
         </div>
       )}
       {S.levers().map((l) => (

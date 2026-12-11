@@ -7,7 +7,7 @@ import { t } from '../../core/i18n.js';
 import { useTopic } from '../../core/hooks.js';
 import { Segmented, Slider, Toggle, Select, Button, IconButton, TextField, Field, Empty, Chip, Check, Progress } from '../../ui/kit.jsx';
 import { mimeOf } from '../../../engine/bank.js';
-import { isImage, isAudio, isDataAsset, originalOf, editableImageSource, hasEditableImageSource, processImage, decodeAudio, processAudio, opusSupported, setPref, fx, KBPS, IMAGE_PRESETS, AUDIO_PRESETS, globalOf, setGlobal, measureGlobal, usedFiles, assetUsageKey, ownPrefs, audioAssetKey, sharedAudioEnabled } from './fx.js';
+import { isImage, isAudio, isDataAsset, originalOf, editableImageSource, hasEditableImageSource, processImage, decodeAudio, processAudio, opusSupported, setPref, fx, KBPS, IMAGE_PRESETS, AUDIO_PRESETS, globalOf, globalImagePref, setGlobal, measureGlobal, usedFiles, assetUsageKey, ownPrefs, audioAssetKey, sharedAudioEnabled } from './fx.js';
 
 const kb = (n) => (n >= 1048576 ? (n / 1048576).toFixed(2) + ' MB' : n >= 10240 ? Math.round(n / 1024) + ' KB' : (n / 1024).toFixed(1) + ' KB');
 const urlOf = (bytes, type) => URL.createObjectURL(new Blob([bytes], { type }));
@@ -42,10 +42,10 @@ function ImageEditor({ path }) {
   const locked = !!editor.adapter?.isFullQualityAsset?.(path);
   const absolute = hasEditableImageSource(path);
   const defaultImage = (p) => ({ q: p?.q ?? 80, scale: (p?.scale ?? 1) * (absolute && !p?.absolute ? 0.5 : 1) });
-  const initial = defaultImage(ownPrefs()[path] || globalOf('image'));
+  const initial = defaultImage(ownPrefs()[path] || globalImagePref(path));
   const [q, setQ0] = useState(initial.q), [scale, setScale0] = useState(initial.scale), [orig, setOrig] = useState(null), [res, setRes] = useState(null), [fail, setFail] = useState(null);
   const wrote = useSavedSync(path, (p) => {
-    const next = defaultImage(p || globalOf('image'));
+    const next = defaultImage(p || globalImagePref(path));
     setQ0(next.q);
     setScale0(next.scale);
   });
@@ -77,7 +77,7 @@ function ImageEditor({ path }) {
     <div class="hint">{t('al.zombieFull')}</div>
     <div class="al-kv"><span>{t('al.size')}</span><b class="mono" data-fs="asset-dims">{orig.w}×{orig.h}</b></div>
   </div></div>;
-  const reset = () => { const next = defaultImage(globalOf('image')); setQ0(next.q); setScale0(next.scale); wrote(undefined); setPref(path, undefined, t('al.reset')); };
+  const reset = () => { const next = defaultImage(globalImagePref(path)); setQ0(next.q); setScale0(next.scale); wrote(undefined); setPref(path, undefined, t('al.reset')); };
   return (
     <div class="al-ed" data-fs="asset-image">
       <Compare a={orig.url} b={res && res.url} />

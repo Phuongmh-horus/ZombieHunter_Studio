@@ -111,6 +111,28 @@ export function createServer() {
         return send(res, 400, 'could not save sample');
       }
     }
+    if (p === '/api/studio-settings') {   // the studio-wide levels (core/studio-settings.js): src/app/core/studio-defaults.json = the defaults of the next build
+      const file = path.join(ROOT, 'src/app/core/studio-defaults.json');
+      if (req.method !== 'PUT') return send(res, 405, 'method not allowed');
+      if (!['http://127.0.0.1:' + PORT, 'http://localhost:' + PORT].includes(req.headers.origin)) return send(res, 403, 'same origin required');
+      try {
+        let body = '';
+        for await (const chunk of req) {
+          body += chunk;
+          if (body.length > 8192) return send(res, 413, 'studio settings are too large');
+        }
+        const v = JSON.parse(body), isObj = (x) => x && typeof x === 'object' && !Array.isArray(x);
+        if (!isObj(v) || v.version !== 1 || (v.assetGlobal != null && !isObj(v.assetGlobal)) || (v.modelGlobal != null && !isObj(v.modelGlobal)) ||
+          (v.tier != null && typeof v.tier !== 'string')) return send(res, 400, 'invalid studio settings');
+        const out = { version: 1 };
+        for (const k of ['assetGlobal', 'modelGlobal', 'tier']) if (v[k] != null) out[k] = v[k];
+        fs.writeFileSync(file + '.tmp', JSON.stringify(out, null, 2) + '\n');
+        fs.renameSync(file + '.tmp', file);
+        return send(res, 204, '');
+      } catch {
+        return send(res, 400, 'could not save studio settings');
+      }
+    }
     if (p === '/api/shared-audio') {
       const file = path.join(DATA, 'shared-audio.json');
       if (req.method === 'GET') {
