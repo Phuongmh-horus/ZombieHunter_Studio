@@ -36,7 +36,7 @@ Dùng **← / →** để chuyển vai trò hoặc tab đang focus, **Home / End
 Lưới ảnh các bản đồ của game gốc: wwz02 và khu 1, khu 3 của 8 bản đồ WorldWarZ (khu 1 = level đầu, khu 3 = level trùm). Lọc theo **Map 1…8**. Bấm một ảnh: sân khấu đổi sang bản đồ đó (cảnh, ánh sáng, sương mù, vị trí và góc camera người chơi, đường đi của zombie), FOV lấy theo bản đồ, các điểm đã kéo trên bản đồ cũ bị bỏ. Một bước hoàn tác. Rê chuột lên ảnh để xem file scene Unity gốc và dung lượng.
 
 ### 3.1 Thư viện
-Hai kịch bản có sẵn: bản gốc PLA và KICHBAN (`docs/SCENARIOS.md`). Menu ⋯ của thẻ mẫu có **Ghi đè mẫu bằng kịch bản đang mở**; menu ⋯ của preset của tôi có **Ghi đè lên mẫu…** (mẫu mở với nội dung mới từ giờ, **Khôi phục mẫu gốc** để quay lại). **Áp dụng** thay nội dung kịch bản đang mở bằng một bước hoàn tác (Ctrl+Z để quay lại). Dòng trên cùng cho biết kịch bản đang mở khác bản gốc PLA ở phần nào, và nút **Về bản gốc PLA**.
+Ba kịch bản có sẵn gồm bản gốc PLA, Order 1 và Order 2 (`docs/SCENARIOS.md`). Menu ⋯ của thẻ mẫu có **Ghi đè mẫu bằng kịch bản đang mở**; menu ⋯ của preset của tôi có **Ghi đè lên mẫu…** (mẫu mở với nội dung mới từ giờ, **Khôi phục mẫu gốc** để quay lại). **Áp dụng** thay nội dung kịch bản đang mở bằng một bước hoàn tác (Ctrl+Z để quay lại). Dòng trên cùng cho biết kịch bản đang mở khác bản gốc PLA ở phần nào, và nút **Về bản gốc PLA**.
 
 - **Lưu thành preset**: đặt tên rồi lưu; preset nằm trong trình duyệt này, dùng lại được ở dự án khác.
 - **Tải file .json** / **Nhập file preset**: chia sẻ preset cho đồng nghiệp hoặc sao lưu.
@@ -103,9 +103,12 @@ Nút **Giao diện** mở trình sửa UI: kéo thả, đổi chữ/màu/cỡ ch
 Bảng bên phải (inspector) của phần tử: **đổi loại** (ảnh / chữ / nút / thanh), **kích thước** có khoá giữ tỉ lệ, **Về kích thước gốc của ảnh**, **Về mặc định** (vị trí, cỡ, neo, xoay như HUD gốc của game), với ảnh: **Cách đặt ảnh** (kéo giãn / vừa khung / phủ kín); với chữ: **căn trái/giữa/phải**, **chữ đậm**, **đổ bóng**.
 
 ## 5. Tối ưu
+
+Mức ảnh, âm thanh, model và tầng asset áp dụng chung cho các kịch bản mở trong Studio. Mặc định ảnh là WebP chất lượng 80 ở 50% kích thước nguồn. UI production dùng 100% kích thước, chất lượng 100. Texture production giữ dữ liệu gốc. Tầng mặc định của Zombie Hunter là `lite`. Bản máy chủ lưu mức chung vào `studio-defaults.json` để lần build sau dùng lại. Bản offline lưu lựa chọn trong trình duyệt.
+
 - **Model (lưới 3D)** (nút **Model** hoặc tab **Model** ở thanh dưới, cùng kiểu với tab Asset):
   - **Cài đặt chung** (luôn ở trên cùng): một mức cho mọi model của game. Mẫu sẵn **Gốc / Cân bằng 75% / Nhỏ 50% / Rất nhỏ 25% / Vừa ngân sách** hoặc tự kéo. **Vừa ngân sách** giảm từng model vừa đủ để về dưới ngân sách tam giác của loại nó (zombie, súng, vật phẩm, map), model đã đạt giữ nguyên, tối đa giảm còn 10%. **So sánh trước / sau** đo tổng tam giác, dung lượng và số model vượt ngân sách (chưa ghi gì); **Áp dụng cho tất cả**, **Hoàn tác**.
-  - Chọn một model ở danh sách: phần chỉnh **riêng** (kéo "Giữ lại", so sánh gốc | đã giảm, ngân sách) hiện bên dưới và thắng cài đặt chung (chấm vàng = chỉnh riêng, chấm viền xanh = theo cài đặt chung; "Theo cài đặt chung" bỏ chỉnh riêng). Áp dụng cho Chơi thử và mọi bản xuất. Không giảm gì là mặc định. Chi tiết: `studio/docs/MODELLAB.md`.
+  - Chọn một model ở danh sách: phần chỉnh **riêng** (kéo "Giữ lại", so sánh gốc | đã giảm, ngân sách) hiện bên dưới và thắng cài đặt chung (chấm vàng = chỉnh riêng, chấm viền xanh = theo cài đặt chung; "Theo cài đặt chung" bỏ chỉnh riêng). Áp dụng cho Chơi thử và mọi bản xuất. Mức mặc định của bản build là 75% chi tiết lưới. Chi tiết: `studio/docs/MODELLAB.md`.
 - **Asset (ảnh, âm thanh)**:
   - **Cài đặt chung** (luôn ở trên cùng): một mức cho mọi ảnh (hoặc mọi âm thanh) mà kịch bản đang mở dùng. Mẫu sẵn **Gốc / Cân bằng / Nhỏ / Rất nhỏ** hoặc tự kéo. **So sánh trước / sau** đo tổng dung lượng và cho xem file lớn nhất (ảnh: thanh kéo so sánh; âm thanh: nghe A/B). **Áp dụng cho tất cả**, **Hoàn tác** (hoặc Ctrl+Z). Ảnh dữ liệu (normal, mask…) không bị nén theo cài đặt chung.
   - Chọn một file ở danh sách: phần chỉnh **riêng** của file hiện bên dưới và thắng cài đặt chung (chấm vàng = chỉnh riêng, chấm viền xanh = theo cài đặt chung). Ô **Chỉ file màn này dùng** ẩn các file của bản đồ khác.

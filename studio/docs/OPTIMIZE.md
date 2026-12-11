@@ -25,14 +25,14 @@ Bản xuất **vượt 5 MB chỉ được báo, không bao giờ tự cắt** (
 
 ## Dữ liệu ghi
 
-Chỉ các cài đặt dự án đã có, mỗi lần ghi là một bước hoàn tác (`editor.patch` / `editor.group`):
+Áp dụng một preset là một bước hoàn tác. Chất lượng ảnh/âm thanh, mức model và tầng asset dùng chung cho Studio qua `settings.assetGlobal`, `settings.modelGlobal` và `settings.quality.assetTier`. Tầng mặc định của Zombie Hunter là `lite`. Mặc định ảnh dùng chất lượng 80 và 50% kích thước nguồn, có quy tắc riêng cho thư mục UI và texture production. Model mặc định giữ 75% chi tiết.
 
-- `settings.assetGlobal` và `settings.quality.assetTier`: preset (chất lượng ảnh/âm thanh chung, tầng `ad` hoặc `lite`).
+Các chỉnh sửa theo từng dự án gồm:
 - `settings.assetPrefs[path]`: chỉnh riêng một ảnh/âm thanh (module Assets, `assets/fx.js setPref`).
 - `settings.modelDetail[id]`: độ chi tiết mesh (Model Lab).
 - `settings.audio.bgm` / `settings.audio.enabled`: loại nhạc / âm thanh.
 
-Không ghi đĩa, không đụng tầng `original` (lossless) và không sửa dữ liệu `data/`.
+Máy chủ lưu mức dùng chung qua `/api/studio-settings` vào `src/app/core/studio-defaults.json` để dùng cho lần build tiếp theo. Bản offline lưu vào trình duyệt. Các quy tắc thư mục tiếp tục áp dụng khi đổi preset. Chỉnh riêng theo file hoặc model được ưu tiên.
 
 Hai thay đổi ở lõi export (ghi trong `core-deviations.json`):
 - `audio.enabled === false`: `collectAssets` bỏ file âm thanh và `audio.json` khỏi tập file (trước đây exporter chỉ hứa "không gửi âm thanh").

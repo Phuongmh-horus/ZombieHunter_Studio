@@ -141,6 +141,6 @@ node tools/zh_release.mjs                                                       
 
 Trang máy chủ biên dịch từ source khi tải trang và đọc asset từ `studio/data/`. Mẫu ghi đè được lưu tại `studio/data/sample-overrides/` (chia sẻ giữa các lần mở server). Khi chạy `npm run build`, bản offline chụp lại mẫu đã lưu và thư viện asset tại thời điểm đó. Thay đổi trên bản offline được lưu riêng trong trình duyệt. Dự án nháp lưu trong trình duyệt theo địa chỉ, vì vậy bản nháp ở cổng cũ cần xuất JSON từ địa chỉ cũ rồi nhập vào 5159.
 
-Các màn giao kèm (`studio/data/levels`): 1 = bản gốc PLA; 2 = kịch bản `KICHBAN.md` trên Map 1 (đợt 1 zombie thường + vật phẩm bắn nhanh → rơi minigun → đợt 2 boss + tên lửa). Muốn nhiều map: **Publish › Xuất file › Xuất hàng loạt** chọn map × mạng rồi xuất một lần (`docs/SCENARIOS.md`). Tài liệu: `docs/SCENARIOS.md`, `docs/GAMEPLAY.md`, `docs/CONTRACTS.md`, `docs/PLAYABLE_GUNS.md`, `docs/HUONG_DAN.md`.
+Ba mẫu gốc trong `studio/data/levels/` gồm màn 1 PLA, màn 2 Order 1 và màn 3 Order 2. Hai mẫu Order gốc mở trên Map 1 Khu 1. Nếu có ghi đè cục bộ, Studio ưu tiên map và cấu hình đã lưu. Giá trị tối ưu dùng chung nằm trong `studio/src/app/core/studio-defaults.json`. Muốn nhiều map: **Publish › Xuất file › Xuất hàng loạt** chọn map × mạng rồi xuất một lần (`docs/SCENARIOS.md`). Xem thêm `docs/GAMEPLAY.md`, `docs/CONTRACTS.md`, `docs/PLAYABLE_GUNS.md` và `HUONG_DAN.md`.
 
 Mọi thay đổi lõi StudioCore phải ghi vào `studio/core-deviations.json` và (nếu quan trọng) một ADR trong `docs/adr/`.

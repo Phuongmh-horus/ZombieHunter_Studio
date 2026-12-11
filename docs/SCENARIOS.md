@@ -1,6 +1,6 @@
 # SCENARIOS — các màn đi kèm studio
 
-**Cập nhật 2026-12-03 (ADR 0012): chỉ còn HAI màn giao kèm — 1 = bản gốc PLA, 2 = KICHBAN trên Map 1. Các map khác không còn là màn mẫu riêng: chọn map (và mạng) khi xuất, xem mục "Xuất hàng loạt" bên dưới. Preset cũ S0–S4 (màn 7–11) đã bỏ.** Phần dưới là lịch sử của đợt 2026-12-02 (ADR 0008).
+**Mẫu trong bản build ngày 11/12/2026** gồm màn 1 PLA, màn 2 Order 1 và màn 3 Order 2. Hai mẫu Order gốc ở Map 1 Khu 1. Bản lưu cục bộ mở Order 1 trên Map 5 Khu 3 và Order 2 trên Map 1 Khu 1. Xem chỉ số riêng trong [giá trị zombie và vũ khí](../Playable/Zombie_Weapon_Value.md).
 
 **Cập nhật 2026-12-02 (ADR 0008, `Playable/KICHBAN.md`).** Màn giao hàng (`data/levels`): **1** = bản gốc PLA (`BotConfigGameZombie 1`, 18 zombie); **2–6** = kịch bản KICHBAN trên năm map; **7–11** = preset S0–S4 cũ (bảng bên dưới, nay là thư viện, không giao hàng). Sinh bằng `node pipeline/scenarios/build.mjs` (hàm thuần trên bản gốc PLA; `--check` chạy bot).
 
@@ -36,6 +36,10 @@ Người chơi: máu tối đa **1000**. Súng: Assault Rifle 30 dmg / 30 viên 
 
 **Publish › Xuất file › Xuất hàng loạt** (`src/app/modules/scenario/batch.js`): chọn kịch bản đang mở (đã sửa gì cũng tính), tích các map (17 map của catalog) và các mạng (mặc định cả 15), bấm một nút → một file zip `<map>/<mạng>/<file>` + `<map>/sizes.md` + `sizes.md` tổng (map × mạng, MB, "!" = lỗi/vượt giới hạn). Với mỗi map, kịch bản được chuyển bằng `withMap` (`sim/scenario.mjs`): đổi `map`, lấy FOV của map, **bỏ** những gì đặt trên map cũ (điểm ra/điểm vật phẩm đã kéo, đường đi thêm/bớt/sửa, đèn động) — phần còn lại giữ nguyên. Tab **Tối ưu** có mục **Bản xuất hàng loạt** dùng chung lựa chọn map, đo bản generic của từng map đã tích với đúng cài đặt tối ưu hiện tại và báo map nào vượt 5.000.000 byte (không tự cắt gì). Cài đặt tối ưu (mức chất lượng, asset riêng, nhạc) áp dụng cho mọi map.
 
+## Order 1 — mẫu lưu ngày 11/12/2026
+
+Map mặc định của mẫu lưu là Map 5 Khu 3. Đợt 1 có 10 zombie gồm cả chó tự nổ, quà tăng tốc bắn xuất hiện sau 6 s. Dọn đợt 1 thì minigun rơi. Bắn trúng quà hoặc đợi 5 s để nhận và mở store. Đợt 2 có 3 Big Hand và 7 zombie thường, mở 2 tên lửa. Mẫu lưu tắt hướng dẫn tên lửa và giữ nút GET MORE sau khi dùng hết tên lửa. Biến thể nhận súng sớm và mở store ở cuối được ghi trong [yêu cầu Order 1](../Playable/KICHBAN.md).
+
 ## KICHBAN — một kịch bản chung, năm map (màn 2–6, LỊCH SỬ đợt 02/12; danh sách hiện hành ở mục "5 map được chọn" phía trên)
 
 | Màn | Map | Ghi chú |
@@ -60,7 +64,7 @@ Cùng một kịch bản, chỉ khác map và tên (test `tools/tests/zh_playabl
 
 Dựng lại playable tham chiếu `html_ZH14_op4_Playable_Tutorial_Manh.html` với map / súng / zombie của mình (`Playable/KICHBAN.md` "Order playable 2"). Sinh bằng `kichban2()` (`pipeline/scenarios/build.mjs`), Map 1; map khác = Publish › Xuất hàng loạt (`withMap`; bình gas tự đặt theo tuyến đi của map).
 
-1. **Điều khiển**: giữ để ngắm + bắn (không có nút bắn), súng **LMG có tay** (20 sát thương, 0,1 s, **50 viên**, nạp 2 s như `Weapon26` của ref). HUD kiểu ref: thanh tiêu diệt + hàng 5 huy hiệu trên, thanh máu dọc và ô đạn (nút nạp) bên trái. *[Bản 03/12; từ 10/12 không còn hàng huy hiệu, ô đạn nâng lên sát thanh máu, xem “Cập nhật 2026-12-10” bên dưới.]*
+1. **Điều khiển**: giữ để ngắm + bắn (không có nút bắn), súng **LMG có tay** (20 sát thương, 0,11 s, **50 viên**, nạp 3 s, dự trữ 300 viên). HUD kiểu ref: thanh tiêu diệt + hàng 5 huy hiệu trên, thanh máu dọc và ô đạn (nút nạp) bên trái. *[Bản 03/12; từ 10/12 không còn hàng huy hiệu, ô đạn nâng lên sát thanh máu, xem “Cập nhật 2026-12-10” bên dưới.]*
 2. **Hướng dẫn**: "HOLD TO SHOOT" (nhân vật, vòng đỏ quay trên zombie, vùng giữ, tay); còn 3 viên → đóng băng + làm tối + "TAP THIS BUTTON TO RELOAD"; nạp đạn chậm, chạm để nạp nhanh +30 (vùng vàng) / +50 (vùng xanh) viên.
 3. **Đợt 1**: 14 nurse theo nhịp của ref; bình gas nổ giết cả nhóm (multikill → huy hiệu GOOD JOB … PERFECT); còn ≤ 2 con thì **minigun rơi**, *[số của bản 03/12: 14 nurse, huy hiệu bật, rơi khi còn ≤ 2; từ 10/12: 17 nurse, huy hiệu tắt, rơi khi còn ≤ 14]* bắn / tự nhặt sau 6 s → đổi súng + nút "CLAIM YOUR GIFT!".
 4. **Đợt 2**: **một boss** (cập nhật 07/12: **Ogre** thay BigHand, 10000 máu / 55 sát thương / 3 m/s theo số mặc định chung; lúc dựng ban đầu là BigHand 20 000 / 60 / 1,35 m/s) vào bằng cutscene 3,5 s + rung nhẹ; khi nó tấn công: hoạt ảnh chậm 0,2× + điểm yếu hiện (đỏ, 800 máu, 5 s; số lúc dựng, chưa đối chiếu lại sau khi chuyển sang Ogre), đủ sát thương → **choáng** (ngắt đòn, tiếng + rung), rocket nổ trúng cũng làm choáng; bị đánh → rung màn hình. Mở nút tên lửa kèm hướng dẫn đóng băng, 2 quả, hồi 6 s, hết thì GET MORE → store.
@@ -72,7 +76,7 @@ Bot kiểm tra (số đo cũ của 03/12, trước khi đổi số mặc định
 
 - Màn KICHBAN (2) mang `lighting: { lightmap: 1.5 }` (2026-12-03, theo yêu cầu "tăng độ sáng, chỉnh lightmap trước"): **chỉnh của studio**, không phải số Unity. `lightmap` nhân cường độ lightmap nướng của map (chỉ map, không đổi bầu trời/súng/hiệu ứng; 0,25–4); độ sáng khung hình và đèn động là bước sau, người dùng tự thêm trong Scene. Muốn đúng Unity: **Kịch bản › Bản đồ › Ánh sáng › Về mặc định**. Màn 1 không có khoá này. (Trước đó 2026-12-02 là `brightness 1.2 / ambient 1.8` trên màn 2–6.)
 - **Kịch bản › Người chơi** có thêm hai phần **Vũ khí** và **Zombie** (trước đây Vũ khí nằm ở Nhịp độ). Số zombie (`zombieStats`): máu, sát thương mỗi lần đánh, tốc độ chạy, nghỉ giữa hai đòn; chung cho mọi zombie cùng loại.
-- **Thư viện**: thẻ màn mẫu có ảnh map; mở một màn mẫu rồi sửa thì có thể **Lưu thay đổi vào mẫu** (lưu trong trình duyệt, `Khôi phục mẫu gốc` bỏ đi). Tệp `data/levels/*.json` không bao giờ bị ghi.
+- **Thư viện**: thẻ màn mẫu có ảnh map; mở một màn mẫu rồi sửa thì có thể **Lưu thay đổi vào mẫu** (lưu vào `data/sample-overrides/` khi chạy máy chủ hoặc trong trình duyệt khi mở offline, `Khôi phục mẫu gốc` bỏ bản ghi đè). Tệp `data/levels/*.json` không bao giờ bị ghi.
 
 ## Preset cũ S0–S4 (đã bỏ khỏi studio 2026-12-03; giữ lại để tham khảo ý tưởng)
 
@@ -119,5 +123,7 @@ Các mục 1 và 3 ở trên là kết quả của task gốc (03/12); giữ l�
 - **Zombie đợt 1: 14 → 17 con thường** (3 + 5 + 3 + 2 + 1 + 3), cộng boss = **18** trên thanh tiêu diệt (trước đó 15).
 - **Quà súng rơi sớm hơn**: `roundGift.atLeft` **→ 14** (số cũ trong mặc định là 2; bản Studio đã lưu đè là 10). Với 17 con thì minigun rơi sau khi giết con thứ 3 thay vì cuối đợt. Trường này là "Rơi khi còn ≤ zombie" trong Kịch bản › Cơ chế.
 - **Khối "Vũ khí và đạn" và bản sao "Nút nạp đạn hướng dẫn"** nâng lên 16 đơn vị thiết kế (`AMMO_Y = -123`, trước -107; `src/game/hud.mjs`) để ô lục giác chạm chân thanh máu. Hai nhóm vẫn là hai nhóm: bản sao hướng dẫn phải nằm *trên* lớp làm tối nên không thể gộp vào cùng một nhóm liền kề; chúng đã được liên kết (`linkAmmoHex`: sửa bản sao thì ô thật theo) và dùng chung hằng số vị trí.
-- Chỉ ghi đè mẫu đã lưu: `data/sample-overrides/3.json` (gitignore) được chỉnh cùng ba mục đầu (đợt 1 trong đó đã có 17 con).
+- Mẫu lưu cục bộ `data/sample-overrides/3.json` cũng tắt huy hiệu, giữ HUD không có hàng thành tựu và giữ 17 zombie đợt 1 cùng ngưỡng rơi quà 14. Mẫu này hướng dẫn nạp khi còn 5 viên, cộng 40/80 viên khi nạp nhanh, tự nhặt súng sau 5 s và dùng cutscene Ogre 3 s. Mẫu gốc tương ứng là 3 viên, 30/50 viên, 6 s và 3,5 s.
+- Bản ngày 11/12 mang viền zombie `#fd171e`, nét 1, độ đục 1. Âm chết nữ, nam và chó dùng chung giới hạn 2 lần/s. Tiếng vỡ đầu giới hạn 2 lần/s, multikill 0,8 lần/s. Chạm nền hoặc nút CTA trên end card thắng/thua đều mở store.
+- Bình gas tự đặt dùng khoảng cách 7–32 m theo tọa độ đã làm tròn và lưu. Các điểm đặt tay của mẫu lưu vẫn đi theo dữ liệu bố cục.
 - Bot kiểm tra (`build.mjs --check`, màn 3): thắng 57–62 s ở mọi mức kỹ năng, máu thấp nhất ≥ 95 %; người đứng yên thua (timeout 120 s).

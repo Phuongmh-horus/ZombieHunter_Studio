@@ -34,7 +34,7 @@ GameAdapter.ui = {
 };
 ```
 Screens the host drives: `hud` (always), `start` (until the first tap), `win` / `lose` (instead of the built-in end card, when not empty). `loading` (2026-12-02, `src/playable/loading.js`): drawn over the CSS boot element `#pl-boot` before the asset pack is unzipped, so it can only use colours, text, animations and images stored in the document (data URLs); bank images are not readable yet and are skipped. An empty `loading` screen (the generic default) mounts nothing and the plain spinner stays. Zombie Hunter's default has the game name and a blinking `LOADING...` and no background element, so the boot colour or the Publish poster stays visible. The studio PlayTest does not boot through `entry.js`: check the page in the UI editor or in an export. Scope always has `texts time phase attempt canRetry`.
-Actions: `cta` -> `cta('button')` (`'endcard'` on win / lose), `retry` -> `restart()`, any other -> `sim.input({type:'ui', action, id})`.
+A `cta` action emits `button` during play and `endcard` on the win or lose screen. Clicking the end-card background also emits `endcard`. The `retry` action restarts the playable. Other actions go to `sim.input({type:'ui', action, id})`.
 
 ## Settings
 

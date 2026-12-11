@@ -13,9 +13,11 @@ Module `src/app/modules/assets` (dock panel "Assets", bottom band, roles UA + De
 - An edited image keeps its bank path (a `.png` path holds WebP bytes: `<img>`, `createImageBitmap` and three's loaders sniff the content, not the extension). An edited sound is Ogg Opus under its path.
 - Opening a file in the panel writes nothing; only a change against what the project holds is an edit.
 
-## Limits (decision D6)
-- `assetPrefs` apply **inside the studio only**. The command line exporter (`build/export-cli.mjs`, node: no canvas, no WebCodecs) packs the **original bytes** and `exportSettingsFor` strips `assetPrefs`, so `export-cli` of a project with edits is not byte-equal to the studio's export. Upgrade path: a node encoder (sharp, libopus) behind the same `process*` functions.
-- Without any `assetPrefs` the export is byte-identical to before (checked with `export-cli --all` sha256).
+## Studio-wide quality and CLI export
+- The build defaults in `src/app/core/studio-defaults.json` use image quality 80 at 50% of the source size. The first matching folder rule applies. `unity/ui/production/` uses quality 100 and 100% scale, and `unity/production/textures/` keeps its existing bytes. Per-file edits take priority, and full-quality assets are protected.
+- Global quality applies to assets used by the current scenario. Images use the full-resolution source when available. The bank retains the existing bytes if applying a global image setting would make the file larger.
+- The local Studio stores global settings in `studio-defaults.json` and shared clip adjustments in `data/shared-audio.json`. Offline builds embed the saved values and store later edits in the browser.
+- The CLI reads `data/shared-audio.json` and per-file or global quality supplied through `--settings`. CLI exports can differ from Studio exports because the CLI does not load the browser's Studio settings or its image folder rules.
 - The upload policy of the UI editor (`src/shared/ui/ops.mjs`: warn > 300 KB, refuse > 3 MB) predates the decision that only the final build size gates the ad; it is independent of this module and left as is.
 
 ## Files

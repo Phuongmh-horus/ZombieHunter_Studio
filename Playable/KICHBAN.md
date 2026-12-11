@@ -22,12 +22,13 @@ Asset:
 Endcard:
 - Nếu user chơi thua => Hiện tên game + UI thua + nút Replay nhấp nháy => Nhấn vào Replay sẽ chuyển sang store 
 - Nếu user chơi thắng => Hiện end card gồm tên game + UI thắng + nút Play Now nhấp nháy => Nhấn vào button chuyển sang store
+- Trên bản Studio hiện hành, chạm nền hoặc nút CTA của end card thắng/thua đều mở store.
 
 Order playable 2
 - Sửa lại Playable ref: /home/phuongmh/Downloads/html_ZH14_op4_Playable_Tutorial_Manh.html; giữ nguyên gameplay, chỉ thay các map, vũ khí, zombie khác.
-- Phía trên có thanh tiến độ tiêu diệt zombie và hàng ngang các thành tựu multikill (CẬP NHẬT 2026-12-10: bỏ cơ chế multikill + hàng thành tựu); bên trái có thanh máu và ô hiển thị số đạn, đồng thời ô đó cũng là nút reload. Giống trong ref: /mnt/DULIEU/Threejs/ZombieHunter_Studio/Playable/Screenshot from 2026-12-03 09-47-41.png
+- Phía trên có thanh tiến độ tiêu diệt zombie và hàng ngang các thành tựu multikill (CẬP NHẬT 2026-12-10: tắt huy hiệu và hàng thành tựu, vẫn phát tiếng multikill/megakill); bên trái có thanh máu và ô hiển thị số đạn, đồng thời ô đó cũng là nút reload. Giống trong ref: /mnt/DULIEU/Threejs/ZombieHunter_Studio/Playable/Screenshot from 2026-12-03 09-47-41.png
 - Chọn model súng có cánh tay cầm(LMG)
-- Map có 1 số vật gây nổ(bình khí gas, thùng xăng/dầu hoặc cái khác tương tự) để tiêu diệt cùng lúc nhiều zombie, dễ đạt thành tựu multikill 
+- Map có 1 số vật gây nổ(bình khí gas, thùng xăng/dầu hoặc cái khác tương tự) để tiêu diệt cùng lúc nhiều zombie
 - Tutorial có text Hold to shoot, 1 vòng đỏ xoay tròn vào người/đầu zombie, bàn tay hướng dẫn giữ và vuốt; giống ảnh /mnt/DULIEU/Threejs/ZombieHunter_Studio/Playable/Tutorial.png
 - Khi người chơi giữ để bắn thì bắt đầu pla, khi bắn gần hết đạn thì freeze gameplay, có tutorial text Tap button to reload, dim màn hình và focus vào ô hiển thị đạn. bấm reload thì tiếp tục chơi
 - Có 2 đợt, đợt 1 có các loại zom thường, tốc độ trung bình, máu thấp-vừa. khi giết được gần hết thì rơi vật phẩm đổi súng minigun (CẬP NHẬT 2026-12-10: 17 zom thường + 1 boss = 18; quà rơi khi còn ≤ 14 con)
@@ -44,3 +45,12 @@ Asset:
 Endcard:
 - Nếu user chơi thua => Hiện tên game + UI thua + nút Replay nhấp nháy => Nhấn vào Replay sẽ chuyển sang store 
 - Nếu user chơi thắng => Hiện end card gồm tên game + UI thắng + nút Play Now nhấp nháy => Nhấn vào button chuyển sang store
+- Trên bản Studio hiện hành, chạm nền hoặc nút CTA của end card thắng/thua đều mở store.
+
+
+### Yêu cầu biến thể Order 1 (11/12/2026)
+
+Mẫu Order 1 hiện hành vẫn rơi súng sau khi dọn đợt 1 và nhận súng sẽ mở store. Các dòng dưới đây mô tả biến thể được yêu cầu.
+- Toàn bộ setup, UI, logic giữ nguyên.
+- Đổi flow vật phẩm nâng cấp súng sang giết được vài con thì hiện giống kịch bản 2
+- Ko dùng logic nhận vật phẩm thì chuyển store, chơi đủ 2 đợt đến cuối mới chuyển store

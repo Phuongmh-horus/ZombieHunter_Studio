@@ -18,3 +18,33 @@ B. Vũ khí
 + giá trị: dmg 30 - mag 100 - interval 0.08 reload 2.5s - reserve infinite(Pla)
 + FPP      /mnt/DULIEU/Threejs/ZombieHunter_Studio/Playable/Minigun-FPP.png
 4. Rocket: dmg 1000 - radius 8m - search radius 50m - cooldown 6s
+
+## C. Giá trị mẫu lưu trong Studio (11/12/2026)
+
+Bảng A và B ghi mặc định chung. Các mẫu lưu cục bộ trong `studio/data/sample-overrides/` có các giá trị sau.
+
+| Giá trị | Order 1, màn 2 | Order 2, màn 3 |
+|---|---|---|
+| Map đang lưu | Map 5 Khu 3 | Map 1 Khu 1 |
+| Big Hand | 1500 máu | 2,5 m/s |
+| Chó tự nổ | 5 m/s | 4 m/s |
+| Boss Ogre | 2 m/s | 2 m/s |
+| Minigun | 30 sát thương | 50 sát thương |
+| Bán kính nổ tên lửa | 5 m | 7 m |
+| Vật gây nổ | 2 thùng dầu, bán kính 5 m, 1000 sát thương lên boss | 2 thùng dầu, bán kính 5 m, 500 sát thương lên boss |
+
+Order 2 có 17 zombie trong đợt 1 và một Ogre ở đợt 2. Minigun rơi khi còn 14 con trong đợt 1.
+
+## D. Âm lượng SFX và giới hạn phát
+
+| SFX | Âm lượng | Số lần phát tối đa mỗi giây |
+|---|---:|---:|
+| Assault Rifle | 0,38 | 5 |
+| LMG | 0,38 | 6 |
+| Minigun | 0,38 | 6 |
+| Bắt đầu / dừng quay nòng Minigun | 0,20 | 2 cho mỗi tiếng |
+| Nổ | 0,75 | 3 |
+| Tên lửa nổ | 0,95 | 3 |
+| Tên lửa bay | 0,75 | — |
+
+Đây là giá trị từ `studio/src/game/engine/audio.js`. Khoảng cách giữa các phát súng trong bảng B chi phối gameplay.

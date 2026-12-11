@@ -16,7 +16,7 @@ Studio Three.js + Preact, một file HTML chạy offline, để tạo kịch b�
 | Trích luật từ Unity | `node pipeline/gameplay/extract-pla.mjs` (`ZH_PLA_ROOT`) rồi `node pipeline/gameplay/map-geometry.mjs` |
 | Chuyển asset Unity | `../../docs/ASSETS_UNITY.md` mục 1 (`pipeline/unity/convert-*.mjs`) |
 | Kịch bản đi kèm | `node pipeline/scenarios/build.mjs` (`--check` = bảng bot) |
-| Build studio | `node pipeline/pack/studio-pack.mjs && node build/build.mjs` → `dist/ZombieHunter.html` |
+| Build studio offline | `npm run build` → `dist/ZombieHunter.html`, kèm các mẫu lưu và giá trị tối ưu hiện hành |
 | Giao hàng | `node tools/zh_release.mjs` → `../../release/` (studio + 5 kịch bản × 15 mạng + trang xem trước) |
 | Test | `CHROME_PATH=/usr/bin/google-chrome node tools/test_all.mjs --jobs 3` |
 

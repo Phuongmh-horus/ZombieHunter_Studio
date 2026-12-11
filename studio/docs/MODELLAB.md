@@ -10,7 +10,8 @@ Module `src/app/modules/modellab` (dock panel "Model", bottom band, role Dev; co
 - **Own setting** (`settings.modelDetail[id]`, unchanged): slider + 100/75/50/25/10 % presets, original | reduced side by side in one camera (drag to orbit), triangles / vertices / bytes before -> after, budget and its status (ok / close / OVER). An own entry **wins over the global one**; an own `1` under a global setting means "this model stays at full detail". "Follow the global setting" drops the own entry.
 
 ## Where it is stored and applied
-- `settings.modelGlobal = { detail: 0.05..1 } | { fit: 'budget' }` and `settings.modelDetail = { [id]: 0.05..1 }`: undoable `editor.patch`, saved with the project. `validateSettings` knows both keys; `exportSettingsFor` drops both (editor-only).
+- `settings.modelGlobal` applies across the Studio, with a shipped default of `{ detail: 0.75 }`. Applying a change is undoable and stores it in the browser. The local server also writes it to `src/app/core/studio-defaults.json` for the next build.
+- `settings.modelDetail = { [id]: 0.05..1 }` holds per-model overrides in the project. The exporter uses both settings to prepare asset bytes and strips the editor fields from the runtime configuration.
 - The bytes are **not rewritten in the bank** (unlike images / audio): `bankForExport` (Publish, batch export, Optimize measurement, CLI) and `bankForPlaytest` (Play, Scene view) reduce at use time from `planDetail()` = own entries + global setting over `modelOptimize.models`, from the baseline bytes every time (no cumulative loss). The same module gives the preview, the export and the Optimize numbers.
 - The reduction cache holds 256 entries keyed by content hash, detail, algorithm and codec; the fit cache another 256 keyed by content hash and target.
 - The Optimize panel opens a mesh here through `selectModel(id)` (the service `modellab.open(id)`), the same way it opens a file in the Assets panel.
@@ -19,7 +20,7 @@ Module `src/app/modules/modellab` (dock panel "Model", bottom band, role Dev; co
 ## Limits
 - Triangle count only: bones, animation frames and textures are not changed by this panel (textures: the Assets panel).
 - Fit to budget uses **triangle** budgets; the `bytes` budget of a kind is shown and judged but not fitted.
-- The command line exporter applies `modelDetail` and `modelGlobal` too (`build/export-cli.mjs` calls `bankForExport`). A global setting needs the model list: the game's `modelOptimize.models()` (Zombie Hunter reads `gameplay/meshes.json` from the bank when the studio has not replaced it with the imported list; without any `models()` a global setting has nothing to apply to and is skipped). Checked: `--settings` with `{"modelGlobal":{"detail":0.5}}` takes the level 1 build from 4,994,492 to 4,844,287 bytes.
+- The command-line exporter applies `modelDetail` and `modelGlobal` from `--settings` while reading the bank bytes. A global setting needs the model list: the game's `modelOptimize.models()` (Zombie Hunter reads `gameplay/meshes.json` from the bank when the studio has not replaced it with the imported list; without any `models()` a global setting has nothing to apply to and is skipped). Checked: `--settings` with `{"modelGlobal":{"detail":0.5}}` takes the level 1 build from 4,994,492 to 4,844,287 bytes.
 - A browser without WebAssembly shows a warning and keeps full detail; the export then packs the original bytes.
 
 ## Files
