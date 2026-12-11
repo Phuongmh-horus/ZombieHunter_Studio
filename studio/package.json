@@ -32,6 +32,7 @@
     "esbuild": "^0.28.2",
     "fflate": "^0.8.3",
     "meshoptimizer": "^0.25.0",
+    "opusscript": "^0.1.1",
     "playwright-core": "^1.63.0",
     "preact": "^10.29.8",
     "sharp": "^0.35.5",

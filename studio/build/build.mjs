@@ -88,7 +88,7 @@ export async function buildStudio(o = {}) {
     entryPoints: [path.join(SRC, 'app', 'main.jsx')], bundle: true, format: 'iife', platform: 'browser', target: 'es2020', write: false, logLevel: 'warning',
     minify: !fast, jsx: 'automatic', jsxImportSource: 'preact', charset: 'ascii', legalComments: 'none', sourcemap: sourcemap ? 'inline' : false, metafile: true,
     define: { 'process.env.NODE_ENV': fast ? '"development"' : '"production"' }, outdir: path.join(ROOT, 'dist', '.studio'),
-    loader: { '.js': 'jsx', '.woff2': 'dataurl', '.svg': 'dataurl' },
+    loader: { '.js': 'jsx', '.woff2': 'dataurl', '.svg': 'dataurl', '.wasm': 'binary' },
     plugins: [...(game ? [gameSwapPlugin(game)] : []), virtualPlugin({ runtimeJs: rt.code, workerJs: worker.code, trackingJs, profilerJs: prof.code, modules })],
     absWorkingDir: ROOT,
   });

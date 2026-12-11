@@ -7,6 +7,7 @@ import { t } from '../../core/i18n.js';
 import { imageSourcePath, isRasterAsset } from '../../../shared/image-source.mjs';
 import { collectAssets } from '../../../export/game-hooks.js';
 import { oggOpus, FRAME } from './ogg.mjs';
+import { encodeOpusWasm, opusWasmReady } from './opus-wasm.js';
 import { audioVariants } from '../../../game/engine/audio-variants.mjs';
 import studioConfig from '../../../../studio.config.json';
 import { setStudio } from '../../core/studio-settings.js';
@@ -149,16 +150,18 @@ export async function decodeAudio(src) {
   return ctx.decodeAudioData(src.slice().buffer);
 }
 
-/** Ogg Opus needs the WebCodecs AudioEncoder (Chromium: Chrome, Edge; not Firefox / Safari) */
+/** Ogg Opus: the WebCodecs AudioEncoder where the page has one (Chromium in a secure context: HTTPS / localhost), else libopus compiled to WebAssembly (assets/opus-wasm.js),
+ * so a plain-HTTP page (the GameStorage LAN address), Firefox and Safari edit audio the same way */
 let opusProbe = null;
+const webCodecsOpus = () => typeof AudioEncoder !== 'undefined' && typeof AudioData !== 'undefined'
+  ? AudioEncoder.isConfigSupported({ codec: 'opus', sampleRate: 48000, numberOfChannels: 2, bitrate: 48000 }).then((r) => !!(r && r.supported), () => false) : Promise.resolve(false);
 export function opusSupported() {
-  if (!opusProbe) opusProbe = typeof AudioEncoder === 'undefined' || typeof AudioData === 'undefined' ? Promise.resolve(false)
-    : AudioEncoder.isConfigSupported({ codec: 'opus', sampleRate: 48000, numberOfChannels: 2, bitrate: 48000 }).then((r) => !!(r && r.supported), () => false);
+  if (!opusProbe) opusProbe = webCodecsOpus().then((ok) => ok || opusWasmReady());
   return opusProbe;
 }
 
 async function encodeOpus(pcm, ch, kbps) {   // pcm: [Float32Array] per channel, 48 kHz
-  if (!(await opusSupported())) throw new Error('this browser has no WebCodecs Opus encoder (use Chrome or Edge)');
+  if (!(await webCodecsOpus())) return oggOpus(await encodeOpusWasm(pcm, ch, kbps), ch, 312);
   const packets = []; let preSkip = 312, err = null;
   const enc = new AudioEncoder({ output: (c, meta) => {
     const d = meta && meta.decoderConfig && meta.decoderConfig.description;
@@ -177,17 +180,6 @@ async function encodeOpus(pcm, ch, kbps) {   // pcm: [Float32Array] per channel,
   if (err) throw err;
   return oggOpus(packets, ch, preSkip);
 }
-/** 16-bit PCM WAV of planar float channels (the Opus-less fallback of processAudio) */
-function encodeWav(pcm, rate) {
-  const ch = pcm.length, N = pcm[0].length, out = new Uint8Array(44 + N * ch * 2), dv = new DataView(out.buffer);
-  const tag = (o, t) => { for (let i = 0; i < 4; i++) out[o + i] = t.charCodeAt(i); };
-  tag(0, 'RIFF'); dv.setUint32(4, 36 + N * ch * 2, true); tag(8, 'WAVE'); tag(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true);
-  dv.setUint16(22, ch, true); dv.setUint32(24, rate, true); dv.setUint32(28, rate * ch * 2, true); dv.setUint16(32, ch * 2, true); dv.setUint16(34, 16, true);
-  tag(36, 'data'); dv.setUint32(40, N * ch * 2, true);
-  let o = 44;
-  for (let i = 0; i < N; i++) for (let c = 0; c < ch; c++) { const v = Math.max(-1, Math.min(1, pcm[c][i])); dv.setInt16(o, v < 0 ? v * 32768 : v * 32767, true); o += 2; }
-  return out;
-}
 export const KBPS = [96, 64, 48, 32, 24, 16, 12, 8];
 
 /**
@@ -199,16 +191,10 @@ export async function processAudio(buf, { trim, gain = 1, mono = false, kbps = 4
   if (!(e > s)) throw new Error('Trim is outside the clip');
   const dur = e - s;
   const ch = mono ? 1 : Math.min(2, buf.numberOfChannels);
-  // No WebCodecs Opus (plain-HTTP page = no secure context, Firefox, Safari): trim / gain / mono still work, written as a 16-bit WAV at 22.05 kHz
-  // (bigger than Opus, but never blocks an export; the Ogg/Opus path below is used whenever the browser can encode it).
-  const wav = !(await opusSupported()), rate = wav ? 22050 : 48000, n = Math.max(1, Math.round(dur * rate));
-  const oc = new OfflineAudioContext(ch, n, rate), src = oc.createBufferSource(), g = oc.createGain();
+  const n = Math.max(1, Math.round(dur * 48000));
+  const oc = new OfflineAudioContext(ch, n, 48000), src = oc.createBufferSource(), g = oc.createGain();
   src.buffer = buf; g.gain.value = gain; src.connect(g); g.connect(oc.destination); src.start(0, s, dur);
   const out = await oc.startRendering(), pcm = []; for (let c = 0; c < ch; c++) pcm.push(out.getChannelData(c));
-  if (wav) {
-    const bytes = encodeWav(pcm, rate);
-    return orig && bytes.length >= orig.length ? { bytes: orig, duration: buf.duration, kbps: 0, kept: true } : { bytes, duration: dur, kbps: 0, wav: true };
-  }
   for (const k of KBPS.filter((x) => x <= kbps)) {
     const bytes = await encodeOpus(pcm, ch, k);
     if (!orig || bytes.length < orig.length) return { bytes, duration: dur, kbps: k };
