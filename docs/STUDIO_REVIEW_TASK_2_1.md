@@ -53,5 +53,9 @@ Studio HTML độc lập mở bằng Chrome từ `file://`, giao diện tiếng 
 
 - **Theo dõi phản hồi UA theo phiên bản build** · mã feedback, file build, map, mốc trong playtest, người duyệt và kết luận. Bảng này là dữ liệu đầu vào cho task nhận feedback UA.
 - **Bộ so ảnh/âm Unity ↔ web theo cùng điều kiện** · cần camera, map, cấu hình ánh sáng, clip và mốc quay tương ứng.
+> **Phạm vi và bàn giao hai công cụ thiếu (chốt 12/12/2026, người thực hiện xác nhận).** Hai mục đầu nằm ngoài phạm vi ZR-04 và không chặn nghiệm thu bàn giao UA:
+> - *Theo dõi phản hồi UA theo build*: chuyển cho giai đoạn UA nghiệm thu (task sau GPA-790). Trong lúc chờ, phản hồi UA được ghi ở bảng sáu mục của tài liệu này và ở [GPA-783](https://workai.horusjsc.com/issues/GPA-783), mỗi mục kèm build và mốc đã kiểm.
+> - *Bộ so ảnh/âm Unity ↔ web*: chuyển cho UA, cần ảnh chụp và clip từ Unity Editor do UA cung cấp (nhiệm vụ này không được chạy Unity). Giá trị ánh sáng hiện hành là ước lượng, chưa so ảnh Unity.
+
 - **Mốc pacing và nâng cấp Order 2 có giá trị nghiệm thu** · cần UA chốt khoảng thời gian từ lúc hạ hướng dẫn đến đợt kế tiếp, mật độ đợt đầu và cửa sổ thả súng.
 - **Biến thể vượt ngưỡng của profile đích** · cần cấu hình qua ngưỡng có minh chứng chất lượng và kiểm chính thức theo mạng. Các lần xuất local chỉ chứng minh gói chạy ở môi trường kiểm thử.
