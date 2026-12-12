@@ -128,12 +128,18 @@ try {
 
   // ---- per-file change: image
   await page.locator('[data-op=tab-assets]').click(); await page.locator('[data-op=kind-textures]').click(); await s.settle(200);
-  const img = (await page.locator('[data-op=row]').first().getAttribute('data-path'));
-  await page.locator('[data-op=row]').first().click(); await page.waitForSelector('[data-op=q-half]');
+  // the zombie skins follow the asset tier (a locked row has no quick options): take the first texture row that can be edited on its own
+  let img = null, rowIdx = 0;
+  for (const n = await page.locator('[data-op=row]').count(); rowIdx < Math.min(n, 60); rowIdx++) {
+    await page.locator('[data-op=row]').nth(rowIdx).click(); await s.settle(250);
+    if (await page.locator('[data-op=q-half]').count()) { img = await page.locator('[data-op=row]').nth(rowIdx).getAttribute('data-path'); break; }
+  }
+  ok(!!img, `an editable texture row exists (${img})`);
+  await page.waitForSelector('[data-op=q-half]');
   await page.waitForFunction(() => /−|\+/.test(document.querySelector('[data-op=q-half]').textContent), null, { timeout: 30000 }).catch(() => {});
   const label = await page.locator('[data-op=q-half]').innerText();
   ok(/[−+]\d/.test(label), `the quick option shows the bytes it saves before you click: "${label.trim()}"`);
-  const rowBefore = await num('[data-op=row]', 'data-bytes'), nI = await undoSteps();
+  const rowBefore = +(await page.locator('[data-op=row]').nth(rowIdx).getAttribute('data-bytes')), nI = await undoSteps();
   await page.locator('[data-op=q-half]').click();
   ok(await undoSteps() === nI + 1 && await s.ev((pth) => !!(__studio.settings.assetPrefs || {})[pth], img), 'the image edit is one undo step and lives in settings.assetPrefs');
   await page.waitForSelector('[data-op=ledger]', { timeout: 8000 }).catch(() => {});
@@ -146,13 +152,18 @@ try {
 
   // ---- per-file change: audio, mesh detail
   await page.locator('[data-op=kind-audio]').click(); await s.settle(200);
-  const au = await page.locator('[data-op=row]').first().getAttribute('data-path');
-  await page.locator('[data-op=row]').first().click(); await page.waitForSelector('[data-op=q-mono24]');
+  let au = null;
+  for (let i = 0, n = await page.locator('[data-op=row]').count(); i < Math.min(n, 40); i++) {
+    await page.locator('[data-op=row]').nth(i).click(); await s.settle(250);
+    if (await page.locator('[data-op=q-mono24]').count()) { au = await page.locator('[data-op=row]').nth(i).getAttribute('data-path'); break; }
+  }
+  ok(!!au, `an editable audio row exists (${au})`);
+  await page.waitForSelector('[data-op=q-mono24]');
   const nA = await undoSteps();
   await page.locator('[data-op=q-mono24]').click(); await s.settle(300);
-  ok(await undoSteps() === nA + 1 && await s.ev((pth) => !!(__studio.settings.assetPrefs || {})[pth], au), 'an audio edit is one undo step');
+  ok(await undoSteps() === nA + 1 && await page.locator('[data-op=row-reset]').count() === 1, 'an audio edit is one undo step (audio edits are studio-wide now: the row shows its own reset)');
   await page.locator('[data-op=row-reset]').click(); await s.settle(300);
-  ok(await s.ev((pth) => !(__studio.settings.assetPrefs || {})[pth], au), 'the per-row reset removes the edit');
+  ok(await page.locator('[data-op=row-reset]').count() === 0, 'the per-row reset removes the edit');
   await s.ev(() => __studio.undo()); await s.ev(() => __studio.undo()); p = await waitDone('audio undo');
   await page.locator('[data-op=kind-models]').click(); await s.settle(200);
   const meshRow = page.locator('[data-op=row][data-path$=".zmesh"]');
@@ -195,7 +206,7 @@ try {
   ok(/\d/.test(await page.locator('[data-op=over]').innerText()), 'the banner says how many bytes to save');
   await s.settle(1500);
   const guard = JSON.parse(await cleanSettings());
-  ok(!guard.assetGlobal && !(guard.quality && guard.quality.assetTier) && !guard.assetPrefs && !guard.modelDetail && !(guard.audio && (guard.audio.bgm !== undefined || guard.audio.enabled !== undefined)), 'nothing was changed automatically (no level, no deleting)');
+  ok(JSON.stringify(guard.assetGlobal) === JSON.stringify(JSON.parse(s0).assetGlobal) && JSON.stringify(guard.quality) === JSON.stringify(JSON.parse(s0).quality) && !guard.assetPrefs && !guard.modelDetail && !(guard.audio && (guard.audio.bgm !== undefined || guard.audio.enabled !== undefined)), 'nothing was changed automatically (no level, no deleting; the studio-wide defaults stay as they were)');
   await s.ev(() => __studio.patch('settings', 'audio.bgm', false, { label: 'test music off' }));
   p = await waitDone('music off drops the uploaded BGM');
   ok(p.total < 5000000 && p.level !== 'over', `music off also leaves the uploaded BGM out of the config: ${p.total}`);

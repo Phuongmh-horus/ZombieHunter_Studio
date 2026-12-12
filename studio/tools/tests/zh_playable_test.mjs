@@ -69,17 +69,17 @@ for (const [id, first] of [['powerup_reward_hitable', 'VFX_Sparks'], ['Powerup_L
     fx.systems.find((s) => s.name === first).triggerDelay === undefined &&
     fx.systems.some((s) => s.triggerDelay === 0.2), `${id}: convert the two PowerUpDisplay collection particle subtrees in order`);
 }
-ok(vfxFor(r.C).includes('powerup_reward_hitable') && vfxFor(r.C).includes('Powerup_Lazer') &&
-  !vfxFor(r.C).includes('Powerup_MachineGun'), 'export includes only pickup effects used in the scenario');
+ok(vfxFor(r.C).includes('powerup_reward_hitable') && vfxFor(r.C).includes('Powerup_MachineGun') &&
+  !vfxFor(r.C).includes('Powerup_Lazer'), 'export includes only pickup effects used in the scenario (the gift is the minigun pickup, not the laser)');
 const pickup = await bank.json('unity/vfx/powerup_reward_hitable.json');
 const sparkMaterial = Object.values(pickup.materials).find((m) => m.name === 'PS_Add_Default');
 const defaultParticle = pickup.textures[sparkMaterial.textures._MainTex.tex];
 ok(defaultParticle.fileID === '10300' && rocketFiles.includes(`unity/${defaultParticle.tiers.lite.file}`),
   'pickup sparks pack the sourced Unity built-in Default-Particle texture');
-const giftCollect = ev(r, 'rewardCollect').find((e) => e.reward === 'Powerup_Lazer');
+const giftCollect = ev(r, 'rewardCollect').find((e) => e.reward === 'Powerup_MachineGun');
 const giftApply = ev(r, 'rewardApply').find((e) => e.id === giftCollect?.id);
 ok(giftCollect?.pos.length === 3 && giftApply && Math.abs(giftApply.t - giftCollect.t - 0.2) <= STEP &&
-  SOUNDS.rewardCollect.clips[1] === 'SFX_PopupPowerUP-89be2c', 'gift uses its PLA collection sound when applied, 0.2 s after pickup');
+  SOUNDS.rewardCollect.clips[0] === 'AirDrop_1-f41055', 'gift uses its PLA collection sound (AirDrop for the minigun pickup) when applied, 0.2 s after pickup');
 ok(r.sim.result === 'won', `bot wins (${r.sim.result} at ${r.sim.time.toFixed(1)} s)`);
 const clear = ev(r, 'roundClear')[0], drop = ev(r, 'giftDrop')[0], taken = ev(r, 'giftTaken')[0], start2 = ev(r, 'roundStart')[1], unlock = ev(r, 'missileUnlock')[0];
 ok(clear && drop && taken && start2 && unlock, 'events: roundClear, giftDrop, giftTaken, roundStart(2), missileUnlock');

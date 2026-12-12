@@ -96,7 +96,7 @@ function play(doc, { seed = 5, maxT = 200, onStep } = {}) {
   const after = spawns.filter((e) => e.t > firstDeath.t);
   ok(spawns[0].t < 0.1 && spawns.filter((e) => e.t < firstDeath.t).length === 1, 'before the first kill the tutorial zombie is the only spawn');
   ok(after.length > 0 && after[0].t - firstDeath.t < 1, `the other zombies start right after it dies (${after[0] && (after[0].t - firstDeath.t).toFixed(2)} s)`);
-  ok(r.sim.result === 'won' && r.sim.totalKills === 15, `the stage is still won with all 15 kills (${r.sim.result}, ${r.sim.totalKills})`);
+  ok(r.sim.result === 'won' && r.sim.totalKills === 18, `the stage is still won with all 18 kills (17 walkers + the boss) (${r.sim.result}, ${r.sim.totalKills})`);
   // user, 2026-12-08: in the middle of the start view, a little to one side of the crosshair, on every map (a small phone must see it)
   const cat = JSON.parse(fs.readFileSync(path.join(STUDIO, 'data/gameplay/maps/catalog.json'), 'utf8')), D2R = Math.PI / 180, narrow = 412 / 915;
   for (const m of cat) if (m.id !== 'wwz02') registerMap(m.id, JSON.parse(fs.readFileSync(path.join(STUDIO, 'data/gameplay/maps', `${m.id}.json`), 'utf8')));

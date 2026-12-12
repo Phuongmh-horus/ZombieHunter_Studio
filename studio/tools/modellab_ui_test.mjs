@@ -3,6 +3,7 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { openStudio } from './studio_test.mjs';
+const DEFAULT_DETAIL = JSON.parse(fs.readFileSync(new URL('../src/app/core/studio-defaults.json', import.meta.url), 'utf8')).modelGlobal.detail;   // the build bundles this file, whatever its value
 import { sphere } from '../src/game-mock/msh1.js';
 
 const prefix = process.argv[2] || 'scratch/modellab';
@@ -25,8 +26,8 @@ try {
   await s.settle(400);
   ok(await page.locator('[data-ml=row-ball]').count() === 1, 'the model of the bank is listed');
   const tris0 = await page.evaluate(() => document.querySelector('[data-ml=view]').__mlTris);
-  // a fresh studio starts at the studio-wide default (src/app/core/studio-defaults.json: modelGlobal detail 0.75), so the preview is 75 % of the 1984 tris
-  ok(tris0 === Math.round(1984 * 0.75), `preview shows the studio default detail (${tris0} tris)`);
+  // a fresh studio starts at the studio-wide default (src/app/core/studio-defaults.json: modelGlobal detail), so the preview is that share of the 1984 tris
+  ok(Math.abs(tris0 - 1984 * DEFAULT_DETAIL) <= 1, `preview shows the studio default detail (${tris0} tris)`);
   await page.locator('[data-ml="preset-0.25"]').click(); await s.settle(400);
   ok(await s.ev(() => __studio.settings.modelDetail && __studio.settings.modelDetail.ball) === 0.25, 'preset 25 % -> settings.modelDetail.ball = 0.25');
   const tris1 = await page.evaluate(() => document.querySelector('[data-ml=view]').__mlTris);
@@ -60,7 +61,7 @@ try {
   const glob = () => s.ev(() => __studio.settings.modelGlobal || null);
   ok(await page.locator('[data-ml=global]').count() === 1, 'the global box is on top of the panel');
   await page.locator('[data-ml="preset-global-small"]').click(); await s.settle(200);
-  ok(JSON.stringify(await glob()) === '{"detail":0.75}', 'a global preset is a draft until applied (the studio default stays)');
+  ok(JSON.stringify(await glob()) === JSON.stringify({ detail: DEFAULT_DETAIL }), 'a global preset is a draft until applied (the studio default stays)');
   await page.locator('[data-ml="compare-global"]').click(); await page.waitForSelector('[data-ml=global-result]', { timeout: 20000 });
   ok(/→/.test(await page.locator('[data-ml=global-result]').innerText()), 'compare shows before -> after of the whole set');
   await page.locator('[data-ml="apply-global"]').click(); await s.settle(300);

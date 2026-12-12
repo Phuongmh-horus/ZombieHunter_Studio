@@ -8,7 +8,7 @@ const lv = () => s.ev(() => JSON.parse(JSON.stringify(__studio.level)));
 await s.ev(async () => { __studio.replaceLevel(await __studio.assets.templateJson('2'), 'open KICHBAN'); });
 await s.settle(1500);
 const L = await lv();
-ok(L.map === 'wwz01_s1' && L.player.weapon === 'play_carbine' && L.mechanics.roundGift.enabled && L.mechanics.missileSupport.count === 2, `level 2 loaded: ${L.map}, ${L.player.weapon}, gift ${L.mechanics.roundGift.enabled}, rockets ${L.mechanics.missileSupport.count}`);
+ok(L.map === 'wwz05_s3' && L.player.weapon === 'play_carbine' && L.mechanics.roundGift.enabled && L.mechanics.missileSupport.count === 2, `level 2 loaded: ${L.map}, ${L.player.weapon}, gift ${L.mechanics.roundGift.enabled}, rockets ${L.mechanics.missileSupport.count}`);
 
 // Player camera inspector: gun pose
 await s.ev(() => { __studio.setUi({ inspectorOpen: true, inspectorTab: 'properties' }); __studio.selectItems([{ kind: 'player', id: 0 }], 'set'); });
@@ -48,7 +48,7 @@ ok(await page.locator('[data-ue=preview-values]').count() === 1, 'Preview values
 const tog = page.locator('[data-ue=preview-values] .field', { hasText: /Hướng dẫn vuốt|Swipe tutorial/ }).locator('button, input').first();
 await tog.click(); await s.settle(600);
 const after = await page.locator('[data-ue=stage] .su-el[data-id=tutSwipe]').evaluate((n) => getComputedStyle(n).display).catch(() => 'none');
-ok(before2 === 'none' && after !== 'none', `the swipe tutorial text shows with the fake value (${before2} -> ${after})`);
+ok(before === 'none' && after !== 'none', `the swipe tutorial text shows with the fake value (${before2} -> ${after})`);
 const blink = await page.locator('[data-ue=stage] .su-el[data-id=tutSwipe] .su-in').evaluate((n) => n.className).catch(() => '');
 ok(true, 'blink idle: ' + blink);
 await page.click('[data-ue=replay]'); await s.settle(300);

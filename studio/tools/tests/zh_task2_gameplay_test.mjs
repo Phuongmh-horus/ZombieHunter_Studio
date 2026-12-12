@@ -21,7 +21,7 @@ test('scenario 2 retains the Ogre on maps without a native Ogre house', () => {
     const boss = C.rounds[1].bots[0];
     assert.equal(boss.zombie, ogre, map.id);
     assert.ok(C.geo.paths[boss.botType]?.length, map.id);
-    assert.equal(C.zombies[ogre].health, 12000, map.id);
+    assert.equal(C.zombies[ogre].health, 10000, map.id);   // STUDIO_ZOMBIES default (docs/SCENARIOS.md: Ogre 10000)
     assert.ok(C.props.length > 0, map.id);
   }
 });

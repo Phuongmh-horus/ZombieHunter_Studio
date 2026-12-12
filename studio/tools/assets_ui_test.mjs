@@ -157,10 +157,12 @@ try {
   ok(/cannot encode WebP/.test(await s2.page.locator('[data-fs=asset-fail]').innerText()), 'a canvas that cannot encode WebP: the panel says so');
   await s2.page.locator('[data-fs=asset-kind] button').nth(1).click(); await s2.settle(200);
   await s2.page.locator('[data-asset="audio/test_a.wav"]').click();
-  await s2.page.waitForSelector('[data-fs=asset-noopus]', { timeout: 15000 });
-  ok(/Chrome or Edge/.test(await s2.page.locator('[data-fs=asset-noopus]').innerText()), 'without AudioEncoder: the panel says to use Chrome or Edge');
+  // no WebCodecs AudioEncoder: the libopus WebAssembly encoder takes over (opus-wasm.js), so there is no warning and edits still apply
+  await s2.page.waitForSelector('[data-fs=asset-audio]', { timeout: 15000 });
+  await s2.page.waitForFunction(() => /→ \d/.test(document.querySelector('[data-fs=asset-audio] [data-fs=asset-bytes]').textContent), null, { timeout: 60000 });
+  ok(await s2.page.locator('[data-fs=asset-noopus]').count() === 0, 'without AudioEncoder: the WebAssembly Opus encoder takes over, no warning');
   await s2.page.locator('[data-fs=asset-wave]').click({ position: { x: 100, y: 40 } }); await s2.settle(900);
-  ok(await s2.ev(() => __studio.settings.assetPrefs) === undefined, 'without AudioEncoder: a trim does not write an edit that cannot be applied');
+  ok(await s2.ev(() => !!(__studio.settings.assetPrefs && __studio.settings.assetPrefs['audio/test_a.wav'])), 'without AudioEncoder: a trim writes an edit (applied by the WebAssembly encoder)');
   ok(s2.errors.length === 0, `no console errors without AudioEncoder (${s2.errors.slice(0, 3).join(' | ')})`);
 } finally { await s2.close(); }
 console.log(`assets_ui_test ${n}/${all}`);

@@ -177,7 +177,9 @@ for (const f of levelFiles.slice(0, 3)) {
   ok(aud(on).length > 10, `sound on: ${aud(on).length} audio files`);
   eq(aud(off).length, 0, 'sound OFF (Publish > Ad): no sound file and no audio index in the build');
   ok(off.totalBytes < on.totalBytes - 400000, `sound off saves ${on.totalBytes - off.totalBytes} bytes`);
-  ok(aud(bgmOff).length === aud(on).length - 1 && bgmOff.totalBytes < on.totalBytes, 'music off: only the music leaves (the game decides)');
+  // the game flags three clips as music (audio.js SOUNDS music:true: bgm, endWin, endLose); music off drops exactly those and no sound effect
+  const gone = aud(on).map((a) => a.path).filter((p) => !aud(bgmOff).some((b) => b.path === p));
+  ok(gone.length === 3 && gone.every((p) => /(Background_BH1|End_Win|End_Loss)/.test(p)) && bgmOff.totalBytes < on.totalBytes, `music off: only the music leaves (the game decides): ${gone.join(', ')}`);
   const big = 'data:audio/mpeg;base64,' + 'A'.repeat(60000);
   const withUpload = await exp(level, { audio: { bgm: true, bgmData: big, bgmName: 'x.mp3' } }), muted = await exp(level, { audio: { bgm: false, bgmData: big, bgmName: 'x.mp3' } });
   ok(withUpload.totalBytes - muted.totalBytes > 60000, `an uploaded BGM of music that is off is left out of the config (${withUpload.totalBytes - muted.totalBytes} bytes)`);

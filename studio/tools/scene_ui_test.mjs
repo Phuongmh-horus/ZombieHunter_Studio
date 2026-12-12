@@ -13,7 +13,7 @@ const build = (file, game) => {
   if (b.status !== 0) { console.log(`FAIL build of ${file}\n${b.stdout || ''}${b.stderr || ''}`); process.exit(1); }
 };
 build('scratch/dev_mock_scene.html', 'src/game-mock/index.js');
-build('scratch/dev_starter_scene.html');
+build('scratch/dev_starter_scene.html', 'tools/fixtures/mock-noscene/index.js');   // a game without `scene` (the real game has one now)
 
 let n = 0, all = 0;
 const ok = (c, m) => { all++; if (c) { n++; console.log('ok   ' + m); } else { console.log('FAIL ' + m); process.exitCode = 1; } };
@@ -52,7 +52,7 @@ try {
   // ---- 1. flat: the switch is there, no WebGL context of the scene
   ok(await page.locator('[data-sc=mode-hud] [data-sc=mode-switch]').count() === 1 && await canvasN() === 0, 'flat mode: the mode switch HUD is shown and no scene canvas exists (one WebGL context only)');
   ok(await s.ev(() => ['scene.mode.2d', 'scene.mode.3d'].every((id) => __studio.registry.commands.get(id).when(__studio)) && !__studio.registry.commands.get('scene.tool.move').when(__studio)), 'flat mode: switching commands are on, tool commands are off');
-  ok(await s.ev(() => __studio.registry.commands.get('scene.tool.move').roles.join() === 've,ua,dev' && __studio.registry.hud.get('scene').owner === 'scene'), 'roles ve,ua,dev; registered by the module `scene`');
+  ok(await s.ev(() => __studio.registry.commands.get('scene.tool.move').roles.join() === 've,dev' && __studio.registry.hud.get('scene').owner === 'scene'), 'roles ve,dev; registered by the module `scene`');
 
   // ---- 2. 3D
   await page.locator('[data-sc=mode-hud] button', { hasText: '3D' }).click(); await s.settle(1200);

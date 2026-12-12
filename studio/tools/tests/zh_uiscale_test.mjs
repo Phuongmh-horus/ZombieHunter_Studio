@@ -38,8 +38,9 @@ try {
   assert.ok(Math.abs(big.lblW - 160) <= 2, `label column 160 px (${big.lblW})`);
   ok('text size 130 % and label column 160 px applied, dock keeps its size');
   console.log('     stored:', await ev(() => [localStorage.getItem('zombie_hunter.uiScale.v1'), !!document.getElementById('zh-ui-scale'), document.documentElement.style.cssText, performance.now() | 0].join(' ; ')));
-  await s.settle(1500);   // let the browser commit its localStorage before the page goes away (a reload right after a write can lose it on file:// pages)
-  await page.reload(); await page.waitForFunction(() => window.__studio && window.__studio.ready); await ev(() => __studio.openTemplate('2'));
+  await s.settle(5500);   // Chrome commits localStorage to disk about 5 s after a write; let the browser commit its localStorage before the page goes away (a reload right after a write can lose it on file:// pages)
+  { const u = page.url(); await page.goto('about:blank'); await s.settle(500); await page.goto(u); }   // leaving the page flushes localStorage to disk (a plain reload can lose a fresh write on file:// pages)
+   await page.waitForFunction(() => window.__studio && window.__studio.ready); await ev(() => __studio.openTemplate('2'));
   await ev(() => __studio.setUi({ inspectorOpen: true, inspectorTab: 'scenario' })); await s.settle(800);
   await page.waitForFunction(() => document.documentElement.style.getPropertyValue('--zh-ui-zoom') === '1.3', null, { timeout: 5000 }).catch(() => {});
   const dbg = await ev(() => JSON.stringify({ ls: localStorage.getItem('zombie_hunter.uiScale.v1'), keys: Object.keys(localStorage), css: document.documentElement.style.cssText }));

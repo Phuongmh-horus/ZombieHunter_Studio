@@ -100,7 +100,7 @@ try {
   await page.locator('[data-ue=anchor] [data-a=tr]').click(); await s.settle(200);
   ok((await el('cta')).anchor === 'tr', 'anchor grid sets tr');
   await page.locator('[data-ue=anchor] [data-a=mc]').click(); await s.settle(200);
-  await s.ev(() => { const d = __studio.settings.uiDoc; for (const e of d.screens.hud) if (e.id === 'cta') { e.x = 0; e.y = 0; e.rot = 0; } __studio.patch('settings', 'uiDoc', JSON.parse(JSON.stringify(d)), { label: 'test' }); });
+  await s.ev(() => { const d = JSON.parse(JSON.stringify(__studio.settings.uiDoc)); for (const e of d.screens.hud) if (e.id === 'cta') { e.x = 0; e.y = 0; e.rot = 0; } __studio.patch('settings', 'uiDoc', d, { label: 'test' }); });   // patch a CLONE: the editor memoises the doc per settings change
   await s.settle(250);
 
   // ---- per-aspect override
@@ -121,14 +121,14 @@ try {
   await chooser.setFiles({ name: 'pic.png', mimeType: 'image/png', buffer: png(64, 40) }); await s.settle(600);
   const d1 = await doc(), key = Object.keys(d1.assets).find((k) => k.startsWith('up_pic'));
   const img = d1.screens.hud.find((e) => e.img === key);
-  ok(key && /^data:image\/(webp|png)/.test(d1.assets[key]) && img && img.w === 64 && img.h === 40, `import adds a data URL asset (${key}, ${d1.assets[key] && d1.assets[key].slice(5, 15)}) and an image element 64x40`);
+  ok(key && /^data:image\/(webp|png)/.test(d1.assets[key]) && img && img.w === 32 && img.h === 20, `import adds a data URL asset (${key}, ${d1.assets[key] && d1.assets[key].slice(5, 15)}) and an image element 32x20 (imports are halved)`);
   await s.shot(`${prefix}_ui.png`);
 
-  // ---- 9-slice switch on the imported image (64x40: border = a quarter of the smaller side = 10)
+  // ---- 9-slice switch on the imported image (32x20 after the 50% import: border = a quarter of the smaller side = 5)
   await page.locator(`[data-ue=layers] .ue-layer[data-id=${img.id}]`).click(); await s.settle(200);
   await page.locator('[data-ue=nine] button').click(); await s.settle(400);
   const ns1 = ((await doc()).nineSlice || {})[key];
-  ok(ns1 && ns1.length === 4 && ns1.every((v) => v === 10), `9-slice switch on: borders = a quarter of the smaller side (${ns1})`);
+  ok(ns1 && ns1.length === 4 && ns1.every((v) => v === 5), `9-slice switch on: borders = a quarter of the smaller side (${ns1})`);
   await page.locator('[data-ue=nine] button').click(); await s.settle(300);
   ok(!((await doc()).nineSlice || {})[key], '9-slice switch off removes the entry');
 

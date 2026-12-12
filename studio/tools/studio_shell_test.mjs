@@ -55,7 +55,8 @@ await page.click('.topbar >> text=VI'); await s.settle(300);
 // tools + shortcuts
 // (tool shortcuts belong to the game's viewport module; the Core registers no tools)
 
-// wheel zoom on the viewport
+// wheel zoom on the viewport (the game opens its 3D Scene view on its own; wheel / pan of the Core's flat viewport need the flat mode)
+await s.ev(() => { try { __studio.run('scene.mode.flat'); } catch (e) { /* no scene module */ } }); await s.settle(600);
 const box = await page.locator('.vp-host').boundingBox();
 const p0 = await s.ev(() => __studio.view.ppu);
 await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);

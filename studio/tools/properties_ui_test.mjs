@@ -29,7 +29,7 @@ try {
   await s.settle(900);
   // ---- 1. the panel and its sections
   const p = await s.ev(() => { const d = __studio.registry.panels.get('properties'); return d && { slot: d.slot, roles: d.roles, group: d.group, owner: d.owner }; });
-  ok(p && p.slot === 'inspector' && p.roles.join() === 've,ua,dev' && p.owner === 'properties', `panel 'properties': slot inspector (dock Right), roles ve,ua,dev, owner properties (${JSON.stringify(p)})`);
+  ok(p && p.slot === 'inspector' && p.roles.join() === 'dev' && p.owner === 'properties', `panel 'properties': slot inspector (dock Right), roles dev (PLA), owner properties (${JSON.stringify(p)})`);
   ok(await s.ev(() => __layout.get().zones.right.tabs.includes('properties')) && await page.locator('[data-zone-el="right"] [data-pr=panel]').isVisible(), 'the panel is a tab of the right column and is shown');
   ok((await secs()).join() === 'Background,Audio,Camera', `sections: Background, Audio, Camera; Stage is hidden while nothing plugs in (${(await secs()).join()})`);
   ok(await s.ev(() => __studio.registry.list('slots', (d) => d.slot === 'properties.section').map((d) => d.id + ':' + d.order).join()) === 'properties.section.stage:10,properties.section.background:20,properties.section.audio:30,properties.section.camera:40', 'the sections are slot items of properties.section (id, order)');
@@ -157,12 +157,16 @@ try {
   await s.ev(() => { const A = __studio.adapter; A.camera = window.__cam0; A.audioEvents = window.__ae0; __studio.emit('registry'); }); await s.settle(400);
   ok((await secs()).join() === 'Background,Audio,Camera' && await page.locator('[data-pr-sfx]').count() === 3, 'hooks back: both return');
 
-  // ---- 8. roles: the panel is for every role; a section item with roles follows the role
+  // ---- 8. roles: the panel is for PLA only; a section item with roles follows the role
   await s.ev(() => { const r = __studio.registry; r._put(r.slots, 'slots', { id: 'test.dev', slot: 'properties.section', order: 5, roles: ['dev'], component: () => 'DEV-ONLY' }); r._put(r.slots, 'slots', { id: 'test.ve', slot: 'properties.section', order: 6, roles: ['ve'], component: () => 'VE-ONLY' }); });
-  for (const [role, dev, ve] of [['ua', false, false], ['ve', false, true], ['dev', true, false]]) {
+  for (const role of ['ua', 've']) {            // Properties is a PLA (dev) panel: the other roles do not get it at all
     await page.click(`[data-role-opt="${role}"]`); await s.settle(500);
+    ok(await page.locator('[data-pr=panel]').count() === 0, `role ${role}: the Properties panel is not shown (PLA only)`);
+  }
+  await page.click('[data-role-opt="dev"]'); await s.settle(500);
+  {
     const text = await page.locator('[data-pr=panel]').innerText();
-    ok(await page.locator('[data-pr=panel]').isVisible() && (await secs()).join() === 'Background,Audio,Camera' && text.includes('DEV-ONLY') === dev && text.includes('VE-ONLY') === ve, `role ${role}: Properties and its three sections are shown; the dev-only item is ${dev ? 'shown' : 'hidden'}, the ve-only item is ${ve ? 'shown' : 'hidden'}`);
+    ok(await page.locator('[data-pr=panel]').isVisible() && (await secs()).join() === 'Background,Audio,Camera' && text.includes('DEV-ONLY') && !text.includes('VE-ONLY'), 'role dev (PLA): Properties and its three sections are shown; the dev-only item is shown, the ve-only item is hidden');
   }
   await s.ev(() => { __studio.registry.remove('slots', 'test.dev'); __studio.registry.remove('slots', 'test.ve'); });
 

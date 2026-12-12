@@ -58,17 +58,18 @@ ok(zs.some((k) => deathSound(k) === 'zombieDeath') === a.includes('zombieDeath')
 // ---- outline settings
 {
   const d = zombieOutlineSettings(undefined);
-  ok(d.enabled && d.color === '#fd171e' && d.width === 1 && d.opacity === 1, 'the outline is on by default, in the Fresnel red');
+  ok(d.enabled && d.color === '#fd171e' && d.width === 0.5 && d.opacity === 1, 'the outline is on by default, in the Fresnel red (x0.5 width: about 1.5 px)');
   const c = zombieOutlineSettings({ screen: { zombieOutline: { enabled: false, color: '#ffffff', width: 99, opacity: 0 } } });
   ok(!c.enabled && c.color === '#ffffff' && c.width === 4 && c.opacity === 0.1, 'overrides are clamped');
   ok(zombieOutlineSettings({ screen: { zombieOutline: { color: 'red' } } }).color === '#fd171e', 'a bad colour falls back');
 }
 
-// ---- both playable scenarios (KICHBAN, KICHBAN 2) carry the outline and the rate limits, in the level and in the sample override
+// ---- both playable scenarios (KICHBAN, KICHBAN 2) end up with the outline and the rate limits: in the level, and in the sample override laid over it (an override that
+// replaces `effects` falls back to the code defaults, which are on / limited; what matters is that nothing switches them off)
 for (const f of ['data/levels/2.json', 'data/levels/3.json', 'data/sample-overrides/2.json', 'data/sample-overrides/3.json']) {
   if (!fs.existsSync(path.join(STUDIO, f))) continue;
   const fx = J(f).effects || {};
-  ok(fx.screen?.zombieOutline?.enabled === true && ['zombieDeath', 'zombieDeathMan', 'dogDeath', 'headBurst'].every((k) => fx.sounds?.[k]?.maxPerSecond > 0) && fx.sounds?.multiKill?.maxPerSecond > 0, `${f}: zombie outline + death sound rates are set`);
+  ok(zombieOutlineSettings(fx.screen?.zombieOutline).enabled && ['zombieDeath', 'zombieDeathMan', 'dogDeath', 'headBurst', 'multiKill'].every((k) => soundRate(k, fx.sounds) > 0), `${f}: zombie outline + death sound rates are in effect (own values or the defaults)`);
 }
 
 // ---- explosive props: the `barrels` switch turns EVERY prop into an oil barrel (it used to convert only index 1 of 3)

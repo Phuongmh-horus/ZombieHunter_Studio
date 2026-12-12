@@ -30,8 +30,8 @@ const reveal = async () => { await s.ev(() => __layout.reveal('autotest')); awai
 try {
   await s.settle(900);
   // ---- registration, role, layout
-  ok(await s.ev(() => { const p = __studio.registry.panels.get('autotest'); return !!p && p.slot === 'dock' && JSON.stringify(p.roles) === '["ua","dev"]' && typeof p.when === 'function'; }), 'panel `autotest`: slot dock, roles ua + dev, with a `when`');
-  ok(await s.ev(() => { const c = __studio.registry.commands.get('autotest.open'); return !!c && JSON.stringify(c.roles) === '["ua","dev"]'; }), 'command autotest.open for ua + dev');
+  ok(await s.ev(() => { const p = __studio.registry.panels.get('autotest'); return !!p && p.slot === 'dock' && JSON.stringify(p.roles) === '["dev"]' && typeof p.when === 'function'; }), 'panel `autotest`: slot dock, role PLA (dev) only, with a `when`');
+  ok(await s.ev(() => { const c = __studio.registry.commands.get('autotest.open'); return !!c && JSON.stringify(c.roles) === '["dev"]'; }), 'command autotest.open for PLA (dev) only');
   ok(await s.ev(() => __layout.get().zones.bottom.tabs.join()) === 'publish,assets,modellab,autotest,optimize' && (await s.ev(() => [...document.querySelectorAll('[data-zone-el=bottom] .dock-head [data-tab]')].map((b) => b.getAttribute('data-tab')).join())) === 'publish,assets,modellab,autotest,optimize','Dev: the bottom band holds Publish, Assets, Model, Auto Test and Optimize (in that order)');
   ok(await s.ev(() => __studio.service('autotest').available() === true), 'the mock sim has setBot: the module is available with a level open');
   await s.ev(() => __studio.run('autotest.open')); await page.waitForSelector('[data-at=panel]'); await s.settle(200);
@@ -47,7 +47,7 @@ try {
   await page.waitForSelector('[data-at=result] [data-score]', { timeout: 30000 }); await idle(); await s.settle(150);
   ok(await count('[data-at=result] tbody tr') === 1 && await count('[data-at=result] thead th') === 7 && await count('[data-at=progress]') === 0 && await count('[data-at=stop]') === 0, 'one row (the open level), 7 columns (level, difficulty, 5 types); progress and Stop are gone when it ends');
   const first = await cells(), sc1 = await scores();
-  ok(/^\d+$/.test(sc1[0]) && +sc1[0] >= 0 && +sc1[0] <= 100 && /^Sample stage 1 \d+ (Easy|Medium|Hard|Very hard)( \d+%){4} 100%$/.test(first[0]), `row "Stage 1": score, rating and a win rate per type, perfect 100 % (${first[0]})`);
+  ok(/^\d+$/.test(sc1[0]) && +sc1[0] >= 0 && +sc1[0] <= 100 && /^wwz02 \(bản gốc\) \d+ (Easy|Medium|Hard|Very hard)( \d+%){4} 100%$/.test(first[0]), `row "Stage 1": score, rating and a win rate per type, perfect 100 % (${first[0]})`);
   await s.shot(`${out}_1_result.png`);
   await page.locator('[data-at=run]').click(); await idle(); await s.settle(150);
   ok(JSON.stringify(await cells()) === JSON.stringify(first), 'a second run of the same level gives the identical table (fixed seeds)');
@@ -121,7 +121,7 @@ try {
   await trials(2); await scope('Open level');
   await s.ev(() => { window.__plays = 0; });
   await page.locator('[data-at=run]').click(); await idle(); await s.settle(150);
-  ok(await s.ev(() => window.__plays) === 4 && (await cells())[0].includes("Sample stage 1") && (await cells())[0].includes('100% 100%'), 'adapter.autoTest.play ran 2 types x 2 runs, both always win: 100 % each');
+  ok(await s.ev(() => window.__plays) === 4 && (await cells())[0].includes("wwz02 (bản gốc)") && (await cells())[0].includes('100% 100%'), 'adapter.autoTest.play ran 2 types x 2 runs, both always win: 100 % each');
   ok(/actions/.test(await page.locator('[data-at=result] td.mono').first().getAttribute('data-tip')), 'the cell tooltip shows the actions used when the game reports shots');
 
   // ---- an error in the game's bot is a row, not a crash
@@ -137,7 +137,7 @@ try {
   ok(!(await tabsShown()).includes('autotest') && await count('[data-at=panel]') === 0 && await s.ev(() => __layout.visible('autotest')) === false, 'VE: no Auto Test tab, no panel');
   ok(await s.ev(() => __layout.get().zones.bottom.tabs.includes('autotest')), 'VE: the tab keeps its place in the layout state');
   await page.click('[data-role-opt="ua"]'); await s.settle(400);
-  ok((await tabsShown()).includes('autotest') && await s.ev(() => __layout.visible('autotest')), 'UA: the tab is there');
+  ok(!(await tabsShown()).includes('autotest') && await s.ev(() => __layout.visible('autotest')) === false, 'UA: no Auto Test tab (PLA only)');
   await page.click('[data-role-opt="dev"]'); await s.settle(300);
 
   // ---- hidden without a bot-capable sim and without autoTest

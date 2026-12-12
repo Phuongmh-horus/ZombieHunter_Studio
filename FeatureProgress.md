@@ -16,7 +16,7 @@ Studio Three.js một file HTML (`studio/`, Preact + Three.js) để người kh
 | B3 SFX/VFX | PLA là chuẩn (ADR 0005, 0010); tracer, viền đỏ zombie chưa tìm ra nguồn; âm bắn carbine/LMG là chọn tạm |
 | B5 KICHBAN (màn 2) | **Xong** (ADR 0008): carbine → minigun rơi → boss + 2 tên lửa → store |
 | Playable 2 / KICHBAN 2 (màn 3) | **Chọn và xuất được**. Mẫu lưu có 17 zombie + Ogre, HUD P2, hướng dẫn đóng băng, 2 thùng dầu và cutscene 3 s. Huy hiệu tắt, tiếng multikill vẫn bật. [Setup hiện hành](docs/SCENARIOS.md#ba-mẫu-đang-mở-trong-studio) |
-| Tab Tối ưu | Mặc định WebP 80 ở 50%, model 75% và tầng lite. Mức chung áp dụng khi đổi mẫu. [Chi tiết preset](studio/docs/OPTIMIZE.md) |
+| Tab Tối ưu | Mặc định WebP 80 ở 50%, model 70% và tầng lite. Mức chung áp dụng khi đổi mẫu. [Chi tiết preset](studio/docs/OPTIMIZE.md) |
 | Xuất hàng loạt map × mạng | **Xong** (ADR 0012): Publish › Xuất file, một zip `<map>/<mạng>/<file>` |
 | Zombie stats, ánh sáng, Loading, thẻ kết | **Xong** (ADR 0011, 0012); ánh sáng nướng của map không dời được |
 | Giá trị zombie/vũ khí mặc định, pose súng FPP, cỡ chữ + cột nhãn panel | **Xong** (2026-12-03, mục 3): số của `Playable/Zombie_Weapon_Value.md` áp dụng cho mọi kịch bản |

@@ -14,10 +14,10 @@ try {
   await page.waitForSelector('.ue-side select');
   const opts = await page.locator('.ue-side select option').evaluateAll((o) => o.map((x) => [x.value, x.textContent]));
   assert.deepEqual(opts.map((o) => o[0]), ['hud', 'start', 'win', 'lose', 'loading'], 'the five pages');
-  assert.ok(/end card/.test(opts[2][1]) && /end card/.test(opts[3][1]) && /Loading/.test(opts[4][1]), `labels: ${opts.map((o) => o[1]).join(' | ')}`);
+  assert.ok(/màn kết/i.test(opts[2][1]) && /màn kết/i.test(opts[3][1]) && /Màn tải/i.test(opts[4][1]), `labels: ${opts.map((o) => o[1]).join(' | ')}`);
   ok('pages: HUD, start, win (end card), lose (end card), loading');
 
-  for (const [page_, re] of [['win', /End card khi thắng/], ['lose', /End card khi thua/], ['loading', /gói asset còn đang giải nén/]]) {
+  for (const [page_, re] of [['win', /Màn kết khi thắng/], ['lose', /Màn kết khi thua/], ['loading', /gói tài nguyên còn đang giải nén/]]) {
     await page.locator('.ue-side select').first().selectOption(page_); await s.settle(500);
     assert.match(await page.locator('[data-ue=page-note]').innerText(), re, page_ + ' note');
   }

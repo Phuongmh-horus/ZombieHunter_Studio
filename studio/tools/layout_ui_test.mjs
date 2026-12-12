@@ -32,8 +32,8 @@ const reg = (def) => s.ev((d) => { const r = __studio.registry; r._put(r.panels,
 
 try {
   await s.settle(900);
-  ok(await s.ev(() => __layout.get().zones.right.tabs.join()) === 'properties,videoeditor,ctatrack,mock-feel', 'the right column at start holds Properties, Video (VE role: hidden for Dev), CTA & Tracking and the mock schema panel');
-  await s.ev(() => { __studio.registry.remove('panels', 'properties'); __studio.registry.remove('panels', 'videoeditor'); });   // the rest of this suite is about the shell: start from the empty right column
+  ok(await s.ev(() => __layout.get().zones.right.tabs.join()) === 'properties,videoeditor,recorder,ctatrack,mock-feel', 'the right column at start holds Properties, Video and Recorder (VE role: hidden for PLA), CTA & Tracking and the mock schema panel');
+  await s.ev(() => { __studio.registry.remove('panels', 'properties'); __studio.registry.remove('panels', 'videoeditor'); __studio.registry.remove('panels', 'recorder'); });   // the rest of this suite is about the shell: start from the empty right column
   await s.settle(400);
   // ---- 1. the start layout
   let l = await LY();
@@ -80,7 +80,7 @@ try {
   await page.click('[data-role-opt="dev"]'); await s.settle(400);
   shown = await tabsShown();
   ok(shown.includes('tp.b') && shown.includes('publish'), `expert: the expert tab is shown (${shown.join(', ')})`);
-  ok(await tbCount() === tbBasic + 1, `top bar: Cơ bản hides the expert item, Chuyên gia shows it (${tbBasic} -> ${await tbCount()} buttons)`);
+  ok(await tbCount() === tbBasic + 2, `top bar: Cơ bản hides the PLA-only items (Record, Model Lab), PLA shows them (${tbBasic} -> ${await tbCount()} buttons)`);
   await page.click('[data-role-opt="ua"]'); await s.settle(300);
 
   // ---- 3b. roles: an entry with `roles` follows the role, not the mode; what a role hides keeps its place in the layout
@@ -187,7 +187,7 @@ try {
   const menuEn = await s.ev(() => document.querySelector('.menu')?.innerText || '');
   ok(/window/i.test(menuEn) && /Reset layout/.test(menuEn) && !/layout\.[a-z]/.test(menuEn), 'English: the Window menu is translated, no raw key');
   await page.keyboard.press('Escape');
-  ok(await s.ev(() => document.querySelector('[data-testid=role]').innerText).then((x) => /VE/.test(x) && /UA/.test(x) && /Dev/.test(x)), 'English: the role switch reads VE / UA / Dev');
+  ok(await s.ev(() => document.querySelector('[data-testid=role]').innerText).then((x) => /VE/.test(x) && /UA/.test(x) && /PLA/.test(x)), 'English: the role switch reads VE / UA / PLA');
   ok(s.errors.length === 0, 'no console errors' + (s.errors.length ? ': ' + s.errors.slice(0, 3).join(' | ') : ''));
 } finally { await s.close(); }
 console.log(`${n === all ? 'PASS' : 'FAIL'} ${n}/${all} layout ui checks`);

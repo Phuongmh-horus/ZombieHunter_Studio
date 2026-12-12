@@ -37,7 +37,7 @@ ok(await page.locator('[data-pb=size] .pb-bar .seg').count() === 4, 'limit bar h
 ok(await page.locator('[data-pb=size] .pb-legend span').count() === 4, 'legend lists the 4 parts');
 const sizeText = await page.locator('[data-pb=size] .pb-size .big').innerText();
 ok(/\d/.test(sizeText) && /(KB|MB)/.test(sizeText), `measured size shown (${sizeText})`);
-ok(await page.locator('[data-pb=tests]').innerText().then((x) => /mock/i.test(x)), 'honesty note: tested against mocks only');
+ok(await page.locator('[data-pb=tests]').innerText().then((x) => /mock|mô phỏng/i.test(x)), 'honesty note: tested against mocks only');
 await s.shot(`${out}_1_network.png`);
 
 // click to explain

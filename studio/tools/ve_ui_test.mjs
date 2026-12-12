@@ -33,14 +33,14 @@ const ready = (page) => page.waitForFunction(() => { const el = document.querySe
 const store = (s) => s.ev(() => JSON.parse(localStorage.getItem('zombie_hunter.ve.v1') || 'null'));
 
 // ---------------------------------------------------------------------------------------------------------------- VE role
-const s = await openStudio({ file, level: '1', role: 've', init: catchDownloads });
+const s = await openStudio({ file, level: '1', lang: 'en', role: 've', init: catchDownloads });
 const { page } = s;
 const created = () => s.ev(() => globalThis.__mockRenderer.created);
 const typed = async (sel, v) => { const el = page.locator(sel); await el.click(); await el.fill(String(v)); await el.press('Enter'); await s.settle(150); };
 try {
   await s.settle(500);
   const reg = await s.ev(() => { const r = __studio.registry, p = r.panels.get('videoeditor'), tb = r.topbar.get('videoeditor.record'), c = r.commands.get('ve.record'); return { p: p && [p.slot, p.roles.join()], tb: tb && tb.roles.join(), c: c && c.roles.join(), slot: r.slots.get('videoeditor.settings')?.slot, owner: p && p.owner }; });
-  ok(reg.p && reg.p[0] === 'inspector' && reg.p[1] === 've' && reg.tb === 've' && reg.c === 've' && reg.slot === 'playtest.settings' && reg.owner === 'videoeditor', `registered: panel (inspector, roles ve), top-bar item, command ve.record, slot playtest.settings (${JSON.stringify(reg)})`);
+  ok(reg.p && reg.p[0] === 'inspector' && reg.p[1] === 've,dev' && reg.tb === 've,dev' && reg.c === 've,dev' && reg.slot === 'playtest.settings' && reg.owner === 'videoeditor', `registered: panel (inspector, roles ve + PLA), top-bar item, command ve.record, slot playtest.settings (${JSON.stringify(reg)})`);
   ok(await page.locator('.topbar [data-ve=record]').count() === 1, 'top-bar Record button');
   ok(await s.ev(() => __layout.get().zones.right.tabs.includes('videoeditor')), 'the panel is docked Right');
   await s.ev(() => __studio.run('module.videoeditor.open')); await s.settle(300);
@@ -157,8 +157,9 @@ try {
   await stopAndWait();
   ok((await fake()).downloads.length === 2, 'second recording downloads too');
   // ---- Recorder panel: 2 recorders at once (Game View + Targeted Camera 2 at 480p): two files from one run, a tab is duplicated for camera 2
-  await s.ev(() => window.__layout.reveal('recorder')); await s.settle(300);
+  await s.ev(() => window.__layout.reveal('videoeditor')); await s.settle(300);          // Video and Recorder share the right column: the camera list lives in the Video tab
   await page.locator('[data-ve=cam-add]').click(); await s.settle(300);
+  await s.ev(() => window.__layout.reveal('recorder')); await s.settle(300);
   await page.locator('[data-rc=add]').click(); await s.settle(300);
   ok(await page.locator('[data-rc=item]').count() === 2 && await page.locator('[data-rc=item]').nth(1).innerText().then((x) => x.trim() === 'Movie (1)'), 'Add Recorder makes "Movie (1)"');
   await page.locator('[data-rc=form] select').first().selectOption('camera'); await s.settle(200);
@@ -227,7 +228,7 @@ try {
   // ---- the PlayTest tab in its own window: recording still finds the frame (it lives in the popup's document)
   const where = await s.ev(() => { const l = __layout.get(); return { zone: Object.keys(l.zones).find((z) => l.zones[z].tabs.includes('playtest')) || null }; });
   await s.ev(() => window.__layout.reveal('playtest')); await s.settle(400);
-  const detachBtn = where.zone ? page.locator(`[data-zone-el="${where.zone}"] .dz-acts [data-tip^="Mở trong cửa sổ riêng"]`) : page.locator('.fw[data-float="playtest"] [data-tip^="Mở trong cửa sổ riêng"]');
+  const detachBtn = where.zone ? page.locator(`[data-zone-el="${where.zone}"] .dz-acts [data-tip^="Open in its own window"]`) : page.locator('.fw[data-float="playtest"] [data-tip^="Open in its own window"]');
   const [pop] = await Promise.all([page.context().waitForEvent('page', { timeout: 8000 }), detachBtn.first().click()]);
   await pop.waitForLoadState('domcontentloaded'); await s.settle(800);
   ok(await page.locator('[data-fs=playtest-screen]').count() === 0 && await pop.locator('[data-fs=playtest-screen]').count() === 1, 'the PlayTest frame is only in the popup window');
@@ -246,7 +247,7 @@ try {
 
 // A failed folder write must download the video and must not claim it was saved to that folder.
 {
-  const r = await openStudio({ file, level: '1', role: 've', init: catchDownloads });
+  const r = await openStudio({ file, level: '1', lang: 'en', role: 've', init: catchDownloads });
   try {
     await r.ev(() => {
       window.showDirectoryPicker = async () => ({
@@ -281,7 +282,7 @@ try {
 
 // ---------------------------------------------------------------------------------------------------------------- the other roles
 const STORED = () => { localStorage.setItem('zombie_hunter.ve.v1', JSON.stringify({ hideUi: true, hand: { on: true, size: 96 }, cam: { projection: 'perspective', position: [9, 9, 9], fov: 33 } })); };
-for (const role of ['ua', 'dev']) {
+for (const role of ['ua']) {            // PLA (dev) has the video tools too (core/roles.mjs canRecord); only UA does not
   const r = await openStudio({ file, level: '1', role, init: STORED });
   try {
     await r.settle(500);
@@ -296,12 +297,12 @@ for (const role of ['ua', 'dev']) {
 }
 // switching the role at run time turns the override on and off
 {
-  const r = await openStudio({ file, level: '1', role: 'dev', init: STORED });
+  const r = await openStudio({ file, level: '1', lang: 'en', role: 'ua', init: STORED });
   try {
     await r.ev(() => __studio.run('playtest.tab')); await ready(r.page); await r.settle(300);
     await r.page.locator('[data-role-opt=ve]').click(); await r.settle(1200);
-    ok(await r.page.locator('.topbar [data-ve=record]').count() === 1 && await r.ev(() => document.body.classList.contains('ve-hideui') && document.body.classList.contains('ve-handon')), 'dev -> ve: the Record button appears, Hide UI and the hand switch on');
-    ok(await r.ev(() => __mockLive.built.camera && __mockLive.built.camera.position[0]) === 9, 'dev -> ve: the PlayTest is rebuilt with the stored camera override');
+    ok(await r.page.locator('.topbar [data-ve=record]').count() === 1 && await r.ev(() => document.body.classList.contains('ve-hideui') && document.body.classList.contains('ve-handon')), 'ua -> ve: the Record button appears, Hide UI and the hand switch on');
+    ok(await r.ev(() => __mockLive.built.camera && __mockLive.built.camera.position[0]) === 9, 'ua -> ve: the PlayTest is rebuilt with the stored camera override');
     await r.page.locator('[data-role-opt=ua]').click(); await r.settle(1200);
     ok(await r.page.locator('[data-ve=record]').count() === 0 && await r.ev(() => !document.body.classList.contains('ve-hideui') && __mockLive.built.camera === undefined), 've -> ua: Record button gone, classes off, the PlayTest back to the project camera');
     ok(r.errors.length === 0, `no console errors (${r.errors.slice(0, 2).join(' | ')})`);

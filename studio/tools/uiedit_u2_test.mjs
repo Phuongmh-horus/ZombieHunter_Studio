@@ -20,14 +20,14 @@ const g1 = xs[1].x - (xs[0].x + xs[0].width), g2 = xs[2].x - (xs[1].x + xs[1].wi
 ok(Math.abs(g1 - g2) < 2, `distribute: equal gaps (${g1.toFixed(1)}, ${g2.toFixed(1)})`);
 // single drag near the stage centre line shows a guide and snaps
 await page.keyboard.press('Escape'); await s.settle(200);
-const st = await page.locator('[data-ue=stage]').boundingBox(), cr = await box('reloading');
+const st = await page.locator('[data-ue=stage]').boundingBox(), cr = await box('reloadBtn');
 await page.mouse.move(cr.x + cr.width / 2, cr.y + cr.height / 2); await page.mouse.down();
 await page.mouse.move(cr.x + cr.width / 2 + 3, cr.y + cr.height / 2 + 40, { steps: 5 });
 const guides = await page.locator('[data-ue=guide]').count();
 await page.mouse.up(); await s.settle(300);
-const cr2 = await box('reloading');
+const cr2 = await box('reloadBtn');
 ok(guides > 0, `a drag near other edges / centres shows a snap guide (${guides})`);
-const cr3 = await box('reloading');
+const cr3 = await box('reloadBtn');
 await page.keyboard.down('Alt'); await page.mouse.move(cr3.x + cr3.width / 2, cr3.y + cr3.height / 2); await page.mouse.down();
 await page.mouse.move(cr3.x + cr3.width / 2 + 3, cr3.y + cr3.height / 2 + 7, { steps: 4 });
 const gAlt = await page.locator('[data-ue=guide]').count(); await page.mouse.up(); await page.keyboard.up('Alt'); await s.settle(300);

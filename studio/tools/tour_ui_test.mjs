@@ -56,7 +56,7 @@ const KEY = 'zombie_hunter.tour.v1';
 
     const dev = await walk();
     ok(await s.ev((k) => localStorage.getItem(k), KEY) === '1', 'finishing the tour marks it seen (zombie_hunter.tour.v1)');
-    ok(dev.targets[0] === '' && dev.titles[0] === 'Welcome to the Studio', `the first step is the centred welcome (${dev.titles[0]})`);
+    ok(dev.targets[0] === '' && dev.titles[0] === 'PLA workspace', `the first step is the centred role welcome (${dev.titles[0]})`);
     ok(dev.targets[dev.targets.length - 1] === 'tour-help', 'the last step is the "?" button');
     ok(dev.targets.includes('role-switch') && dev.targets.includes('topbar') && dev.targets.includes('window'), 'the role switch, top bar and window menu have a step');
     ok(dev.targets.indexOf('role-switch') > dev.targets.indexOf('dockzone-right') && dev.targets.indexOf('role-switch') < dev.targets.indexOf('tour-help'), 'steps follow their `order`');
@@ -75,7 +75,7 @@ const KEY = 'zombie_hunter.tour.v1';
     await s.ev(() => { __studio.run('tour.start'); });
     await page.waitForSelector('[data-testid=tour]');
     ok(await count('[data-testid=tour-spot]') === 0, 'the welcome card has no spotlight');
-    await page.keyboard.press('ArrowRight'); await s.settle(120);
+    await page.keyboard.press('ArrowRight'); await s.settle(120); await page.waitForFunction(() => { const e = document.querySelector('[data-testid=tour-spot]'); return e && e.getBoundingClientRect().width > 0; }, null, { timeout: 5000 }).catch(() => {}); await s.settle(500);   // the spotlight animates to its target
     const spot = await page.locator('[data-testid=tour-spot]').boundingBox(), bar = await page.locator('.topbar').boundingBox();
     ok(!!spot && Math.abs(spot.x - (bar.x - 4)) < 2 && Math.abs(spot.width - (bar.width + 8)) < 2, 'the spotlight lies on the target (top bar)');
     ok(await page.locator('[data-testid=tour-card]').getAttribute('data-target') === 'topbar', 'ArrowRight goes to the next step');
@@ -103,7 +103,7 @@ const KEY = 'zombie_hunter.tour.v1';
     ok(await page.locator('[data-testid=tour]').count() === 1, 'first visit with a stored role: the tour starts by itself, once');
     await page.locator('[data-testid=tour-skip]').click(); await s.settle(200);
     ok(await s.ev((k) => localStorage.getItem(k), KEY) === '1', 'Skip is remembered');
-    await page.reload({ waitUntil: 'load' });
+    await s.settle(2500); { const u = page.url(); await page.goto('about:blank'); await s.settle(500); await page.goto(u, { waitUntil: 'load' }); }   // leaving the page flushes localStorage
     await page.waitForFunction(() => window.__studio && window.__studio.ready);
     await s.settle(2500);
     ok(await page.locator('[data-testid=tour]').count() === 0, 'a second visit: no tour');

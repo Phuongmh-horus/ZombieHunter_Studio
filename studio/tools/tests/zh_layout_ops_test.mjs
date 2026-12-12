@@ -55,7 +55,7 @@ ok(Math.abs(copy.pos[0] - (src.pos[0] + 1.5)) < 1e-9, 'the copy starts 1.5 m bes
 S.transformEntry(dup, key, { pos: [2, 0, 25] });
 ok(JSON.stringify(dup.layout.routesAdd[src.type][0].start) === '[2,0,25]', 'moving the copy writes routesAdd.start');
 const cr = compileScenario(dup).geo.paths[src.type].find((r) => r.src === 'a0');
-ok(cr && JSON.stringify(cr.points[0]) === '[2,0,25]' && cr.points.length === compileScenario(base).geo.paths[src.type][src.route].points.length, 'the compiled copy = the original route with its own start');
+ok(cr && JSON.stringify(cr.points[0]) === '[2,0,25]' && cr.points.length === compileScenario(base).geo.paths[src.type].find((r) => (r.src ?? 0) === src.route).points.length, 'the compiled copy = the original route with its own start');
 ok(S.remove(dup, key) === true && spawns(dup).length === n0, 'an added route can be removed again');
 ok(run(dup).time > 0, 'sim runs with added routes');
 

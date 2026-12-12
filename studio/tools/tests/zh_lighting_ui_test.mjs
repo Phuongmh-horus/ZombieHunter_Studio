@@ -14,7 +14,7 @@ try {
   await ev(() => __studio.run('scenario.open'));
   await page.getByRole('tab', { name: /^(Bản đồ|Map)$/ }).click();
   await page.waitForSelector('.sc-sec-light');
-  assert.deepEqual(await lighting(), { lightmap: 1.5 }, 'the shipped KICHBAN scenario carries the raised lightmap');
+  assert.deepEqual(await lighting(), { lightmap: 1.5, brightness: 1.5, ambient: 1.5 }, 'the shipped KICHBAN scenario carries the raised lighting grade');
   assert.equal(await page.locator('[data-sc=light-reset]').count(), 1, 'a graded scenario offers "back to default"');
   ok('the Ánh sáng section shows the shipped grade');
 
@@ -30,7 +30,7 @@ try {
   await bright.fill('1.6'); await bright.press('Enter'); await s.settle(300);
   assert.equal((await lighting()).brightness, 1.6); assert.equal(await steps(), b0 + 1, 'one undo step');
   await ev(() => __studio.undo()); await s.settle(200);
-  assert.equal((await lighting()).brightness, undefined, 'undo');
+  assert.equal((await lighting()).brightness, 1.5, 'undo');
   ok('lightmap and brightness: written to level.lighting, one undo step each');
 
   // back to the Unity look removes the key
