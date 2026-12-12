@@ -23,7 +23,7 @@ Máu tối đa mặc định của người chơi là 1000. Bảng A và B ghi g
 
 Minigun mặc định bắt đầu bắn sau 0,5 s quay nòng. Màn PLA dùng mã `w50`, còn hai Order đổi sang `play_minigun`.
 
-## C. Giá trị mẫu lưu trong Studio (11/12/2026)
+## C. Giá trị mẫu lưu trong Studio (v11, 12/12/2026)
 
 Bảng A và B ghi mặc định chung. Các mẫu lưu cục bộ trong `studio/data/sample-overrides/` có các giá trị sau.
 
@@ -34,8 +34,9 @@ Bảng A và B ghi mặc định chung. Các mẫu lưu cục bộ trong `studio
 | Chó tự nổ | 5 m/s | 4 m/s |
 | Boss Ogre | 2 m/s trong bảng chỉ số của mẫu | 2 m/s |
 | Minigun | 30 sát thương | 50 sát thương |
-| Bán kính nổ tên lửa | 5 m | 7 m |
-| Vật gây nổ | 2 thùng dầu, bán kính 5 m, 1000 sát thương lên boss | 2 thùng dầu, bán kính 5 m, 500 sát thương lên boss |
+| Bán kính nổ tên lửa | 5 m | 5 m |
+| Vật gây nổ | 2 thùng dầu, bán kính 5 m, 1000 sát thương lên boss | 2 thùng dầu, bán kính 4 m, 1000 sát thương lên boss |
+| Huy hiệu multikill | Tắt | Cờ bật, HUD không hiện hàng huy hiệu, phát tiếng medal |
 
 Order 2 có 17 zombie trong đợt 1 và một Ogre ở đợt 2. Minigun rơi khi còn 14 con trong đợt 1.
 
@@ -51,6 +52,6 @@ Order 2 có 17 zombie trong đợt 1 và một Ogre ở đợt 2. Minigun rơi k
 | Tên lửa nổ | 0,95 | 3 |
 | Tên lửa bay | 0,75 | — |
 
-Đây là giá trị từ `studio/src/game/engine/audio.js`. Khoảng cách giữa các phát súng trong bảng B chi phối gameplay. Hai mẫu có giới hạn chung 2 lần/s cho nhóm tiếng chết nữ, nam và chó, 2 lần/s cho tiếng vỡ đầu và 0,8 lần/s cho multikill.
+Đây là giá trị từ `studio/src/game/engine/audio.js`. Khoảng cách giữa các phát súng trong bảng B chi phối gameplay. Hai mẫu có giới hạn chung 2 lần/s cho nhóm tiếng chết nữ, nam và chó, 2 lần/s cho tiếng vỡ đầu. Multikill giới hạn 0,8 lần/s ở Order 1. Order 2 bật cờ huy hiệu nên dùng tiếng medal, giới hạn 1,5 lần/s. Tiếng nổ tên lửa M320 (`missileBoom`) có âm lượng 1, 3 lần/s.
 
 Cài đặt mã hóa âm thanh là một lớp riêng. Studio đang lưu ba clip bắn ở mono 96 kbps, gain 1 và toàn bộ thời lượng. Clip nổ và bay của tên lửa dùng mono 48 kbps, gain 1 và cắt lần lượt đến khoảng 1,504 s và 1,199 s. [Thiết lập Assets](../studio/docs/ASSETS.md).

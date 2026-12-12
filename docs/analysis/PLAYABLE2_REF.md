@@ -21,4 +21,4 @@ Tệp: `/home/phuongmh/Downloads/html_ZH14_op4_Playable_Tutorial_Manh.html` (4,2
 
 ## Khác với bản tham chiếu (cố ý)
 
-Minigun rơi khi còn ≤ 2 zombie (theo KICHBAN, ref: sau hướng dẫn nạp); boss BigHand thay SWAT (+máu ×1,7 vì minigun mạnh hơn LMG của ref); slowmo của boss là hoạt ảnh (giống ref), không phải `timeScale`; tên lửa vẫn là hỗ trợ tìm mục tiêu của KICHBAN 1.
+Minigun rơi khi còn ≤ 14 zombie (Studio v11; bản 03/12 là ≤ 2, ref: sau hướng dẫn nạp); boss Ogre 10.000 máu thay SWAT (bản 03/12 dùng BigHand, +máu ×1,7); slowmo của boss là hoạt ảnh (giống ref), không phải `timeScale`; tên lửa vẫn là hỗ trợ tìm mục tiêu của KICHBAN 1.

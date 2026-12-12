@@ -1,6 +1,21 @@
 # VERIFICATION — đã kiểm gì, chưa kiểm gì
 
-Ngày 2026-12-01 (cập nhật). Chỉ ghi con số từ lệnh đã chạy. "mock" = SDK giả lập của Studio Core, **không** phải mạng quảng cáo duyệt.
+Ngày 2026-12-12 (cập nhật mục 0; các mục còn lại giữ số ngày 2026-12-01). Chỉ ghi con số từ lệnh đã chạy. "mock" = SDK giả lập của Studio Core, **không** phải mạng quảng cáo duyệt.
+
+## 0. Lượt kiểm 12/12/2026 — hai Order của Studio v11 (GPA-799)
+
+Bản kiểm: Studio **ZombieHunter v11** trên GameStorage (`/play/143`, sha256 `fbb7df8e18…`). Màn và settings của hai Order trích từ `__studio.level` / `__studio.settings` của v11, xuất bằng `build/export-cli.mjs` ở HEAD `52fedd3` (`--encoding b85`). Order 1 = Map 5 Khu 3 (`stage_2`), Order 2 = Map 1 Khu 1 (`stage_3`). Các số ở mục 1 là mốc lịch sử, không thay thế bảng này.
+
+| Hạng mục | Order 1 | Order 2 |
+|---|---|---|
+| Bot (skill 1, giữ bắn), Chrome headless `file://`, UA Android và iPhone | thắng, 51,9 s mô phỏng, kill 10/10, HP 1000 | thắng, 43,1 s mô phỏng, Ogre hạ, HP 1000 |
+| Console / request ngoài / request thất bại (4 lượt) | 0 / 0 / 0 | 0 / 0 / 0 |
+| CTA (chặn `window.open` để đếm) | mở store khi nhận quà minigun (sim 24,2 s) và ở end card | mở store ở end card |
+| Dung lượng generic (giới hạn 5.000.000 B) | 2.946.507 B | 2.948.801 B |
+| `facebook` (zip) | 1.900.175 B | 1.901.715 B |
+| 15 mạng × SDK mock | 15/15, CTA đúng API store, 0 lỗi | 15/15, CTA đúng API store, 0 lỗi |
+
+`facebook_html` vượt giới hạn 2.000.000 B (2,95 MB, CLI thoát mã 1), giao Meta bằng `facebook` (zip). Studio v11 tự đo xuất Order 2 là 3,34 MB. Chưa có người chơi tay, chưa nghe âm thanh, chưa mạng nào duyệt thật. Giá trị trong `Playable/*.md` đã được đối chiếu với `__studio.level` của v11 và sửa cho khớp (bán kính tên lửa Order 2 = 5 m, thùng dầu Order 2 = 4 m / 1000, cờ huy hiệu Order 2 bật, HUD không hiện hàng huy hiệu). Biến thể Order 1 "chơi đủ 2 đợt mới mở store" (yêu cầu 11/12) chưa áp dụng.
 
 ## 1. Đã kiểm (có lệnh, có số)
 

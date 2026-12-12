@@ -19,8 +19,8 @@
 | Quà đổi sang Minigun | Theo nhịp gốc PLA | Khi dọn đợt 1, tự nhận sau 5 s và mở store khi nhận | Khi đợt 1 còn 14 con, tự nhận sau 5 s; tiếp tục chơi |
 | Cảnh báo máu thấp | Tắt | Bật ở 30% | Tắt |
 | Tên lửa | Tắt | 2 quả ở đợt 2, bán kính 5 m, hướng dẫn nút tắt | 2 quả ở đợt 2, bán kính 5 m, đóng băng để hướng dẫn nút |
-| Vật gây nổ đặt tay | — | 2 thùng dầu, bán kính 4 m, 1000 sát thương lên boss | 2 thùng dầu, bán kính 4 m, 1000 sát thương lên boss |
-| HUD và cảnh báo | HUD PLA | HUD gọn, banner theo sự kiện và viền zombie đỏ | HUD P2, hàng huy hiệu và cảnh báo boss, giữ tiếng multikill |
+| Vật gây nổ đặt tay | — | 2 thùng dầu, bán kính 5 m, 1000 sát thương lên boss | 2 thùng dầu, bán kính 4 m, 1000 sát thương lên boss |
+| HUD và cảnh báo | HUD PLA | HUD gọn, banner theo sự kiện và viền zombie đỏ | HUD P2 không hàng huy hiệu, cờ huy hiệu bật để phát tiếng medal, cảnh báo boss |
 | Kết thúc | Theo mẫu PLA | Thắng/thua, chạm end card mở store | Thắng/thua, chạm end card mở store |
 
 Cả ba mẫu đặt máu người chơi 1000, độ nhạy 1, slerp 20, yaw từ −37° đến 37°, pitch từ −30° đến 30°, góc ngắm đầu `[0, 0]`. Hai Order đặt `endcard.afterSeconds = 0` và dùng độ trễ kết quả 1,5 s của sim. Cả hai mở GET MORE sau khi hết tên lửa. Chỉ số vũ khí, zombie và âm thanh nằm trong [bảng giá trị](../Playable/Zombie_Weapon_Value.md).

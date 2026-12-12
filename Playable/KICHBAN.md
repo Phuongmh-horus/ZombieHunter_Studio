@@ -1,10 +1,10 @@
 # Kịch bản playable
 
-## Cấu hình đang chạy ngày 11/12/2026
+## Cấu hình đang chạy (Studio v11, 12/12/2026)
 
 - **Order 1, màn 2** mở ở Map 5 Khu 3 với Assault Rifle, nút FIRE, FOV 60° và ánh sáng 1,5 / 1,5 / 1,5 (lightmap / brightness / ambient). Đợt 1 có 10 zombie, RapidFire ở giây 6. Dọn hết đợt thì minigun rơi. Nhận súng bằng cách bắn trúng hoặc đợi 5 s, sau đó mở store. Đợt 2 có 3 Big Hand và 7 zombie thường. Mở 2 tên lửa, bán kính 5 m, hồi 6 s. Mẫu lưu tắt hướng dẫn nút tên lửa.
-- **Order 2, màn 3** mở ở Map 1 Khu 1 với LMG, giữ để bắn, FOV 60° và ánh sáng 1,5 / 1,5 / 1,5. Zombie hướng dẫn đứng cách 25 m. Đợt 1 có 17 zombie (14 walker, 3 chó tự nổ). Minigun rơi khi còn 14 con, nhận súng rồi tiếp tục chơi. Hướng dẫn nạp ở 5 viên, nạp nhanh cộng 40/80 viên. Đợt 2 có một Ogre và cutscene 3 s. Mở 2 tên lửa, bán kính 7 m, hồi 6 s, có hướng dẫn đóng băng. Tắt hàng huy hiệu và giữ tiếng multikill/megakill.
-- Cả hai mẫu có 2 thùng dầu đặt tay, viền zombie đỏ và nút GET MORE khi hết tên lửa. End card hiện khi thắng/thua, chạm nền hoặc nút CTA để mở store.
+- **Order 2, màn 3** mở ở Map 1 Khu 1 với LMG, giữ để bắn, FOV 60° và ánh sáng 1,5 / 1,5 / 1,5. Zombie hướng dẫn đứng cách 25 m. Đợt 1 có 17 zombie (14 walker, 3 chó tự nổ). Minigun rơi khi còn 14 con, nhận súng rồi tiếp tục chơi. Hướng dẫn nạp ở 5 viên, nạp nhanh cộng 40/80 viên. Đợt 2 có một Ogre và cutscene 3 s. Mở 2 tên lửa, bán kính 5 m, hồi 6 s, có hướng dẫn đóng băng. HUD không hiện hàng huy hiệu. Cờ `mechanics.medals` vẫn bật để phát tiếng multikill/megakill theo bộ đếm huy hiệu.
+- Cả hai mẫu có 2 thùng dầu đặt tay (1000 sát thương lên boss; bán kính 5 m ở Order 1, 4 m ở Order 2), viền zombie đỏ và nút GET MORE khi hết tên lửa. End card hiện khi thắng/thua, chạm nền hoặc nút CTA để mở store.
 
 Xem [nhịp từng nhóm và các cài đặt chi tiết](../docs/SCENARIOS.md#ba-mẫu-đang-mở-trong-studio) và [bảng chỉ số](Zombie_Weapon_Value.md).
 
@@ -36,7 +36,7 @@ Endcard:
 
 ## Brief gốc của Order 2
 - Sửa lại Playable ref: /home/phuongmh/Downloads/html_ZH14_op4_Playable_Tutorial_Manh.html; giữ nguyên gameplay, chỉ thay các map, vũ khí, zombie khác.
-- Phía trên có thanh tiến độ tiêu diệt zombie và hàng ngang các thành tựu multikill (CẬP NHẬT 2026-12-10: tắt huy hiệu và hàng thành tựu, vẫn phát tiếng multikill/megakill); bên trái có thanh máu và ô hiển thị số đạn, đồng thời ô đó cũng là nút reload. Giống trong ref: /mnt/DULIEU/Threejs/ZombieHunter_Studio/Playable/Screenshot from 2026-12-03 09-47-41.png
+- Phía trên có thanh tiến độ tiêu diệt zombie và hàng ngang các thành tựu multikill (CẬP NHẬT 2026-12-10: không hiện hàng huy hiệu trên HUD, vẫn phát tiếng multikill/megakill; Studio v11 giữ cờ `mechanics.medals` bật cho phần tiếng); bên trái có thanh máu và ô hiển thị số đạn, đồng thời ô đó cũng là nút reload. Giống trong ref: /mnt/DULIEU/Threejs/ZombieHunter_Studio/Playable/Screenshot from 2026-12-03 09-47-41.png
 - Chọn model súng có cánh tay cầm(LMG)
 - Map có 1 số vật gây nổ(bình khí gas, thùng xăng/dầu hoặc cái khác tương tự) để tiêu diệt cùng lúc nhiều zombie
 - Tutorial có text Hold to shoot, 1 vòng đỏ xoay tròn vào người/đầu zombie, bàn tay hướng dẫn giữ và vuốt; giống ảnh /mnt/DULIEU/Threejs/ZombieHunter_Studio/Playable/Tutorial.png

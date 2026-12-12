@@ -39,7 +39,7 @@ Nguyên tắc: **luật = PLA_ZombieHunter** (playable Luna đang đóng gói, s
 | Còn ít zombie | WWZ `fewEnemiesWarning` | ≤ 6 |
 | Chậm dần kill cuối | WWZ slowmotion | timeScale 0,3 trong 5 s (studio gắn vào kill cuối) |
 | Nút hồi máu | WWZ support 1 | +50 %, hồi chiêu 5 s, khoá khi đầy máu |
-| Nút tên lửa | WWZ support 2 | WWZ gốc dùng 50 sát thương, bán kính 5 m, tầm tìm 15 m và hồi 5 s. Hai Order dùng 1000 sát thương, tầm tìm 50 m, hồi 6 s và bán kính đã lưu 5 m / 7 m. Các trường của Studio gồm `count` (số quả, rỗng = vô hạn), `unlockRound` (nút hiện từ đợt này, kèm sự kiện `missileUnlock`), `getMore` (hết quả: sự kiện `getMore`, HUD đổi nút thành GET MORE → store) |
+| Nút tên lửa | WWZ support 2 | WWZ gốc dùng 50 sát thương, bán kính 5 m, tầm tìm 15 m và hồi 5 s. Hai Order dùng 1000 sát thương, tầm tìm 50 m, hồi 6 s và bán kính đã lưu 5 m ở cả hai. Các trường của Studio gồm `count` (số quả, rỗng = vô hạn), `unlockRound` (nút hiện từ đợt này, kèm sự kiện `missileUnlock`), `getMore` (hết quả: sự kiện `getMore`, HUD đổi nút thành GET MORE → store) |
 | Giật điện lan | PLA `CanPlayEffectGiatDien` (wwz02 = 0) | 70 % sát thương, bán kính 1 m |
 | Quà súng sau một đợt (`roundGift`) | KICHBAN.md (**studio**) | hết đợt `afterRound` rơi một vật phẩm đổi súng (`reward`); bắn trúng hoặc tự nhặt sau `timeout` 6 s thì đổi sang `weapon`, sự kiện `giftDrop` / `giftTaken`, nút store `ctaSec` 5 s, đợt kế bắt đầu sau 2,5 s. Vật phẩm đổi súng thường vẫn chuyển sang Weapon87 (`CHANGE_GUN`) |
 
