@@ -6,7 +6,6 @@ import { useTopic } from '../../core/hooks.js';
 import { Icon } from '../../ui/icons.jsx';
 import { Button, Chip, Progress, Spinner } from '../../ui/kit.jsx';
 import { networkRows } from '../../../export/report.js';
-import { loadCatalog } from './ScenarioPanel.jsx';
 import * as B from './batch.js';
 
 function useBatch() {
@@ -15,22 +14,26 @@ function useBatch() {
   useTopic('level', 'settings', 'assetfx');
 }
 const en = () => /^en/.test(document.documentElement.lang || '');
-const mapLabel = (m) => (en() && m.nameEn) || m.name || m.id;
+const mapLabel = (m) => (m.isPreset ? '★ ' : m.setup ? '✎ ' : '') + ((en() && m.nameEn) || m.name || m.id);
 
 /** ticked maps and networks (the selection is shared by the Export card and the Optimize section) */
 export function BatchPicker() {
   useBatch();
   const [maps, setMaps] = useState(null);
-  useEffect(() => { let live = true; loadCatalog().then((l) => live && setMaps(l)); return () => { live = false; }; }, []);
+  useEffect(() => { let live = true; B.allEntries().then((l) => live && setMaps(l)); return () => { live = false; }; }, []);
   const nets = networkRows(), mapSel = B.selectedMaps(), netSel = B.selectedNetworks(), nMaps = (maps || []).filter((m) => mapSel.includes(m.id)).length;
   return (
     <div class="bx-pick" data-bx="picker">
       <div class="bx-h"><b>{t('bx.maps')}</b><span class="bx-n" data-bx="map-count">{nMaps}</span>
-        <Button size="sm" variant="ghost" onClick={() => B.setMaps((maps || []).map((m) => m.id))} data-bx="maps-all">{t('bx.all')}</Button>
+        <Button size="sm" variant="ghost" onClick={() => B.setMaps((maps || []).filter((m) => !m.isPreset).map((m) => m.id))} data-bx="maps-all">{t('bx.all')}</Button>
         <Button size="sm" variant="ghost" onClick={() => B.setMaps([(editor.level && editor.level.map) || 'wwz02'])} data-bx="maps-current">{t('bx.current')}</Button></div>
       <div class="bx-chips" data-bx="maps">
-        {(maps || []).map((m) => <Chip key={m.id} on={mapSel.includes(m.id)} onClick={() => B.setMaps(B.toggle(mapSel, m.id))} data-bx-map={m.id}>{mapLabel(m)}</Chip>)}
+        {(maps || []).filter((m) => !m.isPreset).map((m) => <Chip key={m.id} on={mapSel.includes(m.id)} onClick={() => B.setMaps(B.toggle(mapSel, m.id))} data-bx-map={m.id}>{mapLabel(m)}</Chip>)}
       </div>
+      {(maps || []).some((m) => m.isPreset) && <><div class="bx-h"><b>{t('bx.presets')}</b><span class="hint">{t('bx.presets.hint')}</span></div>
+        <div class="bx-chips" data-bx="presets">
+          {(maps || []).filter((m) => m.isPreset).map((m) => <Chip key={m.id} on={mapSel.includes(m.id)} onClick={() => B.setMaps(B.toggle(mapSel, m.id))} data-bx-map={m.id}>{mapLabel(m)}</Chip>)}
+        </div></>}
       <div class="bx-h"><b>{t('bx.nets')}</b><span class="bx-n" data-bx="net-count">{netSel.length}</span>
         <Button size="sm" variant="ghost" onClick={() => B.setNetworks(nets.map((n) => n.id))} data-bx="nets-all">{t('bx.all')}</Button>
         <Button size="sm" variant="ghost" onClick={() => B.setNetworks([])} data-bx="nets-none">{t('bx.none')}</Button></div>
@@ -45,7 +48,7 @@ export function BatchPicker() {
 export function BatchExportCard() {
   useBatch();
   const [maps, setMaps] = useState([]);
-  useEffect(() => { let live = true; loadCatalog().then((l) => live && setMaps(l)); return () => { live = false; }; }, []);
+  useEffect(() => { let live = true; B.allEntries().then((l) => live && setMaps(l)); return () => { live = false; }; }, []);
   const want = B.selectedMaps(), busy = B.state.busy, last = B.state.last, nMaps = maps.filter((m) => want.includes(m.id)).length, nNets = B.selectedNetworks().length;
   return (
     <div class="pb-card bx" data-pb="export-batch" data-bx="card">

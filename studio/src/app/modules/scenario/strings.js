@@ -129,6 +129,10 @@ registerStrings('vi', {
   'oi.k.light': 'Đèn', 'oi.add.light': 'Ánh sáng', 'oi.light.edit': 'Sửa đèn', 'oi.light.hint': 'Đèn động: chỉ chiếu lên zombie, súng và vật phẩm (ánh sáng của map đã nướng sẵn). Kéo trong khung Khung cảnh để dời.', 'oi.light.color': 'Màu', 'oi.light.intensity': 'Cường độ', 'oi.light.range': 'Tầm chiếu',
   // batch export (batch.js, BatchExport.jsx)
   'bx.title': 'Xuất hàng loạt: nhiều map × nhiều mạng', 'bx.sub': 'Chọn kịch bản đang mở, tích các map và các mạng cần xuất rồi bấm một nút: một file zip, mỗi map một thư mục, trong đó mỗi mạng một thư mục + bảng dung lượng. Kịch bản được áp lên từng map (FOV của map; điểm ra, đường đi, đèn đã đặt trên map cũ bị bỏ).',
+  'bx.presets': 'Preset đã lưu (Thư viện)', 'bx.presets.hint': '★ = setup riêng của preset (map, ánh sáng, camera, bố cục); ✎ ở map = đã có setup mặc định được lưu',
+  'sc.lib.toMapDefault': 'Lưu làm setup mặc định của map', 'sc.lib.clearMapDefault': 'Bỏ setup mặc định của map', 'sc.lib.mapDefault.t': 'Ghi đè setup map mặc định',
+  'sc.lib.mapDefault.q': 'Setup của preset “{preset}” sẽ thay setup mặc định của map {map} khi xuất hàng loạt. Setup cũ bị ghi đè.', 'sc.lib.mapDefault.ok': 'Ghi đè',
+  'sc.lib.mapDefault.done': 'Đã lưu setup mặc định cho map {map}', 'sc.lib.mapDefault.cleared': 'Đã bỏ setup mặc định của map {map}',
   'bx.maps': 'Map', 'bx.nets': 'Mạng', 'bx.all': 'Tất cả', 'bx.none': 'Bỏ hết', 'bx.current': 'Map đang mở',
   'bx.go': 'Xuất {maps} map × {nets} mạng ({n} bản)', 'bx.running': 'Đang xuất {n}/{total}: {map} · {net}', 'bx.done': 'Đã xuất {maps} map × {nets} mạng (zip {mb} MB)', 'bx.cancelled': 'đã dừng giữa chừng',
   'bx.opt.title': 'Bản xuất hàng loạt', 'bx.opt.hint': 'dùng chung lựa chọn map với Publish › Xuất file', 'bx.opt.measure': 'Đo các map đã chọn', 'bx.opt.toExport': 'Mở Publish để xuất',
@@ -260,6 +264,10 @@ registerStrings('en', {
   'oi.k.light': 'Light', 'oi.add.light': 'Lighting', 'oi.light.edit': 'Edit light', 'oi.light.hint': 'A realtime light: it lights only zombies, the gun and pickups (the map\'s light is baked). Drag it in the Scene view to move it.', 'oi.light.color': 'Colour', 'oi.light.intensity': 'Strength', 'oi.light.range': 'Reach',
   // batch export (batch.js, BatchExport.jsx)
   'bx.title': 'Batch export: many maps × many networks', 'bx.sub': 'Take the open scenario, tick the maps and the networks, press one button: one zip, a folder per map, a folder per network inside and a size table. The scenario is applied to each map (the map\'s FOV; spawn points, routes and lights placed on the old map are dropped).',
+  'bx.presets': 'Saved presets (Library)', 'bx.presets.hint': '★ = the preset\'s own setup (map, lighting, camera, layout); ✎ on a map = a saved default setup exists',
+  'sc.lib.toMapDefault': 'Save as the map\'s default setup', 'sc.lib.clearMapDefault': 'Remove the map\'s default setup', 'sc.lib.mapDefault.t': 'Overwrite the map default setup',
+  'sc.lib.mapDefault.q': 'The setup of preset “{preset}” replaces the default setup of map {map} in batch export. The previous setup is overwritten.', 'sc.lib.mapDefault.ok': 'Overwrite',
+  'sc.lib.mapDefault.done': 'Saved the default setup of map {map}', 'sc.lib.mapDefault.cleared': 'Removed the default setup of map {map}',
   'bx.maps': 'Maps', 'bx.nets': 'Networks', 'bx.all': 'All', 'bx.none': 'None', 'bx.current': 'Open map',
   'bx.go': 'Export {maps} maps × {nets} networks ({n} files)', 'bx.running': 'Exporting {n}/{total}: {map} · {net}', 'bx.done': 'Exported {maps} maps × {nets} networks (zip {mb} MB)', 'bx.cancelled': 'stopped early',
   'bx.opt.title': 'Batch export', 'bx.opt.hint': 'same map selection as Publish › Export', 'bx.opt.measure': 'Measure the ticked maps', 'bx.opt.toExport': 'Open Publish to export',

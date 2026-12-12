@@ -65,6 +65,22 @@ export function duplicatePreset(id, doc, name) {
   list.splice(i >= 0 ? i + 1 : 0, 0, copy);
   return write(list) ? copy : null;
 }
+// ---------------------------------------------------------------------------------------------------------------- map default setups
+// "Setup mặc định của map": the scene content (lighting, camera, layout...) a preset saved onto a map. Batch export applies it to that map instead of the bare catalog default.
+const MKEY = `${STUDIO_FLAT}.mapSetups.v1`;
+const mread = () => { try { const v = JSON.parse(localStorage.getItem(MKEY) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch { return {}; } };
+const mwrite = (o) => { try { if (Object.keys(o).length) localStorage.setItem(MKEY, JSON.stringify(o)); else localStorage.removeItem(MKEY); return true; } catch { return false; } };
+/** { mapId: { doc, name, savedAt } } */
+export const loadMapSetups = () => mread();
+export const mapSetupOf = (mapId) => mread()[String(mapId)] || null;
+/** the preset's scene content becomes the default setup of its own map (overwrites the previous one); returns the map id or null */
+export function saveMapSetup(doc, name) {
+  const map = doc?.map || 'wwz02', o = mread();
+  o[map] = { doc: presetContent({ ...doc, map }), name: name || map, savedAt: new Date().toISOString() };
+  return mwrite(o) ? map : null;
+}
+export function clearMapSetup(mapId) { const o = mread(); delete o[String(mapId)]; return mwrite(o); }
+
 export function downloadJson(name, obj) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 1)], { type: 'application/json' }));

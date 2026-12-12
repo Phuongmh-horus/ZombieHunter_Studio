@@ -17,6 +17,7 @@ import { bankForExport } from '../../../shared/modelopt/index.js';
 import { withMap } from '../../../game/sim/scenario.mjs';
 import * as PS from '../publish/store.js';
 import { loadCatalog } from './ScenarioPanel.jsx';
+import { loadPresets, loadMapSetups, withScenePreset } from './presets.js';
 
 export const store = new Emitter();             // topic 'change'
 const changed = () => store.emit('change');
@@ -26,6 +27,7 @@ const te = new TextEncoder();
 const clone = (v) => JSON.parse(JSON.stringify(v));
 const safe = (s) => String(s || 'x').replace(/[^A-Za-z0-9._-]+/g, '_').replace(/^_+|_+$/g, '') || 'x';
 
+const folderOf = (m) => safe(m.isPreset ? `${m.mapId}_${m.name}` : m.id);   // a preset exports into <map>_<preset name>
 export const state = {
   busy: null,                                   // { n, total, map, net } while a batch runs
   last: null,                                   // { maps: [{ id, name, rows }], zipBytes, at } of the last batch
@@ -53,13 +55,30 @@ export const toggle = (list, id) => (list.includes(id) ? list.filter((x) => x !=
 const adapter = () => getGameAdapter();
 export const hasLevel = () => !!editor.level && editor.level.format === 'zh-scenario';
 
-/** catalog entries of the ticked maps, in catalog order (an id the bank does not know is dropped) */
-export async function chosenMaps() {
-  const catalog = await loadCatalog(), want = new Set(selectedMaps());
-  return catalog.filter((m) => want.has(m.id));
+/** Everything the batch can export, in picker order: the catalog maps (each with the default setup saved on it, if any), then the user's presets of the Library tab
+ *  (`preset:<id>`, one entry per preset: its own map + its own lighting / camera / layout). */
+export async function allEntries() {
+  const catalog = await loadCatalog(), setups = loadMapSetups();
+  const maps = catalog.map((m) => ({ ...m, setup: setups[m.id] ? setups[m.id].doc : null }));
+  const presets = loadPresets().map((p) => {
+    const mapId = p.doc.map || 'wwz02', cat = catalog.find((m) => m.id === mapId) || {};
+    return { ...cat, id: `preset:${p.id}`, mapId, name: p.name, nameEn: p.name, preset: p.doc, isPreset: true };
+  });
+  return [...maps, ...presets];
 }
-/** the open scenario on another map (a copy) */
-export const levelOn = (m) => withMap(clone(editor.level), m);
+/** entries of the ticked ids, in picker order (an id nothing knows any more is dropped) */
+export async function chosenMaps() {
+  const want = new Set(selectedMaps());
+  return (await allEntries()).filter((m) => want.has(m.id));
+}
+/** the open scenario as one entry exports it (a copy): a preset entry = the preset's scene content; a map entry = the map's saved default setup, else the plain map switch */
+export function levelOn(m) {
+  const fov = m.camera && m.camera.fov, content = m.isPreset ? m.preset : m.setup;
+  if (!content) return withMap(clone(editor.level), m);
+  const next = withScenePreset(clone(editor.level), { ...content, map: content.map || m.mapId || m.id });
+  if (fov && !(next.camera && next.camera.fov)) next.camera = { ...(next.camera || {}), fov };
+  return next;
+}
 const settingsFor = (level) => exportSettingsFor({ adapter: adapter(), compiled: adapter().compileLevel(level, {}), settings: editor.settings });
 const exportOptions = () => ({ encoding: PS.options.encoding, compressRuntime: PS.options.compressRuntime, ...PS.extraOptions() });
 
@@ -89,11 +108,11 @@ export async function exportBatch() {
     for (let i = 0; i < maps.length && !cancelFlag; i++) {
       const m = maps[i], level = levelOn(m);
       const res = await exportAll({
-        level, settings: settingsFor(level), ad: base, bank, runtimeJs, trackingJs, networks: nets, name: `zombie_hunter_${safe(m.id)}`,
+        level, settings: settingsFor(level), ad: base, bank, runtimeJs, trackingJs, networks: nets, name: `zombie_hunter_${folderOf(m)}`,
         options: exportOptions(), cancelled: () => cancelFlag,
         onProgress: (k, _t, id) => { state.busy = { n: i * nets.length + k, total, map: m.name || m.id, net: id }; changed(); },
       });
-      for (const [name, bytes] of Object.entries(res.files)) files[`${safe(m.id)}/${name}`] = bytes;
+      for (const [name, bytes] of Object.entries(res.files)) files[`${folderOf(m)}/${name}`] = bytes;
       entries.push({ id: m.id, name: m.name || m.id, rows: res.rows.map((r) => ({ network: r.network, file: r.file, measured: r.measured, limit: r.limit, ok: r.ok, errors: r.errors, error: r.error })) });
       await new Promise((r) => setTimeout(r, 0));
     }
@@ -109,7 +128,7 @@ export async function exportBatch() {
 }
 
 // ------------------------------------------------------------------------------------------------------------------------ measure (Optimize tab)
-const keyOf = (m) => `${PS.inputKey('generic')}|${m.id}|${JSON.stringify(m.camera && m.camera.fov)}`;
+const keyOf = (m) => `${PS.inputKey('generic')}|${m.id}|${JSON.stringify(m.camera && m.camera.fov)}|${JSON.stringify(m.isPreset ? m.preset : m.setup || null)}`;
 export const measureOf = (id) => state.measure.get(id) || null;
 export const isFresh = (m) => { const e = state.measure.get(m.id); return !!e && e.key === keyOf(m); };
 

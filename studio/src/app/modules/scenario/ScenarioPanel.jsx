@@ -16,7 +16,7 @@ import { createZhSim } from '../../../game/sim/sim.mjs';
 import { WEAPON_NAMES } from '../../../game/hud.mjs';
 import PLA from '../../../../data/gameplay/pla.json' with { type: 'json' };
 import { ARRIVALS } from '../../../game/sim/terrain.mjs';
-import { loadPresets, savePreset, deletePreset, renamePreset, updatePreset, duplicatePreset, freeName, downloadJson, readJsonFile, presetContent, withScenePreset, SCENARIO_KEYS, hasSampleOverride, saveSampleOverride, clearSampleOverride } from './presets.js';
+import { mapSetupOf, saveMapSetup, clearMapSetup, loadPresets, savePreset, deletePreset, renamePreset, updatePreset, duplicatePreset, freeName, downloadJson, readJsonFile, presetContent, withScenePreset, SCENARIO_KEYS, hasSampleOverride, saveSampleOverride, clearSampleOverride } from './presets.js';
 import { showMenu, openModal, confirmDialog } from '../../ui/overlay.jsx';
 
 // zombies and pickups with a converted Unity model (data/unity/models); the others exist in PLA data but would render as placeholders
@@ -195,6 +195,17 @@ function Library() {
     setTick((n) => n + 1); editor.toast(t('sc.lib.restored', { name }), { kind: 'ok' });
   };
   const pickSample = (anchor, p) => showMenu(anchor, (builtins || []).map(({ id, doc }) => ({ label: doc.DraftName || doc.name, icon: 'star', onClick: () => overwriteSample(id, doc.DraftName || doc.name, contentOf(withScenePreset(doc, p.doc))) })), { align: 'right' });
+  const saveAsMapDefault = async (p) => {
+    const map = p.doc.map || 'wwz02', name = (maps || []).find((m) => m.id === map)?.name || map;
+    if (!await confirmDialog({ title: t('sc.lib.mapDefault.t'), message: t('sc.lib.mapDefault.q', { preset: p.name, map: name }), confirm: t('sc.lib.mapDefault.ok'), danger: true })) return;
+    if (!saveMapSetup(p.doc, p.name)) { editor.toast(t('sc.lib.writeFail'), { kind: 'error' }); return; }
+    setTick((n) => n + 1); editor.toast(t('sc.lib.mapDefault.done', { map: name }), { kind: 'ok' });
+  };
+  const clearMapDefault = (p) => {
+    const map = p.doc.map || 'wwz02';
+    if (!clearMapSetup(map)) { editor.toast(t('sc.lib.writeFail'), { kind: 'error' }); return; }
+    setTick((n) => n + 1); editor.toast(t('sc.lib.mapDefault.cleared', { map }), { kind: 'ok' });
+  };
   const myMenu = (e, p) => {
     const anchor = e.currentTarget; return showMenu(anchor, [
       { label: t('sc.lib.apply'), icon: 'check', onClick: () => applyMine(p) },
@@ -203,6 +214,8 @@ function Library() {
       { label: t('sc.lib.rename'), onClick: async () => { const n = await askName(t('sc.lib.rename'), p.name); if (n && n !== p.name) { refresh(renamePreset(p.id, freeName(n))); } } },
       { label: t('sc.lib.duplicate'), icon: 'copy', onClick: () => { const c = duplicatePreset(p.id); if (refresh(c)) editor.toast(t('sc.lib.saved', { name: c.name }), { kind: 'ok' }); } },
       { label: t('sc.lib.toSample'), icon: 'star', onClick: () => setTimeout(() => pickSample(anchor, p), 0) },
+      { label: t('sc.lib.toMapDefault'), icon: 'image', onClick: () => saveAsMapDefault(p) },
+      ...(mapSetupOf(p.doc.map || 'wwz02') ? [{ label: t('sc.lib.clearMapDefault'), icon: 'undo', onClick: () => clearMapDefault(p) }] : []),
       { label: t('sc.lib.export'), icon: 'download', onClick: () => downloadJson(`${p.name}.zhpreset.json`, { format: 'zh-scenario', version: 1, name: p.name, ...p.doc }) },
       { divider: true },
       { label: t('sc.lib.delete'), icon: 'trash', danger: true, onClick: async () => { if (await confirmDialog({ title: t('sc.lib.delete'), message: t('sc.lib.delete.q', { name: p.name }), confirm: t('sc.lib.delete'), danger: true })) { refresh(deletePreset(p.id)); } } },
@@ -556,7 +569,8 @@ export function loadCatalog() {
 }
 /** one undo step: switch the map, take its camera FOV, drop pickup / spawn points moved on the old map */
 export function applyMap(m) {
-  const next = withMap(L(), m);
+  const setup = mapSetupOf(m.id), next = setup ? withScenePreset(L(), setup.doc) : withMap(L(), m);   // a saved default setup of the map wins over the bare switch
+  if (setup && m.camera && m.camera.fov && !(next.camera && next.camera.fov)) next.camera = { ...(next.camera || {}), fov: m.camera.fov };
   editor.replaceLevel(next, `Bản đồ: ${m.name || m.id}`);
   setTimeout(() => { const sc = editor.service('scene'); if (sc && sc.frame) sc.frame(); }, 400);   // the new map is somewhere else: show it whole
   editor.toast(t('sc.map.applied', { name: m.name || m.id }), { kind: 'ok' });
