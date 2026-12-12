@@ -77,10 +77,11 @@ if (OURS) editor.on('ready', () => { loadMapPics().catch(() => {}); });
 
 // One store link for every scenario (Human Gate 1, 2026-11-30): filled in whenever the loaded project has none; Publish > Ad can still change it.
 export const STORE_URL = 'https://play.google.com/store/apps/details?id=com.horus.zombie.war';
+export const IOS_STORE_URL = 'https://apps.apple.com/es/app/zombie-hunter-shoot-or-dead/id6746404278';
 function ensureStore() {
   const u = editor.ad && editor.ad.storeUrls;
   if (u && (u.android || u.ios || u.default)) return;
-  editor.ad = { ...editor.ad, storeUrls: { ios: STORE_URL, android: STORE_URL, default: STORE_URL } };
+  editor.ad = { ...editor.ad, storeUrls: { ios: IOS_STORE_URL, android: STORE_URL, default: STORE_URL } };
   editor.emit('ad');
 }
 if (OURS) editor.on('ready', ensureStore);

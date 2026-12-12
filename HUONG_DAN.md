@@ -1,6 +1,6 @@
 # Hướng dẫn sử dụng Zombie Hunter Playable Ads Studio
 
-Dành cho người làm quảng cáo (UA), dựng video (VE) và lập trình (Dev). Không cần biết lập trình để tạo, chơi thử và xuất playable.
+Dành cho người dựng playable (PLA), người chạy quảng cáo (UA) và người dựng video (VE). Không cần biết lập trình để tạo, chơi thử và xuất playable. Hướng dẫn ngắn theo vai trò: [PLA](docs/huong-dan/PLA.md), [UA](docs/huong-dan/UA.md), [VE](docs/huong-dan/VE.md).
 
 ## Chọn vai trò
 
@@ -16,7 +16,7 @@ Dùng **← / →** để chuyển vai trò hoặc tab đang focus, **Home / End
   - Không cần mạng. Đóng cửa sổ máy chủ (Ctrl+C) là tắt studio. Đổi cổng: biến `PORT` (dự án đã lưu gắn với địa chỉ trang, nên giữ cổng cố định).
 - Lần đầu mở: studio nạp kịch bản " wwz02 (bản gốc)" và chuyển sang khung nhìn **3D**.
 - Studio tự lưu (khoảng 2 giây sau mỗi thay đổi) vào bộ nhớ của trình duyệt. Dự án lưu khi mở bản một-file cũ (`file://`) **không tự sang** bản máy chủ: dùng menu dự án › tải file dự án rồi mở lại ở bản mới.
-- Ngôn ngữ: nút **VI / EN** góc trên phải. Vai trò: **VE / UA / Dev** (mỗi vai trò thấy các bảng cần cho công việc của mình).
+- Ngôn ngữ: nút **VI / EN** góc trên phải. Vai trò: **PLA / UA / VE** (mỗi vai trò thấy các bảng cần cho công việc của mình; mã lưu trữ cũ `dev` hiển thị là PLA).
 
 ![Studio: chơi thử bên trái, cảnh 3D ở giữa, panel Kịch bản bên phải](img/studio_playtest_scene.png)
 
@@ -27,8 +27,8 @@ Dùng **← / →** để chuyển vai trò hoặc tab đang focus, **Home / End
 | Thanh trên | mở/tạo màn, hoàn tác/làm lại, **Chơi thử**, **Giao diện** (sửa HUD), **Model** (Model Lab), **Xuất** |
 | Giữa | cảnh 3D của bản đồ thật (scene `wwz02` của Unity): đường đi của zombie đang dùng, điểm rơi vật phẩm (kéo để đổi chỗ), camera người chơi |
 | Trái | **PlayTest**: chơi thử ngay trong khung điện thoại (9:16, 9:19.5, 16:9…), bật "Bot tự chơi" để xem bot chơi |
-| Phải | **Kịch bản** (7 thẻ, mục 3) và **Thuộc tính** (đối tượng đang chọn, nền, âm thanh, camera) |
-| Dưới | **Xuất bản** (chọn mạng, đo dung lượng thật), **Asset (ảnh, âm thanh)**, **Auto Test** (độ khó theo kiểu người chơi) |
+| Phải | **Kịch bản** (8 thẻ: Bản đồ, Thư viện, Nhịp độ, Người chơi, Cơ chế, Sự kiện, VFX / SFX, Kết thúc; mục 3) và **Thuộc tính** (đối tượng đang chọn, nền, âm thanh, camera) |
+| Dưới | **Xuất bản** (chọn mạng, đo dung lượng thật), **Tài nguyên (ảnh, âm thanh)**, **Tối ưu**, **Kiểm thử tự động** (độ khó theo kiểu người chơi, chỉ PLA) |
 
 ## 3. Panel Kịch bản
 
@@ -80,7 +80,7 @@ Công tắc của các cơ chế có thật. Nhãn cho biết nguồn: **PLA**, 
 - **Hiện màn kết thúc sau … giây chơi** (0 = khi thắng/thua).
 - **Thua mềm**: máu về 0 thì zombie đứng im, rơi súng quà, đổi súng rồi hiện CTA (như playable mẫu).
 - **Chất lượng asset** dùng chung cho Studio. **Lite** là mặc định của Zombie Hunter (mesh, clip và texture lite). **Quảng cáo** dùng mesh và clip production với texture lite. Xem [thiết lập Tối ưu](studio/docs/OPTIMIZE.md).
-- Mặc định mở trang Google Play của `com.horus.zombie.war`. Sửa link ở Xuất bản › Ad. Hai Order dùng chạm nền hoặc nút CTA trên end card để mở store. [Xem các mẫu đang chạy](docs/SCENARIOS.md#ba-mẫu-đang-mở-trong-studio).
+- Mặc định mở trang Google Play của `com.horus.zombie.war` (Android) và trang App Store `id6746404278` (iOS). Sửa link ở Xuất bản › Ad. Hai Order dùng chạm nền hoặc nút CTA trên end card để mở store. [Xem các mẫu đang chạy](docs/SCENARIOS.md#ba-mẫu-đang-mở-trong-studio).
 
 ### 3.7 Đối tượng đang chọn (thẻ Thuộc tính)
 Bấm một vật trong cảnh 3D hoặc trong danh sách bên trái (vật phẩm, **điểm ra zombie**, camera người chơi): thẻ **Thuộc tính** mở và hiện
@@ -106,10 +106,10 @@ Bảng bên phải (inspector) của phần tử: **đổi loại** (ảnh / ch�
 
 Mức ảnh, âm thanh, model và tầng asset áp dụng chung cho các kịch bản mở trong Studio. Mặc định ảnh là WebP chất lượng 80 ở 50% kích thước nguồn. UI production dùng 100% kích thước, chất lượng 100. Texture production giữ dữ liệu gốc. Tầng mặc định của Zombie Hunter là `lite`. Bản máy chủ lưu mức chung vào `studio-defaults.json` để lần build sau dùng lại. Bản offline lưu lựa chọn trong trình duyệt.
 
-- **Model (lưới 3D)** (nút **Model** hoặc tab **Model** ở thanh dưới, cùng kiểu với tab Asset):
+- **Model (lưới 3D)** (nút **Mô hình** hoặc tab **Mô hình (lưới 3D)** ở thanh dưới, cùng kiểu với tab Tài nguyên):
   - **Cài đặt chung** (luôn ở trên cùng): một mức cho mọi model của game. Mẫu sẵn **Gốc / Cân bằng 75% / Nhỏ 50% / Rất nhỏ 25% / Vừa ngân sách** hoặc tự kéo. **Vừa ngân sách** giảm từng model vừa đủ để về dưới ngân sách tam giác của loại nó (zombie, súng, vật phẩm, map), model đã đạt giữ nguyên, tối đa giảm còn 10%. **So sánh trước / sau** đo tổng tam giác, dung lượng và số model vượt ngân sách (chưa ghi gì); **Áp dụng cho tất cả**, **Hoàn tác**.
   - Chọn một model ở danh sách: phần chỉnh **riêng** (kéo "Giữ lại", so sánh gốc | đã giảm, ngân sách) hiện bên dưới và thắng cài đặt chung (chấm vàng = chỉnh riêng, chấm viền xanh = theo cài đặt chung; "Theo cài đặt chung" bỏ chỉnh riêng). Áp dụng cho Chơi thử và mọi bản xuất. Mức mặc định của bản build là 75% chi tiết lưới. Chi tiết: `studio/docs/MODELLAB.md`.
-- **Asset (ảnh, âm thanh)**:
+- **Tài nguyên (ảnh, âm thanh)**:
   - **Cài đặt chung** (luôn ở trên cùng): một mức cho mọi ảnh (hoặc mọi âm thanh) mà kịch bản đang mở dùng. Mẫu sẵn **Gốc / Cân bằng / Nhỏ / Rất nhỏ** hoặc tự kéo. **So sánh trước / sau** đo tổng dung lượng và cho xem file lớn nhất (ảnh: thanh kéo so sánh; âm thanh: nghe A/B). **Áp dụng cho tất cả**, **Hoàn tác** (hoặc Ctrl+Z). Ảnh dữ liệu (normal, mask…) không bị nén theo cài đặt chung.
   - Chọn một file ở danh sách: phần chỉnh **riêng** của file hiện bên dưới và thắng cài đặt chung (chấm vàng = chỉnh riêng, chấm viền xanh = theo cài đặt chung). Ô **Chỉ file màn này dùng** ẩn các file của bản đồ khác.
 
@@ -117,7 +117,7 @@ Mức ảnh, âm thanh, model và tầng asset áp dụng chung cho các kịch 
 
 ## 6. Chơi thử và kiểm tra
 - **Chơi thử** (phím P) mở popup toàn màn hình; thẻ PlayTest bên trái chơi ngay cạnh cảnh 3D. Bấm vào màn để bắt đầu.
-- **Auto Test** (thanh dưới): bot 4–5 kiểu người chơi chơi mọi kịch bản, cho điểm độ khó.
+- **Kiểm thử tự động** (thanh dưới, chỉ PLA): bot 4–5 kiểu người chơi chơi mọi kịch bản, cho điểm độ khó.
 
 ## 7. Xuất playable
 1. Thanh dưới › **Xuất bản** › chọn mạng (15 mạng).
@@ -133,6 +133,11 @@ Mức ảnh, âm thanh, model và tầng asset áp dụng chung cho các kịch 
 Tất cả chỉ mới kiểm bằng SDK giả lập (mock) của studio; mạng thật chưa duyệt.
 
 ![Bản xuất S1 chạy trên Chrome](img/ad_s1_horde.png)
+
+Số đo Studio v10 (12/12/2026): Order 1 và Order 2 xuất Generic khoảng 3,36 MB, các mạng zip khoảng 2,24 MB. Giao cho UA bản `facebook` (zip); `facebook_html` (2 MB) không đạt nên không dùng.
+
+## 7b. Quay video (VE)
+Chọn vai trò **VE**, mở màn, mở panel **Video** (camera quay, ẩn UI, bàn tay chỉ) và **Trình quay** (FPS, độ phân giải, codec, âm thanh, thư mục). Bấm **Quay** trên thanh trên: đếm 3-2-1 rồi **Dừng**; file MP4 hoặc WebM lưu vào thư mục đã chọn hoặc tải về. Quay cần WebCodecs của Chrome và ngữ cảnh an toàn: chạy Studio bằng `ZombieHunterStudio.sh` (`http://127.0.0.1:5159/`) hoặc HTTPS. Bản GameStorage chạy HTTP thường (`http://192.168.10.29:59411`) không có `VideoEncoder` nên không quay được, và nút **Xuất file ngay** cũng cần HTTPS hoặc localhost.
 
 ## 8. Câu hỏi thường gặp
 - *Không thấy dự án cũ?* Studio lưu theo trình duyệt + file. Mở bằng cùng Chrome, cùng file; hoặc nhập file dự án đã tải.
