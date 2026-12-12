@@ -134,10 +134,10 @@ Tất cả chỉ mới kiểm bằng SDK giả lập (mock) của studio; mạng
 
 ![Bản xuất S1 chạy trên Chrome](img/ad_s1_horde.png)
 
-Số đo Studio v10 (12/12/2026): Order 1 và Order 2 xuất Generic khoảng 3,36 MB, các mạng zip khoảng 2,24 MB. Giao cho UA bản `facebook` (zip); `facebook_html` (2 MB) không đạt nên không dùng.
+Số đo Studio v11 (12/12/2026): Order 1 và Order 2 xuất Generic từ Studio khoảng 3,34 MB (CLI 3,36 MB), các mạng zip khoảng 2,24 MB. Giao cho UA bản `facebook` (zip); `facebook_html` (2 MB) không đạt nên không dùng.
 
 ## 7b. Quay video (VE)
-Chọn vai trò **VE**, mở màn, mở panel **Video** (camera quay, ẩn UI, bàn tay chỉ) và **Trình quay** (FPS, độ phân giải, codec, âm thanh, thư mục). Bấm **Quay** trên thanh trên: đếm 3-2-1 rồi **Dừng**; file MP4 hoặc WebM lưu vào thư mục đã chọn hoặc tải về. Quay cần WebCodecs của Chrome và ngữ cảnh an toàn: chạy Studio bằng `ZombieHunterStudio.sh` (`http://127.0.0.1:5159/`) hoặc HTTPS. Bản GameStorage chạy HTTP thường (`http://192.168.10.29:59411`) không có `VideoEncoder` nên không quay được, và nút **Xuất file ngay** cũng cần HTTPS hoặc localhost.
+Chọn vai trò **VE**, mở màn, mở panel **Video** (camera quay, ẩn UI, bàn tay chỉ) và **Trình quay** (FPS, độ phân giải, codec, âm thanh, thư mục). Bấm **Quay** trên thanh trên: đếm 3-2-1 rồi **Dừng**; file MP4 hoặc WebM lưu vào thư mục đã chọn hoặc tải về. Quay cần WebCodecs của Chrome và ngữ cảnh an toàn: chạy Studio bằng `ZombieHunterStudio.sh` (`http://127.0.0.1:5159/`), HTTPS, hoặc tải tệp Studio `.html` về và mở bằng Chrome qua `file://` (đã kiểm). Bản GameStorage chạy HTTP thường (`http://192.168.10.29:59411`) không có `VideoEncoder` nên không quay được, và nút **Xuất file ngay** cũng cần HTTPS hoặc localhost.
 
 ## 8. Câu hỏi thường gặp
 - *Không thấy dự án cũ?* Studio lưu theo trình duyệt + file. Mở bằng cùng Chrome, cùng file; hoặc nhập file dự án đã tải.
